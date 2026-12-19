@@ -1,0 +1,40 @@
+/* Gravity experiment panel. A non-modal dialog on the right; the tube stays visible on the left. */
+dialog.gravity-panel {
+  position: fixed;
+  inset: 96px var(--edge) auto auto;
+  margin: 0;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 120px);
+  padding: 20px 22px;
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+.gravity-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.gravity-panel h2 { margin: 0; font-size: 21px }
+.gp-place { color: var(--blue); border-color: #45bdf788 }
+.gp-place.mars { color: var(--amber); border-color: var(--amber) }
+.gp-hint { margin: 10px 0 12px; color: var(--text); min-height: 3em; line-height: 1.4 }
+.gp-vars { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; margin: 0 0 12px; font-size: 13px }
+.gp-vars div { padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px }
+.gp-vars dt { color: var(--muted); font-size: 12px }
+.gp-vars dd { margin: 0 }
+.gp-clock { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 8px; border-radius: 10px; background: #050b16; border: 1px solid #45bdf766 }
+.gp-clock span { color: var(--muted); font-size: 18px }
+.gp-clock strong { font: 700 30px/1.2 ui-monospace, Consolas, monospace; color: var(--blue); font-variant-numeric: tabular-nums }
+.gp-formula { margin: 6px 0 12px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums }
+.gp-drop { width: 100%; font-size: 17px; display: flex; justify-content: center; align-items: center; gap: .6em }
+.gp-drop kbd, .gp-close kbd { font-size: 12px; opacity: .75 }
+.gp-trials { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
+.gp-trials caption { text-align: left; color: var(--muted); margin-bottom: 4px }
+.gp-trials th { color: var(--muted); font-weight: 600; text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line) }
+.gp-trials td { text-align: right; padding: 4px 6px; border-bottom: 1px solid #ffffff12 }
+.gp-trials th:nth-child(2), .gp-trials td:nth-child(2) { text-align: left }
+.gp-trials tr.mars td:nth-child(2) { color: var(--amber) }
+.gp-trials tr.earth td:nth-child(2) { color: var(--blue) }
+.gp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+.gp-actions .btn { flex: 1 1 auto }
+.gp-travel.next { background: var(--blue); border-color: var(--blue); color: #06182a }
+@media (max-width: 760px) {
+  dialog.gravity-panel { inset: auto 16px 16px 16px; width: auto; max-height: 55vh }
+}

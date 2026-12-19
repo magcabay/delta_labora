@@ -1,7 +1,5 @@
 /* "Önce Tahmin Et" card. Colours come from src/core/style.css. */
 dialog.poe { width: min(520px, calc(100vw - 32px)) }
-.poe-steps { flex-wrap: wrap; margin: 0 0 20px; padding: 0; list-style: none }
-.poe-steps .pill { font-size: 13px }
 .poe-head { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .poe-badge { color: var(--amber); border-color: var(--amber) }
 .poe-badge::before { content: '●'; margin-right: .4em; font-size: .8em }

@@ -29,7 +29,22 @@ Son güncelleme: 19 Aralık 2026
 
 ## Ahmet (fizik)
 
-**Bitti:** henüz yok · **Sıradaki:** [AHMET.md](AHMET.md) listesinin ilk maddesi
+Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
+
+**Bitti**
+- 0 · Tahmin (POE) kartı, Tüy ve Gülle istasyonunda (`src/physics/prediction.js`). Üst çubukta `hud.steps(0)`.
+- 1 · Yerçekimi deneyi (`gravity.js`, `tower.js`, `fall.js`): 10 m cam tüp, bırakma kıskacı, iki lazer kapısı, kronometre, her 0,1 s'de iz bırakan stroboskop, ölçüm tablosu, g = 2h/t². Dünya 1,429 s → 9,79; Mars 2,325 s → 3,70.
+- Mars aynı sahnede ortam değişimi (`mars.js`): turuncu gök, toz, kayalar, üs kubbesi, dönüş portalı; oyuncuya `gravity: 3.7`.
+
+**Sıradaki**
+1. Madde 2: tüy ve gülle (vakum pompası, basınç ibresi, iki tüp)
+2. Madde 3: yükseklik-zaman grafiği, Dünya ve Mars aynı eksende
+3. Madde 4: `experiment:done` gerçek ölçümle, "Hocaya anlat" → `teacher:open`
+
+**Ekibe not**
+- `test/browser.mjs` fizik adımı eski taslağı bekliyor (Yerçekimi'nde E → hemen hoca). Artık E deney panelini açıyor; hoca madde 4'te "Hocaya anlat" ile açılacak. Miraç testi ona göre güncellemeli.
+- Tüy ve Gülle hâlâ örnek veri gönderiyor (madde 2'de değişecek).
+- Öğrencinin tahmini sonuçla birlikte nasıl gönderilsin? `measurements` alan adlarına ekip karar verecek.
 
 ## Akın (Can ile sohbet)
 

@@ -1,4 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
+import { hud } from '../core/hud.js'
 import './prediction.css'
 
 /** Predict, Observe, Explain: what Can claims and what the student may predict. */
@@ -30,10 +31,6 @@ export function createPrediction() {
   dialog.className = 'poe'
   dialog.setAttribute('aria-labelledby', 'poe-title')
   dialog.innerHTML = `
-    <ol class="steps poe-steps" aria-label="Adımlar">
-      <li class="pill active">1. Tahmin</li><li class="pill">2. Deney</li>
-      <li class="pill">3. Can'ı İkna Et</li><li class="pill">4. Soru</li>
-    </ol>
     <div class="poe-head">
       <h2 id="poe-title">Önce Tahmin Et</h2>
       <span class="pill poe-badge">POE</span>
@@ -91,10 +88,12 @@ export function createPrediction() {
         return button
       }))
       dialog.returnValue = ''
+      hud.steps(0)
       dialog.showModal()
       return new Promise(resolve => dialog.addEventListener('close', () => {
         const result = dialog.returnValue === 'locked' ? locked.get(experimentId) : null
         pending = null
+        hud.steps(result ? 1 : undefined)
         resolve(result ?? null)
       }, { once: true }))
     },
