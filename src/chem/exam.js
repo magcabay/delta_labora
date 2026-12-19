@@ -93,6 +93,21 @@ export const TESTS = {
   ]
 }
 
+/** Can sums up the topic from the answers of this student: what was right, then the reason behind what was not. */
+async function summary(list, missed) {
+  const known = list.filter(question => !missed.includes(question))
+  const written = missed.length
+    ? `${known.length ? `${known.length} soruyu hemen bildin. ` : ''}Aklında kalsın: ${missed.slice(0, 2).map(({ recap }) => recap).join(' ')}`
+    : `Konuyu kavradın. Kısaca: ${list.slice(0, 2).map(({ recap }) => recap).join(' ')}`
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(9000),
+      body: JSON.stringify({ question: 'Konuyu özetle.', sum: { known: known.map(({ recap }) => recap), missed: missed.map(({ stem, recap }) => ({ stem, recap })) } })
+    })
+    return response.ok && (await response.json()).reply || written
+  } catch { return written }
+}
+
 /**
  * The exam section: a short card, the questions one by one, then the result.
  * ask(question) must resolve with the original index first chosen (0 is right).
@@ -103,12 +118,18 @@ export async function examSection(pad, ask, list, say) {
   say?.(`Şimdi sınav! ${list.length} soru, hepsi bu deneyden.`)
   await pad.choose('Sınava başla')
   let right = 0
+  const missed = []
   for (const [i, question] of list.entries()) {
     if (await ask({ ...question, title: `Sınav ${i + 1}/${list.length} · YKS tarzı` }) === 0) right++
+    else missed.push(question)
   }
-  pad.remember({ exam: `${right}/${list.length}` })
-  pad.mission('Sınav bitti', `${list.length} sorudan ${right} tanesini ilk denemede doğru buldun. Sonucun Defterim’e yazıldı.`)
-  say?.(right === list.length ? 'Hepsi doğru! Harikasın.' : `${right} doğru. Yanlışları konu kartında gördün, bir dahakine daha kolay.`)
+  pad.mission('Can özetliyor…', 'Cevaplarına bakıp konuyu senin için topluyor.')
+  const text = await summary(list, missed)
+  pad.remember({ exam: `${right}/${list.length}`, summary: text })
+  pad.mission(`Sınav bitti: ${right}/${list.length}`, 'Can’ın senin için özeti (Defterim’e de yazıldı):')
+  const note = Object.assign(document.createElement('p'), { className: 'pd-summary', textContent: text })
+  pad.root.querySelector('[data-page="mission"] .pd-tasks').before(note)
+  say?.(text)
   await pad.choose('Devam')
   return right
 }

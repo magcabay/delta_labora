@@ -849,7 +849,7 @@ export function createChemScene() {
       micro.update(dt, camera)
       chart.update(dt, camera)
       if (!pad.paused) {
-        timeline.update(dt)
+        if (!chat.talking) timeline.update(dt)
         water.update(dt)
         stream.update(dt)
         chat.update()

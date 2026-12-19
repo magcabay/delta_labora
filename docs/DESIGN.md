@@ -18,6 +18,7 @@ Her yeni deney ve her yenilik bunu temel alır. Aşağıdaki eski bölümler (ko
 | Görev filmi | `src/chem/film.js` | Açılışta 20 saniyelik hikaye: görüntü, arayanın sesi, altyazı |
 | Konu anlatımı | `src/chem/lesson.js`, `lessons.js` | Deneyden önce video gibi anlatım; yanlış cevapta ilgili kart |
 | Hologram, grafik | `src/chem/molecules.js`, `chart3d.js` | Masada mikro dünya ve 3B grafik |
+| Can'ı ikna et | `src/chem/convince.js`, `convince-rules.js` | Öğrenci nedeni kendi cümlesiyle anlatır; Can eksik fikri söyler, tekrar sorar |
 | Sınav sorusu | `src/chem/exam.js` | Sonda YKS tarzı soru |
 | Tıkla ve git | `src/chem/stations.js` | Ekrana ya da pencereye tıklayınca kamera oraya gider |
 

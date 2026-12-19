@@ -40,9 +40,12 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] **Gerçekçilik (orta):** oda, sıvılar, NASA Dünyası; mat nitril eldiven ve dokuma önlük (`hand.js`), kenarı parlayan gerçek cam (`glassy`, `kit.js`), ayrıntılı uydu ve kafes kule (`orbit-game.js`), ince Samanyolu (`space.js`).
 - [x] **Hikaye (az):** deney “görev çağrısı” filmiyle açılır (`src/chem/film.js`): hareketli görüntü, arayanın sesi, altyazı, “Geç”. Arayan görünmez (karakter yok kuralı).
 - [x] **Deney içi sorular (az):** her hazır deneyin sonunda 4 soruluk sınav (`src/chem/exam.js` `TESTS`, `examSection`); sonuç Defterim'e yazılıyor. Sorular Magenta TYT yayınlarından (Miraç'ın yayınevi) eklenecek: klasör yolu bekleniyor.
+- [x] **Can'a sor her deneyde doğru konudan cevap verir:** eskiden uydu ve gezegende de alkali bilgisi veriyordu; artık tabletin Teori sayfasını kullanır. Sesli sohbette deney bekler, cevap yarıda kesilmez (sahte mikrofonla denendi, gerçek mikrofonla denenmedi).
+- [x] **Can'ın özeti:** sınavdan sonra öğrencinin cevaplarına göre özet (`summary`, `exam.js`), Defterim'e yazılır.
+- [x] **Ahmet'in deneyleri:** müzik (PR 17) ve devre, yay, yıldırım kafesi (PR 13) main'de ve katalogda.
 - [ ] **İçerik (büyük):** jüri için 3 hazır deney ve ekibin deneyleri yeni tasarıma uyarlansın (Ahmet: fizik, Akın: biyoloji).
 - [ ] **Öğretmen ve veli paneli (büyük):** Akın'da (`docs/AKIN.md`).
-- [ ] **Ses (orta): ElevenLabs.** Altyapı hazır: `npm run voice` cümleleri `src/assets/voice/` içine mp3 olarak kaydeder (internetsiz çalar), `/api/speech` canlı seslendirir. `.env` içine `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` yazılınca çalışır; anahtar yalnız `.env`'de.
+- [ ] **Ses (orta): ElevenLabs.** Altyapı hazır: `npm run voice` cümleleri `src/assets/voice/` içine mp3 olarak kaydeder (internetsiz çalar), `/api/speech` canlı seslendirir. `.env` içine `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` yazılınca çalışır; anahtar yalnız `.env`'de. Canlı sohbette her cümle bir kez ödenir (`.voice-cache/`), toplam `ELEVENLABS_LIVE_LIMIT` karakteri geçmez.
 
 ## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
 
@@ -71,7 +74,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] "Can'a sor": yazılı ve sesli soru, sesli komut, neden açıklaması ve anlama kontrolü (`src/chem/ask.js`, `ask-facts.js`, `POST /api/ask`)
 - [x] Serbest laboratuvar (`src/chem/free.js`, sonuçlar `mixes.js`): 8 madde, 10 keşif, tehlikede Can durdurur, keşif ancak nedeni kanıtlanınca sayılır
 - [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
-- [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
+- [x] Can'ı ikna, kendi cümlesiyle (yazarak ya da sesle): `src/chem/convince.js`, hazır kurallar ve deney başına fikirler `convince-rules.js` (`PROOFS`); anahtar varsa `POST /api/ask` (`prove`) karar verir. Uydu ve gezegende; alkali Akın'ın ekranını açar.
 
 **Miraç'ın sıradaki işleri (buradan devam et)**
 1. [x] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.

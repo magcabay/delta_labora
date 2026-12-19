@@ -76,7 +76,7 @@ const stems = text => fold(text).trim().split(/\s+/).filter(word => word.length 
  */
 export function answerFromTheory(text, theory) {
   const asked = new Set(stems(text))
-  const lines = theory.split('\n').filter(Boolean).map(line => ({ line, hits: new Set(stems(line).filter(stem => asked.has(stem))).size }))
+  const lines = theory.split('\n').filter(line => line && !line.includes(' = ')).map(line => ({ line, hits: new Set(stems(line).filter(stem => asked.has(stem))).size }))
   const best = lines.filter(({ hits }) => hits).sort((a, b) => b.hits - a.hits).slice(0, 2)
   if (GREETING.test(fold(text) + ' ')) return { reply: 'Merhaba! Bu deneyle ilgili merak ettiğini sor, birlikte bakalım.', asked: -1, understood: 'none' }
   if (!best.length) return { reply: 'Bunu emin olmadan söylemem. Tabletteki “Teori” sayfasına birlikte bakalım ya da soruyu başka kelimelerle sor.', asked: -1, understood: 'none', unknown: true }

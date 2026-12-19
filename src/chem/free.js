@@ -407,7 +407,7 @@ export function createFreeScene() {
       const { camera } = ctx, time = performance.now() / 1000
       micro.update(dt, camera)
       if (!pad.paused) {
-        timeline.update(dt)
+        if (!chat.talking) timeline.update(dt)
         stream.update(dt)
         grains.update(dt)
         chat.update()

@@ -10,3 +10,4 @@ artifacts/
 *.mp4
 *.mov
 *.webm
+.voice-cache/

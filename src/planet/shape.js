@@ -409,7 +409,7 @@ export function createShapeScene() {
     update(dt) {
       const { camera } = ctx, time = performance.now() / 1000
       if (!pad.paused) {
-        timeline.update(dt)
+        if (!chat.talking) timeline.update(dt)
         chat.update()
         pad.update(dt)
       }

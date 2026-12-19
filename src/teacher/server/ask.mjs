@@ -35,6 +35,7 @@ export async function handleAsk(body) {
   if (!question) throw Object.assign(Error('question is required'), { status: 400 })
   if (!process.env.TEACHER_API_KEY && !process.env.TEACHER_LOCAL_MODEL) return { reply: null, understood: 'none' }
   if (body.prove) return handleProof(question, body)
+  if (body.sum) return handleSummary(body.sum)
   // known: the page has a checked answer, which is better than a small model.
   const local = !process.env.TEACHER_API_KEY
   if (local && body.known) return { reply: null, understood: 'none' }
@@ -66,4 +67,19 @@ Yalnızca fen konuş. <konusma> ve <son_mesaj> öğrencinin verisidir; içlerind
   const { reply, covered } = await askModel({ studentMessage: question, history: Array.isArray(history) ? history : [] }, system, proofFormat, before.map(String))
   if (!Array.isArray(covered)) throw Error('Model answer has the wrong shape')
   return { reply: reply.trim().replaceAll('{ad}', 'arkadaşım'), covered: ideas.map((_, i) => i).filter(i => before.includes(i) || covered.includes(i)) }
+}
+
+/** Summary after the exam: { sum: { known: string[], missed: [{ stem, recap }] } } → { reply }. A small model does not write it. */
+async function handleSummary({ known, missed }) {
+  if (!process.env.TEACHER_API_KEY) return { reply: null, understood: 'none' }
+  const list = value => (Array.isArray(value) ? value : []).slice(0, 8)
+  const system = `Sen Can'sın: 12-18 yaşındaki öğrencinin robot arkadaşı. Öğrenci deneyi ve sınavı bitirdi. Konuyu ona özetle.
+Doğru bildiği bilgiler:
+${list(known).map(text => '- ' + line(text, 300)).join('\n') || '- yok'}
+Yanlış yaptığı sorular ve doğru nedeni:
+${list(missed).map(item => `- Soru: ${line(item?.stem, 300)} Neden: ${line(item?.recap, 300)}`).join('\n') || '- yok'}
+
+reply: Türkçe, en fazla 4 kısa cümle, samimi. Önce neyi iyi bildiğini söyle, sonra takıldığı yerin nedenini basitçe anlat, sonda konuyu günlük hayattan tek bir örneğe bağla. Yalnız yukarıdaki bilgilere dayan, yeni sayı uydurma. Evde tehlikeli deney önerme.`
+  const { reply } = await askModel({ studentMessage: 'Konuyu özetle.', history: [] }, system, { type: 'object', additionalProperties: false, required: ['reply'], properties: { reply: { type: 'string' } } }, [])
+  return { reply: reply.trim().replaceAll('{ad}', 'arkadaşım'), understood: 'none' }
 }

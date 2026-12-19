@@ -4,44 +4,38 @@ Sunan kişi konuşur, oynayan kişi fareyi tutar. Oynayan hiç konuşmaz, sunan 
 
 | Süre | Ekranda | Oynayan | Sunan söyler |
 |---|---|---|---|
-| 0:00–0:35 | Uzay istasyonu, penceredeki Dünya, Can'ın karşılaması, deney seçimi, el yıkama ve önlük | Adı yazar, ekranlara yürür, 1'e basar (Üç gezegende düşüş). Yıkanma ve giyinme kendiliğinden oynar | "Pek çok okulda laboratuvar yok. Biz tarayıcıda açılan bir tane kurduk. Bu Can. Her konuda inatla yanlış bir şey savunuyor. Önce güvenlik: önlüksüz deney yok." |
-| 0:35–1:30 | Fizik salonu, **Can'a karşı** (oyun kendiliğinden açılır) | Dünya'da sepeti vurur, Mars'ta aynı çizgiden bırakıp ıskalar; sonra Mars'ı ve Ay'ı vurur | "Can'a göre top her gezegende aynı sürede düşer. Dünya'da tuttu. Mars'ta aynı yerden bırakıyoruz…" |
-| (içinde) | **Donma anı:** Dünya'nın süresi doldu, top Mars'ta hâlâ havada | Hiçbir şeye basmaz | 2 saniye susun. Sonra: "Dünya'da top çoktan yere inmişti." |
-| 1:30–2:20 | **Can'ı ikna et**, rozetler tek tek yanar, Can yeşile döner, konfeti | Hazır cevabı yazar ve gönderir | "Yapay zeka burada cevap vermiyor. Yanlış iddia kuruyor, öğrenci kendi ölçümüyle çürütüyor. Karar yapay zekanın değil: hangi kavramın kanıtlandığına kod bakıyor." |
-| 2:20–2:50 | **Uydu finali** | Can'ın penceresini kapatır, H ile salona döner, ekranlarda 2'ye basar; uyduyu yörüngeye oturtur, yerçekimini kapatır | "Can şimdi de uzayda yerçekimi yok diyor. Kapatalım, görelim." |
-| 2:50–3:00 | Uydu dümdüz uzaklaşırken | Fareyi jüriye uzatır | "Ezberletmiyoruz, kanıtlatıyoruz. Buyurun, Can'ı bir de siz ikna edin." |
+| 0:00–0:25 | Giriş sayfası, deney kataloğu | Adı yazar, kartları yavaşça kaydırır | "Pek çok okulda laboratuvar yok. Eğitimde fırsat eşitliği için tarayıcıda açılan bir tane kurduk: kimya, fizik, uzay, biyoloji, müzik." |
+| 0:25–0:45 | **Uyduyu yörüngeye oturt**, görev filmi | Filmin ilk cümlesini dinletir, "Geç"e basar, "Göreve başla", konu kartında "Geç" | "Her deney bir görevle başlar. Bu da Can: inatla yanlış bir şey savunuyor. Uzayda yerçekimi yokmuş." |
+| 0:45–1:30 | Tahmin, hologram, büyük Dünya | "Var, yerdekine yakın" → "Konsola geç" → "Hazırım" → sürgü 7,7 → "Fırlat" → "Neden?" sorusunu yanıtlar | "Doğru hızı öğrenci buluyor. Her gözlemden sonra tek soru: Neden?" |
+| 1:30–1:50 | **Donma anı:** yerçekimi kapanır, uydu dümdüz uzaklaşır | "Yerçekimini kapat"a basar, sonra hiçbir şeye basmaz | 2 saniye susun. Sonra: "Demek ki yerçekimi oradaymış." |
+| 1:50–2:30 | **Can'ı ikna et**: üç fikir tek tek yeşile döner, konfeti | Hazır cevapları yapıştırır | "Şık yok. Öğrenci kendi cümlesiyle anlatıyor. Can eksik nedeni söylüyor, yeniden soruyor." |
+| 2:30–2:45 | Sınav kartı, sonra **Defterim** | Deneyden çıkar, üstteki "Defterim"i açar | "Sonunda kısa sınav ve Can'ın kişisel özeti var; hepsi öğrencinin defterinde." |
+| 2:45–3:00 | Katalog | Fareyi jüriye uzatır | "Ezberletmiyoruz, kanıtlatıyoruz. Buyurun, Can'ı bir de siz ikna edin." |
 
-Süreler plandır, kronometreyle ölçülmedi. Provada ölçüp bu tabloyu düzeltin.
+Süreler plandır, kronometreyle ölçülmedi. Provada ölçüp bu tabloyu düzeltin. Sıkışırsanız sınavı atlayın, ikna anını atlamayın.
 
-## Can'a karşı: bırakma uzaklıkları
+## Can'a yazılacak cevaplar
 
-Araç 2 m/s gider. "Can'ı ikna et" düğmesi ancak Ay da vurulunca gelir, bu yüzden oynayan bu üç sayıyı ezbere bilmeli:
+Panoya önceden kopyalayın. Önce eksik olanı gönderin ki Can itiraz etsin:
 
-| Dünya | Mars | Ay |
-|---|---|---|
-| 2,9 m | 4,7 m | 7,0 m |
+> Çünkü uydu çok hızlı gidiyor.
 
-## Can'a yazılacak cevap
+Sonra tamamlayanı:
 
-Panoya önceden kopyalayın. Üç kavramı tek mesajda kanıtlar, üç rozet art arda yanar:
-
-> Top Dünya'da 1,43 saniyede, Mars'ta 2,33 saniyede düştü. Çünkü Mars'ın yerçekimi Dünya'dan daha küçük, yerçekimi küçükse top daha yavaş hızlanır.
-
-Vakit varsa önce şunu yazın: "çünkü öyle". Can ikna olmaz; jüri kararın gerçek olduğunu görür.
+> Yerçekimi uyduyu hep çekiyor, uydu sürekli düşüyor ama yere yetişemiyor.
 
 ## Süre kayarsa
-- **2:20'de Can hâlâ ikna olmadıysa** uydu oyununu atlayın. Doruk nokta ikna anıdır, o kesilmez.
-- **Oyun uzarsa** Esc ile çıkın. Fizik tüpündeki yerçekimi deneyinin "Hocaya Anlat" düğmesi de aynı Can ekranını açar.
-- **Mars'ta ilk atış sepete girerse** donma anı kaçmaz, yalnız ıska esprisi gider. Ay ile devam edin.
-- **Soru ekranını** sahnede açmayın. Jüri sorarsa gösterin: ikna, soru, neden, kart.
+- **1:50'de ikna bölümüne gelinmediyse** kalan “Neden?” sorularını konuşmadan geçin. Doruk nokta ikna anıdır, o kesilmez.
+- **Atış tutmazsa** sürgüyü 7,7'ye getirip yeniden fırlatın; düşen uydu da iyi bir "Neden?" sorusudur.
+- **Yedek deney:** Gezegenini şekillendir. Sayfa yenilense de kaldığı adımdan devam eder.
 
 ## İnternet kesilirse
-Oyunun internete ihtiyacı yok. Sunucu sunum bilgisayarında çalışır, Can da aynı bilgisayardaki Qwen ile konuşur.
+Oyunun internete ihtiyacı yok. Sunucu sunum bilgisayarında çalışır. Yapay zeka anahtarı varken internet giderse Can yazılı kurallarla cevap vermeye devam eder.
 
 | Ne oldu | Ne yapılır |
 |---|---|
 | İnternet gitti | Hiçbir şey. Yalnız sesli sohbet durur, cevabı yazın. |
-| Qwen cevap vermiyor | En geç 12 saniye bekleyin. Can hazır cevaplara kendisi geçer, rozetler yine yanar. |
+| Yapay zeka cevap vermiyor | En geç 13 saniye bekleyin. Can hazır cevaplara kendisi geçer, fikirler yine yeşile döner. |
 | Sunucu kapandı (`npm start`) | Masaüstündeki tek dosyalık `dist/index.html` sürümünü açın. Can hazır cevaplarla konuşur. |
 | Bilgisayar dondu | Yedek videoyu oynatın, aynı metni okuyun. |
 
@@ -49,13 +43,12 @@ Hazır cümle: "İnternet olmasa da çalışıyor." Jüri isterse Wi-Fi'ı gerç
 
 ## Sahneye çıkmadan
 - [ ] Şarj takılı, bildirimler ve ekran koruyucu kapalı (Mac'te `caffeinate -dims`)
-- [ ] Ollama açık, `npm start` çalışıyor, Can'a bir kez mesaj yazıldı (ilk cevap modeli belleğe yükler)
+- [ ] `npm start` çalışıyor, Can'a bir kez mesaj yazıldı
 - [ ] `npm run build` ile üretilen `dist/index.html` masaüstünde ve bir kez açılıp denendi
 - [ ] Yedek video masaüstünde
 - [ ] Profil (P) > "Yeni öğrenci" ile baştan başlandı, ad kararlaştırıldı
-- [ ] Salondan oyuna geçiş prova edildi: sayfa yenilenince önlük çıkar, ilk seçimde yıkanma ve giyinme yeniden oynar
 - [ ] Ses açık, salonun en arkasından duyuluyor
-- [ ] Hazır cevap panoda
+- [ ] İki hazır cevap panoda
 
 ## Sahnede girme
 - Seçim ekranında olmayan deneyler.

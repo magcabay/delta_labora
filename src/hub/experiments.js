@@ -6,6 +6,9 @@ import biodiversity from '../assets/choose-biodiversity.webp'
 import free from '../assets/choose-free.webp'
 import world from '../assets/choose-world.webp'
 import refraction from '../assets/choose-refraction.webp'
+import circuit from '../assets/choose-circuit.webp'
+import spring from '../assets/choose-spring.webp'
+import faraday from '../assets/choose-faraday.webp'
 import piano from '../assets/choose-piano.webp'
 import guitar from '../assets/choose-guitar.webp'
 import stepLearn from '../assets/step-learn.webp'
@@ -38,6 +41,15 @@ export const CHOICES = [
   { id: EXPERIMENTS.refraction, to: 'optics-lab', subject: 'Fizik', minutes: 7, tease: 'Işık suda 1,33 kat yavaş', story: 'Bir havuz kurtarma ekibi, dipteki anahtarı lazerle işaretlemek istiyor ama lazer hep ıskalıyor. Işığın suya girince ne yaptığını bulup nişanı sen ayarlayacaksın.', title: 'Işığın kırılması', text: 'Lazeri suya tut, açıları ölç, ışığı suyun içine hapset ve dipteki parayı vur.', claim: 'Işık her zaman dümdüz gider!', image: refraction,
     about: 'Suya giren kalem neden kırık görünür? Burada bir lazeri su tankına tutar, açıölçerle kırılma açısını ölçer, Snell yasasını kendin bulursun. Sonra ışığı suyun içine hapseder, son olarak dipteki parayı vurursun.',
     goals: ['Işığın neden kırıldığını açıklarsın', 'Kırılma indisini kendi ölçümünden bulursun', 'Tam yansımanın ne zaman olduğunu görürsün', 'Evde kaybolan parayı geri getirirsin'], level: 'Ortaokul ve lise' },
+  { id: EXPERIMENTS.circuit, to: 'physics-lab', subject: 'Fizik', minutes: 7, tease: 'Akım harcanmaz', story: 'Okul tiyatrosunun sahne ışığı sönük yanıyor. Herkes akımın ampulde bittiğini söylüyor. Devreyi kurup akımı iki yerden ölçecek, doğrusunu sen bulacaksın.', title: 'Elektrik devresi', text: 'Devreyi kendi ellerinle kur, akımı ampulden önce ve sonra ölç, pili değiştir.', claim: 'Akım ampulde harcanır!', image: circuit,
+    about: 'Ampul yanınca akım azalır mı? Pili, anahtarı, ampulü ve iki ampermetreyi yerine takar, akımı iki noktada ölçersin. Sonra pili değiştirir ve kısa devrenin neden tehlikeli olduğunu görürsün.',
+    goals: ['Akımın devrede harcanmadığını kanıtlarsın', 'Gerilim artınca akımın neden arttığını açıklarsın', 'Kısa devrenin tehlikesini görürsün', 'Evde kalem pille folyo devresi kurarsın'], level: 'Ortaokul ve lise' },
+  { id: 'spring', to: 'physics-lab', subject: 'Fizik', minutes: 8, tease: '4 kat kütle, 2 kat süre', story: 'Bir oyun parkı yaylı salıncak yapıyor. Ağır çocukla hafif çocuk aynı hızda mı sallanır? Kütleleri yaya asıp süreyi sen ölçeceksin.', title: 'Yay ve kütle', text: 'Kütleleri yaya as, 10 salınımı kronometreyle ölç, sonra aynı deneyi Ay’da yap.', claim: 'Ağır kütle daha hızlı sallanır!', image: spring,
+    about: 'Yaya 100, 200 ve 400 gramlık kütleler asar, uzamayı ve salınım süresini ölçersin. Sonra daha çok çeker ve yerçekimi az olan Ay’da denersin: süreyi ne değiştirir, ne değiştirmez?',
+    goals: ['Yayın uzamasını ağırlıkla ilişkilendirirsin', 'Salınım süresini kendi ölçümünden bulursun', 'Ay’da sürenin neden değişmediğini açıklarsın', 'Evde lastik salıncak yaparsın'], level: 'Lise 9–12' },
+  { id: 'faraday', to: 'physics-lab', subject: 'Fizik', minutes: 7, tease: '1 milyon volt, içeride sıfır', story: 'Fırtınada yolda kalan bir aile soruyor: arabada kalsak güvende miyiz? Kafesin içine sensör koyup cevabı sen vereceksin.', title: 'Yıldırım kafesi', text: 'Plastik kabine ve metal kafese yıldırım düşür, içerideki sensöre bak.', claim: 'Arabada seni lastikler korur!', image: faraday,
+    about: 'Bir milyon voltluk yıldırımı önce plastik kabine, sonra lastikli ve lastiksiz metal kafese düşürürsün. İçerideki sensör, gerçekte neyin koruduğunu gösterir.',
+    goals: ['Metal kafesin neden koruduğunu açıklarsın', 'Lastiklerin etkisini tek değişkenle sınarsın', 'Fırtınada ne yapacağını bilirsin', 'Evde folyodan bir kafes yaparsın'], level: 'Ortaokul ve lise' },
   { id: EXPERIMENTS.division, to: 'bio-lab', subject: 'Biyoloji', minutes: 8, tease: 'Metafaz yalnız 80 dakika', story: 'Bir ilaç laboratuvarı soğan kökünü paklitaksele batırdı ve kök uzamayı bıraktı. Nedenini mikroskopla sen bulacaksın.', title: 'Hücre bölünmesini yakala', text: 'Soğan kökünü mikroskoba koy, evreleri bul ve ilacın neyi durdurduğunu gör.', claim: 'En çok gördüğüm evre, en hızlı evredir!', image: division,
     about: 'Mikroskoptaki görüntü tek bir anı gösterir. Evreleri kromozomlardan tanır, 72 hücreyi sayar, sonra bir hücrenin 24 saatini izlersin. İlaçlı kökle karşılaştırınca hücrelerin nerede takıldığını bulursun.',
     goals: ['Bölünme evrelerini kromozomlardan tanırsın', 'Bir evrede neden çok hücre göründüğünü açıklarsın', 'İlacın bölünmeyi nasıl durdurduğunu kanıtlarsın', 'Mitoz ile mayozu karşılaştırırsın'], level: 'Lise 9–12' },

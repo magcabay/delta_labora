@@ -36,8 +36,9 @@ function page(id, e) {
     ? `<table><thead><tr>${(e.columns ?? []).map(name => `<th>${escape(name)}</th>`).join('')}</tr></thead><tbody>${e.rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     : ''
   const learned = e.learned?.length ? `<h4>Kanıtladıkların</h4><ul>${e.learned.map(text => `<li>${escape(text)}</li>`).join('')}</ul>` : ''
+  const summary = e.summary ? `<h4>Can’ın özeti</h4><p class="jr-note">${escape(e.summary)}</p>` : ''
   const note = e.note ? `<h4>Evde gözlemin</h4><p class="jr-note">${escape(e.note)}</p>` : ''
-  return `<article><header><h3>${escape(e.title ?? id)}</h3><time>${new Date(e.date).toLocaleDateString('tr', { day: 'numeric', month: 'long' })}</time></header>${state}${table}${learned}${note}
+  return `<article><header><h3>${escape(e.title ?? id)}</h3><time>${new Date(e.date).toLocaleDateString('tr', { day: 'numeric', month: 'long' })}</time></header>${state}${table}${learned}${summary}${note}
     <button type="button" class="jr-go" data-id="${escape(id)}">${e.done ? 'Yeniden yap' : 'Kaldığın yerden devam et'}</button></article>`
 }
 

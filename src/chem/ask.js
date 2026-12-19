@@ -31,7 +31,7 @@ export function createAsk({ root, context, command, say, quiet }) {
   root.append(open, box)
   const log = box.querySelector('.ask-log'), field = box.querySelector('input'), wave = box.querySelector('canvas'), micButton = box.querySelector('.ask-mic')
   const bars = new Float32Array(32)
-  let history = [], asked = -1, busy = false, talk = 0
+  let history = [], asked = -1, busy = false, talk = 0, speaking = false
 
   // The written facts are about the metals. Every other experiment answers from the theory page of its own tablet.
   const metals = () => ['chem-lab', 'free-lab'].includes(document.body.dataset.scene)
@@ -93,7 +93,9 @@ export function createAsk({ root, context, command, say, quiet }) {
     log.scrollTop = log.scrollHeight
     if (answer.understood === 'yes') line.classList.add('proved')
     history = [...history, { role: 'student', text }, { role: 'can', text: answer.reply }].slice(-8)
+    speaking = true
     const finished = await say(answer.reply)
+    if (mine === talk) speaking = false
     // A spoken talk goes on: Can listens again after his answer.
     if (spoken && finished && mine === talk && !box.hidden) listen()
   }
@@ -102,6 +104,7 @@ export function createAsk({ root, context, command, say, quiet }) {
     open.hidden = on
     if (!on) {
       talk++
+      speaking = false
       mic.cancel()
       micButton.classList.remove('on')
       wave.hidden = true
@@ -121,6 +124,8 @@ export function createAsk({ root, context, command, say, quiet }) {
   }
   return {
     send,
+    /** True while the student talks or Can answers: the experiment waits, so that nothing speaks over them. */
+    get talking() { return !box.hidden && (mic.active || busy || speaking) },
     update() {
       if (wave.hidden) return
       if (!mic.levels(bars)) bars.fill(0)
