@@ -79,3 +79,7 @@ Manzaraları bağlama komutu:
 ## Projeye ekleme komutu
 
 > src/assets/models/[DOSYA].glb dosyasını projeye bağla. GLTFLoader kullan, dosyayı import ederek offline build'e göm. Boyunu ve yönünü mevcut modele uydur. Öğrenci için src/core/character.js, Can için src/core/can.js dışarıya aynı fonksiyonları vermeye devam etsin (anchors, update, setMood, wave, talking). Model yüklenemezse eski çizim görünsün. Testleri çalıştır ve ekran görüntüsüyle kontrol et.
+
+## Kalan resimler tek komutla
+
+`.env` dosyasına `GEMINI_API_KEY` yazın, sonra `npm run images`. Tarifler `scripts/images.json`, sonuçlar `docs/design/models/` içinde. Tekini yeniden üretmek: `npm run images -- bulb`

@@ -1,0 +1,10 @@
+{
+  "bulb": { "reference": "battery.webp", "subject": "clear glass light bulb standing in a round base with two brass screw terminals" },
+  "switch": { "reference": "battery.webp", "subject": "open knife switch with a copper blade and an insulated handle on a rectangular base with two brass screw terminals" },
+  "multimeter": { "reference": "battery.webp", "subject": "handheld digital multimeter with an empty dark screen, one large rotary knob and two probe sockets, no cables" },
+  "chamber": { "reference": "can.png", "subject": "tall scientific vacuum chamber base and cap, pearl white and navy blue, cyan light strips, two matching round metal rings for holding a glass cylinder, small pressure gauge and cable ports on the base, no glass, no objects inside" },
+  "pump": { "reference": "can.png", "subject": "compact laboratory vacuum pump, pearl white and navy blue housing, round metal hose connector, one large round button, small ventilation slots, three-quarter view" },
+  "physics-view": { "aspect": "21:9", "scene": "Ultra-wide view of the Mars surface at golden hour, rust-colored rocky plains, distant mountains, thin dusty sky fading to dark space with faint stars, one small white research dome far away" },
+  "chemistry-view": { "aspect": "21:9", "scene": "Ultra-wide view of a giant crystal cave, large translucent violet and blue mineral crystals, soft glowing mist, reflective mineral pools" },
+  "biology-view": { "aspect": "21:9", "scene": "Ultra-wide view of a lush rainforest valley in the morning, layered green trees, a river, soft sun rays through light mist" }
+}
