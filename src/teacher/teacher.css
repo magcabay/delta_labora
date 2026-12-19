@@ -13,6 +13,9 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher[data-phase=own]:not([data-film]) .evidence, .teacher[data-phase=own][data-film] .replay,
 .teacher:is([data-phase=choose], [data-phase=explain]) .question { display: flex; flex-direction: column; gap: 12px }
 :is(.teacher, .notebook) dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0 }
+:is(.teacher, .notebook) dl.compare { grid-template-columns: 1fr auto auto }
+.compare dd { text-align: right }
+.compare .both { grid-column: span 2 }
 :is(.teacher, .notebook) dt { color: var(--muted) }
 :is(.teacher, .notebook) dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums }
 :is(.teacher, .notebook) svg { display: block; width: 100% }
@@ -40,6 +43,9 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
   min-width: 176px; user-select: none;
 }
 .teacher .mic.on { background: var(--green) }
+.teacher .mic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+.teacher .mic:not(.on) .wave, .teacher .mic.on svg { display: none }
+.teacher .film-buttons { display: flex; flex-wrap: wrap; gap: 10px }
 .teacher .wave { width: 72px; height: 28px; pointer-events: none }
 .teacher textarea {
   flex: 1; min-width: 0; resize: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;

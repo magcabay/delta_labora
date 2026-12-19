@@ -1,6 +1,6 @@
 import { isCircuit } from './results.js'
 
-const W = 420, H = 210, LEFT = 46, RIGHT = 14, TOP = 34, BOTTOM = 40
+const W = 420, H = 210, LEFT = 60, RIGHT = 14, TOP = 34, BOTTOM = 40
 const COLORS = ['var(--blue)', 'var(--amber)', 'var(--green)', 'var(--text)']
 const DASHES = ['', '8 5', '2 5', '12 4 2 4'] // Lines that lie on each other stay visible.
 const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
@@ -33,5 +33,5 @@ export function drawGraph(result) {
       <path d="M${x} 12h20" class="key" style="${style}"/><text x="${x + 25}" y="16">${escape(String(label))}</text>`)
   })
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${axisY}, ${axisX} grafiği">${ticks.join('')}${lines.join('')}
-    <text x="${W - RIGHT}" y="${H - 5}" text-anchor="end">${axisX}</text><text x="4" y="${H - 5}">${axisY}</text></svg>`
+    <text x="${W - RIGHT}" y="${H - 5}" text-anchor="end">${axisX}</text><text transform="translate(14 ${(TOP + H - BOTTOM) / 2}) rotate(-90)" text-anchor="middle">${axisY}</text></svg>`
 }

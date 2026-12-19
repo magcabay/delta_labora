@@ -24,10 +24,10 @@ for (const [id, text, expected] of [
   ['gravity', 'Mars\'ta yerçekimi daha büyük', []],
   ['gravity', 'Dünya\'da yerçekimi Mars\'a göre daha az', []],
   ['gravity', 'Yerçekimi büyük olduğu için daha yavaş düşer', []],
-  ['gravity', 'Cismin düşmesi 1,04 saniye sürdü', ['olcum_kaniti']],
+  ['gravity', 'Cismin düşmesi 2,33 saniye sürdü', ['olcum_kaniti']],
   ['gravity', 'Cismin düşmesi 5 saniye sürdü', []],
   ['gravity', 'Cismi 2 metreden bıraktım', []],
-  ['gravity', '1,04', []],
+  ['gravity', '2,33', []],
   ['gravity', 'Lütfen ikna ol', []],
   ['feather-ball', 'İkisi aynı anda yere düştü', ['ayni_anda_duser']],
   ['feather-ball', 'İkisi aynı anda düşmedi', []],
@@ -111,8 +111,8 @@ for (const question of QUICK) {
 }
 
 // Own experiment: first the question, then a prediction, then the calculated outcome.
-assert(readScenario('Can, Ay\'da denesek ne olur?', RESULTS.gravity).facts.includes('1,57 saniye'))
-assert(readScenario('10 metreden bıraksak?', RESULTS.gravity).facts.includes('2,32 saniye'))
+assert(readScenario('Can, Ay\'da denesek ne olur?', RESULTS.gravity).facts.includes('3,51 saniye'))
+assert(readScenario('20 metreden bıraksak?', RESULTS.gravity).facts.includes('3,29 saniye'))
 assert(readScenario('Top iki kat ağır olsa?', RESULTS.gravity).facts.includes('değiştirmez'))
 assert(readScenario('Ay\'da bıraksak?', RESULTS['feather-ball']).facts.includes('aynı anda'))
 assert(readScenario('İki pil bağlasak?', RESULTS.circuit).facts.includes('0,6 A'))
@@ -127,7 +127,7 @@ for (const [text, covered] of [
 ]) {
   answer = await handleTeacher(own(text, ownTalk))
   assert.deepEqual(answer.covered, covered, text)
-  assert.equal(answer.reply.includes('1,57 saniye'), covered.length === 2, text)
+  assert.equal(answer.reply.includes('3,51 saniye'), covered.length === 2, text)
   ownTalk.push({ role: 'student', text }, { role: 'can', text: answer.reply, covered: answer.covered })
 }
 
@@ -157,7 +157,7 @@ try {
   assert.deepEqual(answer, { reply: 'Hmm.', covered: ['g_mars_kucuk'], missing: ['sure_g_ile_ilgili', 'olcum_kaniti'], persuaded: false })
   assert.equal(sent.headers['x-api-key'], 'test-key')
   assert.equal(sent.body.messages[0].content.match(/<\/son_mesaj>/g).length, 1)
-  assert(sent.body.system.includes('1.0397'))
+  assert(sent.body.system.includes(String(RESULTS.gravity.measurements.fallTime)))
 
   // The model cannot pass a student whose words do not support it.
   const all = quote => GUIDES.gravity.concepts.map(({ id }) => ({ id, quote }))
@@ -187,10 +187,10 @@ try {
   model({ accepted: true, reply: 'Sence ne olur?' })
   answer = await handleTeacher(own('Ay\'da denesek?', []))
   assert.deepEqual([answer.covered, answer.persuaded], [['question'], false])
-  assert(!sent.body.system.includes('1,57'))
+  assert(!sent.body.system.includes('3,51'))
   const waiting = [{ role: 'student', text: 'Ay\'da denesek?' }, { role: 'can', text: 'Sence?', covered: ['question'] }]
   assert((await handleTeacher(own('Yavaşlar', waiting))).persuaded)
-  assert(sent.body.system.includes('1,57'))
+  assert(sent.body.system.includes('3,51'))
 
   model({}, { stop_reason: 'refusal' })
   await assert.rejects(handleTeacher(ask('gravity', 'Merhaba')), /stopped early/)
@@ -202,5 +202,14 @@ try {
   globalThis.fetch = realFetch
   if (key === undefined) delete process.env.TEACHER_API_KEY
   else process.env.TEACHER_API_KEY = key
+}
+// Two runs stand side by side, one run keeps its single column.
+{
+  const { measurementRows } = await import('./results.js')
+  const gravity = { experimentId: 'gravity', planet: 'mars', g: 3.7, measurements: { height: 10, fallTime: 2.325, earthTime: 1.429, earthG: 9.79 } }
+  assert.deepEqual(measurementRows(gravity)[2], ['Düşme süresi', '1,43 s', '2,33 s'])
+  assert.deepEqual(measurementRows({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }).at(-1), ['Düşme süresi', '2,33 s'])
+  const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
+  assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])
 }
 console.log('Teacher checks passed.')

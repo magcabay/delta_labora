@@ -1,4 +1,5 @@
 import './teacher.css'
+import { EXPERIMENTS } from '../core/contracts.js'
 import { hush, speak } from '../core/speech.js'
 import { createCanView } from './can-view.js'
 import { showCard } from './card.js'
@@ -17,6 +18,7 @@ const MAX_EXPLANATIONS = 3 // After this many tries at one question the experime
 const LETTERS = 'ABCDE'
 const TALK = 'Sesli sohbet'
 const HINT = 'veya yazarak anlat…'
+const IN_LAB = [EXPERIMENTS.gravity, EXPERIMENTS.featherBall] // The physics laboratory can repeat these by itself.
 const SHY = 2.4 // Seconds that Can is embarrassed before he is happy about being convinced.
 const MOODS = {
   happy: 'Mutlu', stubborn: 'İnatçı', suspicious: 'Şüpheli', thinking: 'Düşünüyor', surprised: 'Şaşırdı', shy: 'Utandı', convinced: 'İkna oldu'
@@ -41,7 +43,7 @@ const markup = `
         <div class="options" role="radiogroup" aria-labelledby="teacher-stem"></div>
         <button type="button" class="lock btn" disabled>Cevabı kilitle</button>
       </section>
-      <section class="replay panel"><h3 class="film-title"></h3><div class="stage"></div><p class="note"></p><button type="button" class="again btn ghost">Baştan oynat</button></section>
+      <section class="replay panel"><h3 class="film-title"></h3><div class="stage"></div><p class="note"></p><div class="film-buttons"><button type="button" class="again btn ghost">Baştan oynat</button><button type="button" class="in-lab btn ghost">Laboratuvarda tekrar et</button></div></section>
       <section class="card"></section>
     </div>
     <section class="talk panel">
@@ -52,7 +54,7 @@ const markup = `
       <div class="log" role="log" tabindex="0" aria-label="Can ile konuşma"></div>
       <p class="note status" role="status" hidden></p>
       <form class="say">
-        <button type="button" class="mic btn"><canvas class="wave" width="72" height="28" aria-hidden="true"></canvas><span>${TALK}</span></button>
+        <button type="button" class="mic btn"><canvas class="wave" width="72" height="28" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>${TALK}</span></button>
         <textarea rows="2" maxlength="600" aria-label="Can'a açıklaman" placeholder="${HINT}"></textarea>
         <button class="send btn ghost">Gönder</button>
       </form>
@@ -73,6 +75,7 @@ export function createTeacherOverlay() {
   let tries = 0, attempts = 0, explanations = 0, muted = false, talk = 0, spoke = true
   let shy = 0 // Seconds left.
   let chatting = false, speaking = false // Voice chat is on; Can is talking.
+  let resume = null // The open question while the student repeats the experiment in the laboratory.
   const asked = {} // Rotates the questions between visits.
   const bars = new Float32Array(12)
   const $ = selector => dialog.querySelector(selector)
@@ -215,6 +218,14 @@ export function createTeacherOverlay() {
     canSays(text, 'thinking', [])
     $('.film-title').textContent = 'Deneyi tekrar izle'
     $('.replay .note').textContent = replay.show(result)
+    $('.in-lab').hidden = !IN_LAB.includes(result.experimentId)
+  }
+  /** The physics laboratory repeats the experiment; its "Hocaya Anlat" leads back to the same question. */
+  function repeatInLab() {
+    const { experimentId } = result
+    resume = { experimentId, question, attempts, explanations }
+    dialog.close()
+    ctx.bus.emit('scene:goto', { to: 'physics-lab', params: { retry: experimentId } })
   }
   function win() {
     view?.celebrate()
@@ -251,6 +262,7 @@ export function createTeacherOverlay() {
     if (!lanes) return
     $('.film-title').textContent = 'Karşılaştır'
     $('.replay .note').textContent = replay.show(result, lanes)
+    $('.in-lab').hidden = true
     dialog.dataset.film = ''
   }
 
@@ -421,6 +433,7 @@ export function createTeacherOverlay() {
         notebook.open(result.experimentId)
       }
       $('.lock').onclick = lockAnswer
+      $('.in-lab').onclick = repeatInLab
       $('.again').onclick = () => replay.play()
       dialog.onclose = leave
       new ResizeObserver(showLast).observe($('.log')) // Buttons and notes below change its height.
@@ -437,9 +450,13 @@ export function createTeacherOverlay() {
       if (!Object.hasOwn(GUIDES, experimentId)) throw Error('Unknown experiment: ' + experimentId)
       leave()
       result = params.result
-      const list = questionsFor(experimentId)
-      asked[experimentId] = (asked[experimentId] ?? -1) + 1
-      question = list[asked[experimentId] % list.length]
+      const back = resume?.experimentId === experimentId ? resume : null
+      resume = null
+      if (!back) {
+        const list = questionsFor(experimentId)
+        asked[experimentId] = (asked[experimentId] ?? -1) + 1
+        question = list[asked[experimentId] % list.length]
+      }
       history = []
       busy = false
       tries = attempts = explanations = 0
@@ -448,8 +465,12 @@ export function createTeacherOverlay() {
       $('.log').replaceChildren()
       $('.card').replaceChildren()
       if (!dialog.open) dialog.showModal()
-      show('persuade')
       showEvidence()
+      if (back) {
+        ({ question, attempts, explanations } = back)
+        return startQuestion()
+      }
+      show('persuade')
       showProofs([])
       canSays(GUIDES[experimentId].claim, 'stubborn', [])
       focusInput()

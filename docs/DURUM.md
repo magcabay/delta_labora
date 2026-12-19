@@ -99,8 +99,11 @@ Son güncelleme: 19 Aralık 2026
 - Laboratuvar Defteri: kartlar, ölçümler ve grafikler (`notebook.js`)
 - Kendi deneyin: öğrenci sorar, Can önce tahmin ister, sonra hesabı anlatır (`whatif.js`)
 - Ahmet'in gerçek sonuçları: tabloda Dünya ve havadaki süreler de var; grafik adları üstteki satırda durur, taşmaz. Yerçekimi deneyi oynanıp "Hocaya Anlat" ile kanıt kartına kadar denendi. Tüy deneyi `result.js` çıktısıyla denendi, sahnede oynanmadı.
+- Jüri notları (`docs/JURI.md`): öğrenci balonu mavi üstüne beyaz, "Yükseklik (m)" y ekseninin yanında, sesli sohbet düğmesinde mikrofon simgesi, Dünya ve Mars (tüy deneyinde hava var ve hava yok) yan yana
+- "Laboratuvarda tekrar et": yanlış cevaptan sonra `scene:goto { to: "physics-lab", params: { retry } }` gönderir. "Hocaya Anlat" ile dönünce öğrenci aynı soruya devam eder. Can'ın penceresindeki canlandırma da kalır.
 
 **Ahmet için**
+- Laboratuvarda tekrar, `modul-b` ile birleşik bir kopyada iki deney için de baştan sona denendi. Oyunda çalışması için PR #2'nin `main`'e girmesi gerekir; o zamana kadar düğme öğrenciyi laboratuvara götürür, deneyi öğrenci kendisi yapar.
 - Soru balonu: `const answer = await askQuick(ctx, { experimentId, questionId })`. Cevap `{ questionId, choice, text, correct }`, öğrenci geçerse `null` olur. `questionId` yazılmazsa deneyin ilk sorusu gelir.
 - Soru kimlikleri: `gravity-mars-time`, `gravity-mass`, `feather-air`, `feather-vacuum`, `circuit-after-bulb`, `circuit-open`
 - Devre deneyi `experimentId: 'circuit'` ile açılır. Ölçümler: `voltage`, `resistance`, `current`, `currentAfter`. Grafik: x gerilim, y akım.
@@ -113,11 +116,10 @@ Son güncelleme: 19 Aralık 2026
 **Sıradaki**
 1. `.env` içine anahtar yazıp gerçek modelle denemek
 2. Gerçek mikrofonla Türkçe konuşarak denemek
-3. 30 saniyelik tekrarı Ahmet ile fizik sahnesine taşımak (`scene:goto` ve `params: { retry }`)
-4. İkinci tur: Kimya ve Biyoloji soruları
+3. İkinci tur: Kimya ve Biyoloji soruları
 
 **Bilinen eksikler**
-- Tekrar, Ahmet'in sahnesinde değil, Can'ın penceresinde hesaplanmış bir canlandırmadır.
+- Devre deneyinin yalnızca Can'ın penceresinde hesaplanmış tekrarı var.
 - Hazır cevaplar anahtar kelimeyle karar verir; alışılmadık doğru cümleleri kaçırabilir.
 
 Denetim: `node src/teacher/teacher.test.mjs`
