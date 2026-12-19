@@ -132,8 +132,7 @@ a.lb-btn:hover .icon:last-child { transform: translateX(3px) }
 .site .lb-foot h2 { margin-bottom: 8px; color: #fff; font-size: 16px }
 .lb-foot nav a { display: flex; align-items: center; min-height: 40px; width: fit-content; color: #b9c4d6; text-decoration: none }
 .lb-foot a:hover { color: #fff }
-.lb-foot-end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; border-top: 1px solid #ffffff1f; font-size: 15px }
-.site .lb-foot-end a { color: #fff }
+.lb-foot-end { display: flex; justify-content: flex-end; padding-top: 24px; border-top: 1px solid #ffffff1f; font-size: 15px }
 .lb-motion { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #ffffff3d; border-radius: 22px; background: none; color: #fff; font-size: 15px }
 .lb-motion:hover { background: #ffffff14 }
 .lb-foot :focus-visible { outline-color: var(--cyan) !important }

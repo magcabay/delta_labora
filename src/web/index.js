@@ -66,8 +66,7 @@ export function startSite({ createApp, scenes, overlays }) {
           <nav aria-label="Proje"><h2>Proje</h2><a href="${href('/hakkinda')}">Hakkında</a><a href="${href('/hakkinda#iletisim')}">İletişim</a><a href="https://github.com/magcabay/sanal-laboratuvar" target="_blank" rel="noopener">GitHub</a></nav>
           <nav aria-label="Yasal"><h2>Yasal</h2><a href="${href('/gizlilik')}">Gizlilik politikası</a><a href="${href('/kosullar')}">Kullanım koşulları</a></nav>
         </div>
-        <div class="lb-foot-end"><p>BİLTAG Hackathon 2026 için geliştirildi. Altyapı: <a href="https://github.com/Mnilax/aegis" target="_blank" rel="noopener">AEGIS</a> by <a href="https://x.com/mnilax" target="_blank" rel="noopener">Mnilax</a>.</p>
-        <button type="button" class="lb-motion" aria-pressed="false"></button></div>
+        <div class="lb-foot-end"><button type="button" class="lb-motion" aria-pressed="false"></button></div>
       </div>
     </footer>
     <p class="lb-sr" role="status" id="lb-announce"></p>`
