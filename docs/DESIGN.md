@@ -1,4 +1,37 @@
-# KanıtlaAI tasarım kuralları
+# Labora tasarım kuralları
+
+## Yeni tasarım dili (19 Aralık): geçerli olan bu
+
+Her yeni deney ve her yenilik bunu temel alır. Aşağıdaki eski bölümler (koyu uzay, cam paneller) yalnız tarihçedir.
+
+**Mesaj:** eğitimde fırsat eşitliği. Laboratuvarı olmayan okulun öğrencisi de gerçek deney yapar. Tanıtım bu cümleyle açılır.
+
+**Örnek:** Labster. Laboratuvar onun kadar gerçekçi olmalı; hedef, onun gibi oynanan bir hikaye.
+
+**Hazır deneyler örnek alınır:** `src/chem/index.js` (alkali), `src/planet/orbit-lab.js` (uydu), `src/planet/shape.js` (gezegen). Yeniden yazmayın, parçaları kullanın:
+
+| Parça | Dosya | Ne işe yarar |
+|---|---|---|
+| Laboratuvar odası | `src/chem/lab-room.js` | Gerçekçi oda; sağda pencere (`view: 'campus' \| 'space'`), duvarda ekran (`room.show`) |
+| Tablet | `src/chem/labpad.js` | Solda beyaz kart: Görev, Teori, Veri; üstte numaralı adımlar, puan ve yıldız; `journal` ile Defterim |
+| Görev brifingi | `src/chem/briefing.js` | Duvar ekranındaki görev: kimden, başlık, hedef, 3 bilgi kutusu |
+| Konu anlatımı | `src/chem/lesson.js`, `lessons.js` | Deneyden önce video gibi anlatım; yanlış cevapta ilgili kart |
+| Hologram, grafik | `src/chem/molecules.js`, `chart3d.js` | Masada mikro dünya ve 3B grafik |
+| Sınav sorusu | `src/chem/exam.js` | Sonda YKS tarzı soru |
+| Tıkla ve git | `src/chem/stations.js` | Ekrana ya da pencereye tıklayınca kamera oraya gider |
+
+**Akış:** pencereden açılış → duvarda görev → konu anlatımı → tahmin → deney → her gözlemden sonra “Neden?” → yanlışta Can özetler, “Hadi tekrar dene” → Can'ı ikna et → YKS tarzı soru → Evde dene → Kanıtladın (Defterim'e yazılır).
+
+**Görünüm:**
+- Açık, gerçekçi laboratuvar; karakter yok, yalnız eller ve robot Can.
+- Ana düğme mavi `#0070d1`, yazılar lacivert `#0b1e3a`, vurgu sarı `#ffc845`; yazı tipi Inter.
+- Kartlar beyaz, yuvarlak köşeli, yumuşak gölgeli.
+- Kaybolma yok: sıradaki düğme, nesne ya da sürgü hafifçe parlar; her adımda ne yapılacağı tek cümleyle yazar.
+- Konuşma ve ses yalnız deneyin içinde; giriş sayfası sessiz.
+
+---
+
+# Eski kurallar (KanıtlaAI dönemi)
 
 Slogan: **Sana cevabı vermiyoruz. Kanıtlamanı sağlıyoruz.**
 
