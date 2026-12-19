@@ -206,6 +206,9 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 - Sınav bağlandı: Evde dene'den sonra, `finish()`'ten önce `examSection(pad, ask, TESTS.circuit | spring | faraday, say)`. Sorular Miraç'ın (`src/chem/exam.js`); sahnelerdeki `ask` doğru şıkkı 0 sayıyor ve ilk seçilenin asıl sırasını döndürüyor.
 - Tarayıcı testi: "Mars'a Işınlan" adımında top inince satır geliyor ama panel yakın çekim (`.cinema`) yüzünden ekranın dışında kalıyordu; yavaş bilgisayarda tıklama hiç tutmuyordu. Test artık `.cinema` kalkana kadar bekliyor (`test/browser.mjs`, görev 2 gereği).
 - Üç deney baştan sona tarayıcıda oynandı: sınav, `experiment:done` ve Defterim kaydı üçünde de geldi, konsolda hata yok.
+- **Hikâye filmi** (görev çağrısı, Miraç'ın `src/chem/film.js`): devre, yay, yıldırım kafesi, piyano ve gitar dersin en başında 3 sahnelik filmle açılır (`src/physics/films.js`). Konu katalogdaki `story` ile aynı: okul tiyatrosunun sönük sahne ışığı, oyun parkının yaylı salıncağı, fırtınada yolda kalan aile, okul korosu, akortsuz konser gitarı. Görseller katalog kapakları ve kendi deneylerimizden arayüzsüz ekran görüntüleri (`src/physics/film/`: yanan ampul, salınan kütle, kafese düşen yıldırım, piyano, gitar; 18–27 KB webp). Ses kaydı yok, metin var. Duvar brifingi ve tanıtım cümlesi de aynı hikâyeye çekildi. Filmden sonra kamera pencereden duvar ekranına kayar.
+- Ana sayfadan oynandı (1280×720, yanlış cevaplarla, H ile çıkıp yeniden girerek): devre ve yıldırım kafesi sorunsuz, H sonrası film ya da kâğıt açık kalmıyor, yeniden girişte ders baştan başlıyor. Gitar akorttan sona oynandı, "%NaN" yok.
+- Miraç için: 1280×720'de 5 şıklı sınav sorusunda son şık kartın altında kalıyor; kart kayıyor (`.pd-page` `overflow: auto`) ama kaydırılacağı belli değil.
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
