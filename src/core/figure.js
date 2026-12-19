@@ -1,16 +1,13 @@
 import * as T from 'three'
 import lab from '../assets/figure-student-lab.webp'
 import student1 from '../assets/figure-student.webp'
-import student2 from '../assets/figure-student-2.webp'
-import student3 from '../assets/figure-student-3.webp'
-import student4 from '../assets/figure-student-4.webp'
 
 /**
  * Bodies made from drawings. Each picture holds a front view, a back view and the outline
  * (scripts/figures.mjs). The outline is inflated like a balloon, the two views are the skin,
  * and bones move it. All drawings share one pose, so one skeleton fits everybody.
  */
-const PICTURES = { student: student1, 'student-2': student2, 'student-3': student3, 'student-4': student4, lab }
+const PICTURES = { student: student1, lab }
 
 const UNIT = 1.65 / 356, CELL = 1.5, COLUMNS = 160, ROWS = 248
 const { smoothstep, clamp } = T.MathUtils
@@ -18,7 +15,6 @@ const SHOULDER = [.195, 1.163], ALONG = [.571, -.821], HIP = .69, KNEE = .408, N
 /** Angle of the arms in the drawings, away from hanging straight down. */
 const SPREAD = .607
 /** Hair that falls over the collar stays visible on the coat. */
-const LONG_HAIR = new Set(['student-4'])
 const ELBOW = .205, WRIST = .375
 
 /** Distance along the arm and above its middle line, for a point of the drawing. */
@@ -189,7 +185,7 @@ export async function loadFigure(id) {
     const material = new T.MeshStandardMaterial({ map, roughness: .78, emissive: 0x000000 })
     material.onBeforeCompile = shader => {
       shader.uniforms.show = show
-      shader.uniforms.hair = { value: LONG_HAIR.has(id) ? 1.185 : 9 }
+      shader.uniforms.hair = { value: 9 }
       shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 drawnAt; varying float facing;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\ndrawnAt = position; facing = abs(normal.z);')
       shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 drawnAt; varying float facing; uniform vec3 show; uniform float hair;')

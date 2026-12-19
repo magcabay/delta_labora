@@ -18,7 +18,7 @@ function cut(name) {
 }
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' })
 const page = await browser.newPage()
-for (const id of ['student', 'student-2', 'student-3', 'student-4', 'student-lab']) {
+for (const id of ['student', 'student-lab']) {
   if (!drawing(id) || !drawing(id + '-back')) { console.log('– ' + id + ': çizim eksik'); continue }
   const png = await page.evaluate(async sources => {
     // Panel: 240 x 372 units of a 300 x 400 drawing, 3 pixels per unit, from (30, 14). Feet at 380, hands at 36 and 263.

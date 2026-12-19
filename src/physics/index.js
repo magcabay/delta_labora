@@ -13,6 +13,7 @@ import { createGravityExperiment } from './gravity.js'
 import { createMars } from './mars.js'
 import { createPrediction } from './prediction.js'
 import { createStage } from './stage.js'
+import { createTargetGame } from './target.js'
 import { createTower } from './tower.js'
 
 const TUBE = { x: -4.5, z: -5 } // gravity drop tube
@@ -23,6 +24,9 @@ const TUBE_SPHERES = [TUBE, { x: PAIR.x - GAP / 2, z: PAIR.z }, { x: PAIR.x + GA
 const BENCH = { x: 3.6, z: -2.7 }, SUPPLY = { x: 5.6, z: 1.6 }, TOP = .98
 // Gravity lesson: its materials wait on a side bench, away from the straight walk to the tube.
 const GRAVITY_SUPPLY = { x: -6.1, z: .6 }
+const LAB_SKY = new T.Color(0x9db3c4) // Seen only past the edge of the view in the windows.
+const SURFACES = { mars: 'Mars Yüzeyi', moon: 'Ay Yüzeyi' }
+const GAME = { x: -1.9, z: .9 } // Where "Can'a karşı" starts
 const CAN_HOME = { feather: { x: PAIR.x - GAP / 2 - 2.2, y: 2.3, z: PAIR.z + .9 }, gravity: { x: TUBE.x + 2.4, y: 2.3, z: TUBE.z + 1.2 } }
 
 /**
@@ -31,7 +35,7 @@ const CAN_HOME = { feather: { x: PAIR.x - GAP / 2 - 2.2, y: 2.3, z: PAIR.z + .9 
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createPhysicsScene() {
-  let ctx, player, room, mars, tower, gravity, feather, prediction, stage, can, lesson
+  let ctx, player, room, mars, tower, game, gravity, feather, prediction, stage, can, lesson
   let labSpots, marsSpots, place = 'earth', traveling = false
   let props, started = false, finished = false, bringing = false
   // Gravity lesson. The tube also works without it: walking up to it opens the experiment.
@@ -175,26 +179,27 @@ export function createPhysicsScene() {
 
   /**
    * Puts the student and the drop tube on Earth (the lab) or on Mars.
-   * @param {"earth"|"mars"} planet
+   * @param {"earth"|"mars"|"moon"} planet
    * @param {{x:number, z:number}} [spawn] Default: beside the tube
    */
   function settle(planet, spawn = { x: TUBE.x + 1.4, z: TUBE.z + 2.6 }) {
     place = planet
-    const here = planet === 'mars' ? mars : room
-    const there = planet === 'mars' ? room : mars
+    const outside = planet !== 'earth', here = outside ? mars : room, there = outside ? room : mars
+    if (outside) mars.become(planet)
+    if (outside && game.active) mars.portal.root.visible = false // It would stand in front of the game's camera.
     there.group.removeFromParent()
     ctx.scene.add(here.group)
     here.group.add(tower.group)
     here.group.add(can.root) // Can comes along to Mars.
-    ctx.scene.background = planet === 'mars' ? mars.sky : null
-    ctx.scene.fog = planet === 'mars' ? mars.fog : null
+    ctx.scene.background = outside ? mars.sky : LAB_SKY
+    ctx.scene.fog = outside ? mars.fog : null
     if (feather.weightless) feather.setWeightless(false, false)
     player.enter({ bounds: here.bounds, colliders: collidersOn(planet), spawn, gravity: GRAVITY[planet] })
-    hud.title(planet === 'mars' ? 'Mars Yüzeyi' : SCENE_TITLES['physics-lab'])
-    gravity.arrive(planet)
+    hud.title(SURFACES[planet] ?? SCENE_TITLES['physics-lab'])
+    if (planet !== 'moon') gravity.arrive(planet) // The tube measures on Earth and Mars only.
   }
 
-  const collidersOn = planet => [...(planet === 'mars' ? mars : room).colliders, tower.foot(), ...(planet === 'earth' ? feather.colliders() : [])]
+  const collidersOn = planet => [...(planet === 'earth' ? room : mars).colliders, tower.foot(), ...(planet === 'earth' ? feather.colliders() : [])]
 
   /** Gravity off or on in the lab: the student stays where they are, facing the same way. */
   function setGravity(g) {
@@ -208,18 +213,18 @@ export function createPhysicsScene() {
     hud.toast(g === 0 ? 'Yerçekimi kapandı · g = 0' : 'Yerçekimi geri geldi · g = 9,8', 3)
   }
 
-  async function travel(planet) {
+  async function travel(planet, quiet = false) {
     if (traveling || planet === place) return
     traveling = true
     ctx.input.enabled = false
-    const trip = hud.teleport(planet === 'mars' ? 'Mars' : SCENE_TITLES['physics-lab'], true)
+    const trip = hud.teleport(SURFACES[planet] ?? SCENE_TITLES['physics-lab'], true)
     await trip.covered
     settle(planet)
     ctx.renderer.compile(ctx.scene, ctx.camera)
     await trip.finish()
     ctx.input.enabled = true
     traveling = false
-    hud.toast(planet === 'mars'
+    if (!quiet) hud.toast(planet === 'mars'
       ? "Mars'a ışınlandın! Burada zıpla, farkı hisset. Sonra topu bırak."
       : 'Fizik laboratuvarına döndün.', 4)
   }
@@ -253,10 +258,32 @@ export function createPhysicsScene() {
       tower.group.position.set(TUBE.x, 0, TUBE.z)
       mars = createMars(TUBE)
       gravity = createGravityExperiment(tower, { travel, stage, report })
+      game = createTargetGame(ctx, player, {
+        home: tower.group,
+        travel: planet => travel(planet, true),
+        measured: planet => { if (planet !== 'moon') gravity.record(planet) },
+        explain: () => gravity.explain(),
+        leave() {
+          can.root.visible = true
+          settle('earth', { x: GAME.x, z: GAME.z + 1.6 })
+        }
+      })
       const useTube = {
         x: TUBE.x + .9, z: TUBE.z + 1.6, radius: 1.5, label: 'Yerçekimi deneyi', use: () => gravity.open(),
         enabled: () => !(gravityStarted && !tower.ballLoaded) // In the lesson, only once the ball is in the clamp.
       }
+      const ring = new T.Mesh(new T.TorusGeometry(.95, .035, 10, 72).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(0xffa63d).multiplyScalar(1.8) }))
+      ring.position.set(GAME.x, .03, GAME.z)
+      room.group.add(ring)
+      room.addSign({ text: "CAN'A KARŞI\nTopu sepete düşür", x: GAME.x, y: 2.3, z: GAME.z - .9, height: .3 })
+      labSpots.add({
+        ...GAME, radius: 1.2, auto: false, label: "Can'a karşı oyna",
+        enabled: () => !(gravityStarted && !gravityFinished) && !(started && !finished),
+        use() {
+          can.root.visible = false // He drives the car.
+          game.start()
+        }
+      })
       room.addSign({ text: 'Yerçekimi', x: TUBE.x - 1.9, y: 2.4, z: -6.9 })
       labSpots.add(useTube)
       marsSpots.add(useTube)
@@ -319,24 +346,26 @@ export function createPhysicsScene() {
       if (params.retry === EXPERIMENTS.featherBall) feather.reset()
       settle('earth', { x: 0, z: 3.5 }) // Just inside the door.
       if (params.retry) replay(params.retry)
-      else hud.toast('Fizik laboratuvarına ışınlandınız.')
+      else hud.toast('Can sarı halkada seni bekliyor: ona karşı oyna!', 5)
     },
     update(dt) {
-      if (!stage.active) player.update(dt)
+      if (!stage.active && !game.active) player.update(dt)
       room.update(dt)
-      if (place === 'mars') mars.update(dt)
+      if (place !== 'earth') mars.update(dt)
       guide.update(dt)
       can.update(dt, ctx.camera.position)
-      ;(place === 'mars' ? marsSpots : labSpots).update()
+      if (!game.active) (place === 'mars' ? marsSpots : labSpots).update()
       gravity.update(dt)
       feather.update(dt)
       stage.update(dt)
+      game.update(dt)
     },
     exit() {
       retrying++ // Stops a short repeat that is still running.
       lesson.stop()
       gravityLesson.stop()
       gravityRun++
+      game.end()
       gravity.close()
       feather.close()
       labSpots.clear()
@@ -346,6 +375,7 @@ export function createPhysicsScene() {
       mars.group.removeFromParent()
     },
     dispose() {
+      game.dispose()
       gravity.dispose()
       feather.dispose()
       prediction.dispose()
