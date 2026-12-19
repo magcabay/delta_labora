@@ -26,6 +26,7 @@ import { createEarth } from './earth.js'
 import { createOrbitGame } from './orbit-game.js'
 import { hud } from '../core/hud.js'
 import { GRAVITY_LEFT } from './orbits.js'
+import { save } from '../core/journal.js'
 
 const BENCH = DISH.y, SAFE = 8
 const EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.2, 1.25, -.3), FOV = 50
@@ -173,12 +174,25 @@ export function createOrbitLabScene() {
     shots = 0
     step(0)
     pad.tasks([])
-    pad.mission('Görev: haberleşme uydusu', STORY)
-    say(`${ctx.store.name || 'Arkadaşım'}, bir uzay ajansı bizden yardım istiyor! Ama baştan söyleyeyim: uzayda yerçekimi yok. Uydu orada öylece durur.`, 'stubborn')
-    await stoppable(pad.choose('Göreve başla'))
-    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
-    await lesson()
-    guess = await ask({ title: 'Önce tahmin et', stem: 'Uydu 400 km yukarıda olacak. Sence orada yerçekimi var mı?', options: ['Yok, uzayda yerçekimi yoktur', 'Var, yerdekine yakın', 'Var ama çok az'], open: true })
+    // Defterim keeps the step: the student may go on from the launch console with the points and the table.
+    const saved = pad.saved
+    let back = false
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES.length) {
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[saved.stage]}” adımında kalmıştın. Puanın ve atışların defterinde duruyor; fırlatma konsolundan devam edebilirsin.`)
+      back = await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0
+    }
+    if (back) {
+      pad.resume(saved)
+      guess = saved.guess ?? 2
+    } else {
+      pad.mission('Görev: haberleşme uydusu', STORY)
+      say(`${ctx.store.name || 'Arkadaşım'}, bir uzay ajansı bizden yardım istiyor! Ama baştan söyleyeyim: uzayda yerçekimi yok. Uydu orada öylece durur.`, 'stubborn')
+      await stoppable(pad.choose('Göreve başla'))
+      pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+      await lesson()
+      guess = await ask({ title: 'Önce tahmin et', stem: 'Uydu 400 km yukarıda olacak. Sence orada yerçekimi var mı?', options: ['Yok, uzayda yerçekimi yoktur', 'Var, yerdekine yakın', 'Var ama çok az'], open: true })
+      save('orbit-lab', { guess })
+    }
     pad.mission('Fırlatma konsolu', 'Masadaki Dünya hologramına tıkla ya da düğmeye bas. Fırlatma görüntüsü açılır.')
     await stoppable(new Promise(resolve => {
       onHolo = resolve
