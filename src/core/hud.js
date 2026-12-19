@@ -1,4 +1,5 @@
 import './style.css'
+import { sfx } from './sfx.js'
 import { createWarp } from './warp.js'
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -11,7 +12,7 @@ const markup = `
     <strong class="hud-brand">Kanıtla<span>AI</span></strong>
     <span class="hud-title pill"></span>
     <ol class="hud-steps steps" hidden></ol>
-    <span class="hud-name"></span>
+    <button type="button" class="hud-name btn ghost" title="Profilim"></button>
     <button type="button" class="hud-home btn">⌂ Ana salon (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
@@ -41,9 +42,12 @@ function createHud() {
   $('.hud-about').onclick = () => $('.about').showModal()
 
   return {
+    onProfile(listener) { $('.hud-name').onclick = listener },
     onHome(listener) { $('.hud-home').onclick = listener },
     mount: () => document.body.append(root),
-    name(text) { $('.hud-name').textContent = text || 'Öğrenci' },
+    name(text, portrait) {
+      $('.hud-name').replaceChildren(Object.assign(document.createElement('img'), { src: portrait, alt: '' }), text || 'Öğrenci')
+    },
     title(text) { $('.hud-title').textContent = text },
     /**
      * Shows the learning steps. Cleared on every scene change.
@@ -85,7 +89,10 @@ function createHud() {
       fade.querySelector('strong').textContent = title
       fade.classList.add('on')
       toast.classList.remove('visible')
-      if (travel) warp.start()
+      if (travel) {
+        warp.start()
+        sfx('teleport')
+      }
       const shown = travel ? wait(1500) : wait(0)
       return {
         covered: wait(320),

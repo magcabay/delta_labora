@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { hud } from '../core/hud.js'
-import { DROP_HEIGHT, GRAVITY, SEA_LEVEL, decimal, dropTime, fallen, terminalSpeed, toGate } from './fall.js'
+import { createChart } from './chart.js'
+import { DROP_HEIGHT, GRAVITY, SEA_LEVEL, decimal, dropTime, fallen, speedAt, terminalSpeed, toGate } from './fall.js'
+import { featherResult } from './result.js'
 import { createTower } from './tower.js'
 import './panel.css'
 
@@ -8,6 +10,22 @@ const ROOMS = ['A', 'B']
 const ROOM_NAMES = { A: 'Oda A · Hava', B: 'Oda B · Vakum odası' }
 const PUMP = .55, VENT = .35 // seconds, time constants of the pressure change
 const KINDS = ['ball', 'feather']
+// Colour names the object, the dash names the air: the vacuum pair lie on top of each other.
+const CURVES = [
+  { kind: 'ball', air: true, label: 'Top · hava', color: '--blue' },
+  { kind: 'feather', air: true, label: 'Tüy · hava', color: '--amber' },
+  { kind: 'ball', air: false, label: 'Top · vakum', color: '--blue', dashed: true },
+  { kind: 'feather', air: false, label: 'Tüy · vakum', color: '--amber', dashed: true }
+]
+const SAMPLE = .1 // s between the points of a speed curve
+
+/** Speed of a falling object from the release until it reaches the lower gate. */
+function speedCurve(vt, gate, upto) {
+  const g = GRAVITY.earth, end = Math.min(upto, gate), points = []
+  for (let t = 0; t < end - 1e-9; t += SAMPLE) points.push({ x: t, y: speedAt(g, vt, t) })
+  points.push({ x: end, y: speedAt(g, vt, end) })
+  return points
+}
 
 /**
  * @typedef {object} RoomRun One release, seen in one tube
@@ -26,8 +44,9 @@ const KINDS = ['ball', 'feather']
  * @param {{x:number, z:number}} options.pumpAt Where the pump stands (its hose runs to tube B)
  * @param {ReturnType<typeof import('./stage.js').createStage>} options.stage
  * @param {ReturnType<typeof import('./prediction.js').createPrediction>} options.prediction
+ * @param {{done: Function, explain: Function}} options.report Called with the experiment result
  */
-export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) {
+export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, report }) {
   const group = new T.Group()
   const towers = {
     A: createTower(DROP_HEIGHT, { feather: true, label: ROOM_NAMES.A, dial: true }),
@@ -70,22 +89,30 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
     </div>
     <button type="button" class="btn lp-drop">İkisini Birden Bırak <kbd>Boşluk</kbd></button>
     <button type="button" class="btn ghost fp-pump" hidden></button>
+    <div class="lp-graph"></div>
     <table class="lp-trials">
       <caption>Ölçümler</caption>
       <thead><tr><th>#</th><th>Oda</th><th>kPa</th><th>Top (s)</th><th>Tüy (s)</th></tr></thead>
       <tbody></tbody>
     </table>
     <div class="lp-actions">
+      <button type="button" class="btn lp-explain" hidden>Hocaya Anlat →</button>
       <button type="button" class="btn ghost lp-close">Deneyden Çık <kbd>Esc</kbd></button>
     </div>`
   const $ = selector => panel.querySelector(selector)
-  const drop = $('.lp-drop'), pumpButton = $('.fp-pump')
+  const drop = $('.lp-drop'), pumpButton = $('.fp-pump'), explainButton = $('.lp-explain')
+  const chart = createChart({
+    title: 'Hız – zaman (formülle hesaplanan)',
+    x: { label: 't', unit: 's', max: 2, digits: 1 },
+    y: { label: 'v', unit: 'm/s', max: 16, digits: 2 }
+  })
+  $('.lp-graph').replaceWith(chart.root)
 
   const pressure = { A: SEA_LEVEL, B: SEA_LEVEL }
   /** @type {RoomRun[]} */
   const runs = []
   const waiting = []
-  let active = false, loaded = false, pumpReady = false
+  let active = false, loaded = false, pumpReady = false, reported = false
   let pumping = null // { out: boolean, time }
   let run = null // { time, items: [{ room, kind, vt, landed, gate }] }
 
@@ -138,6 +165,9 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
     pumpButton.disabled = busy()
     pumpButton.textContent = pressure.B > 0 ? 'Vakum Pompasını Çalıştır' : "Oda B'ye Havayı Geri Ver"
     pumpButton.classList.toggle('next', pressure.B > 0 && runs.length > 0 && !vacuumRun())
+    explainButton.hidden = !featherResult(runs)
+    explainButton.disabled = busy()
+    explainButton.classList.toggle('next', !explainButton.hidden)
     $('.lp-trials').hidden = !runs.length
     $('.lp-trials tbody').replaceChildren(...runs.map((entry, i) => {
       const row = document.createElement('tr')
@@ -149,6 +179,35 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
       }
       return row
     }).reverse())
+  }
+
+  /**
+   * One line per object, in air and in a vacuum: from the release in the air
+   * right now, else from the last finished one.
+   */
+  function graph() {
+    const list = [], g = GRAVITY.earth
+    let longest = 0, fastest = 0
+    for (const curve of CURVES) {
+      let vt, gate, upto = Infinity
+      const room = run && ROOMS.find(name => (pressure[name] > 0) === curve.air)
+      if (room) {
+        const item = run.items.find(entry => entry.room === room && entry.kind === curve.kind)
+        ;({ vt, gate } = item)
+        upto = run.time
+      } else {
+        const entry = runs.findLast(other => (other.pressure > 0) === curve.air)
+        if (!entry) continue
+        vt = terminalSpeed(curve.kind, entry.pressure)
+        gate = entry[curve.kind]
+      }
+      longest = Math.max(longest, gate)
+      fastest = Math.max(fastest, speedAt(g, vt, gate))
+      list.push({ ...curve, dots: false, points: speedCurve(vt, gate, upto) })
+    }
+    chart.root.hidden = !list.length
+    // The axes are set from the whole fall, so they stay still while it runs.
+    chart.set(list, { x: Math.max(2, Math.ceil(longest)), y: Math.max(2, Math.ceil(fastest / 2) * 2) })
   }
 
   function showPressure(room) {
@@ -179,6 +238,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
       }
     }
     render()
+    graph()
   }
 
   function settle() {
@@ -187,7 +247,13 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
       runs.push({ room, pressure: pressure[room], ball, feather })
     }
     run = null
+    const result = featherResult(runs)
+    if (result && !reported) {
+      reported = true
+      report.done(result)
+    }
     render()
+    graph()
     notify()
   }
 
@@ -216,6 +282,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
     panel.show() // An open dialog pauses walking and releases the mouse.
     hud.steps(1)
     render()
+    graph()
     drop.focus()
   }
 
@@ -229,6 +296,12 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
   drop.onclick = release
   pumpButton.onclick = pump
   $('.lp-close').onclick = close
+  explainButton.onclick = () => {
+    const result = featherResult(runs)
+    if (!result || busy()) return
+    close()
+    report.explain(result)
+  }
   window.addEventListener('keydown', keydown)
   for (const room of ROOMS) showPressure(room)
   rest()
@@ -316,6 +389,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
         towers[room].clock(decimal(Math.min(t, end), 3) + ' s', mine.every(item => item.landed) ? '#5ff0b0' : '#7fe0ff')
       }
       if (run.items.every(item => item.landed)) settle()
+      else if (active) graph()
     },
     dispose() {
       window.removeEventListener('keydown', keydown)

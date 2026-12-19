@@ -19,7 +19,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Birleştirme notları (19 Aralık)
 
 `main` artık üç modülü de içeriyor; tarayıcı testi Dünya ve Mars ölçümünü de yapıyor. Herkes: `git pull origin main`
-- **Ahmet, önce bu:** fizik henüz `experiment:done` ve `teacher:open` göndermiyor. Can'ı ikna etme bölümü bu yüzden oyunda açılmıyor (madde 4).
+- Fizikten Can'a geçiş bağlandı (`experiment:done`, "Hocaya Anlat").
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
@@ -39,6 +39,10 @@ Son güncelleme: 19 Aralık 2026
 - El yıkama makinesi; yıkanıp giyinmeden laboratuvara girilmiyor (`src/hub/washer.js`, `safety.js`)
 - Aydınlık tema; kart kazanınca Can'ın meydan okuması (`src/core/challenge.js`)
 - H tuşu veya üstteki düğmeyle her yerden ana salona dönüş
+- Dört karakter (ikisi kız): girişte seçilir, üstteki ada tıklayınca veya P ile değişir (`src/core/looks.js`, `profile.js`). Sözleşmeye `look` alanı eklendi
+- Kart, avatar ve pencere manzaraları Gemini çizimi. Portreler: `scripts/portraits.sh`
+- Kodla üretilen ses efektleri (`src/core/sfx.js`), vinç kamera girişi, varış ışığı, yol okları, atom hologramı, konfeti
+- GLB yükleyici (`src/core/student-model.js`); gerçek modelle henüz denenmedi
 - Kayıtlı ses ve ElevenLabs desteği ([SES.md](SES.md)); gerçek anahtarla henüz denenmedi
 
 **Sıradaki**
@@ -46,11 +50,10 @@ Son güncelleme: 19 Aralık 2026
 1. Can'ın seslerini kaydetmek: `npm run voice`
 1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
 2. Zayıf bir dizüstünde akıcılık testi
-3. Ses efektleri: portal, adım, giyinme
-4. İkinci tur: Biyoloji
+3. İkinci tur: Biyoloji
 
 **Bilinen eksikler**
-- Karakter ve aletler şu an kodla çizili, hazır model değil.
+- Yürüyen karakterin gövdesi hâlâ kodla çizili; seçim kartındaki Gemini çizimi kadar güzel değil. GLB gelince değişir.
 - Can'ın sesi bilgisayardaki Türkçe sese bağlı. Türkçe ses yoksa yalnız altyazı çıkar.
 
 ## Ahmet (fizik)
@@ -61,17 +64,22 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - 0 · Tahmin (POE) kartı (`prediction.js`). Tüy ve Gülle masasına yaklaşınca açılır; üst çubukta `hud.steps(0)`.
 - 1 · Yerçekimi deneyi (`gravity.js`, `tower.js`, `fall.js`): 10 m cam tüp, kıskaç, iki lazer kapısı, kronometre, 0,1 s'lik stroboskop izleri, g = 2h/t². Dünya 1,429 s → 9,79; Mars 2,325 s → 3,70. Mars aynı sahnede ortam değişimi (`mars.js`), oyuncuya `gravity: 3.7`.
 - 2 · Tüy ve gülle (`featherball.js`): iki 10 m tüp yan yana (Oda A hava, Oda B vakum odası), basınç ibresi ve göstergesi, hava zerreleri, savrulan tüy. Can ile ders akışı (`createLesson`, `feather-…` replikleri): top ve tüyü getir → havada bırak → pompayı getir → Oda B'yi boşalt → tekrar bırak. Havada top 1,431 s / tüy 8,418 s; vakumda ikisi 1,429 s. Hava direnci kare hızla büyür, hareket kapalı formülle zamandan hesaplanır.
+- 3 · Grafik (`chart.js`, panelde canvas): deney sürerken canlı ilerler, top inince donar. Yerçekiminde yükseklik-zaman: Dünya ve Mars aynı eksende, noktalar 0,1 s'lik stroboskop kareleri. Tüy-gullede hız-zaman (formülle hesaplanan): havada tüy 1,2 m/s'de yataylaşır, vakumda top ve tüy aynı düz çizgi. İmleçle değer ipucu, "Grafik verisi" tablosu, renk + kesikli çizgi + uç etiketleri.
 - Panel ve kamera iki deneyde ortak (`panel.css`, `stage.js`).
 
+- 4 · Sonuç (`result.js`): sonuç tamamlanınca bir kez `experiment:done`, panelde "Hocaya Anlat →" ile `teacher:open { experimentId, result }`. Yerçekimi: Dünya ve Mars ölçülünce; `planet: "mars"`, `g` Mars'ınki, `measurements: { height, fallTime, earthTime, earthG, marsTime, marsG }`, `graphData` stroboskop noktaları ("Dünya", "Mars"). Tüy-gulle: vakum bırakışı bitince; `planet: "vacuum"`, `measurements: { height, ballTime, featherTime, airBallTime, airFeatherTime, airPressure }`, `graphData` yükseklik-zaman ("Hava · top", "Hava · tüy", "Vakum · ikisi"). Ders sürerken hocaya geçilirse Can susar. `/dev/teacher`'da gerçek sonuçla denendi.
+- Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
+
 **Sıradaki**
-1. Madde 3: grafik. Yerçekimi için yükseklik-zaman (Dünya ve Mars aynı eksende); tüy-gülle için hız-zaman (vakumda doğru, havadaki tüy yataylaşır)
-2. Madde 4: `experiment:done` gerçek ölçümle, "Hocaya anlat" → `teacher:open`
+1. Madde 5: yerçekimsiz gösterim (`gravity: 0`)
+2. Madde 6: 30 saniyelik tekrar (Akın ile; öneri `scene:goto { to: "physics-lab", params: { retry } }`)
 3. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
 
 **Ekibe not**
-- `test/browser.mjs` fizik adımı eski taslağı bekliyor (Yerçekimi'nde E → hemen hoca). Artık deney paneli açılıyor; hoca madde 4'te "Hocaya anlat" ile açılacak. Miraç testi ona göre güncellemeli.
+- Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
+- `test/browser.mjs` bu dalda geçiyor; 3 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
-- Öğrencinin tahmini sonuçla nasıl gönderilsin? `measurements` alan adlarına ekip karar verecek.
+- Öğrencinin tahmini sonuçla gönderilmiyor; istenirse alan adına ekip karar versin.
 
 ## Akın (Can ile sohbet)
 

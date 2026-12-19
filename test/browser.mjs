@@ -30,6 +30,12 @@ const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.s
 async function enterName(page) {
   await page.getByLabel('Adın').fill('Elif')
   await page.keyboard.press('Enter')
+  await page.locator('dialog.choose[open]').waitFor()
+  await page.waitForTimeout(1900)
+  await page.keyboard.press('ArrowRight') // The second student
+  await page.waitForTimeout(1500)
+  await shot(page, 'choose')
+  await page.getByText('Benim karakterim bu').click()
   await page.locator('.hud-say', { hasText: 'Hoş geldin Elif' }).waitFor()
 }
 const shot = (page, name) => page.screenshot({ path: out + name + '.png' })
@@ -54,6 +60,17 @@ try {
   await shot(game.page, 'intro')
   await game.page.waitForTimeout(5000)
   await shot(game.page, 'hub')
+  // The student can be changed later from the name in the top bar.
+  await game.page.evaluate(() => document.exitPointerLock())
+  await game.page.locator('.hud-name').click()
+  await game.page.locator('dialog.profile[open]').waitFor()
+  await game.page.getByText('Astronom').click()
+  await game.page.waitForTimeout(1700)
+  await shot(game.page, 'profile')
+  await game.page.getByLabel('Adın').fill('Elif Ada')
+  await game.page.getByText('Kaydet').click()
+  await game.page.locator('.hud-name', { hasText: 'Elif Ada' }).waitFor()
+  await game.page.evaluate(() => document.activeElement?.blur())
   // Wash, dress and leave for the physics laboratory without pressing a key for anything but walking.
   const { page: player } = game
   await player.keyboard.press('KeyW', { delay: 1150 })
@@ -78,6 +95,18 @@ try {
   await shot(game.page, 'warp')
   await inScene(game.page, 'physics-lab')
   await shot(game.page, 'physics')
+  // One invalid pixel in a shader spreads over the whole picture through the bloom.
+  const blank = () => player.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
+    const probe = document.createElement('canvas').getContext('2d')
+    probe.drawImage(document.getElementById('view'), 0, 0, 16, 9)
+    const data = probe.getImageData(0, 0, 16, 9).data
+    resolve(data.every((value, i) => value === data[i % 4]))
+  })))
+  for (let i = 0; i < 6; i++) {
+    assert.equal(await blank(), false, 'The picture is empty on arrival')
+    if (i === 1) await shot(player, 'arrival')
+    await player.waitForTimeout(250)
+  }
   // Gravity: measure on Earth, travel to Mars and measure again.
   await player.keyboard.press('KeyA', { delay: 1000 })
   await player.keyboard.down('KeyW')

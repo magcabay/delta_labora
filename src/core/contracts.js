@@ -40,6 +40,7 @@
 /**
  * @typedef {object} StudentProfile
  * @property {string} name
+ * @property {string} look Chosen student, an id from looks.js
  * @property {string[]} completedExperiments
  * @property {string[]} cards
  */
