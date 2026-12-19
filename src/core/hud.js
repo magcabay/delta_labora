@@ -19,7 +19,8 @@ const markup = `
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
   <p class="hud-say panel" role="status" hidden><b>Can</b><span></span></p>
   <p class="hud-toast bubble" role="status"></p>
-  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fareyle bak · Shift koş · Boşluk zıpla · V kamera · Esc fareyi bırakır</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
+  <p class="hud-speed panel"><strong></strong><span></span></p>
+  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fareyle bak · Shift koş · Boşluk zıpla · V kamera · Esc fareyi bırakır</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
@@ -65,6 +66,12 @@ function createHud() {
     },
     /** Switches the help line between walking and weightless flight. */
     flying(on) { root.classList.toggle('flying', on) },
+    /** Speed gauge of the weightless flight. */
+    speed(value, state) {
+      const [number, note] = $('.hud-speed').children
+      if (number.textContent !== value) number.textContent = value
+      if (note.textContent !== state) note.textContent = state
+    },
     /** Shows what can be used here; an empty label hides it. progress 0 to 1 fills the button. */
     prompt(label, onPress, progress = 0) {
       onPrompt = onPress

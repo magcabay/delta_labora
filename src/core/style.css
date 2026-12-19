@@ -98,6 +98,10 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
 .hud-help { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: var(--edge); background: var(--panel); color: var(--muted) }
 .for-touch, .fly, .flying .walk { display: none }
 .flying .fly { display: inline }
+.hud-speed { position: absolute; left: var(--edge); top: 92px; margin: 0; padding: 10px 16px; display: none }
+.flying .hud-speed { display: grid }
+.hud-speed strong { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--blue) }
+.hud-speed span { font-size: 14px; color: var(--muted) }
 @media (pointer: coarse) {
   .hud .for-mouse, .hud-prompt kbd { display: none }
   .for-touch { display: inline }

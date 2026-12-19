@@ -135,13 +135,17 @@ function createPlayer({ scene, camera, input, store }) {
     camera.updateProjectionMatrix()
   }
 
-  /** No weight: thrust changes the speed, and without thrust the student keeps drifting. */
+  /** No weight: thrust changes the speed, and without thrust the speed stays the same (inertia). X brakes. */
   function fly(dt) {
     const { bounds } = area
     const boost = input.down('ShiftLeft') || input.down('ShiftRight') ? 2 : 1
     push.set(input.move.x, 0, -input.move.y).applyEuler(camera.rotation)
     push.y += Number(input.down('Space')) - Number(input.down('KeyC'))
-    velocity.addScaledVector(push, THRUST * boost * dt).multiplyScalar(Math.exp(-DRIFT * dt)).clampLength(0, FLY_SPEED * boost)
+    const thrust = push.lengthSq() > .001, brake = input.down('KeyX')
+    if (thrust) velocity.addScaledVector(push, THRUST * boost * dt).multiplyScalar(Math.exp(-DRIFT * dt)).clampLength(0, FLY_SPEED * boost)
+    if (brake) velocity.multiplyScalar(Math.exp(-3 * dt))
+    const speed = velocity.length()
+    hud.speed(`Hız ${speed.toFixed(1).replace('.', ',')} m/s`, brake ? 'Fren açık' : thrust ? 'İtki açık: hız değişiyor' : speed < .05 ? 'Duruyorsun' : 'İtki kapalı: hız sabit')
     position.addScaledVector(velocity, dt)
     for (const [axis, min, max] of [['x', bounds.minX + RADIUS, bounds.maxX - RADIUS], ['y', 0, bounds.height - 2], ['z', bounds.minZ + RADIUS, bounds.maxZ - RADIUS]]) {
       const inside = clamp(position[axis], min, max)
