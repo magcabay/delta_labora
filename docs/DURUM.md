@@ -60,6 +60,9 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
    - Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera` (`kelvin`, `WORLDS`). Gezegen donmuş, okyanuslu, çöl ya da erimiş görünür; Venüs sarı ve puslu.
    - Gezegen yüzeyi ve bulutlar dgreenheck/threejs-procedural-planets (MIT) kodundan: `src/planet/procedural.js`, lisans CREDITS.md'de. Renk katmanları sıcaklığa göre değişir.
    - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
+2b. [x] **Giriş üç adım** (`src/hub/index.js`): tanıtım ve "Hadi deney yapalım" → "Seninle tanışalım" (ad) → "Merhaba …! Hangi dersi seçiyorsun?" ve kartlar. Deneyden dönünce doğrudan listeye gelir.
+2c. [ ] Yeni ad: Miraç seçecek (öneriler: Kanıtlab, Nedenlab, Provalab, Whylab, Labora).
+2d. [ ] YKS soruları: `~/Downloads/CS_AYT_SAY_2018_2026.pdf` ve `CS_TYT_2018_2026.pdf` (MEB derlemesi). Uydu için AYT sayfa 143–145: soru 81 (2021), 82 (2024). ÖSYM hakkı: GitHub'a koymadan önce Miraç karar verecek.
 3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
 
 **Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
