@@ -63,6 +63,8 @@ export async function createApp({ scenes, overlays, start }) {
   // The way back is always there: the button in the top bar or the H key.
   const goHome = () => { if (document.body.dataset.scene !== 'hub' && !document.querySelector('.hud-fade.on')) bus.emit('scene:goto', { to: 'hub' }) }
   hud.onHome(goHome)
+  // A game has its own window, which holds back the normal keys.
+  window.addEventListener('keydown', ({ code }) => { if (code === 'KeyH' && document.querySelector('dialog.target[open]') && !document.querySelector('dialog:modal')) goHome() })
   const profile = () => openProfile(ctx)
   hud.onProfile(profile)
 

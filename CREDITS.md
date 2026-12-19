@@ -18,4 +18,4 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 |---|---|
 | 3B motor | [Three.js](https://github.com/mrdoob/three.js) · MIT |
 | Yazı tipi | [Inter](https://rsms.me/inter/) · SIL Open Font License |
-| Portal, giriş ve gökyüzü görselleri, tasarım görselleri | Ekip tarafından Gemini ile üretildi |
+| Tüy ve gülle ekran resmi, tasarım görselleri | Ekip tarafından Gemini ile üretildi |

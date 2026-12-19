@@ -59,6 +59,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 
 ## Ekibin karar vereceği konular
 
+- Ana salondaki ekran deneyi doğrudan başlatır: `scene:goto { to, params: { play: experimentId } }`.
 - 30 saniyelik tekrar deneyini C nasıl başlatacak? Öneri: `scene:goto { to: "physics-lab", params: { retry: experimentId } }`.
 - `measurements` alan adları. İskelette `height`, `fallTime`, `ballTime`, `featherTime` var.
 - Hoca yanıtında streaming istenirse API sözleşmesi genişletilmeli.

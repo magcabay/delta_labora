@@ -40,6 +40,14 @@ async function walkTo(page, key, label, sideways, sideTime = 900) {
   await page.keyboard.up(key)
 }
 
+/** Walks to the screens of the hall; the choice opens by itself. */
+const pick = async page => {
+  await page.keyboard.down('KeyW')
+  await page.locator('dialog.picker[open]').waitFor()
+  await page.keyboard.up('KeyW')
+  await page.waitForTimeout(900)
+}
+
 try {
   await new Promise((resolve, reject) => {
     server.stdout.once('data', resolve)
@@ -64,25 +72,18 @@ try {
   await game.page.getByText('Kaydet').click()
   await game.page.locator('.hud-name', { hasText: 'Elif Ada' }).waitFor()
   await game.page.evaluate(() => document.activeElement?.blur())
-  // Wash, dress and leave for the physics laboratory without pressing a key for anything but walking.
+  // Walk to the screens and choose: washing and dressing come by themselves before the first laboratory.
   const { page: player } = game
-  await player.keyboard.press('KeyW', { delay: 1150 })
-  await player.keyboard.down('KeyA')
+  await pick(player)
+  await shot(player, 'picker')
+  await player.getByText('Fizik salonunu gez').click()
   await player.locator('.hud-say', { hasText: 'Gerçekte en az' }).waitFor()
-  await player.keyboard.up('KeyA')
-  await player.waitForTimeout(1500)
+  await player.waitForTimeout(1200)
   await shot(player, 'wash')
-  await player.locator('.hud-say', { hasText: 'Tertemiz' }).waitFor()
-  await player.keyboard.press('KeyD', { delay: 280 })
-  await player.keyboard.down('KeyS')
   await player.locator('.hud-say', { hasText: 'Önlük tenini' }).waitFor()
-  await player.keyboard.up('KeyS')
   await player.waitForTimeout(1500)
   await shot(player, 'gear')
-  await player.locator('.hud-say', { hasText: 'Harika görünüyorsun' }).waitFor()
-  await player.keyboard.down('KeyW')
   await game.page.locator('.hud-fade.on').waitFor()
-  await game.page.keyboard.up('KeyW')
   await game.page.waitForTimeout(800)
   await shot(game.page, 'warp')
   await inScene(game.page, 'physics-lab')
@@ -143,9 +144,6 @@ try {
     if (path === '/dev/hub') {
       await enterName(page)
       await page.waitForTimeout(5200)
-      await page.keyboard.press('KeyW', { delay: 3000 })
-      await page.locator('.hud-say', { hasText: 'Dur bakalım' }).waitFor() // Not washed yet.
-      assert.equal(await page.evaluate(() => document.body.dataset.scene), 'hub')
       await page.evaluate(() => {
         window.lab.bus.emit('experiment:done', { experimentId: 'gravity' })
         window.lab.bus.emit('card:unlocked', { cardId: 'test' })
@@ -171,6 +169,21 @@ try {
       await page.keyboard.press('KeyX', { delay: 2000 })
       assert(await speed() < .3, 'X should brake')
       await page.keyboard.press('KeyH') // The way home works from everywhere.
+      await inScene(page, 'hub')
+      // A choice on the screens leads straight into the experiment, without safety gear in space.
+      await page.waitForTimeout(500)
+      await pick(page)
+      await page.locator('.picker-done').waitFor() // Gravity was finished above.
+      await page.keyboard.press('Digit2')
+      await inScene(page, 'planet-lab')
+      await page.locator('.orbit .tg-card:not([hidden])').waitFor()
+      await page.keyboard.press('Space')
+      await page.locator('.og-aim:not([hidden])').waitFor()
+      await page.evaluate(() => { const input = document.querySelector('.og-aim input'); input.value = 7.7; input.oninput() })
+      await page.keyboard.press('Space')
+      await page.locator('.og-guess:not([hidden])').waitFor() // A circle wins two rounds at once.
+      await shot(page, 'orbit')
+      await page.keyboard.press('KeyH')
       await inScene(page, 'hub')
     }
     if (path === '/dev/physics') {

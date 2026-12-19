@@ -518,6 +518,7 @@ export function createTargetGame({ camera }, player, { home, travel, measured, e
       }
       car.driver.update(dt, camera.position)
       player.character.update(dt, 0, false)
+      player.fade(dt)
       frame()
       const k = phase === 'fall' ? (frozen > 0 ? 5 : 7) : 3.2
       eye.lerp(eyeGoal, 1 - Math.exp(-k * dt))

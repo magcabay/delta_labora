@@ -1,38 +1,30 @@
 import * as T from 'three'
-import biologyView from '../assets/portal-biology.jpg'
-import chemistryView from '../assets/portal-chemistry.jpg'
-import physicsView from '../assets/portal-physics.jpg'
 import { createCan } from '../core/can.js'
 import { createInteractions } from '../core/interactions.js'
 import { getPlayer } from '../core/player.js'
-import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
 import { hush, narrate } from '../core/speech.js'
 import { createGuide } from './guide.js'
-import { createIslands } from './islands.js'
+import { pickExperiment } from './picker.js'
 import { createSafetyArea } from './safety.js'
+import { createStation } from './station.js'
 import { askName } from './welcome.js'
 
-const FLIGHT = 4.6 // s, from the clouds down to the student
-const PORTALS = [
-  { to: 'physics-lab', label: 'FİZİK — İmkânsız Evrenler', use: 'Fizik laboratuvarına ışınlan', color: 0x2f9dff, image: physicsView, x: -4.9, z: -5.3, turn: .5 },
-  { to: 'chem-lab', label: 'KİMYA — Molekül Odası', use: 'Kimya laboratuvarına ışınlan', color: 0xa04dff, image: chemistryView, x: 0, z: -7, turn: 0 },
-  { to: 'bio-lab', label: 'BİYOLOJİ — Canlı Sera', use: 'Biyoloji laboratuvarına ışınlan', color: 0x2fe070, image: biologyView, x: 4.9, z: -5.3, turn: -.5 },
-  { to: 'planet-lab', label: 'GEZEGENLER — Güneş Sistemi', use: 'Gezegen laboratuvarına ışınlan', color: 0xff8438, x: 8, z: .5, turn: -1.5 }
-]
+const FLIGHT = 4.2 // s, from the window back to the student
 
 /**
- * Module A. Portal hall.
+ * Module A. Hall of the science station: the student chooses an experiment on the screens.
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createHubScene() {
-  const bounds = { minX: -6.8, maxX: 7, minZ: -6.9, maxZ: 7.5, height: 6 }
+  const bounds = { minX: -6.8, maxX: 6.8, minZ: -6, maxZ: 6.9, height: 6.2 }
   const guide = createGuide()
-  const group = new T.Group(), portals = [], path = new T.PerspectiveCamera()
-  let ctx, player, spots, can, islands, safety, intro = null, welcomed = false
+  const group = new T.Group(), path = new T.PerspectiveCamera()
+  let ctx, player, spots, can, station, safety, busy = false, intro = null, welcomed = false
 
   async function welcome() {
     welcomed = true
+    intro = { time: 0, hold: true } // The Earth in the window is the background of the first screen.
     const name = await askName(ctx.store.name)
     player.character.root.rotation.y = 0
     ctx.input.lock()
@@ -41,6 +33,7 @@ export function createHubScene() {
     ctx.store.set({ name })
     can.wave(5)
     intro = { time: 0 }
+    station.reset()
     await narrate(can, [
       { id: 'welcome-1', text: `Hoş geldin ${name}! Ben Can, bilim arkadaşın.` },
       { id: 'welcome-2', mood: 'stubborn' },
@@ -48,24 +41,35 @@ export function createHubScene() {
       { id: 'welcome-4' }
     ])
   }
-  /** Laboratories open only for students who are washed and dressed. The planets are free. */
-  function leaveFor(to) {
-    if (to === 'planet-lab' || safety.ready) return ctx.bus.emit('scene:goto', { to })
-    narrate(can, [{ id: safety.washed ? 'gate-gear' : 'gate-wash', mood: 'stubborn' }])
+  /** Choose on the screens, get ready for the laboratory once, and go straight to the experiment. */
+  async function choose() {
+    if (busy) return
+    const choice = await pickExperiment(ctx.store.completedExperiments)
+    if (!choice) return ctx.input.lock()
+    busy = true
+    hush()
+    ctx.input.lock()
+    // The planets are free; a laboratory needs clean hands and safety gear.
+    if (choice.to !== 'planet-lab') {
+      if (!safety.washed) await safety.wash()
+      if (!safety.dressed) await safety.dress()
+    }
+    busy = false
+    ctx.bus.emit('scene:goto', { to: choice.to, params: choice.id ? { play: choice.id } : {} })
   }
 
-  /** Flies out of a cloud, over the islands and down to the normal camera behind the student. */
+  /** Starts close to the window and glides back to the normal camera behind the student. */
   function arrive(dt) {
     const { camera, input } = ctx
-    intro.time += dt
+    if (!intro.hold) intro.time += dt
     if (intro.time >= FLIGHT || (intro.time > .6 && (input.move.x || input.move.y))) {
       intro = null
       return
     }
-    const t = T.MathUtils.smootherstep(intro.time, 0, FLIGHT), turn = (1 - t) ** 1.5 * .75, far = 9 + (1 - t) ** 1.6 * 46
-    path.position.set(Math.sin(turn) * far, 3 + (1 - t) ** 1.5 * 25, Math.cos(turn) * far)
-    path.lookAt(0, 1.2 + t * .8, -9 * (1 - t) - 2 * t)
-    const land = T.MathUtils.smoothstep(t, .72, 1)
+    const t = T.MathUtils.smootherstep(intro.time, 0, FLIGHT)
+    path.position.set(0, 3 - t * .8, -6.4 + t * 13)
+    path.lookAt(1.2 * (1 - t), 3 - t * 1.2, -30)
+    const land = T.MathUtils.smoothstep(t, .7, 1)
     camera.position.lerpVectors(path.position, camera.position, land)
     camera.quaternion.slerpQuaternions(path.quaternion, camera.quaternion, land)
   }
@@ -75,33 +79,20 @@ export function createHubScene() {
       ctx = context
       player = getPlayer(ctx)
       spots = createInteractions(ctx, player.position)
-      islands = createIslands()
-      group.add(islands.group, guide.mesh)
+      station = createStation()
+      group.add(station.group, guide.mesh)
 
-      const sun = new T.DirectionalLight(0xffdca8, 2.6)
-      sun.position.set(-14, 14, 5)
-      sun.castShadow = true
-      sun.shadow.mapSize.set(2048, 2048)
-      sun.shadow.normalBias = .03
-      Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, far: 45 })
-      group.add(sun, new T.HemisphereLight(0xdcebff, 0xa98a80, .95))
-      for (const { to, label, use, color, image, x, z, turn } of PORTALS) {
-        const portal = createPortal({ label, color, image })
-        portal.root.position.set(x, 0, z)
-        portal.root.rotation.y = turn
-        const light = new T.PointLight(color, 8, 5)
-        light.position.set(0, 1.5, 1)
-        portal.root.add(light)
-        group.add(portal.root)
-        portals.push(portal)
-        const travel = () => leaveFor(to)
-        const at = distance => ({ x: x + Math.sin(turn) * distance, z: z + Math.cos(turn) * distance })
-        spots.add({ ...at(2.4), radius: 1.7, auto: false, label: use, use: travel })
-        spots.add({ ...at(.3), touch: true, label: use, use: travel })
-      }
+      const lamp = new T.DirectionalLight(0xffffff, 1.7)
+      lamp.position.set(-3, 12, 5)
+      lamp.castShadow = true
+      lamp.shadow.mapSize.set(1024, 1024)
+      lamp.shadow.normalBias = .03
+      Object.assign(lamp.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, far: 30 })
+      group.add(lamp, new T.HemisphereLight(0xeaf4ff, 0x5f7290, 1.15))
+      spots.add({ ...station.spot, label: 'Deney seç', use: choose })
 
       can = createCan()
-      can.root.position.set(-1.25, 1.2, -1)
+      can.root.position.set(-2.5, 1.2, -1.3)
       group.add(can.root)
       safety = createSafetyArea(player, can)
       group.add(safety.group)
@@ -117,7 +108,7 @@ export function createHubScene() {
     },
     enter() {
       ctx.scene.add(group)
-      player.enter({ bounds, colliders: [safety.collider], spawn: { x: 0, z: 5 } })
+      player.enter({ bounds, colliders: [safety.collider, station.collider], spawn: { x: 0, z: 2.9 } })
       if (!welcomed) welcome()
     },
     update(dt) {
@@ -127,11 +118,8 @@ export function createHubScene() {
       } else spots.clear()
       if (intro) arrive(dt)
       safety.update(dt, ctx.camera)
-      portals[0].calling = safety.ready && !ctx.store.completedExperiments.includes('gravity')
-      for (const portal of portals) portal.update(dt)
-      islands.update(dt)
-      const next = !safety.washed ? safety.sink : !safety.dressed ? safety.stage : PORTALS[0]
-      guide.update(dt, player.position, safety.active || intro ? null : next)
+      station.update(dt)
+      guide.update(dt, player.position, safety.active || intro ? null : station.spot)
       can.update(dt, ctx.camera.position)
     },
     exit() {
@@ -140,6 +128,9 @@ export function createHubScene() {
       player.exit()
       group.removeFromParent()
     },
-    dispose: () => disposeTree(group)
+    dispose() {
+      station.dispose()
+      disposeTree(group)
+    }
   }
 }

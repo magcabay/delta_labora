@@ -27,7 +27,8 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Miraç (hub, ortak kod)
 
 **19 Aralık akşamı**
-- Lobi artık uçan bilim adaları (`src/hub/islands.js`, `plaza.js`, `rock.js`, `wonders.js`): mermer meydan, köprüler, yukarı akan şelale, kristaller, ışıklı ağaç, kalkıp geri inen roket. Giriş ekranı Gemini resminden buluta dalar, kamera adaların üstünden iner.
+- Ana salon artık aydınlık bir uzay istasyonu (`src/hub/station.js`): dev pencerede Dünya, önünde üç deney ekranı. Kapılar ve uçan adalar kaldırıldı, ekip beğenmedi. Ekrana yaklaşınca seçim açılır (`picker.js`), seçilen deneyin başına ışınlanılır: `scene:goto { to, params: { play: experimentId } }`. El yıkama ve giyinme ilk seçimde kendiliğinden oynar.
+- Yeni deney eklemek için: `src/hub/experiments.js` içine bir satır ve bir resim, sahnenin `enter(params)` içinde `params.play` karşılığı.
 - Uydu oyunu (`src/planet/orbit-game.js`, `orbits.js`, `earth.js`): uzay salonunda sarı halka. Yörünge → tam daire → yerçekimini kapatma. `orbit` içeriği `GUIDES` içine gelince bitişte "Can'ı ikna et" düğmesi kendiliğinden çıkar.
 - Üst çubuk küçük cam kapsüllere bölündü (`src/core/topbar.css`). `sfx('thunder')` eklendi.
 - Can, anahtar yokken bilgisayardaki Ollama modeliyle konuşur: `.env` içinde `TEACHER_LOCAL_MODEL=qwen2.5vl:7b`. Ollama kapalıysa yazılı cevaplara döner. Cevap 4-6 s sürüyor.

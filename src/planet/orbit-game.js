@@ -132,6 +132,7 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
     card.hidden = next !== 'card'
     off.hidden = next !== 'ride'
     dialog.classList.toggle('riding', next === 'ride')
+    goalSign.visible = next !== 'ride'
     live.hidden = next !== 'flight' && next !== 'ride' && next !== 'off'
   }
   function showScore() {
@@ -502,6 +503,7 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
       satellite.lamp.visible = time % 1 < .5
       can.update(dt, camera.position)
       player.character.update(dt, 0, false)
+      player.fade(dt)
       frame()
       const k = phase === 'ride' ? 3.4 : 2.4
       eye.lerp(eyeGoal, 1 - Math.exp(-k * dt))
