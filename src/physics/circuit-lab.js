@@ -12,7 +12,7 @@ import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
-import { VOLTS, label, makeCell, makeLamp, makeMeter, makeSwitch, makeWire, standard } from './circuit-parts.js'
+import { VOLTS, label, makeCell, makeFuse, makeLamp, makeMeter, makeSwitch, makeWire, standard } from './circuit-parts.js'
 import { decimal } from './fall.js'
 import { LAMP_OHMS, circuitResult } from './result.js'
 import { CIRCUIT_LESSON } from './lessons.js'
@@ -25,7 +25,7 @@ const VIEWS = {
   bench: { eye: [.04, 1.38, .5], look: [-.1, .9, -.4], fov: 50 },
   close: { eye: [.1, 1.3, .3], look: [.02, .93, -.4], fov: 38 }
 }
-const SAFE = 8
+const SAFE = 8, PART = 1.3 // Parts are drawn a little larger than the board so they read from the bench
 const LOOP = { left: -.6, right: .6, back: -.1, front: .34 }, TRAY = -.42, DOTS = 28
 /** Where parts plug in, in the order the current goes round from the + end of the cell. */
 const SLOTS = {
@@ -166,19 +166,21 @@ export function createCircuitScene() {
     for (const [id, slot] of Object.entries(SLOTS)) {
       slot.pad = mark(slot.x, slot.z, slot.turn, 0x2f9dff)
       if (id === 'gap') tag(slot.label, slot.x + .14, slot.z).rotation.z = Math.PI / 2
-      else tag(slot.label, slot.x, slot.z + (slot.z === LOOP.front ? .1 : -.1))
+      else tag(slot.label, slot.x, slot.z + (slot.z === LOOP.front ? .1 : .13)) // Inside the loop, where the part cannot hide it
     }
     for (const probe of Object.values(PROBES)) {
       probe.pad = mark(probe.x, probe.z, 0, 0xf0b429, .09, .09)
-      tag(probe.label, probe.x, probe.z - .11, .34)
+      tag(probe.label, probe.x, probe.z + .13, .34)
     }
-    fuseGlass = new T.Mesh(new T.CylinderGeometry(.018, .018, .1, 14).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0xdfefff, transparent: true, opacity: .45, roughness: .1, emissive: 0xff7a30, emissiveIntensity: 0 }))
-    fuseGlass.position.set(FUSE.x, .04, FUSE.z)
-    fuseWire = new T.Mesh(new T.CylinderGeometry(.0025, .0025, .09, 6).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: 0xd0d6de }))
-    fuseWire.position.copy(fuseGlass.position)
+    const fuse = makeFuse()
+    fuse.group.position.set(FUSE.x, .02, FUSE.z)
+    fuse.group.scale.setScalar(PART)
+    fuse.group.traverse(mesh => { if (mesh.isMesh) mesh.castShadow = true })
+    fuseGlass = fuse.glass
+    fuseWire = fuse.wire
     tag('Sigorta', FUSE.x - .13, FUSE.z, .24).rotation.z = Math.PI / 2
-    rig.add(fuseGlass, fuseWire)
-    item('fuse', 'Sigorta', fuseGlass)
+    rig.add(fuse.group)
+    item('fuse', 'Sigorta', fuse.group)
 
     // Current: bright dots round the track, faster for a larger current.
     dots = new T.InstancedMesh(new T.SphereGeometry(.008, 8, 6), new T.MeshBasicMaterial({ color: new T.Color(0xffd27a).multiplyScalar(2), toneMapped: false }), DOTS)
@@ -190,6 +192,7 @@ export function createCircuitScene() {
     tray.position.set(0, .026, TRAY)
     rig.add(tray)
     const add = (id, name, made, x, extra = {}) => {
+      made.group.scale.setScalar(PART)
       const part = { id, name, ...made, home: new T.Vector3(x, made.group.position.y + .032, TRAY), slot: null, ...extra }
       part.group.position.copy(part.home)
       part.group.traverse(mesh => { if (mesh.isMesh) mesh.castShadow = true })
@@ -198,12 +201,12 @@ export function createCircuitScene() {
       return part
     }
     // The mission card covers the left of the screen, so the ammeter waits at the right end.
-    VOLTS.forEach((volts, i) => add('cell-' + volts, decimal(volts, 1) + ' V pil', makeCell(volts), -.66 + i * .21, { volts }))
-    add('switch', 'Anahtar', makeSwitch(), -.02)
-    add('lamp', 'Ampul', makeLamp(), .17)
-    add('wire-a', 'Kablo', makeWire(), .35)
-    add('wire-b', 'Kablo', makeWire(), .53)
-    add('meter', 'Ampermetre', makeMeter(), .8)
+    VOLTS.forEach((volts, i) => add('cell-' + volts, decimal(volts, 1) + ' V pil', makeCell(volts), -.8 + i * .235, { volts }))
+    add('switch', 'Anahtar', makeSwitch(), -.09)
+    add('lamp', 'Ampul', makeLamp(), .12)
+    add('wire-a', 'Kablo', makeWire(), .3)
+    add('wire-b', 'Kablo', makeWire(), .5)
+    add('meter', 'Ampermetre', makeMeter(), .77)
     const lamp = items.get('lamp').part
     lamp.light.distance = 1.4
 
@@ -727,7 +730,8 @@ export function createCircuitScene() {
       lamp.glass.material.emissiveIntensity = damp(lamp.glass.material.emissiveIntensity, glow * 3.2, 10, dt)
       lamp.light.intensity = lamp.glass.material.emissiveIntensity * .6
       lamp.filament.material.color.setHex(glow > 0 ? 0xffd27a : 0x5a4a3a)
-      parts('switch').pivot.rotation.z = damp(parts('switch').pivot.rotation.z, switchOn ? 0 : .55, 14, dt)
+      parts('switch').pivot.rotation.z = damp(parts('switch').pivot.rotation.z, switchOn ? 0 : .9, 12, dt)
+      parts('meter').tick(dt)
       fuseWire.visible = fuseOk
       fuseGlass.material.color.setHex(fuseOk ? 0xdfefff : 0x4a2a2a)
       flash = Math.max(0, flash - dt * 2)
