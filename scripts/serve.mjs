@@ -5,7 +5,7 @@ import { createServer } from 'node:http'
 import { existsSync, readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import { createPage, pages, root } from './pages.mjs'
-import { liveVoice, voiceReady } from './voice.mjs'
+import { geminiVoice, geminiVoiceReady, liveVoice, voiceReady } from './voice.mjs'
 import { handleTeacher, warmUp } from '../src/teacher/server/handler.mjs'
 import { handleAsk } from '../src/teacher/server/ask.mjs'
 import { createAccounts } from '../src/web/server/accounts.mjs'
@@ -79,10 +79,13 @@ async function speech({ text }, res) {
     throw Object.assign(Error('text must have 1 to 600 characters'), { status: 400 })
   }
   // 204 tells the page to use the computer's own voice.
-  if (!voiceReady()) return res.writeHead(204).end()
-  const audio = await liveVoice(text.trim())
-  if (!audio) return res.writeHead(204).end()
-  binary(res, 'audio/mpeg', audio)
+  if (voiceReady()) {
+    const audio = await liveVoice(text.trim())
+    return audio ? binary(res, 'audio/mpeg', audio) : res.writeHead(204).end()
+  }
+  if (!geminiVoiceReady()) return res.writeHead(204).end()
+  const audio = await geminiVoice(text.trim())
+  return audio ? binary(res, 'audio/wav', audio) : res.writeHead(204).end()
 }
 
 const api = {
