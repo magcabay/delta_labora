@@ -22,8 +22,8 @@
 
 .discovery {
   height: 100vh; height: 100svh; min-height: 640px; position: relative;
-  overflow: hidden; isolation: isolate; color: var(--sky-ink); text-align: center;
-  background: linear-gradient(#e9f8ff, #9edfff 30%, #3586cc 60%, #082a58);
+  overflow: hidden; isolation: isolate; color: white; text-align: center;
+  background: radial-gradient(ellipse at 50% 57%,#0b4884,transparent 61%),#020914;
 }
 .discovery::before {
   content: ''; position: absolute; inset: 0;
@@ -33,26 +33,26 @@
 .showcase, .showcase::after { position: absolute; inset: 0 }
 .showcase::after {
   content: ''; pointer-events: none;
-  background: linear-gradient(transparent, transparent 40%, #000b201c 65%, #020813d9);
+  background: linear-gradient(#02071455, transparent 40%, #000b201c 65%, #020813d9);
 }
 .discovery .hero-stage { cursor: grab; touch-action: pan-y }
 .discovery .hero-stage:active { cursor: grabbing }
 .discovery .lb-still { display: none }
 .discovery .no-gl .lb-still { display: block; width: 100%; height: 100%; object-fit: cover }
-.atlas-brand.lb-logo { position: absolute; top: 3vh; left: 4vw; color: var(--sky-ink); pointer-events: none }
-.site .atlas-brand svg { color: var(--p) }
+.atlas-brand.lb-logo { position: absolute; top: 3vh; left: 4vw; color: white; pointer-events: none }
+.site .atlas-brand svg { color: #87d9ff }
 .discovery-copy { position: relative; top: 6%; pointer-events: none }
 .site .discovery h1 { font-size: clamp(42px,min(5.1vw,7.8vh),88px); font-weight: 750; line-height: 1.1; letter-spacing: -.05em }
-.site .discovery-copy p { margin: 1.6vh auto 0; font-size: clamp(16px,1.4vw,22px); color: var(--sky-ink); text-wrap: balance }
+.site .discovery-copy p { margin: 1.6vh auto 0; font-size: clamp(16px,1.4vw,22px); color: #dce9f9; text-wrap: balance }
 .discovery-copy .lb-row { justify-content: center; margin-top: 2.5vh; gap: 14px }
-.discovery-copy .lb-btn { pointer-events: auto; min-height: 46px; font-size: 16px; border-radius: 40px; background: var(--sky); color: var(--sky-ink); box-shadow: 0 3px 0 #369bd4 }
+.discovery-copy .lb-btn { pointer-events: auto; min-height: 46px; font-size: 16px; border-radius: 40px; background: white; color: #071426 }
 .discovery-copy .lb-btn:hover { background: #d8efff }
-.discovery-copy .lb-btn.ghost { background: #f4fbfff2; border-color: #b8e2fa; color: var(--sky-ink); box-shadow: 0 3px 0 #8abbd8 }
-.discovery-copy .lb-btn.ghost:hover { background: #fff }
+.discovery-copy .lb-btn.ghost { background: #0e233b99; border-color: #ffffff55; color: white }
+.discovery-copy .lb-btn.ghost:hover { background: #193654 }
 .study {
   position: absolute; z-index: 2; --shift: clamp(calc(50% - var(--point)), 0px, calc(100vw - var(--point) - 50%));
   transform: translate(calc(-50% + var(--shift)),calc(-100% - 30px));
-  text-decoration: none; color: var(--sky-ink); width: max-content;
+  text-decoration: none; color: white; width: max-content;
 }
 .study.below { transform: translate(calc(-50% + var(--shift)),30px) }
 .study::before, .study::after { content: ''; position: absolute; pointer-events: none; left: calc(50% - var(--shift)); top: 100%; transform: translateX(-50%); background: #fff }
@@ -62,13 +62,13 @@
 .study.below::after { top: -36px }
 .study figure {
   display: flex; gap: 14px; align-items: center; padding: 8px 18px 8px 8px;
-  background: #f1fafff5; border-radius: 19px; border: 1px solid #ffffffdd;
+  background: #07162bee; border-radius: 19px; border: 1px solid #caebff66;
   box-shadow: 0 12px 35px #0005; transition: transform .25s var(--ease), border-color .25s;
 }
 .study video { width: clamp(58px,5.1vw,90px); aspect-ratio: 1; border-radius: 12px; pointer-events: none }
 .study figcaption { color: inherit; margin: 0; text-align: left; font-weight: 650; font-size: clamp(14px,1.12vw,19px) }
 [lang=tr] .study small { text-transform: uppercase }
-.study small { display: block; color: var(--p); font-size: .8em; font-weight: 550; letter-spacing: .06em }
+.study small { display: block; color: #9dddff; font-size: .8em; font-weight: 550; letter-spacing: .06em }
 .study:is(:hover,:focus-visible) { z-index: 3 }
 .study:is(:hover,:focus-visible) figure { transform: scale(1.07); border-color: white }
 .showcase:has(.no-gl) .study, .hero-stage:not(.ready) ~ .study { display: none }
