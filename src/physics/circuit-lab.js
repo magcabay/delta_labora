@@ -349,10 +349,16 @@ export function createCircuitScene() {
     view = 'bench'
     room.show(screen)
     if (from < 2) return
-    const volts = rows.map(row => Number.parseFloat(String(row[0]).replace(',', '.'))).filter(value => VOLTS.includes(value))
+    const number = text => Number.parseFloat(String(text).replace(',', '.'))
+    const volts = rows.map(row => number(row[0])).filter(value => VOLTS.includes(value))
     // Measuring uses the first cell; trying cells uses the other two; the short circuit keeps the last one tried.
     const cell = (from >= 4 ? volts.at(-1) : volts[0]) ?? 3
-    for (const value of from >= 4 ? volts : from === 3 ? [cell] : []) readings.push({ voltage: value, before: value / LAMP_OHMS, after: value / LAMP_OHMS })
+    // The readings come back as the table had them: a cell tried only after the lamp keeps "–" before it.
+    const amps = text => Number.isFinite(number(text)) ? number(text) : undefined
+    for (const value of from >= 4 ? volts : from === 3 ? [cell] : []) {
+      const row = rows.find(one => number(one[0]) === value)
+      readings.push({ voltage: value, before: row ? amps(row[1]) : value / LAMP_OHMS, after: row ? amps(row[2]) : value / LAMP_OHMS })
+    }
     seat(items.get('cell-' + cell).part, 'cell')
     seat(items.get('switch').part, 'switch')
     seat(items.get('wire-a').part, 'gap')
