@@ -524,7 +524,7 @@ export function createRefractionScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Geçiş', 'Geliş', 'Kırılma', 'sin oranı'], empty: 'Henüz ölçüm yok. “Ölç” adımında dolar.',
+        stages: STAGES, theory: THEORY, columns: ['Geçiş', 'Geliş', 'Kırılma', 'sin oranı'], empty: 'Henüz ölçüm yok. “Ölç” adımında dolar.', journal: { id: 'optics-lab', title: 'Işığın kırılması' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }), onSelect() {}, onStep() {}
       })
       chat = createAsk({

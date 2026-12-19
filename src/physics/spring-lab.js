@@ -9,6 +9,7 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { film } from '../chem/film.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ROOM_SPOTS, createStations } from '../chem/stations.js'
@@ -16,8 +17,8 @@ import { GUIDES, fold } from '../teacher/concepts.js'
 import { label, standard } from './circuit-parts.js'
 import { GRAVITY, decimal } from './fall.js'
 import { SPRING_K, springResult } from './result.js'
-import { PHYSICS_TESTS } from './exam.js'
-import { examSection } from '../chem/exam.js'
+import { TESTS, examSection } from '../chem/exam.js'
+import { CALLS } from './films.js'
 import { SPRING_LESSON } from './lessons.js'
 
 const ID = 'spring' // Not in EXPERIMENTS yet; Miraç adds it with the catalog line.
@@ -35,7 +36,7 @@ const VIEWS = {
 const SAFE = 8
 const STAGES = ['Tanıtım', 'Kütle as', 'Karşılaştır', 'Daha çok çek', 'Ay', 'Evde dene'], TASKS = 27
 /** The mission on the wall screen at the start. */
-const MISSION = { from: 'Oyuncak firması · Tasarım', title: 'Zıplayan bebek', goal: 'Bebeğin ne kadar hızlı sallanacağını bul. Kütle değişince bir salınımın süresi nasıl değişir, ölçerek göster.', facts: ['Yay: k = 20 N/m', 'Kütle: 100, 200, 400 g', 'Ölçü: 10 salınım'] }
+const MISSION = { from: 'Oyun parkı · Tasarım ekibi', title: 'Yaylı salıncak', goal: 'Ağır çocukla hafif çocuk aynı hızda mı sallanır? Kütle değişince bir salınımın süresi nasıl değişir, ölçerek göster.', facts: ['Yay: k = 20 N/m', 'Kütle: 100, 200, 400 g', 'Ölçü: 10 salınım'] }
 const GUESSES = ['Daha hızlı', 'Aynı hızda', 'Daha yavaş']
 const THEORY = `<h3>Yayın uzaması</h3><p>Asılan kütlenin ağırlığı yayı uzatır: x = m·g / k. Bu yayın sertliği k = 20 N/m. Kütle 2 katı olunca uzama da 2 katı olur.</p>
   <h3>Periyot</h3><p>Bir gidip gelme bir salınımdır; süresi periyottur (T). T = 2π·√(m / k). Kütle 4 katı olunca periyot √4 = 2 katı olur.</p>
@@ -374,7 +375,7 @@ export function createSpringScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Yay ve kütle', 'Bir oyuncak firması yaylı, zıplayan bir bebek yapıyor. Bebek ne kadar hızlı sallanacak: kütle bunu nasıl değiştirir? Yaya kütle as, salınımları say ve cevabı sen bul.'],
+      ['Yay ve kütle', 'Bir oyun parkı yaylı salıncak yapıyor. Ağır çocukla hafif çocuk aynı hızda mı sallanır? Yaya kütle as, salınımları say ve cevabı sen bul.'],
       ['Yay', 'Yayın sertliği k = 20 N/m. Kütle asınca yay uzar; arkadaki cetvel uzamayı gösterir.'],
       ['Periyot', 'Bir gidip gelme bir salınımdır, süresi periyottur. Tek salınım çok kısa; 10 salınımın süresini ölçüp 10’a böleceğiz.']
     ]
@@ -484,6 +485,10 @@ export function createSpringScene() {
 
   async function lesson() {
     pad.progress(0)
+    await stoppable(film(CALLS.spring)) // The call for help, then the window and the mission on the wall screen
+    // Open on the window, then glide to the mission on the wall screen.
+    eye.copy(ROOM_SPOTS[1].eye)
+    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
     await present()
     stage(1, '100 g', '200 g', '400 g')
@@ -493,7 +498,8 @@ export function createSpringScene() {
     stage(4, 'Tahmin et', 'Ay’a ayarla', 'Ölç', 'Nedenini söyle')
     await moon()
     stage(5, 'Sınav', 'Evde dene')
-    await stoppable(examSection(pad, ask, PHYSICS_TESTS.spring, say)) // Four questions; the result goes into Defterim
+    // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
+    await stoppable(examSection(pad, ask, TESTS.spring, say)) // Miraç's four questions; the result goes into Defterim
     step()
     await stoppable(pad.home({
       title: 'Evde dene: lastik salıncak', safe: 'Lastiği yüzüne doğru germe. Bir yetişkinle dene.',
@@ -557,9 +563,6 @@ export function createSpringScene() {
     turn = { x: 0, y: 0 }
     view = 'intro'
     room.show(brief)
-    // Open on the window, then glide to the mission on the wall screen.
-    eye.copy(ROOM_SPOTS[1].eye)
-    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
   }
@@ -634,8 +637,7 @@ export function createSpringScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        journal: { id: 'spring-lab', title: 'Yay ve kütle' }, // Defterim; the id is this scene's id, so its button can open it again
-        stages: STAGES, theory: THEORY, columns: ['Kütle', 'Uzama', '10 salınım', 'Periyot'], empty: 'Henüz ölçüm yok. Kütle as, çek ve 10 salınımı ölç.',
+        stages: STAGES, theory: THEORY, columns: ['Kütle', 'Uzama', '10 salınım', 'Periyot'], empty: 'Henüz ölçüm yok. Kütle as, çek ve 10 salınımı ölç.', journal: { id: 'spring', title: 'Yay ve kütle' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

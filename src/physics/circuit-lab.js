@@ -10,6 +10,7 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { film } from '../chem/film.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ROOM_SPOTS, createStations } from '../chem/stations.js'
@@ -17,8 +18,8 @@ import { GUIDES, fold } from '../teacher/concepts.js'
 import { VOLTS, label, makeCell, makeFuse, makeLamp, makeMeter, makeSwitch, makeWire, standard } from './circuit-parts.js'
 import { decimal } from './fall.js'
 import { LAMP_OHMS, circuitResult } from './result.js'
-import { PHYSICS_TESTS } from './exam.js'
-import { examSection } from '../chem/exam.js'
+import { TESTS, examSection } from '../chem/exam.js'
+import { CALLS } from './films.js'
 import { CIRCUIT_LESSON } from './lessons.js'
 
 const BENCH = .928 // Top of the mat on the student's bench
@@ -43,7 +44,7 @@ const PROBES = { before: { x: .3, z: LOOP.back, label: 'Ampulden önce' }, after
 const FUSE = { x: LOOP.left, z: (LOOP.back + LOOP.front) / 2 }
 const STAGES = ['Tanıtım', 'Devre kur', 'Ölç', 'Pil değiştir', 'Kısa devre', 'Evde dene'], TASKS = 23
 /** The mission on the wall screen at the start. */
-const MISSION = { from: 'El feneri firması · Ar-Ge', title: 'Ampul akımı tüketiyor mu?', goal: 'Yeni lambanın devresini kur. Akımı ampulden önce ve sonra ölç; ampulün akımı harcayıp harcamadığını kanıtla.', facts: ['Pil: 1,5 / 3 / 4,5 V', 'Ampul: 10 Ω', 'Ölçü: ampermetre'] }
+const MISSION = { from: 'Okul tiyatrosu · Işık ekibi', title: 'Akım ampulde biter mi?', goal: 'Sahne ışığı sönük yanıyor. Devreyi kur, akımı ampulden önce ve sonra ölç; ampulün akımı harcayıp harcamadığını kanıtla.', facts: ['Pil: 1,5 / 3 / 4,5 V', 'Ampul: 10 Ω', 'Ölçü: ampermetre'] }
 const GUESSES = ['Öncekinden az', 'Öncekiyle aynı', 'Sıfır olur']
 const THEORY = `<h3>Basit elektrik devresi</h3><p>Pil, anahtar, ampul ve kablolar kesintisiz bir yol kurarsa devre kapalıdır ve akım dolaşır. Yol bir yerden kopunca akım her yerde durur.</p>
   <h3>Ohm yasası</h3><p>I = V / R. Akım (amper) gerilimle (volt) artar, dirençle (ohm) azalır. Ampulün direnci 10 Ω.</p>
@@ -366,7 +367,7 @@ export function createCircuitScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Elektrik devresi', 'Bir el feneri firması yeni lambasını deniyor. Mühendisler soruyor: ampul akımı tüketiyor mu? Devreyi kur, akımı ölç ve cevabı sen bul.'],
+      ['Elektrik devresi', 'Okul tiyatrosunun sahne ışığı sönük yanıyor. Herkes akımın ampulde bittiğini söylüyor. Devreyi kur, akımı iki yerden ölç ve doğrusunu sen bul.'],
       ['Devre', 'Pil, anahtar, ampul ve kabloyla bir devre kuracağız. Duvardaki ekranda devrenin şeması var.'],
       ['Ampermetre', 'Sarı alet ampermetre. Akımı ölçer. Onu ampulün önüne ve arkasına takıp akımı karşılaştıracağız.'],
       ['Güvenlik', 'Biz yalnız düşük gerilimli pil kullanırız. Prizdeki elektrik öldürür: prizle asla deneme yapma!']
@@ -516,6 +517,10 @@ export function createCircuitScene() {
 
   async function lesson() {
     pad.progress(0)
+    await stoppable(film(CALLS.circuit)) // The call for help, then the window and the mission on the wall screen
+    // Open on the window, then glide to the mission on the wall screen.
+    eye.copy(ROOM_SPOTS[1].eye)
+    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
     await present()
     stage(1, 'Pili tak', 'Anahtarı tak', 'Kabloyu tak', 'Ampulü tak', 'Anahtarı kapat', 'Neden yandı?')
@@ -527,7 +532,8 @@ export function createCircuitScene() {
     stage(4, 'Tahmin et', 'Kabloyu tak', 'Sigortayı açıkla', 'Onar')
     await short()
     stage(5, 'Sınav', 'Evde dene')
-    await stoppable(examSection(pad, ask, PHYSICS_TESTS.circuit, say)) // Four questions; the result goes into Defterim
+    // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
+    await stoppable(examSection(pad, ask, TESTS.circuit, say)) // Miraç's four questions; the result goes into Defterim
     step()
     await stoppable(pad.home({
       title: 'Evde dene: folyo devresi', safe: 'Yalnız 1,5 V kalem pil kullan. Prize, şarj aletine ve büyük pillere asla dokunma.',
@@ -593,9 +599,6 @@ export function createCircuitScene() {
     turn = { x: 0, y: 0 }
     view = 'intro'
     room.show(brief)
-    // Open on the window, then glide to the mission on the wall screen.
-    eye.copy(ROOM_SPOTS[1].eye)
-    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
   }
@@ -686,8 +689,7 @@ export function createCircuitScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        journal: { id: 'circuit-lab', title: 'Elektrik devresi' }, // Defterim; the id is this scene's id, so its button can open it again
-        stages: STAGES, theory: THEORY, columns: ['Pil', 'Ampulden önce', 'Ampulden sonra'], empty: 'Henüz ölçüm yok. Ampermetreyi devreye tak.',
+        stages: STAGES, theory: THEORY, columns: ['Pil', 'Ampulden önce', 'Ampulden sonra'], empty: 'Henüz ölçüm yok. Ampermetreyi devreye tak.', journal: { id: 'circuit', title: 'Elektrik devresi' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

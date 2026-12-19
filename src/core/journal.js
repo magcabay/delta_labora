@@ -1,4 +1,5 @@
 // "Defterim": what the student did in each ready experiment, kept on this computer, and the place to go on from.
+import { openReport } from '../chem/report.js'
 import './journal.css'
 
 const KEY = 'labora-journal'
@@ -36,19 +37,21 @@ function page(id, e) {
     ? `<table><thead><tr>${(e.columns ?? []).map(name => `<th>${escape(name)}</th>`).join('')}</tr></thead><tbody>${e.rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
     : ''
   const learned = e.learned?.length ? `<h4>Kanıtladıkların</h4><ul>${e.learned.map(text => `<li>${escape(text)}</li>`).join('')}</ul>` : ''
+  const summary = e.summary ? `<h4>Can’ın özeti</h4><p class="jr-note">${escape(e.summary)}</p>` : ''
   const note = e.note ? `<h4>Evde gözlemin</h4><p class="jr-note">${escape(e.note)}</p>` : ''
-  return `<article><header><h3>${escape(e.title ?? id)}</h3><time>${new Date(e.date).toLocaleDateString('tr', { day: 'numeric', month: 'long' })}</time></header>${state}${table}${learned}${note}
-    <button type="button" class="jr-go" data-id="${escape(id)}">${e.done ? 'Yeniden yap' : 'Kaldığın yerden devam et'}</button></article>`
+  return `<article><header><h3>${escape(e.title ?? id)}</h3><time>${new Date(e.date).toLocaleDateString('tr', { day: 'numeric', month: 'long' })}</time></header>${state}${table}${learned}${summary}${note}
+    <button type="button" class="jr-go" data-id="${escape(id)}">${e.done ? 'Yeniden yap' : 'Kaldığın yerden devam et'}</button> <button type="button" class="jr-report" data-id="${escape(id)}">Deney raporu (PDF)</button></article>`
 }
 
 let dialog = null
 /** Opens the notebook. `go(id)` opens that experiment. */
-export function openJournal(go) {
+export function openJournal(go, name = '') {
   dialog ??= Object.assign(document.createElement('dialog'), { className: 'journal' })
   const all = Object.entries(load()).sort(([, a], [, b]) => b.date - a.date)
   dialog.innerHTML = `<header><h2>Defterim</h2><form method="dialog"><button class="btn ghost">Kapat</button></form></header>
     <div class="jr-list">${all.length ? all.map(([id, e]) => page(id, e)).join('') : '<p class="jr-empty">Defterin boş. Bir deney yap; ölçümlerin, cevapların ve evde gözlemin buraya yazılır.</p>'}</div>`
   for (const button of dialog.querySelectorAll('.jr-go')) button.onclick = () => { dialog.close(); go(button.dataset.id) }
+  for (const button of dialog.querySelectorAll('.jr-report')) button.onclick = () => openReport(button.dataset.id, entry(button.dataset.id), name)
   if (!dialog.isConnected) document.body.append(dialog)
   dialog.showModal()
 }

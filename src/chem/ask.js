@@ -1,5 +1,5 @@
 import { createMic, drawWave } from '../teacher/mic.js'
-import { answerFromFacts } from './ask-facts.js'
+import { answerFromFacts, answerFromTheory } from './ask-facts.js'
 import './ask.css'
 
 const TIMEOUT = 13000, MAX = 400
@@ -31,7 +31,11 @@ export function createAsk({ root, context, command, say, quiet }) {
   root.append(open, box)
   const log = box.querySelector('.ask-log'), field = box.querySelector('input'), wave = box.querySelector('canvas'), micButton = box.querySelector('.ask-mic')
   const bars = new Float32Array(32)
-  let history = [], asked = -1, busy = false, talk = 0
+  let history = [], asked = -1, busy = false, talk = 0, speaking = false
+
+  // The written facts are about the metals. Every other experiment answers from the theory page of its own tablet.
+  const metals = () => ['chem-lab', 'free-lab'].includes(document.body.dataset.scene)
+  const theory = () => [...root.querySelectorAll('[data-page="theory"] :is(p, li)')].map(item => item.textContent.trim().replace(/([^.!?])$/, '$1.')).join('\n')
 
   function bubble(who, text) {
     const line = document.createElement('p')
@@ -61,7 +65,7 @@ export function createAsk({ root, context, command, say, quiet }) {
   async function fromModel(question, { step, quiz }, known) {
     const response = await fetch('/api/ask', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(TIMEOUT),
-      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history })
+      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history, theory: metals() ? '' : theory() })
     })
     if (!response.ok) throw Error('No model')
     const answer = await response.json()
@@ -78,7 +82,7 @@ export function createAsk({ root, context, command, say, quiet }) {
     }
     busy = true
     const thinking = bubble('can', '…'), now = context()
-    const written = answerFromFacts(text, now.quiz, asked)
+    const written = metals() || now.quiz ? answerFromFacts(text, now.quiz, asked) : answerFromTheory(text, theory())
     let answer = written
     // A clear answer to Can's own question needs no model.
     if (written.understood !== 'yes') try { answer = { ...await fromModel(text, now, !written.unknown), asked: -1 } } catch { /* Offline or no model: the written answer. */ }
@@ -89,7 +93,9 @@ export function createAsk({ root, context, command, say, quiet }) {
     log.scrollTop = log.scrollHeight
     if (answer.understood === 'yes') line.classList.add('proved')
     history = [...history, { role: 'student', text }, { role: 'can', text: answer.reply }].slice(-8)
+    speaking = true
     const finished = await say(answer.reply)
+    if (mine === talk) speaking = false
     // A spoken talk goes on: Can listens again after his answer.
     if (spoken && finished && mine === talk && !box.hidden) listen()
   }
@@ -98,6 +104,7 @@ export function createAsk({ root, context, command, say, quiet }) {
     open.hidden = on
     if (!on) {
       talk++
+      speaking = false
       mic.cancel()
       micButton.classList.remove('on')
       wave.hidden = true
@@ -117,6 +124,8 @@ export function createAsk({ root, context, command, say, quiet }) {
   }
   return {
     send,
+    /** True while the student talks or Can answers: the experiment waits, so that nothing speaks over them. */
+    get talking() { return !box.hidden && (mic.active || busy || speaking) },
     update() {
       if (wave.hidden) return
       if (!mic.levels(bars)) bars.fill(0)

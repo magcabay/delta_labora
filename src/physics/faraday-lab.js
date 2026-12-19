@@ -12,14 +12,15 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { film } from '../chem/film.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ROOM_SPOTS, createStations } from '../chem/stations.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
 import { standard } from './circuit-parts.js'
 import { faradayResult } from './result.js'
-import { PHYSICS_TESTS } from './exam.js'
-import { examSection } from '../chem/exam.js'
+import { TESTS, examSection } from '../chem/exam.js'
+import { CALLS } from './films.js'
 import { FARADAY_LESSON } from './lessons.js'
 
 const ID = 'faraday' // Akın's questions use this id; Miraç adds it to EXPERIMENTS with the catalog line.
@@ -42,7 +43,7 @@ const VIEWS = {
 const SAFE = 8
 const STAGES = ['Tanıtım', 'Plastik', 'Lastikli kafes', 'Lastiksiz', 'Araba', 'Evde dene'], TASKS = 23
 /** The mission on the wall screen at the start. */
-const MISSION = { from: 'Otomobil firması · Reklam', title: 'Lastikler korur mu?', goal: 'Reklam “Lastiklerimiz sizi yıldırımdan korur!” diyor. Yapay yıldırımla dene ve içeridekini neyin koruduğunu bul.', facts: ['Gerilim: 1.000.000 V', 'Sensör: içerideki alan', 'Kabin: plastik, metal, araba'] }
+const MISSION = { from: 'Yolda kalan bir aile', title: 'Arabada güvende miyiz?', goal: 'Biri “Arabada seni lastikler korur” diyor. Yapay yıldırımla dene ve içeridekini neyin koruduğunu bul.', facts: ['Gerilim: 1.000.000 V', 'Sensör: içerideki alan', 'Kabin: plastik, metal, araba'] }
 /** The cabins, in order. field: what the sensor inside reads, in kV/m. */
 const ROUNDS = {
   plastic: { name: 'Plastik kabin', field: FIELD },
@@ -544,7 +545,7 @@ export function createFaradayScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Yıldırım kafesi', 'Bir otomobil firması reklamında “Lastiklerimiz sizi yıldırımdan korur!” diyor. Doğru mu? 1 milyon voltluk yapay yıldırımla dene ve gerçeği bul.'],
+      ['Yıldırım kafesi', 'Fırtınada yolda kalan bir aile soruyor: arabada kalsak güvende miyiz? Biri lastiklerin koruduğunu söylüyor. 1 milyon voltluk yapay yıldırımla dene ve gerçeği bul.'],
       ['Düzenek', 'Tezgâhta yüksek gerilim küresinin küçük bir modeli var. Altına koyduğumuz kabinin içinde elektrik alanını ölçen bir sensör duruyor. Ekran kontrol kutusunda.'],
       ['Güvenlik', 'Gerçek yıldırım öldürür. Fırtınada açık alanda, ağaç altında durma. Bu deneyi yalnız sanal laboratuvarda yapıyoruz.']
     ]
@@ -630,6 +631,10 @@ export function createFaradayScene() {
 
   async function lesson() {
     pad.progress(0)
+    await stoppable(film(CALLS.faraday)) // The call for help, then the window and the mission on the wall screen
+    // Open on the window, then glide to the mission on the wall screen.
+    eye.copy(ROOM_SPOTS[1].eye)
+    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
     await present()
     stage(1, 'Kolu çek', 'Nedenini söyle')
@@ -641,7 +646,8 @@ export function createFaradayScene() {
     stage(4, 'Arabayı koy', 'Kolu çek', 'Nedenini söyle')
     await carRound()
     stage(5, 'Sınav', 'Evde dene')
-    await stoppable(examSection(pad, ask, PHYSICS_TESTS.faraday, say)) // Four questions; the result goes into Defterim
+    // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
+    await stoppable(examSection(pad, ask, TESTS.faraday, say)) // Miraç's four questions; the result goes into Defterim
     step()
     await stoppable(pad.home({
       title: 'Evde dene: folyodan kafes', safe: 'Prize ve kablolara dokunma. Folyoyu mikrodalga fırına koyma.',
@@ -709,9 +715,6 @@ export function createFaradayScene() {
     turn = { x: 0, y: 0 }
     view = 'intro'
     room.show(brief)
-    // Open on the window, then glide to the mission on the wall screen.
-    eye.copy(ROOM_SPOTS[1].eye)
-    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
   }
@@ -786,8 +789,7 @@ export function createFaradayScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        journal: { id: 'faraday-lab', title: 'Yıldırım kafesi' }, // Defterim; the id is this scene's id, so its button can open it again
-        stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.',
+        stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.', journal: { id: 'faraday', title: 'Yıldırım kafesi' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

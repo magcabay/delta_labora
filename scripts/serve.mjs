@@ -3,7 +3,7 @@
 import { createServer } from 'node:http'
 import { existsSync } from 'node:fs'
 import { createPage, pages, root } from './pages.mjs'
-import { synthesize, voiceReady } from './voice.mjs'
+import { liveVoice, voiceReady } from './voice.mjs'
 import { handleTeacher, warmUp } from '../src/teacher/server/handler.mjs'
 import { handleAsk } from '../src/teacher/server/ask.mjs'
 
@@ -48,7 +48,9 @@ async function speech({ text }, res) {
   }
   // 204 tells the page to use the computer's own voice.
   if (!voiceReady()) return res.writeHead(204).end()
-  binary(res, 'audio/mpeg', await synthesize(text))
+  const audio = await liveVoice(text.trim())
+  if (!audio) return res.writeHead(204).end()
+  binary(res, 'audio/mpeg', audio)
 }
 
 const api = {

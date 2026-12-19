@@ -36,13 +36,19 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 ## Labster'a göre açıklar: görev listesi (19 Ara gece, Miraç)
 
+- [x] **Deney raporu:** Defterim'de ve deney sonunda "Deney raporu (PDF)" düğmesi: hipotez, ölçüm tablosu, milimetrik kâğıtta grafik, sonuç ve hata kaynakları; PDF iner, yazdırılır, grafik boş da alınabilir (`src/chem/report.js`). **Akın:** kendi Defterim sayfanda `openReport(id, entry(id), ad)` çağırman yeter. Devre, yay, Faraday ve kırılma da artık Defterim'e yazılıyor (senin dalındaki `journal:` satırlarının aynısı).
+- [x] **Müzik (Ahmet, bilgin olsun):** `music-lab.js` içinde düzeltildi: ilerleme "%NaN", gitar ölçeri tele vuruş anını ölçüp yanlış Hz gösteriyordu, piyanoda arka arkaya basılan tuşlar ölçümü karıştırıyordu, "sekiz tuş sağda" yedi oldu. Piyano sınavın sonuna kadar oynandı; gitarda akort adımı ve sonrası denenmedi.
+
 - [x] **Deneyden çıkış:** konu kartı açıkken "⌂ Deneyler" çalışmıyordu; kart artık kilitlemiyor (`src/chem/lesson.js`).
-- [ ] **Gerçekçilik (orta):** oda, sıvılar, NASA Dünyası, mat nitril eldiven ve dokuma önlük (`src/chem/hand.js`) tamam; aletler (damlalık, kaplar) daha gerçekçi olsun, uzay görüntüsü cilalansın.
-- [ ] **Hikaye (az):** açılışa karakterli kısa bir sinematik (görev veren kişinin sesi ve görüntüsü).
-- [x] **Deney içi sorular (az):** her hazır deneyin sonunda 4 soruluk sınav (`src/chem/exam.js` `TESTS`, `examSection`); sonuç Defterim'e yazılıyor. Sorular Magenta TYT yayınlarından (Miraç'ın yayınevi) eklenecek: klasör yolu bekleniyor.
+- [x] **Gerçekçilik (orta):** oda, sıvılar, NASA Dünyası; mat nitril eldiven ve dokuma önlük (`hand.js`), kenarı parlayan gerçek cam (`glassy`, `kit.js`), ayrıntılı uydu ve kafes kule (`orbit-game.js`), ince Samanyolu (`space.js`).
+- [x] **Hikaye (az):** deney “görev çağrısı” filmiyle açılır (`src/chem/film.js`): hareketli görüntü, arayanın sesi, altyazı, “Geç”. Arayan görünmez (karakter yok kuralı).
+- [x] **Deney içi sorular (az):** her hazır deneyin sonunda 4 soruluk sınav (`src/chem/exam.js` `TESTS`, `examSection`); sonuç Defterim'e yazılıyor. Magenta TYT'den (Miraç'ın yayınevi) deneye uyan birer soru eklendi.
+- [x] **Can'a sor her deneyde doğru konudan cevap verir:** eskiden uydu ve gezegende de alkali bilgisi veriyordu; artık tabletin Teori sayfasını kullanır. Sesli sohbette deney bekler, cevap yarıda kesilmez (sahte mikrofonla denendi, gerçek mikrofonla denenmedi).
+- [x] **Can'ın özeti:** sınavdan sonra öğrencinin cevaplarına göre özet (`summary`, `exam.js`), Defterim'e yazılır.
+- [x] **Ahmet'in deneyleri:** müzik (PR 17) ve devre, yay, yıldırım kafesi (PR 13) main'de ve katalogda.
 - [ ] **İçerik (büyük):** jüri için 3 hazır deney ve ekibin deneyleri yeni tasarıma uyarlansın (Ahmet: fizik, Akın: biyoloji).
 - [ ] **Öğretmen ve veli paneli (büyük):** Akın'da (`docs/AKIN.md`).
-- [ ] **Ses (orta): ElevenLabs.** Altyapı hazır: `npm run voice` cümleleri `src/assets/voice/` içine mp3 olarak kaydeder (internetsiz çalar), `/api/speech` canlı seslendirir. `.env` içine `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` yazılınca çalışır; anahtar yalnız `.env`'de.
+- [ ] **Ses (orta): ElevenLabs.** Altyapı hazır: `npm run voice` cümleleri `src/assets/voice/` içine mp3 olarak kaydeder (internetsiz çalar), `/api/speech` canlı seslendirir. `.env` içine `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` yazılınca çalışır; anahtar yalnız `.env`'de. Canlı sohbette her cümle bir kez ödenir (`.voice-cache/`), toplam `ELEVENLABS_LIVE_LIMIT` karakteri geçmez.
 
 ## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
 
@@ -71,7 +77,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] "Can'a sor": yazılı ve sesli soru, sesli komut, neden açıklaması ve anlama kontrolü (`src/chem/ask.js`, `ask-facts.js`, `POST /api/ask`)
 - [x] Serbest laboratuvar (`src/chem/free.js`, sonuçlar `mixes.js`): 8 madde, 10 keşif, tehlikede Can durdurur, keşif ancak nedeni kanıtlanınca sayılır
 - [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
-- [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
+- [x] Can'ı ikna, kendi cümlesiyle (yazarak ya da sesle): `src/chem/convince.js`, hazır kurallar ve deney başına fikirler `convince-rules.js` (`PROOFS`); anahtar varsa `POST /api/ask` (`prove`) karar verir. Uydu ve gezegende; alkali Akın'ın ekranını açar.
 
 **Miraç'ın sıradaki işleri (buradan devam et)**
 1. [x] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.
@@ -82,7 +88,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
    - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
 2b. [x] **Giriş üç adım** (`src/hub/index.js`): tanıtım ve "Hadi deney yapalım" → "Seninle tanışalım" (ad) → "Merhaba …! Hangi dersi seçiyorsun?" ve kartlar. Deneyden dönünce doğrudan listeye gelir.
 2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). Kanıt kartının arkası da Labora oldu (Akın). `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
-2d. [ ] YKS soruları: `~/Downloads/CS_AYT_SAY_2018_2026.pdf` ve `CS_TYT_2018_2026.pdf` (MEB derlemesi). Uydu için AYT sayfa 143–145: soru 81 (2021), 82 (2024). ÖSYM hakkı: GitHub'a koymadan önce Miraç karar verecek.
+2d. [x] Sınav soruları: deneylere uyan üç Magenta sorusu ve uydu için konusu çıkmış sorulara benzeyen, bizim yazdığımız bir soru eklendi (`TESTS`, `exam.js`). ÖSYM metni kopyalanmadı, çünkü repo GitHub'da. Devre, yay ve kafes için üçer soru hazır; deneye Ahmet bağlıyor.
 3. [x] **Uydu yeni düzende** (`src/planet/orbit-lab.js`, sahne `orbit-lab`): hikaye → tahmin → masadaki Dünya hologramına dalış → eski büyük Dünya (`orbit-game.js`, `host` kipi) → her atıştan sonra "Neden?" → yerçekimini kapat → Can'ı ikna → Evde dene (ipe bağlı top). Tam dairede altın halka ve konfeti, Dünya'nın arkasında güneş. Eski uzay salonu (`planet-lab`) duruyor ama katalogda yok.
 3b. [x] **Hikayeler:** her deneyin `story` alanı (`experiments.js`), deney sayfasında "Görevin" kutusu, Can başta söyler.
 3c. [x] Girişte ses yok: `sfx` girişte yalnız tıklama çalar, Can susar.
@@ -154,7 +160,7 @@ Son güncelleme: 19 Aralık 2026
 5. Zayıf bir dizüstünde akıcılık testi
 
 **Bilinen eksikler**
-- Yürüyen karakter Gemini çizimlerinden üretilir (`src/core/figure.js`, `scripts/figures.mjs`). Tam yandan bakınca başın yanında çizgiler görünür.
+- Yürüyen karakter artık 3B model: `src/assets/models/student.glb` ve önlüklü `student-lab.glb` (Akın; yapımı `docs/design/characters-v2/README.md`). Model yüklenemezse eski çizim (`src/core/figure.js`) görünür. Karakter yalnız üçüncü şahıs sahnelerde görünür; iki model her sayfayı yaklaşık 3 MB büyütür.
 - Can'ın sesi bilgisayardaki Türkçe sese bağlı. Türkçe ses yoksa yalnız altyazı çıkar.
 
 ## Ahmet (fizik)
@@ -196,8 +202,8 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 **Önce konu, sonra deney (fizik):** üç deney de Miraç'ın `teach` / `remind` parçasını (`src/chem/lesson.js`) kullanır. Konular `src/physics/lessons.js` içinde, resimler kodla çizilmiş SVG: `CIRCUIT_LESSON` (kapalı devre, akım, enerji, Ohm ve sigorta), `SPRING_LESSON` (yay kuvveti, salınım, eylemsizlik, ağırlık ve kütle), `FARADAY_LESSON` (yıldırım, iletken ve yalıtkan, Faraday kafesi, topraklama). Duvar slaytlarından (hikâye, düzenek, güvenlik) sonra açılır; yanlış cevapta ilgili resim "Konuyu hatırla" ile gelir.
 **Yeni görevler bitti (19 Ara gece):**
 - Üç deney de yeni odada (`createLabRoom`): açılışta kamera pencereden duvar ekranına kayar, ekranda görev brifingi (`drawBriefing`: devrede el feneri firması, yayda oyuncak firması, kafeste otomobil reklamı). Ekrana veya pencereye tıklayınca kamera oraya gider, "← Masaya dön" ile döner (`createStations`). Brifingten sonra ekranda deneyin kendi şeması çıkar.
-- Tablete `journal: { id, title }` eklendi (`circuit-lab`, `spring-lab`, `faraday-lab`, kimlik sahne kimliğiyle aynı); bitişte `pad.finish()` ile Defterim'e "tamamlandı", puan, süre ve sınav sonucu yazılıyor.
-- Evde dene'den önce 4 soruluk sınav (`src/physics/exam.js` `PHYSICS_TESTS`, Miraç'ın `examSection`'ı): her deneyde bir YKS tarzı öncüllü soru (I, II, III alt alta) ve üç soru daha. Sorular bizim, ÖSYM'den alınmadı; şıklar karışık, yanlışta konu kartı açılır.
+- Defterim: tablette Miraç'ın eklediği `journal` (`circuit`, `spring`, `faraday`); bitişte `pad.finish()` ile Defterim'e "tamamlandı", puan, süre ve sınav sonucu yazılıyor.
+- Sınav bağlandı: Evde dene'den sonra, `finish()`'ten önce `examSection(pad, ask, TESTS.circuit | spring | faraday, say)`. Sorular Miraç'ın (`src/chem/exam.js`); sahnelerdeki `ask` doğru şıkkı 0 sayıyor ve ilk seçilenin asıl sırasını döndürüyor.
 - Tarayıcı testi: "Mars'a Işınlan" adımında top inince satır geliyor ama panel yakın çekim (`.cinema`) yüzünden ekranın dışında kalıyordu; yavaş bilgisayarda tıklama hiç tutmuyordu. Test artık `.cinema` kalkana kadar bekliyor (`test/browser.mjs`, görev 2 gereği).
 - Üç deney baştan sona tarayıcıda oynandı: sınav, `experiment:done` ve Defterim kaydı üçünde de geldi, konsolda hata yok.
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
@@ -205,7 +211,6 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 **Ekibe not**
 - Miraç için: yeni sahneler `physics-lab` içinde, katalog `{ to: 'physics-lab' }` ile açar. Kimlikler `circuit`, `spring`, `faraday`; son ikisi `EXPERIMENTS` içinde yok (`src/core/contracts.js`), kataloğa eklerken oraya da yazılmalı. Kapak görselleri de gerekiyor.
 - Akın için: `src/teacher/concepts.js` içinde `GUIDES.spring` ve `GUIDES.faraday` yok; olmadıkça bitiş ekranında "Can'ı ikna et" düğmesi çıkmıyor (devrede var). Sonuç alanları yukarıda.
-- Miraç için: Defterim'deki "Yeniden yap" `scene:goto { to: 'circuit-lab' | 'spring-lab' | 'faraday-lab' }` gönderir; bu kimlikler henüz `src/main.js`'te kayıtlı değil (sahneler `physics-lab` içinde `play` ile açılıyor). Ya bu üç kimlik `physics-lab`'a `params: { play }` ile yönlendirilmeli ya da Defterim'e `to`/`params` alanı eklenmeli; ortak kod olduğu için sana bıraktım.
 - Miraç için: devreyi açmak için `src/hub/experiments.js` CHOICES'a `{ id: EXPERIMENTS.circuit, to: 'physics-lab', subject: 'Fizik', ... claim: 'Akım ampulde harcanır!' }` satırı ve bir kapak görseli yeter; hub zaten `params: { play: id }` gönderiyor.
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
 - PR #2 (madde 3–6, Can'lı yerçekimi) birleşti; imza an ve Mars ışığı PR #8'de.
@@ -218,11 +223,14 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 
 **Işığın kırılması** (`refraction`, sahne `optics-lab`, `src/physics/refraction.js`, fizik `optics.js`, denetim `node src/physics/optics.test.mjs`): Ahmet'in isteğiyle Claude'un açtığı ayrı dal `modul-b-isik-kirilmasi`. Kırılma ve Fresnel hesabı Ray Optics Simulation'dan (Apache-2.0, CREDITS.md). Akış: hikâye (havuz kurtarma ekibi) → tahmin → lazeri aç, süt damlat, açıyı değiştir, dik tut → iki "Neden?" → 3 açıda ölç, zeytinyağına geç (oran 1,33 / 1,47) → iki "Neden?" → su altı lamba, tam yansıma (48,8°) → "Neden?" → dipteki parayı vur → Can'ı ikna → Evde dene (kaybolan bozuk para). Katalogda Fizik altında; `main.js`, `contracts.js`, `hub/experiments.js` içine birer satır eklendi. Tarayıcıda henüz oynanmadı.
 
+**Müzik: piyano ve gitar** (iki ayrı deney: `piano` sahne `piano-lab`, `guitar` sahne `guitar-lab`; ikisi de `src/physics/music-lab.js`, fizik `music.js`, denetim `node src/physics/music.test.mjs`): Ahmet'in isteğiyle Claude'un açtığı ayrı dal `modul-b-muzik-salonu`, taslak PR 17. Sesler gerçek kayıt: piyano VSCO 2 CE (CC0), gitar Iowa MIS (kısıtsız); tonejs-instruments deposundaki düzenlenmiş kayıtlardan (CC BY 3.0) kırpılmış 18 mp3, 650 KB, `src/physics/sounds`. Frekans ölçer gerçek sesi dinler (PitchDetect'ten uyarlanan otokorelasyon, MIT). Klavye kısayolları uygulamanınkilerle çakışmaz: piyano beyaz Q…O, siyah 2 3 5 6 7 9; gitar telleri Z…N. **Piyano: oktavın sırrı:** serbest çal → hikâye (koro La'dan başlayıp oktav çıkacak) → tahmin (Can: "Her tuşta aynı hertz eklenir!") → Do4, Mi4, Sol4, Do5 ölç → "Neden?" → La4/La5 → "Neden?" → Do4/Do♯4 ve La4/La♯4 yarım ses → "Neden?" → Can'ı ikna → 4 soruluk sınav (`examSection`) → Evde dene (bardak ksilofonu). **Gitar: telin sesi:** serbest çal → hikâye (akortsuz gitar) → tahmin (Can: "Sert vurursan ses incelir!") → hafif/sert vuruş → "Neden?" → 5. ve 12. perde → "Neden?" → burguyla 330 Hz'e akort, 6. tel → iki "Neden?" → Can'ı ikna → 4 soruluk sınav → Evde dene (lastik bant gitarı). Katalogda yeni "Müzik" başlığında iki kart; `main.js`, `contracts.js`, `hub/experiments.js` içine satır eklendi (kapaklar `choose-piano.webp`, `choose-guitar.webp`, PIL ile çizildi). Tarayıcıda henüz oynanmadı.
+
 ## Akın (Can ile sohbet)
 
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- Yeni Kâşif: Gemini çizimlerinden (ön, yan, arka) Blender ile kurulan iskeletli model; duruş, yürüme, koşma, önlüklü hâli ve yeni portre. Araçlar ve tarifler `docs/design/characters-v2/`
 - Can'ı ikna ekranı yeni tasarımla: `labpad` ile aynı adım çubuğu (yüzde, kanıtlanan kavramların payıdır), beyaz kartlar, mavi düğmeler. Sıradaki eksik kavramın rozeti mavi çerçevelidir.
 - Eksik neden akışı: öğrenci konuyla ilgili ama eksik ya da yanlış bir şey söylerse Can özetler, "Hadi tekrar dene!" der ve başka bir örnek sorar (demir çivi, rubidyum, mıknatıs). Örneğe verilen doğru cevap da kavramı kanıtlar. Özet ve örnek `concepts.js` içindeki `recap` ve `example` alanlarıdır; şimdilik yalnız `alkali` için yazıldı, öteki deneyler eski ipuçlarını kullanır.
 - Kimya deneyi katalogdan başlanıp oynandı, sonunda Can ikna edilip soruya geçildi.

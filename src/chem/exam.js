@@ -1,4 +1,5 @@
 // Exam-style questions at the end of the ready experiments. Written by us in the style of YKS, not taken from ÖSYM.
+// The ones marked magenta(id, …) come from the question bank of Magenta Campus Yayınları, given by its owner (CREDITS.md).
 // The first option is the right one; the experiments shuffle them.
 export const EXAM = {
   orbit: {
@@ -43,8 +44,9 @@ export const EXAM = {
 }
 
 const q = (stem, options, why, recap) => ({ title: 'YKS tarzı soru', correct: 0, stem, options, why, recap })
+const magenta = (id, ...question) => ({ ...q(...question), id, source: 'Magenta TYT' })
 
-/** The exam at the end of each ready experiment: the YKS question above and three more from the same experiment. */
+/** The exam at the end of each experiment, about that experiment only. */
 export const TESTS = {
   orbit: [
     EXAM.orbit,
@@ -59,7 +61,15 @@ export const TESTS = {
     q('Aynı yükseklikte iki uydudan birinin kütlesi diğerinin iki katıdır. Dairesel yörüngede kalmaları için gereken hızlar için ne söylenebilir?',
       ['İkisi için de aynıdır', 'Ağır uydu iki kat hızlı gitmelidir', 'Ağır uydu yarı hızla gitmelidir', 'Hafif uydu hiç dönemez', 'Ağır uydunun hızı dört katı olmalıdır'],
       ['Doğru! Gereken hız yalnız Dünya’nın kütlesine ve uzaklığa bağlıdır, uydunun kütlesine bağlı değildir.', 'Kütle iki katına çıkınca çekim de iki katına çıkar; ikisi birbirini götürür.', 'Hız kütleye bağlı değildir.', 'Hafif uydu da aynı hızla döner.', 'Hız kütleye bağlı değildir.'],
-      'Yörünge hızı uydunun kütlesine bağlı değildir; tüy ile gülle aynı yörüngede aynı hızla döner.')
+      'Yörünge hızı uydunun kütlesine bağlı değildir; tüy ile gülle aynı yörüngede aynı hızla döner.'),
+    q('Dairesel yörüngede sabit süratle dolanan bir uydu için I. Yerçekimi kuvveti uydu üzerinde iş yapmaz. II. Uyduya etki eden net kuvvet sıfırdır. III. Uydunun hız vektörü sürekli değişir. yargılarından hangileri doğrudur?',
+      ['I ve III', 'Yalnız I', 'Yalnız II', 'II ve III', 'I, II ve III'],
+      ['Doğru! Çekim hep harekete dik olduğu için iş yapmaz, sürat değişmez; ama yön her an döner.', 'III de doğru: sürat aynı kalsa da hızın yönü her an değişir.', 'Net kuvvet sıfır olsaydı uydu dümdüz giderdi; deneyde yerçekimini kapatınca gördün.', 'II yanlış: net kuvvet çekim kuvvetidir. I doğrudur, çünkü kuvvet harekete diktir.', 'II yanlış: yolu eğen net kuvvet, yerçekimidir.'],
+      'Yerçekimi uydunun yolunu eğer ama harekete dik olduğu için iş yapmaz. Net kuvvet sıfır olsa uydu dümdüz giderdi.'),
+    magenta('MC-TYT-FIZ-U01-K03-0009', 'Bir astronot, aynı taşı önce Dünya’da sonra Ay’da, eşit kollu terazi ve dinamometreyle ölçüyor. I. Eşit kollu terazinin ölçtüğü değer Dünya’da ve Ay’da aynıdır. II. Dinamometrenin ölçtüğü niceliğin SI birimi kilogramdır. III. Dinamometre Ay’da, Dünya’dakinden daha küçük bir değer gösterir. Bu ölçümlerle ilgili yargılardan hangileri doğrudur?',
+      ['I ve III', 'Yalnız I', 'Yalnız II', 'I ve II', 'II ve III'],
+      ['Doğru! Terazi kütleyi ölçer, kütle değişmez. Ay’ın çekimi küçük olduğu için ağırlık azalır.', 'III de doğru: Ay’ın çekimi küçük, taşın ağırlığı orada azdır.', 'Dinamometre ağırlığı ölçer; birimi newtondur.', 'II yanlış: dinamometre kuvvet ölçer, birimi newtondur.', 'II yanlış, I doğru: kütle her yerde aynıdır.'],
+      'Kütle her yerde aynıdır, terazi onu ölçer. Ağırlık çekime bağlıdır, dinamometre onu newton olarak ölçer.')
   ],
   world: [
     EXAM.world,
@@ -74,7 +84,11 @@ export const TESTS = {
     q('Mars, Dünya’dan soğuktur. Bunun iki nedeni hangi seçenekte birlikte verilmiştir?',
       ['Güneş’e daha uzaktır ve atmosferi çok incedir', 'Daha küçüktür ve kırmızıdır', 'Suyu çoktur ve hızlı döner', 'Çekirdeği soğuktur ve uydusu vardır', 'Güneş’e daha yakındır ve atmosferi kalındır'],
       ['Doğru! Az ışık alır ve ince havası ısıyı tutamaz.', 'Renk ve büyüklük asıl neden değildir.', 'Mars’ta sıvı su yok denecek kadar azdır.', 'Yüzey sıcaklığını Güneş ışığı ve hava belirler.', 'Tersi: daha uzak, havası ince.'],
-      'Sıcaklığı uzaklık ve sera etkisi birlikte belirler; Mars’ta ikisi de soğutur.')
+      'Sıcaklığı uzaklık ve sera etkisi birlikte belirler; Mars’ta ikisi de soğutur.'),
+    magenta('MC-TYT-BIY-U06-K04-0002', 'Atmosferdeki bazı gazlar, Güneş’ten gelen kısa dalga boylu ışınımın büyük bölümünün Dünya yüzeyine ulaşmasına izin verirken yer yüzeyinden yansıyan uzun dalga boylu (kızılötesi) ışınımın bir kısmını tutarak atmosferin ısınmasına neden olur. Bu olayla (sera etkisi) ilgili aşağıdaki ifadelerden hangisi yanlıştır?',
+      ['Sera etkisi tamamen insan kaynaklı bir olay olup doğal süreçlerde hiç görülmez.', 'Karbondioksit, metan ve su buharı bu etkiye katkıda bulunan başlıca gazlardandır.', 'Fosil yakıtların yakılması atmosferdeki karbondioksit miktarını artırarak etkiyi güçlendirir.', 'Bu gazların atmosferdeki oranının artması ortalama yüzey sıcaklığının yükselmesine (küresel ısınmaya) yol açar.', 'Ormansızlaşma, atmosferdeki karbondioksitin fotosentezle tutulan miktarını azaltarak etkiyi artırabilir.'],
+      ['Doğru, yanlış olan bu! Sera etkisi doğaldır ve Dünya’yı yaşanabilir tutar; insan onu güçlendirir.', 'Bu ifade doğru; bizden yanlış olanı istiyor.', 'Bu doğru: fosil yakıt karbondioksiti artırır.', 'Bu doğru: sera gazı artınca ortalama sıcaklık yükselir.', 'Bu doğru: ağaç azalınca daha az karbondioksit tutulur.'],
+      'Sera etkisi doğal bir olaydır ve Dünya’yı yaşanabilir tutar. İnsan etkinlikleri onu güçlendirir, bu da küresel ısınmaya yol açar.')
   ],
   alkali: [
     EXAM.alkali,
@@ -89,8 +103,70 @@ export const TESTS = {
     q('Sodyum ve potasyum laboratuvarda neden gazyağı içinde saklanır?',
       ['Havadaki nem ve oksijenle tepkimeye girmesinler diye', 'Gazyağı onları daha parlak yapar', 'Erimesinler diye', 'Ağırlaşıp batsınlar diye', 'Kokularını gizlemek için'],
       ['Doğru! Havadaki su buharı ve oksijenle hemen tepkimeye girerler.', 'Gazyağı yalnız havadan korur.', 'Oda sıcaklığında zaten erimezler.', 'Saklamanın amacı havayla temasını kesmek.', 'Kokuyla ilgisi yoktur.'],
-      'Alkali metaller çok etkindir; havayla temas etmesinler diye gazyağı altında saklanır.')
+      'Alkali metaller çok etkindir; havayla temas etmesinler diye gazyağı altında saklanır.'),
+    magenta('MC-TYT-KIM-U08-K01-0011', 'Aşağıdaki sulu çözeltilerden hangisine birkaç damla fenolftalein damlatıldığında çözelti pembe renk alır?',
+      ['Kireç suyu [Ca(OH)₂]', 'Sirke', 'Limon suyu', 'Yemek tuzu çözeltisi', 'Şekerli su'],
+      ['Doğru! Kireç suyu baziktir; deneydeki su gibi pembeleşir.', 'Sirke asittir; fenolftalein asitte renksiz kalır.', 'Limon suyu asittir; fenolftalein asitte renksiz kalır.', 'Sodyum klorür çözeltisi nötrdür, renk değişmez.', 'Şekerli su nötrdür, renk değişmez.'],
+      'Fenolftalein asidik ve nötr ortamda renksiz, bazik ortamda pembedir.')
+  ],
+  // For the physics experiments (docs/AHMET.md): examSection(pad, ask, TESTS.circuit, say).
+  circuit: [
+    q('Pil, anahtar ve ampulden oluşan basit bir devrede ampermetre önce ampulün önüne, sonra arkasına bağlanıyor. Okunan değerler için ne söylenebilir?',
+      ['İkisi eşittir', 'Ampulden önceki büyüktür', 'Ampulden sonraki büyüktür', 'Ampulden sonraki sıfırdır', 'Ampulün gücüne göre biri büyük olur'],
+      ['Doğru! Tek yollu devrede akım her noktada aynıdır; ampul akımı değil enerjiyi dönüştürür.', 'Akım ampulde harcanmaz; harcanan enerjidir.', 'Ampul akım üretmez.', 'Sıfır olsaydı ampul yanmazdı.', 'Gücü ne olursa olsun tek yolda akım aynıdır.'],
+      'Tek yollu devrede akım her yerde aynıdır. Ampulde azalan akım değil, elektrik enerjisidir.'),
+    q('Direnci değişmeyen bir dirençten 1,5 V’luk pille 0,2 A akım geçiyor. Pil sayısı seri olarak 2’ye çıkarılırsa akım kaç amper olur?',
+      ['0,4', '0,2', '0,1', '0,8', '1,5'],
+      ['Doğru! Gerilim 3 V olur; I = V / R, akım da 2 katına çıkar.', 'Gerilim arttı, akım da artar.', 'Gerilim artınca akım azalmaz.', 'Gerilim 2 katına çıktı, akım da 2 katına çıkar; 4 katına değil.', 'Bu gerilimin sayısıdır, akımın değil.'],
+      'Direnç aynı kalırsa akım gerilimle doğru orantılıdır: I = V / R.'),
+    q('Pilin iki ucu ampule uğramadan bir telle birleştirilirse (kısa devre) ne olur?',
+      ['Telden çok büyük akım geçer, tel ve pil ısınır', 'Akım sıfır olur', 'Ampul daha parlak yanar', 'Pilin gerilimi iki katına çıkar', 'Hiçbir şey değişmez'],
+      ['Doğru! Telin direnci çok küçüktür, akım çok büyür. Bu yüzden tehlikelidir.', 'Tersi: direnç çok küçük, akım çok büyük olur.', 'Akım kolay yoldan, telden geçer; ampul söner.', 'Gerilim artmaz.', 'Pil hızla ısınır ve biter.'],
+      'Kısa devrede direnç çok küçüktür; akım çok büyür ve tel ısınır. Sigorta bu yüzden vardır.')
+  ],
+  spring: [
+    q('Bir yaya 100 g kütle asılınca periyot T oluyor. Aynı yaya 400 g kütle asılırsa periyot kaç T olur?',
+      ['2', '4', '1', '1/2', '16'],
+      ['Doğru! Periyot kütlenin kareköküyle artar: √4 = 2.', 'Uzama 4 katına çıkar ama periyot karekökle artar.', 'Kütle artınca salınım yavaşlar.', 'Kütle artınca periyot azalmaz, artar.', 'Karesi değil, karekökü alınır.'],
+      'Yaylı sarkaçta T = 2π·√(m/k). Kütle 4 katına çıkınca periyot 2 katına çıkar.'),
+    q('Yaya asılı bir kütle daha çok çekilip bırakılıyor. Yay esneklik sınırını aşmadığına göre periyot için ne söylenebilir?',
+      ['Değişmez', 'Artar', 'Azalır', 'İki katına çıkar', 'Sıfır olur'],
+      ['Doğru! Yol uzar ama yay daha kuvvetli çektiği için hız da artar; süre aynı kalır.', 'Yol uzar ama hız da artar.', 'Hız artar ama yol da uzar.', 'Çekme miktarı periyot formülünde yoktur.', 'Salınım sürer, periyot sıfır olamaz.'],
+      'Yaylı sarkacın periyodu ne kadar çektiğine bağlı değildir; kütleye ve yaya bağlıdır.'),
+    q('Yaya asılı bir kütle Dünya’dan Ay’a götürülüyor. Yayın denge durumundaki uzaması ve periyodu nasıl değişir?',
+      ['Uzama azalır, periyot değişmez', 'İkisi de azalır', 'İkisi de değişmez', 'Uzama değişmez, periyot artar', 'Uzama artar, periyot azalır'],
+      ['Doğru! Ağırlık azalır, yay daha az uzar. Periyot yalnız kütleye ve yaya bağlıdır.', 'Periyot formülünde yerçekimi yoktur.', 'Ay’da ağırlık azalır, yay daha az uzar.', 'Tersi: uzama azalır, periyot aynı kalır.', 'Ay’ın çekimi küçüktür, uzama artmaz.'],
+      'Uzama x = m·g/k yerçekimine bağlıdır; periyot T = 2π·√(m/k) bağlı değildir.')
+  ],
+  faraday: [
+    q('Yıldırım düşen bir otomobilin içindeki yolcuların korunmasının asıl nedeni nedir?',
+      ['Yükün metal gövdenin dış yüzeyinden akması', 'Lastiklerin yalıtkan olması', 'Camların elektriği geçirmemesi', 'Otomobilin yerden yüksek olması', 'Koltukların kumaş olması'],
+      ['Doğru! İletken gövde yükü dışında taşır, içeride elektrik alan oluşmaz.', 'Lastiksiz kafeste de içerisi korunuyordu; deneyde gördün.', 'Koruyan cam değil, çevredeki metaldir.', 'Yükseklik korumaz.', 'Koltuğun etkisi yoktur.'],
+      'Faraday kafesi: yük iletkenin dış yüzeyinde kalır, içerideki elektrik alan sıfırdır. Koruyan lastik değil metaldir.'),
+    q('Yüklü ve içi boş bir metal kürenin, yük dengesi kurulduğunda iç bölgesindeki elektrik alan nasıldır?',
+      ['Sıfırdır', 'Yüzeydekinden büyüktür', 'Yüzeydekiyle aynıdır', 'Merkezde en büyüktür', 'Yükün işaretine göre değişir'],
+      ['Doğru! Yükler dış yüzeye dağılır ve içerideki etkileri birbirini yok eder.', 'İçeride alan kalmaz.', 'Yüzeyin dışında alan vardır, içeride yoktur.', 'Merkezde de sıfırdır.', 'Yükün işareti fark etmez.'],
+      'Dengedeki iletkenin içinde elektrik alan sıfırdır; yükler dış yüzeyde toplanır.'),
+    q('Aşağıdaki kabinlerden hangisi, içindeki alıcıyı dışarıdaki elektrik alandan korur?',
+      ['Bakır telden örülmüş sık kafes', 'Kalın plastik kutu', 'Cam fanus', 'Tahta sandık', 'Karton kutu'],
+      ['Doğru! İletken kafesin yükleri yer değiştirip içerideki alanı yok eder; delikler küçükse kafes yeter.', 'Plastik yalıtkandır; yükleri serbestçe yer değiştiremez.', 'Cam yalıtkandır, alan içeri geçer.', 'Kuru tahta yalıtkandır, korumaz.', 'Karton yalıtkandır, korumaz.'],
+      'Korumayı kalınlık değil iletkenlik sağlar: iletkende yükler yer değiştirip içerideki alanı yok eder.')
   ]
+}
+
+/** Can sums up the topic from the answers of this student: what was right, then the reason behind what was not. */
+async function summary(list, missed) {
+  const known = list.filter(question => !missed.includes(question))
+  const written = missed.length
+    ? `${known.length ? `${known.length} soruyu hemen bildin. ` : ''}Aklında kalsın: ${missed.slice(0, 2).map(({ recap }) => recap).join(' ')}`
+    : `Konuyu kavradın. Kısaca: ${list.slice(0, 2).map(({ recap }) => recap).join(' ')}`
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(9000),
+      body: JSON.stringify({ question: 'Konuyu özetle.', sum: { known: known.map(({ recap }) => recap), missed: missed.map(({ stem, recap }) => ({ stem, recap })) } })
+    })
+    return response.ok && (await response.json()).reply || written
+  } catch { return written }
 }
 
 /**
@@ -103,12 +179,18 @@ export async function examSection(pad, ask, list, say) {
   say?.(`Şimdi sınav! ${list.length} soru, hepsi bu deneyden.`)
   await pad.choose('Sınava başla')
   let right = 0
+  const missed = []
   for (const [i, question] of list.entries()) {
-    if (await ask({ ...question, title: `Sınav ${i + 1}/${list.length} · YKS tarzı` }) === 0) right++
+    if (await ask({ ...question, title: `Sınav ${i + 1}/${list.length} · ${question.source ?? 'YKS tarzı'}` }) === 0) right++
+    else missed.push(question)
   }
-  pad.remember({ exam: `${right}/${list.length}` })
-  pad.mission('Sınav bitti', `${list.length} sorudan ${right} tanesini ilk denemede doğru buldun. Sonucun Defterim’e yazıldı.`)
-  say?.(right === list.length ? 'Hepsi doğru! Harikasın.' : `${right} doğru. Yanlışları konu kartında gördün, bir dahakine daha kolay.`)
+  pad.mission('Can özetliyor…', 'Cevaplarına bakıp konuyu senin için topluyor.')
+  const text = await summary(list, missed)
+  pad.remember({ exam: `${right}/${list.length}`, summary: text })
+  pad.mission(`Sınav bitti: ${right}/${list.length}`, 'Can’ın senin için özeti (Defterim’e de yazıldı):')
+  const note = Object.assign(document.createElement('p'), { className: 'pd-summary', textContent: text })
+  pad.root.querySelector('[data-page="mission"] .pd-tasks').before(note)
+  say?.(text)
   await pad.choose('Devam')
   return right
 }

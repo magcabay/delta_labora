@@ -12,6 +12,10 @@ import { STOP, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { convince } from '../chem/convince.js'
+import { PROOFS } from '../chem/convince-rules.js'
+import { film } from '../chem/film.js'
+import dawn from '../assets/window-space.webp'
 import satellite from '../assets/brief-satellite.webp'
 import { TESTS, examSection } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
@@ -27,6 +31,11 @@ import { GRAVITY_LEFT } from './orbits.js'
 const BENCH = DISH.y, SAFE = 8
 const EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.2, 1.25, -.3), FOV = 50
 const HOLO = new T.Vector3(.42, 1.3, -.42)
+const CALL = { from: 'Uzay Ajansı · Haberleşme', shots: [
+  { image: dawn, focus: '56% 44%', text: 'Labora, beni duyuyor musunuz? Dağ köyündeki bir okulun interneti yok.' },
+  { image: satellite, focus: '55% 45%', text: 'Onlara bir uydu göndereceğiz. 400 kilometre yukarıdan, yana doğru fırlatacağız.' },
+  { image: dawn, focus: '20% 70%', text: 'Yavaş olursa düşer, fazla hızlı olursa kaçar. Doğru hızı bize sen bulacaksın.' }
+] }
 const STAGES = ['Görev', 'Fırlat', 'Tam daire', 'Yerçekimi', 'Kanıtla', 'Evde dene']
 const STORY = 'Bir uzay ajansı 400 km yükseğe yeni bir haberleşme uydusu yerleştirecek. Uydu yana doğru fırlatılacak. Senin görevin: uydunun düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bulmak.'
 const THEORY = `<h3>Yana atılan cisim</h3><p>Yavaş atarsan yakına, hızlı atarsan uzağa düşer. Dünya yuvarlak olduğu için yeterince hızlı atılan cisim düşerken yer de altından kıvrılır.</p>
@@ -163,8 +172,9 @@ export function createOrbitLabScene() {
     pad.root.classList.toggle('down', on)
   }
   async function run() {
-    opening = 0
     room.show(drawBriefing(MISSION))
+    await stoppable(film(CALL))
+    opening = 0
     asked = new Set()
     shots = 0
     step(0)
@@ -198,15 +208,17 @@ export function createOrbitLabScene() {
     step(4)
     say('Peki, yerçekimi oradaymış. Ama bir sorum var: astronotlar istasyonda neden süzülüyor?', 'thinking')
     await ask({
-      title: 'Can’ı ikna et', stem: 'Uzay istasyonu da 400 km yukarıda. Astronotlar içeride neden süzülüyor?',
+      title: 'Son soru', stem: 'Uzay istasyonu da 400 km yukarıda. Astronotlar içeride neden süzülüyor?',
       options: ['İstasyonla birlikte sürekli düşüyorlar, o yüzden ağırlık hissetmiyorlar', 'Orada yerçekimi olmadığı için', 'İstasyonun içinde hava olmadığı için', 'Özel giysileri onları havada tutuyor'],
       why: ['Evet! Hepsi aynı anda düştüğü için kimse yere bastırmaz.', `Yerçekimi orada yerdekinin %${Math.round(GRAVITY_LEFT * 100)}’u.`, 'İstasyonun içinde hava var.', 'İstasyonda giysisiz de süzülürler.'],
       recap: 'İstasyon da uydu gibi sürekli Dünya’ya düşer. Astronotlar da onunla birlikte düşer. Hepsi aynı anda düştüğü için ağırlık hissetmezler.'
     })
-    sfx('win')
-    confetti()
-    say('İkna oldum! Uzayda yerçekimi varmış; uydular hep düşüyor da yere yetişemiyor.')
-    await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+    const proof = await stoppable(convince({ pad, say, quiet: hush, ...PROOFS.orbit }))
+    if (proof.convinced) {
+      sfx('win')
+      confetti()
+    }
+    await stoppable(new Promise(resolve => setTimeout(resolve, 600)))
     await stoppable(examSection(pad, ask, TESTS.orbit, say))
     step(5)
     const tried = await stoppable(pad.home({

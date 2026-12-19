@@ -12,6 +12,11 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { convince } from '../chem/convince.js'
+import { PROOFS } from '../chem/convince-rules.js'
+import { film } from '../chem/film.js'
+import dawn from '../assets/window-space.webp'
+import planet from '../assets/choose-world.webp'
 import { TESTS, examSection } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
 import { save } from '../core/journal.js'
@@ -33,6 +38,11 @@ export const WORLDS = {
 /** Mean surface temperature in kelvin. */
 export const kelvin = ({ d, a, sera }) => 278.6 * (1 - a) ** .25 / Math.sqrt(d) + sera
 const celsius = k => `${Math.round(k - 273)} °C`
+const CALL = { from: 'Gezegen Keşif Ekibi', accent: '#7CFFB2', shots: [
+  { image: dawn, focus: '56% 44%', text: 'Labora, burası Gezegen Keşif Ekibi. Canlı olduğunu bildiğimiz tek gezegen Dünya.' },
+  { image: planet, focus: '75% 50%', text: 'Bir benzerini tasarlamak istiyoruz: okyanusları ne donsun ne kaynasın.' },
+  { image: dawn, focus: '80% 70%', text: 'Yıldıza uzaklık, hava ve su senin elinde. Nasıl bir gezegen kurardın?' }
+] }
 const STAGES = ['Tahmin', 'Şekillendir', 'Karşılaştır', 'Kanıtla', 'Evde dene']
 const THEORY = `<h3>Sıcaklığı ne belirler?</h3><ul><li><b>Uzaklık:</b> yıldızdan uzaklaştıkça gelen ışık azalır.</li><li><b>Yansıtma:</b> parlak bulutlar ışığın bir kısmını geri yollar.</li><li><b>Sera etkisi:</b> atmosfer, yerden yükselen ısının uzaya kaçmasını zorlaştırır.</li></ul>
   <p class="pd-small">T = 278,6 K · (1 − A)<sup>¼</sup> / √d + sera</p><h3>Su ne zaman sıvıdır?</h3><p>0 °C (273 K) ile 100 °C (373 K) arasında.</p>`
@@ -177,12 +187,13 @@ export function createShapeScene() {
   const until = test => stoppable(new Promise(resolve => { watch = key => { if (test(key)) { watch = null; resolve() } } }))
 
   async function run() {
-    opening = 0
     room.show(drawBriefing(MISSION))
     Object.assign(world, WORLDS.Dünya)
     seen = new Set()
     // Defterim keeps the step: the student may go on from there, with the points and the table.
     const saved = pad.saved
+    if (!saved) await stoppable(film(CALL)) // Who comes back knows the story.
+    opening = 0
     step(0)
     pad.tasks([])
     let from = 0, guess = saved?.guess ?? 2
@@ -281,17 +292,18 @@ export function createShapeScene() {
       step(3)
       say('Peki, ikna olmak üzereyim. Son bir sorum var.', 'thinking')
       await ask({
-        title: 'Can’ı ikna et', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
+        title: 'Son soru', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
         options: ['Havasını kalınlaştırıp sera etkisini artırmak', 'Mars’a daha çok su getirmek', 'Mars’ı küçültmek', 'Mars’ın rengini koyulaştırmak yeter, başka şey gerekmez'],
         why: ['Evet! Kalın hava ısıyı tutar; Venüs bunun aşırı örneği.', 'Su bu sıcaklıkta yalnız buz olur.', 'Küçülmek ısıyı tutmayı zorlaştırır.', 'Koyu renk biraz yardım eder ama havasız ısı yine kaçar.'],
         recap: 'Sıcaklığı uzaklık, yansıtma ve sera etkisi birlikte belirler. Havası ince olan gezegen ısıyı tutamaz.'
       })
       await set({ ...WORLDS.Mars, sera: 80, water: .3 }, 2.2).catch(() => {})
-      sfx('win')
-      confetti()
-      say('İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.')
-
-      await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+      const proof = await stoppable(convince({ pad, say, quiet: hush, ...PROOFS.world }))
+      if (proof.convinced) {
+        sfx('win')
+        confetti()
+      }
+      await stoppable(new Promise(resolve => setTimeout(resolve, 600)))
       await stoppable(examSection(pad, ask, TESTS.world, say))
     }
     step(4)
@@ -397,7 +409,7 @@ export function createShapeScene() {
     update(dt) {
       const { camera } = ctx, time = performance.now() / 1000
       if (!pad.paused) {
-        timeline.update(dt)
+        if (!chat.talking) timeline.update(dt)
         chat.update()
         pad.update(dt)
       }

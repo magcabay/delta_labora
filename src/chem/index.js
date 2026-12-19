@@ -22,6 +22,16 @@ import { createMicroView } from './molecules.js'
 import { TESTS, examSection } from './exam.js'
 import { createChart3d } from './chart3d.js'
 import { drawBriefing } from './briefing.js'
+import { film } from './film.js'
+import campus from '../assets/window-campus.webp'
+import reaction from '../assets/choose-alkali.webp'
+
+// The story of the experiment, as a call for help.
+const CALL = { from: 'Okul laboratuvarı', accent: '#ff9d2e', shots: [
+  { image: campus, focus: '60% 40%', text: 'Merhaba, okuldan arıyorum. Depoyu toplarken üç kavanozun etiketi düştü!' },
+  { image: reaction, focus: '40% 60%', text: 'İçlerinde lityum, sodyum ve potasyum var. Üçü de suyla tepkimeye giriyor.' },
+  { image: campus, focus: '30% 60%', text: 'Hangisi hangisi, bilmeden rafa koyamam. Güvenle deneyip bulur musun?' }
+] }
 
 const BENCH = DISH.y, FOV = 50, TASKS = 26, SAFE = 8 // px: a longer move of the mouse turns the view.
 // Where the student stands and looks. A change of the view is a walk.
@@ -297,6 +307,7 @@ export function createChemScene() {
   async function present() {
     // Labster-like opening: the view out of the window, then the mission on the wall screen.
     view = 'window'
+    await stoppable(film(CALL))
     room.show(drawBriefing({ from: 'Okul laboratuvarı', title: 'Etiketsiz kavanozlar', goal: 'Depoda üç kavanozun etiketi düşmüş. Suya atarak hangisinin lityum, sodyum ve potasyum olduğunu bul.', facts: ['3 metal: Li, Na, K', 'Belirteç: fenolftalein', 'Önce güvenlik'], accent: '#ff9d2e' }))
     say(`${ctx.store.name || 'Arkadaşım'}, laboratuvara hoş geldin! Bugün önemli bir görevimiz var.`)
     await timeline.wait(2.6)
@@ -838,7 +849,7 @@ export function createChemScene() {
       micro.update(dt, camera)
       chart.update(dt, camera)
       if (!pad.paused) {
-        timeline.update(dt)
+        if (!chat.talking) timeline.update(dt)
         water.update(dt)
         stream.update(dt)
         chat.update()

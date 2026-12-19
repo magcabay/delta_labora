@@ -69,7 +69,7 @@ export async function createApp({ scenes, overlays, start }) {
   const profile = () => openProfile(ctx)
   hud.onProfile(profile)
   // Defterim: the page of each ready experiment; its button opens that experiment again.
-  hud.onJournal(() => openJournal(to => bus.emit('scene:goto', { to })))
+  hud.onJournal(() => openJournal(id => bus.emit('scene:goto', ['circuit', 'spring', 'faraday'].includes(id) ? { to: 'physics-lab', params: { play: id } } : { to: id }), store.name))
 
   watchChallenges(ctx)
   const manager = createSceneManager(ctx, { scenes, overlays })

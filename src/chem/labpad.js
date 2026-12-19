@@ -1,6 +1,7 @@
 import { sfx } from '../core/sfx.js'
 import './labpad.css'
 import { entry, save } from '../core/journal.js'
+import { openReport } from './report.js'
 
 const NOTE = 'sanal-laboratuvar:evde-dene'
 const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
@@ -11,6 +12,9 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6
  * It stays open for the whole experiment; the laboratory behind it can be clicked.
  * journal: { id, title } keeps every step, row, answer and note in "Defterim".
  */
+/** Only for the report of the student on this computer. */
+const studentName = () => document.querySelector('.hud-name')?.textContent.trim() ?? ''
+
 export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome, journal }) {
   const root = document.createElement('dialog')
   root.className = 'lab'
@@ -29,6 +33,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     <p class="pd-held" hidden></p>
     <div class="pd-tools"><button type="button" class="pd-help" title="İpucu">!</button><button type="button" class="pd-stop" title="Duraklat (Esc)"><i></i><i></i></button></div>
     <section class="pd-sheet" hidden></section>`
+  let guessed = false, ended = false // The first prediction is the hypothesis of the lab report.
   const $ = selector => root.querySelector(selector), page = name => $(`[data-page="${name}"]`)
   const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
   let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
@@ -117,6 +122,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       paused = false
       sheet.hidden = true
       root.classList.remove('down')
+      guessed = ended = false
       progress(0)
       drawStars()
       root.show()
@@ -197,6 +203,10 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
           root.classList.remove('asking')
           if (open) {
             button.classList.add('picked')
+            if (!guessed && /tahmin/i.test(title)) {
+              guessed = true
+              keep({ hypothesis: options[first], proof: '', exam: '', summary: '' })
+            }
             return resolve(first)
           }
           score += POINTS[tries] ?? 2
@@ -249,6 +259,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     },
     /** Large sheet in the middle. buttons: [label, action] */
     sheet(html, buttons) {
+      if (ended && journal) buttons = [...buttons.slice(0, 1), ['Deney raporu (PDF)', () => openReport(journal.id, entry(journal.id), studentName())], ...buttons.slice(1)]
       sheet.hidden = false
       sheet.innerHTML = html + '<div class="pd-actions"></div>'
       sheet.lastElementChild.append(...buttons.map(([label, action], i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? '' : 'pd-main', textContent: label, onclick: action })))
@@ -269,7 +280,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     /** Adds anything else to the page of this experiment, for example the exam result. */
     remember(patch) { keep(patch) },
     /** The end: the notebook marks the experiment as done. */
-    finish() { keep({ done: true, score: points(), time: clock() }) },
+    finish() { ended = true; keep({ done: true, score: points(), time: clock() }) },
     dispose() {
       window.removeEventListener('keydown', keydown)
       root.remove()
