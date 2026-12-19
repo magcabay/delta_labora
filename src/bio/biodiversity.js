@@ -75,6 +75,17 @@ export function createBiodiversityScene() {
     world.night = on
     await bench.timeline.wait(on ? 2.4 : 1.2)
   }
+  /** Puts the model as it is at the start of a later step. */
+  function prepare(stage) {
+    if (stage < 2) return
+    for (const key of KEYS) {
+      traps[key].position.copy(world.stand(key, spot))
+      traps[key].rotation.y = .7
+    }
+    if (stage < 3) return
+    dark = .22
+    world.night = true
+  }
   /** The two-way key: every answer halves the list until one name is left. */
   async function identify(bench) {
     const { ask, pad, say, timeline } = bench
@@ -101,7 +112,7 @@ export function createBiodiversityScene() {
       await timeline.wait(1.8)
     }
     world.bright = null
-    for (const key of KEYS) pad.record(key, REGIONS[key].name, ...Object.values(REGIONS[key].counts), total(REGIONS[key].counts))
+    for (const key of KEYS) pad.record(REGIONS[key].name, REGIONS[key].name, ...Object.values(REGIONS[key].counts), total(REGIONS[key].counts))
     sfx('win')
   }
 
@@ -109,68 +120,83 @@ export function createBiodiversityScene() {
     const { pad, say, ask, step, stoppable, timeline, pick } = bench, name = bench.ctx.store.name || 'Arkadaşım'
     step(0)
     bench.view = VIEW
-    pad.mission('Görev: hangi bölge korunmalı?', 'Uzak gezegen Astakos IV’te bir araştırma üssü kurulacak. Canlı çeşitliliği en yüksek bölgeye dokunulmayacak. O bölgeyi sen bulacaksın.')
-    say(`${name}, masada Astakos IV’ün üç bölgesi var. Hangisini koruyacağımıza kanıtla karar verelim.`)
-    await stoppable(pad.choose('Göreve başla'))
-    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
-    await bench.lesson()
-    say('Bence kolay: hangi bölgede daha çok hayvan varsa orası daha çeşitlidir!', 'thinking')
-    const guess = await ask({ title: 'Önce tahmin et', stem: 'Solda Ova, ortada Yamaç, sağda Orman. Sence en çeşitli bölge hangisi?', options: PLACES, open: true })
-
-    step(1)
-    pad.mission('Fotokapanları kur', 'Bu canlılar gece çıkıyor ve insandan kaçıyor. Her bölgeye bir fotokapan koy: bölgeye tıkla.', 'Üç bölgeye de aynı sayıda kapan koyuyoruz. Yoksa karşılaştırma adil olmaz.')
-    const left = new Set(KEYS)
-    pad.tasks(KEYS.map(key => `${REGIONS[key].name}: bir fotokapan`))
-    while (left.size) {
-      const key = await pick(...left)
-      await place(bench, key)
-      left.delete(key)
-      pad.tasks([...KEYS].sort((a, b) => left.has(a) - left.has(b)).map(one => `${REGIONS[one].name}: bir fotokapan`))
-      for (let i = left.size; i < KEYS.length; i++) pad.tick()
+    const saved = await bench.comeBack(), from = saved?.stage ?? 0
+    // An old page may have no guess: then the end does not mention it.
+    let guess = saved ? saved.guess ?? PLACES.indexOf(saved.hypothesis) : -1
+    if (saved) prepare(from)
+    else {
+      pad.mission('Görev: hangi bölge korunmalı?', 'Uzak gezegen Astakos IV’te bir araştırma üssü kurulacak. Canlı çeşitliliği en yüksek bölgeye dokunulmayacak. O bölgeyi sen bulacaksın.')
+      say(`${name}, masada Astakos IV’ün üç bölgesi var. Hangisini koruyacağımıza kanıtla karar verelim.`)
+      await stoppable(pad.choose('Göreve başla'))
+      pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+      await bench.lesson()
+      say('Bence kolay: hangi bölgede daha çok hayvan varsa orası daha çeşitlidir!', 'thinking')
+      guess = await ask({ title: 'Önce tahmin et', stem: 'Solda Ova, ortada Yamaç, sağda Orman. Sence en çeşitli bölge hangisi?', options: PLACES, open: true })
+      bench.keep({ guess })
     }
-    await timeline.wait(.8)
-    await ask({
-      title: 'Neden?', stem: 'Neden her bölgeye aynı kapandan ve aynı sayıda koyduk?',
-      options: ['Fark bölgeden gelsin, yöntemden gelmesin diye', 'Kapanlar birbirini görsün diye', 'Canlılar kapanı sevsin diye', 'Pilleri aynı anda bitsin diye'],
-      why: ['Evet. Yalnız bir şey değişmeli: bölge. Öteki koşullar aynı kalır.', 'Kapanların birbirini görmesi gerekmez.', 'Kapan canlıyı çekmek için değil, görmek için.', 'Pil süresi sonucu açıklamaz.'],
-      recap: 'Bir yarışta herkes aynı çizgiden başlar. Bir bölgeye üç kapan koysaydık orada daha çok fotoğraf çıkardı.'
-    })
 
-    step(2)
-    pad.tasks([])
-    pad.mission('Gece başlıyor', 'Işıklar sönüyor. Canlılar yavaş yavaş ortaya çıkıyor, sessizce izle.')
-    await night(bench, true)
-    say('Vay! Geceleri bütün gezegen parlıyor!')
-    await stoppable(pad.choose('Fotoğraflara bak'))
-    await identify(bench)
+    if (from <= 1) {
+      step(1)
+      pad.mission('Fotokapanları kur', 'Bu canlılar gece çıkıyor ve insandan kaçıyor. Her bölgeye bir fotokapan koy: bölgeye tıkla.', 'Üç bölgeye de aynı sayıda kapan koyuyoruz. Yoksa karşılaştırma adil olmaz.')
+      const left = new Set(KEYS)
+      pad.tasks(KEYS.map(key => `${REGIONS[key].name}: bir fotokapan`))
+      while (left.size) {
+        const key = await pick(...left)
+        await place(bench, key)
+        left.delete(key)
+        pad.tasks([...KEYS].sort((a, b) => left.has(a) - left.has(b)).map(one => `${REGIONS[one].name}: bir fotokapan`))
+        for (let i = left.size; i < KEYS.length; i++) pad.tick()
+      }
+      await timeline.wait(.8)
+      await ask({
+        title: 'Neden?', stem: 'Neden her bölgeye aynı kapandan ve aynı sayıda koyduk?',
+        options: ['Fark bölgeden gelsin, yöntemden gelmesin diye', 'Kapanlar birbirini görsün diye', 'Canlılar kapanı sevsin diye', 'Pilleri aynı anda bitsin diye'],
+        why: ['Evet. Yalnız bir şey değişmeli: bölge. Öteki koşullar aynı kalır.', 'Kapanların birbirini görmesi gerekmez.', 'Kapan canlıyı çekmek için değil, görmek için.', 'Pil süresi sonucu açıklamaz.'],
+        recap: 'Bir yarışta herkes aynı çizgiden başlar. Bir bölgeye üç kapan koysaydık orada daha çok fotoğraf çıkardı.'
+      })
+    }
 
-    step(3)
-    pad.mission('Türleri say', 'Her tür sırayla parlıyor.')
-    await count(bench)
-    say('Üçünde de 20 canlı var. Demek ki üçü de eşit çeşitli. Bitti!', 'happy')
-    await stoppable(pad.choose('Saydım'))
-    await ask({
-      title: 'Kaç tür var?', stem: 'Ova 18 · 1 · 1, Yamaç 7 · 7 · 6, Orman 10 · 10 · 0. Tür zenginliği için hangisi doğru?',
-      options: ['Ova ve Yamaç eşit: üçer tür. Orman’da iki tür', 'En zengini Ova, çünkü 18 Tombik var', 'Üçü eşit, çünkü hepsinde 20 canlı var', 'En zengini Orman'],
-      why: ['Doğru. Zenginlik yalnız tür sayısıdır, canlı sayısı değil.', '18 canlının hepsi tek bir tür.', '20, canlı sayısı. Tür sayısını sorduk.', 'Orman’da yalnız iki tür göründü.'],
-      recap: 'Bir kalem kutusunda 20 mavi kalem de 20 kalemdir, ama tek renktir. Zenginlik için canlıları değil, farklı türleri say.'
-    })
+    if (from <= 2) {
+      step(2)
+      pad.tasks([])
+      pad.mission('Gece başlıyor', 'Işıklar sönüyor. Canlılar yavaş yavaş ortaya çıkıyor, sessizce izle.')
+      await night(bench, true)
+      say('Vay! Geceleri bütün gezegen parlıyor!')
+      await stoppable(pad.choose('Fotoğraflara bak'))
+      await identify(bench)
+    }
 
-    step(4)
-    pad.mission('Çeşitlilik indeksini gör', 'Gözünü kapatıp iki canlı seçsen, farklı türden olma olasılığı ne?', 'İndeks 1 − Σp². Yamaç için: 1 − (0,35² + 0,35² + 0,30²) = 0,665.')
-    const box = document.createElement('div')
-    under(pad, box)
-    await timeline.tween(1.6, t => {
-      box.innerHTML = bars(KEYS.map((key, i) => [REGIONS[key].name, diversity(REGIONS[key].counts) * t, percent(diversity(REGIONS[key].counts) * t), ['#b9a13a', '#8a5fd0', '#1d8f55'][i]]), .7)
-    })
-    say('Ova yalnız %19 mu? Yamaç %67! Ama ikisinde de üç tür vardı…', 'thinking')
-    await stoppable(pad.choose('Farkı gördüm'))
-    await ask({
-      title: 'Neden?', stem: 'Ova’da da Yamaç’ta da 3 tür ve 20 canlı var. Yamaç neden daha çeşitli?',
-      options: ['Canlılar türlere daha dengeli dağılmış', 'Yamaç’ta daha çok canlı var', 'Yamaç daha yüksek, yüksek yer hep çeşitlidir', 'Yamaç’taki canlılar daha renkli'],
-      why: ['Evet. Ova’da 20 canlıdan 18’i aynı tür; ötekiler neredeyse görünmüyor.', 'İkisinde de 20 canlı saydın.', 'Üç bölgeyle böyle bir kural söylenemez.', 'Renk çeşitlilik ölçüsü değildir.'],
-      recap: 'İki sınıf düşün: birinde 18 kişi futbol, 1 kişi satranç, 1 kişi resim seçmiş. Ötekinde 7, 7 ve 6. Hangisinde seçimler daha dengeli dağılmış?'
-    })
+    if (from <= 3) {
+      step(3)
+      pad.mission('Türleri say', 'Her tür sırayla parlıyor.')
+      await count(bench)
+      say('Üçünde de 20 canlı var. Demek ki üçü de eşit çeşitli. Bitti!', 'happy')
+      await stoppable(pad.choose('Saydım'))
+      await ask({
+        title: 'Kaç tür var?', stem: 'Ova 18 · 1 · 1, Yamaç 7 · 7 · 6, Orman 10 · 10 · 0. Tür zenginliği için hangisi doğru?',
+        options: ['Ova ve Yamaç eşit: üçer tür. Orman’da iki tür', 'En zengini Ova, çünkü 18 Tombik var', 'Üçü eşit, çünkü hepsinde 20 canlı var', 'En zengini Orman'],
+        why: ['Doğru. Zenginlik yalnız tür sayısıdır, canlı sayısı değil.', '18 canlının hepsi tek bir tür.', '20, canlı sayısı. Tür sayısını sorduk.', 'Orman’da yalnız iki tür göründü.'],
+        recap: 'Bir kalem kutusunda 20 mavi kalem de 20 kalemdir, ama tek renktir. Zenginlik için canlıları değil, farklı türleri say.'
+      })
+    }
+
+    if (from <= 4) {
+      step(4)
+      pad.mission('Çeşitlilik indeksini gör', 'Gözünü kapatıp iki canlı seçsen, farklı türden olma olasılığı ne?', 'İndeks 1 − Σp². Yamaç için: 1 − (0,35² + 0,35² + 0,30²) = 0,665.')
+      const box = document.createElement('div')
+      under(pad, box)
+      await timeline.tween(1.6, t => {
+        box.innerHTML = bars(KEYS.map((key, i) => [REGIONS[key].name, diversity(REGIONS[key].counts) * t, percent(diversity(REGIONS[key].counts) * t), ['#b9a13a', '#8a5fd0', '#1d8f55'][i]]), .7)
+      })
+      say('Ova yalnız %19 mu? Yamaç %67! Ama ikisinde de üç tür vardı…', 'thinking')
+      await stoppable(pad.choose('Farkı gördüm'))
+      await ask({
+        title: 'Neden?', stem: 'Ova’da da Yamaç’ta da 3 tür ve 20 canlı var. Yamaç neden daha çeşitli?',
+        options: ['Canlılar türlere daha dengeli dağılmış', 'Yamaç’ta daha çok canlı var', 'Yamaç daha yüksek, yüksek yer hep çeşitlidir', 'Yamaç’taki canlılar daha renkli'],
+        why: ['Evet. Ova’da 20 canlıdan 18’i aynı tür; ötekiler neredeyse görünmüyor.', 'İkisinde de 20 canlı saydın.', 'Üç bölgeyle böyle bir kural söylenemez.', 'Renk çeşitlilik ölçüsü değildir.'],
+        recap: 'İki sınıf düşün: birinde 18 kişi futbol, 1 kişi satranç, 1 kişi resim seçmiş. Ötekinde 7, 7 ve 6. Hangisinde seçimler daha dengeli dağılmış?'
+      })
+    }
 
     step(5)
     say('Tamam. Ama Orman’da Uzunbacak sayısı sıfır. Demek ki orada hiç yok!', 'thinking')
@@ -188,7 +214,7 @@ export function createBiodiversityScene() {
     sfx('win')
     await timeline.wait(1.4)
     say('İşte orada! Orman’da bir Uzunbacak! Görmemek, yok demek değilmiş.', 'surprised')
-    pad.record('extra', 'Orman, 2. gece', '–', '–', 'görüldü', '')
+    pad.record('Orman, 2. gece', 'Orman, 2. gece', '–', '–', 'görüldü', '')
     await stoppable(pad.choose('Gördüm'))
     world.bright = null
     await night(bench, false)
@@ -207,7 +233,7 @@ export function createBiodiversityScene() {
     pad.finish()
     bench.ctx.bus.emit('experiment:done', result)
     say('Bence hâlâ 20 ile 20 aynı şey. Beni ikna edebilir misin?', 'thinking')
-    pad.sheet(`<h2>Korunacak yer: Yamaç! Puanın %${pad.score}</h2><p>İki canlı seçince farklı tür çıkma olasılığı Yamaç’ta %67, Orman’da %50, Ova’da %19. İlk tahminin “${PLACES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçümün onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
+    pad.sheet(`<h2>Korunacak yer: Yamaç! Puanın %${pad.score}</h2><p>İki canlı seçince farklı tür çıkma olasılığı Yamaç’ta %67, Orman’da %50, Ova’da %19. ${guess < 0 ? '' : `İlk tahminin “${PLACES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçümün onu değiştirdi'}. `}${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
       ['Can’ı ikna et', () => bench.ctx.bus.emit('teacher:open', { experimentId: result.experimentId, result })],
       ['Tekrar yap', bench.restart], ['Deneylere dön', () => bench.ctx.bus.emit('scene:goto', { to: 'hub' })]
     ])
