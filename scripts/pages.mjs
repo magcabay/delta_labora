@@ -1,7 +1,7 @@
 // Bundles each page into one self-contained HTML file (code, styles, fonts,
 // textures). Adapted from the AEGIS single-file build.
 import { context } from 'esbuild'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
@@ -12,13 +12,29 @@ export const pages = {
   '/': { entry: 'src/main.js', out: 'index.html', title: 'KanıtlaAI' },
   '/dev/hub': { entry: 'src/dev/hub.js', out: 'dev/hub.html', title: 'Dev • Hub' },
   '/dev/physics': { entry: 'src/dev/physics.js', out: 'dev/physics.html', title: 'Dev • Fizik' },
-  '/dev/teacher': { entry: 'src/dev/teacher.js', out: 'dev/teacher.html', title: 'Dev • Hoca' }
+  '/dev/teacher': { entry: 'src/dev/teacher.js', out: 'dev/teacher.html', title: 'Dev • Hoca' },
+  '/dev/lesson': { entry: 'src/dev/lesson.js', out: 'dev/lesson.html', title: 'Dev • Birlikte deney örneği' }
 }
 
 // Importing any of these from a module embeds the file, so the build stays offline.
 const loader = Object.fromEntries(
   ['.jpg', '.png', '.webp', '.glb', '.mp3', '.woff2'].map(ext => [ext, 'dataurl'])
 )
+
+// import clips from 'voice-clips' gives { id: url } for every recorded line.
+const voiceClips = {
+  name: 'voice-clips',
+  setup(build) {
+    const folder = root + 'src/assets/voice/'
+    build.onResolve({ filter: /^voice-clips$/ }, () => ({ path: 'voice-clips', namespace: 'voice' }))
+    build.onLoad({ filter: /.*/, namespace: 'voice' }, () => {
+      const ids = Object.keys(JSON.parse(readFileSync(folder + 'lines.json', 'utf8')))
+      const clips = ids.filter(id => existsSync(folder + id + '.mp3'))
+        .map(id => [id, 'data:audio/mpeg;base64,' + readFileSync(folder + id + '.mp3', 'base64')])
+      return { contents: JSON.stringify(Object.fromEntries(clips)), loader: 'json' }
+    })
+  }
+}
 
 function notices() {
   const files = ['LICENSE', 'CREDITS.md', 'node_modules/three/LICENSE',
@@ -31,7 +47,7 @@ export async function createPage({ entry, title }, { minify = false } = {}) {
   const bundle = await context({
     absWorkingDir: root, entryPoints: [entry], outdir: 'dist', write: false,
     bundle: true, format: 'iife', platform: 'browser', target: 'es2022',
-    legalComments: 'inline', logLevel: 'silent', minify, loader
+    legalComments: 'inline', logLevel: 'silent', minify, loader, plugins: [voiceClips]
   })
   async function html() {
     const { outputFiles } = await bundle.rebuild()

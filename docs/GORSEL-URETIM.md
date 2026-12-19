@@ -20,7 +20,9 @@ Her prompt'un sonuna şunu ekleyin:
 
 **Öğrenci (Miraç)** → `student.glb`
 
-> Stylized friendly 14-year-old student, gender-neutral look, modern animated-film style, short dark wavy hair, blue hoodie, dark navy trousers, white sneakers with cyan soles. Standing in A-pose, arms away from the body, hands open, legs slightly apart, front view, neutral happy face.
+> Realistic 3D game character of a fictional 16-year-old Turkish high school student, friendly and curious expression, natural proportions, short dark brown wavy hair, realistic skin and fabric detail, navy blue school sweater over a white collared shirt, dark gray trousers, white sneakers. Full body from head to shoes, A-pose, arms 45 degrees away from the body, hands open with separated fingers, legs slightly apart, facing the camera, high-end game character style.
+
+Kız öğrenci için: `short dark brown wavy hair` yerine `dark brown hair tied in a ponytail` yazın. Gerçek bir kişinin fotoğrafını kullanmayın.
 
 Önlük, gözlük ve eldiven **olmasın**; onları öğrenci laboratuvarda takıyor.
 
@@ -39,6 +41,30 @@ Cam, gülle, ibre ve lazer modele dahil **olmasın**; hareket edeceği için kod
 **Vakum pompası (Ahmet)** → `pump.glb`
 
 > Compact laboratory vacuum pump, white and dark gray housing, round metal hose connector, one large round button, small ventilation slots, futuristic clean design, three-quarter view.
+
+## Her laboratuvarın ortamı
+
+Laboratuvarlar şimdiden farklı: fizik gri-mavi ve Mars manzaralı, kimya mor, biyoloji yeşil ve gündüz. Pencere manzaralarını resimle daha gerçekçi yapabiliriz. Bu resimler modele çevrilmez; `src/assets/env/` klasörüne konur. Buradaki prompt'lara yukarıdaki "Single object" eki **eklenmez**.
+
+**Fizik penceresi** → `physics.jpg`
+
+> Photorealistic ultra-wide view of the Mars surface at golden hour, rust-colored rocky plains, distant mountains, thin dusty sky fading to dark space with faint stars, one small white research dome far away, eye level horizon in the lower third, no people, no text, 21:9, highly detailed.
+
+**Kimya penceresi** → `chemistry.jpg`
+
+> Photorealistic ultra-wide view of a giant crystal cave, large translucent violet and blue mineral crystals, soft glowing mist, reflective mineral pools, cinematic lighting, horizon in the lower third, no people, no text, 21:9, highly detailed.
+
+**Biyoloji penceresi** → `biology.jpg`
+
+> Photorealistic ultra-wide view of a lush rainforest valley in the morning, layered green trees, a river, soft sun rays through light mist, horizon in the lower third, no people, no text, 21:9, highly detailed.
+
+**İç mekân örneği** (hedef görüntü olarak; `[...]` yerine birini seçin)
+
+> Photorealistic interior of a modern high school [physics / chemistry / biology] laboratory, wide view from the entrance at eye level, long workbenches with stools, glass cabinets full of real equipment, sink with steel faucet, large panoramic window on the back wall, clean epoxy floor, bright soft lighting, [Newton's cradle, oscilloscope, spring stands / flasks, test tube racks, fume hood / microscopes, plants, aquarium, DNA model], no people, no text, 16:9.
+
+Manzaraları bağlama komutu:
+
+> src/assets/env/ içindeki physics.jpg, chemistry.jpg ve biology.jpg resimlerini src/core/room.js içindeki ilgili temanın pencere manzarası yap. Resim yoksa şimdiki çizim kalsın. Testleri çalıştır ve ekran görüntüsüyle kontrol et.
 
 ## Projeye ekleme komutu
 

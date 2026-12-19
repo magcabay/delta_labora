@@ -8,6 +8,7 @@ import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
 import { createSign } from '../core/sign.js'
 import { createSpace } from '../core/space.js'
+import { hush, narrate } from '../core/speech.js'
 import { PLANETS } from './planets.js'
 
 const SUN = new T.Vector3(0, 7, -4), SUN_RADIUS = 3
@@ -113,7 +114,8 @@ export function createPlanetScene() {
       player.enter({ bounds, spawn: { x: 0, y: 3.5, z: 30 }, gravity: 0 })
       can.root.position.set(-1.5, 5, 26.5)
       can.wave(4)
-      hud.toast('Burada ağırlıksızsın! Baktığın yöne uç. Boşluk yükseltir, C alçaltır.', 7)
+      hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır.', 7)
+      narrate(can, [{ id: 'planets-1', mood: 'surprised' }, { id: 'planets-2' }, { id: 'planets-3', mood: 'thinking' }])
     },
     update(dt) {
       player.update(dt)
@@ -134,6 +136,7 @@ export function createPlanetScene() {
       can.update(dt, ctx.camera.position)
     },
     exit() {
+      hush()
       spots.clear()
       player.exit()
       group.removeFromParent()
