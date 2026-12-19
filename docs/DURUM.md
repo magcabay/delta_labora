@@ -129,7 +129,7 @@ Son güncelleme: 19 Aralık 2026
 - İkna anı: yeni kanıtlanan kavramın rozeti parlar. Hepsi tamamlanınca `sfx('freeze')`, ışıklar kısılır, Can turuncudan yeşile aşağıdan yukarı döner, sonra `sfx('win')`. Aynı an sorunun açıklaması kabul edilince de olur; kart oradan sonra gelir.
 - İkna anında kanıtlanan bütün rozetler sırayla, her biri kendi sesiyle yanar; Can yeşile dönünce ekranı konfeti kaplar (`convince`, `showProofs`)
 - Uydu oyununun gerçek ölçüm adları okunur: `speed`, `circleSpeed`, `escapeSpeed`, `period` (PR #9'da yazan `orbitSpeed` artık yok)
-- 3 dakikalık sunum metni yeni lobiye göre yazıldı ([DEMO.md](DEMO.md)). Süreler plandır, provada ölçülmedi.
+- 3 dakikalık sunum metni yeni salona göre yazıldı ([DEMO.md](DEMO.md)). Süreler plandır, provada ölçülmedi.
 - Yerel model (`handler.mjs`): yazılı kuralların tanıdığı doğru cevap modeli beklemeden hemen kabul edilir. Model yalnız geri kalanına cevap verir; 11 s içinde bitiremezse, cevabı ele verirse ya da erken ikna olursa hazır cevap kullanılır. "dahaaz", "düşüyo" gibi yazımlar tanınır.
 - Qwen denemesi (15 öğrenci cümlesi, RTX 3050 4 GB): kanıtların hepsi doğru sayıldı. Modele giden 10 cümlede cevap 7-11 s sürdü, 2'si süreyi aştı ve 5'inde daha hazır cevap kullanıldı. Daha güçlü bir bilgisayar ya da gerçek anahtar daha canlı konuşturur. `gemma3:4b` de denendi, sık sık süreyi aştı.
 - Yarım: Can'ın sesi seçilmedi: `src/core/speech.js` ortak kod olduğu için Miraç'ın onayı gerekiyor.
