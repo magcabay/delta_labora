@@ -18,7 +18,7 @@ Sayfan: http://localhost:4173/dev/physics
 
 ## Yapay zeka aracına ilk komut (kopyala-yapıştır)
 
-> Ben Ahmet. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md ve docs/AHMET.md dosyalarını oku; docs/design içindeki 01, 05 ve 06 numaralı görselleri aç. Yalnızca src/physics klasörüne dokun ve modul-b dalında çalış. docs/AHMET.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/physics sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor.
+> Ben Ahmet. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/EKRANLAR.md ve docs/AHMET.md dosyalarını oku; docs/design içindeki 01, 05 ve 06 numaralı görselleri aç. Yalnızca src/physics klasörüne dokun ve modul-b dalında çalış. docs/AHMET.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/physics sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor.
 
 Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AHMET.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
 
@@ -28,7 +28,7 @@ Her madde bitince:
 
 ```sh
 npm run build && npm test
-git add src/physics
+git add src/physics docs/DURUM.md
 git commit -m "Ne yaptığını kısaca yaz"
 git push -u origin modul-b
 ```
@@ -47,6 +47,14 @@ Solda büyük 3B deney, sağda değişkenler ve grafik. İki cam tüp: Oda A hav
 **Görsellerdeki hataları kopyalama:**
 - 10 m'den düşüş Dünya yerçekiminde 1,43 s sürer. Ay'da (g = 1,62) 3,51 s, Mars'ta (g = 3,7) 2,32 s olur.
 - Vakumda hız-zaman grafiği düz bir doğrudur (v = g·t). Havadaki tüyün eğrisi ise yataylaşır.
+
+## Hareketli aletler
+
+- **Vakum pompası:** düğmeye basınca çalışır, basınç ibresi 101,3 kPa'dan 0'a iner. Oda B ancak vakum olunca hazır olur.
+- **Bırakma kıskacı:** açılır, top ve tüy aynı anda serbest kalır.
+- **Lazer kapıları:** cisim geçince yanar ve süreyi kaydeder.
+- **Kronometre ve grafik:** deney sürerken canlı ilerler, sonunda donar.
+- **Tüy:** havada sağa sola savrulur, vakumda dümdüz düşer.
 
 ## Yapılacaklar (sırayla)
 

@@ -49,6 +49,7 @@ export function createSceneManager(ctx, { scenes, overlays = {} }) {
     const teleport = hud.teleport(SCENE_TITLES[to], current !== null)
     await teleport.covered
     leave()
+    hud.steps()
     let failed = false
     try {
       const scene = await load(to, scenes[to])

@@ -10,6 +10,7 @@ Kaynak: PROJE_BRIEF.md bölüm 5. Tipler: `src/core/contracts.js`. **Değiştirm
 | `src/planet` (yerçekimsiz uzay) | A · Miraç |
 | `src/physics` | B · Ahmet |
 | `src/teacher` (sunucu kodu `server/` içinde) | C · Akın |
+| `docs/DURUM.md` | Herkes, yalnız kendi bölümünü |
 | `src/core`, `src/dev`, `src/main.js`, `scripts`, `test` | Ortak; değişiklik ekibe sorulur |
 
 ## Sahne
