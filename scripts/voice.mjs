@@ -40,3 +40,39 @@ export function liveVoice(text) {
   running.set(file, job)
   return job
 }
+
+// Gemini voice for live talk when there is no ElevenLabs voice: the same free key as Can's answers.
+const GEMINI_VOICE = process.env.SPEECH_MODEL || 'gemini-3.8-flash-lite-tts'
+let today = '', used = 0
+export const geminiVoiceReady = () => Boolean(process.env.TEACHER_API_KEY && /^gemini/.test(process.env.TEACHER_MODEL ?? ''))
+
+/**
+ * Speaks a sentence that has no recording. Each sentence is made once (.voice-cache); after SPEECH_PER_DAY
+ * new sentences a day (150 without a setting), or when Google refuses, it returns null and the page uses the
+ * voice of the computer.
+ * @returns {Promise<Buffer|null>} WAV audio
+ */
+export function geminiVoice(text) {
+  const file = CACHE + createHash('sha256').update(GEMINI_VOICE + text).digest('hex').slice(0, 24) + '.wav'
+  if (existsSync(file)) return Promise.resolve(readFileSync(file))
+  if (running.has(file)) return running.get(file)
+  const day = new Date().toISOString().slice(0, 10)
+  if (day !== today) [today, used] = [day, 0]
+  if (++used > (Number(process.env.SPEECH_PER_DAY) || 150)) return Promise.resolve(null)
+  const job = fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_VOICE}:generateContent`, {
+    method: 'POST',
+    headers: { 'x-goog-api-key': process.env.TEACHER_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contents: [{ parts: [{ text: 'Samimi, enerjik bir genç gibi söyle: ' + text }] }], generationConfig: { responseModalities: ['AUDIO'] } }),
+    signal: AbortSignal.timeout(12000)
+  }).then(async response => {
+    if (!response.ok) return null
+    const part = (await response.json()).candidates?.[0]?.content?.parts?.find(item => item.inlineData)?.inlineData
+    if (!part || !/wav/.test(part.mimeType)) return null
+    const audio = Buffer.from(part.data, 'base64')
+    mkdirSync(CACHE, { recursive: true })
+    writeFileSync(file, audio)
+    return audio
+  }).catch(() => null).finally(() => running.delete(file))
+  running.set(file, job)
+  return job
+}

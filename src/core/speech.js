@@ -59,7 +59,7 @@ async function download(text) {
   try {
     const response = await fetch('/api/speech', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text }), signal: AbortSignal.timeout(6000)
+      body: JSON.stringify({ text }), signal: AbortSignal.timeout(13000)
     })
     if (response.status === 200) return URL.createObjectURL(await response.blob())
     live = false
