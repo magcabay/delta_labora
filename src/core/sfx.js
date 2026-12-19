@@ -68,6 +68,9 @@ const SOUNDS = {
   // For the experiments: release() as the clamp opens, fall(seconds) at the same moment, gate() and impact() below.
   release: () => { tone(1500, { to: 500, length: .05, volume: .2, type: 'square' }); rush(3200, { length: .05, volume: .25 }) },
   fall: (seconds = 1.4) => rush(240, { to: 2200, length: seconds, volume: .32, attack: seconds * .85, sharp: 1.6 }),
+  pour: () => { rush(900, { to: 1700, length: 2.4, volume: .2, attack: .15, sharp: 2 }); rush(2600, { length: 2.3, volume: .07, attack: .2 }) },
+  fizz: (seconds = 6) => { rush(5200, { to: 3400, length: seconds, volume: .12, attack: .25, sharp: .5 }); rush(1500, { length: seconds, volume: .05, attack: .4, sharp: 1.5 }) },
+  pop: () => { rush(700, { to: 160, length: .28, volume: .5 }); rush(3800, { to: 1200, length: .5, volume: .2 }) },
   gate: () => tone(1760, { length: .12, volume: .16 }),
   impact() {
     tone(120, { to: 42, length: .5, volume: .6 })

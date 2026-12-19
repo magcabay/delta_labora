@@ -13,7 +13,7 @@ const markup = `
     <div><strong class="hud-brand">Kanıtla<span>AI</span></strong><span class="hud-title pill"></span></div></div>
     <ol class="hud-steps steps" hidden></ol>
     <button type="button" class="hud-name btn ghost" title="Profilim"></button>
-    <button type="button" class="hud-home btn">⌂ Ana salon (H)</button>
+    <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>

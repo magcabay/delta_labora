@@ -1,12 +1,10 @@
-import { getPlayer } from './player.js'
-
 /**
  * Profile window behind the name in the top bar: change the name at any
  * time, keep the progress, or start over for the next visitor.
  * @param {import('./contracts.js').SceneContext} ctx
  */
 export function openProfile(ctx) {
-  const { store } = ctx, player = getPlayer(ctx)
+  const { store } = ctx
   if (document.querySelector('dialog[open]') || document.querySelector('.hud-fade.on')) return
   const dialog = document.createElement('dialog')
   dialog.className = 'profile'
@@ -41,12 +39,7 @@ export function openProfile(ctx) {
     store.reset()
     location.reload()
   }
-  dialog.addEventListener('close', () => {
-    player.facing = false
-    dialog.remove()
-  })
+  dialog.addEventListener('close', () => dialog.remove())
   document.body.append(dialog)
-  player.facing = true
   dialog.showModal()
-  player.character.greet()
 }

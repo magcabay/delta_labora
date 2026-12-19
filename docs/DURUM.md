@@ -24,15 +24,69 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
+## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
+
+**Değişmez kurallar (Miraç'ın kararı)**
+1. Görünüm ve oynanış labster.com gibi: aydınlık katalog, birinci şahıs, yalnız eller, üstte numaralı adım çubuğu, sol altta görev kartı, mavi düğmeler. Logosu ve modelleri kopyalanmaz.
+2. Farkımız görsellik değil **sorgulama**: her gözlemden sonra "Neden?" ve "Nasıl?" sorulur, cevabın gerekçesi istenir, sonunda Can ikna edilir.
+3. Her deney **gerçek hayatta test** ile biter: evde güvenle yapılabilen küçük bir deneme ve öğrencinin yazdığı gözlem.
+4. **Anladığını yapay zekaya ispat:** asıl değer budur. Can nedeni anlatır, küçük bir soru sorar, yanlışta özetleyip "Hadi tekrar dene" der. Öğrenci Can'la yazarak ya da **sesle** konuşur, sesli komut verebilir.
+5. Miraç'ın göndereceği **YKS çıkmış sorularından** konuya uyanlar kullanılır; soru ve cevap değiştirilmez, yılı yazılır.
+6. Önce tanıtım sayfası, sonra hazırlık, sonra deney. Doğrudan oyunla başlanmaz.
+7. Token tasarrufu; hazır açık kaynak (MIT/CC0) varsa kullan, gereksiz kod yazma. Her adım bitince bu listeyi işaretle ve commit at.
+
+**Kimya deneyinin yeni akışı** (`src/chem/`): Tanıtım → Hazırlık → Su ve belirteç → Lityum → Sodyum → Potasyum → Atomun içi → Can'ı ikna → Evde dene
+- [x] Katalog girişi, adım çubuğu, görev kartı, üç metal, atomdan elektron koparma
+- [x] Gerçekçi kol ve kavrama (`hand.js`: omuz-dirsek-bilek, bardak kavrama)
+- [x] Gerçekçi dökme ve iki elle köpüklü el yıkama
+- [x] Can'ın ekranda deneyi anlattığı tanıtım
+- [x] Hazırlık köşesi ve istasyonlar arasında yürüme (tıkla ya da WASD)
+- [x] Her aşamada kontrol listesi
+- [x] "Neden?" zinciri ve "Evde dene" bölümü
+
+- [x] Yanlış cevapta Can konuyu özetler, nedenini anlatır, "Hadi tekrar dene" der (`recap`, `src/chem/index.js`)
+- [x] Giriş: tanıtım, "Bir deney nasıl ilerler?" ve her deneyin kendi sayfası (`src/hub/`), sonra deney
+- [x] Fareyle gezme: sürükle bak, zemine tıkla yürü, tekerlekle ilerle
+- [x] Giyinme: önlük kolu ve eldiven iki ele çekilerek giyilir (`hand.pull`)
+- [x] "Can'a sor": yazılı ve sesli soru, sesli komut, neden açıklaması ve anlama kontrolü (`src/chem/ask.js`, `ask-facts.js`, `POST /api/ask`)
+- [x] Serbest laboratuvar (`src/chem/free.js`, sonuçlar `mixes.js`): 8 madde, 10 keşif, tehlikede Can durdurur, keşif ancak nedeni kanıtlanınca sayılır
+- [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
+- [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
+
+**Miraç'ın sıradaki işleri (buradan devam et)**
+1. [x] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.
+2. [ ] **Gezegenini şekillendir** (`src/planet/shape.js`, sahne `free-lab` gibi ayrı kimlik, ör. `world-lab`):
+   - Kaynak: https://github.com/dgreenheck/threejs-procedural-planets (MIT). `index.html` içindeki `terrainHeight` ve `planet-frag-shader` alınır; CREDITS.md'ye yazılır.
+   - Üç sürgü: yıldıza uzaklık (0,3–2 AB), sera etkisi, su miktarı. Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera`. Dünya: A 0,3, sera 33 K → yaklaşık 288 K. Venüs: 0,72 AB, A 0,77, sera yaklaşık 505 K → yaklaşık 737 K. Mars: 1,52 AB, A 0,25, sera yaklaşık 5 K → yaklaşık 215 K.
+   - Renkler sıcaklığa göre: donmuş, okyanuslu, çöl, erimiş. Görev: "Su sıvı kalsın" (273–373 K).
+   - Can'ın iddiası: "Yıldıza en yakın gezegen en sıcaktır!" Kanıt: Venüs, Merkür'den sıcaktır. Ekran parçaları `labpad` ve `ask`.
+3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
+
+**Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
+
+**Görev dağılımı (19 Aralık gecesi)**
+
+| Miraç | Ahmet (`docs/AHMET.md`) | Akın (`docs/AKIN.md`) |
+|---|---|---|
+| Serbest laboratuvar (bitti) | Yeni deney: Yay ve kütle | Can'ı ikna ekranı, yeni tasarımla |
+| Yeni deney: Gezegenini şekillendir | Yıldırım kafesi, yeni tasarımla | Kişisel ilerleme ekranı |
+| Uyduyu yeni düzene taşıma, birleştirme | Elektrik devresi, yeni tasarımla | Yeni deney: Fotosentez, YKS soruları |
+
+**Gezegenini şekillendir (Miraç):** öğrenci yıldıza uzaklığı, atmosferi ve suyu ayarlar; gezegen buz, çöl ya da okyanus olur. Görüntü için `dgreenheck/threejs-procedural-planets` (MIT), sıcaklık için gerçek formül, karşılaştırma için Venüs, Dünya ve Mars'ın gerçek değerleri. Can'ın iddiası: "Yıldıza ne kadar yakınsa o kadar sıcaktır!" (Venüs, Merkür'den sıcaktır.)
+**Onay bekleyen:** Akın'ın PR 9'u (Can'ı ikna, `GUIDES.alkali`) yalnız Miraç onaylayınca birleştirilir.
+
 ## Miraç (hub, ortak kod)
 
 **19 Aralık akşamı**
-- Ana salon artık aydınlık bir uzay istasyonu (`src/hub/station.js`): dev pencerede Dünya, önünde üç deney ekranı. Kapılar ve uçan adalar kaldırıldı, ekip beğenmedi. Ekrana yaklaşınca seçim açılır (`picker.js`), seçilen deneyin başına ışınlanılır: `scene:goto { to, params: { play: experimentId } }`. El yıkama ve giyinme ilk seçimde kendiliğinden oynar.
-- Yeni deney eklemek için: `src/hub/experiments.js` içine bir satır ve bir resim, sahnenin `enter(params)` içinde `params.play` karşılığı.
+- **Giriş artık Labster düzeninde bir deney kataloğu** (`src/hub/index.js`, `catalog.css`): arkada canlı kimya laboratuvarı, önde ad ve deney kartları. Yürünen ana salon, üçüncü şahıs karakterle giyinme ve el yıkama sahnesi kaldırıldı.
+- **Karar:** deneylerde karakter görünmez, yalnız öğrencinin elleri görünür. Önlük, el yıkama, gözlük ve eldiven kimya deneyinin başında elle yapılır.
+- **Fizik deneyleri katalogda yok**: kod duruyor (`/dev/physics`), ama eski görünümde. Yeni düzene (aynı laboratuvar, el, tablet) taşınınca `src/hub/experiments.js` içine bir satırla geri gelir.
+- **Kimya deneyi** (`src/chem/`, deneme sayfası `/dev/chem`): Labster tarzı, birinci şahıs. Li, Na, K suya bırakılır; üstte adım çubuğu ve yıldızlar, görev kartı (`labpad.js`: Görev / Teori / Veri), eldivenli el (`hand.js`), su ve alev (`water.js`), atomdan elektron koparma (`atoms.js`). Fareyle ya da Enter, oklar, 1-4, Boşluk, Esc ile oynanır. `GUIDES.alkali` gelince (Akın, PR 9) sonda "Can'ı ikna et" çıkar.
+- Yeni deney eklemek için: `src/hub/experiments.js` içine bir satır ve bir resim.
 - Uydu oyunu (`src/planet/orbit-game.js`, `orbits.js`, `earth.js`): uzay salonunda sarı halka. Yörünge → tam daire → yerçekimini kapatma. `orbit` içeriği `GUIDES` içine gelince bitişte "Can'ı ikna et" düğmesi kendiliğinden çıkar.
 - Üst çubuk küçük cam kapsüllere bölündü (`src/core/topbar.css`). `sfx('thunder')` eklendi.
 - Can, anahtar yokken bilgisayardaki Ollama modeliyle konuşur: `.env` içinde `TEACHER_LOCAL_MODEL=qwen2.5vl:7b`. Ollama kapalıysa yazılı cevaplara döner. Cevap 4-6 s sürüyor.
-- Sıradaki: kimya şovu (`alkali`), Can'ın sesi, prova.
+- Sıradaki: yay ve kütle deneyi (aynı tabletle), soru yazınca deney kuran bölüm, prova.
 
 Son güncelleme: 19 Aralık 2026
 

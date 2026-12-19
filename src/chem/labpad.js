@@ -1,0 +1,251 @@
+import { sfx } from '../core/sfx.js'
+import './labpad.css'
+
+const NOTE = 'sanal-laboratuvar:evde-dene'
+const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.500 9.600l6.600-.9z"/></svg>'
+
+/**
+ * Tablet of the student: mission, theory and data, questions with points, pause and the final report.
+ * It stays open for the whole experiment; the laboratory behind it can be clicked.
+ */
+export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome }) {
+  const root = document.createElement('dialog')
+  root.className = 'lab'
+  root.setAttribute('aria-label', 'Laboratuvar tableti')
+  root.innerHTML = `
+    <header class="pd-bar"><ol>${stages.map((name, i) => `<li title="${name}"><b>${i + 1}</b><span>${name}</span></li>`).join('')}</ol><span class="pd-share"><i></i><b>%0</b></span><span class="pd-stars" aria-label="Puan">${STAR.repeat(3)}</span></header>
+    <div class="pd-goggles"></div>
+    <section class="labpad">
+      <nav role="tablist"><button type="button" data-tab="mission" class="on">Görev</button><button type="button" data-tab="theory">Teori</button><button type="button" data-tab="data">Veri</button></nav>
+      <div class="pd-page" data-page="mission" role="status"></div>
+      <div class="pd-page" data-page="theory" hidden>${theory}</div>
+      <div class="pd-page" data-page="data" hidden></div>
+      <button type="button" class="pd-lift" aria-label="Tableti indir veya kaldır"><span></span></button>
+    </section>
+    <div class="pd-tag" hidden><span></span><kbd>Enter</kbd></div>
+    <p class="pd-held" hidden></p>
+    <div class="pd-tools"><button type="button" class="pd-help" title="İpucu">!</button><button type="button" class="pd-stop" title="Duraklat (Esc)"><i></i><i></i></button></div>
+    <section class="pd-sheet" hidden></section>`
+  const $ = selector => root.querySelector(selector), page = name => $(`[data-page="${name}"]`)
+  const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
+  let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
+  const rows = new Map()
+
+  function show(name) {
+    for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
+    for (const item of root.querySelectorAll('.pd-page')) item.hidden = item.dataset.page !== name
+    root.classList.remove('down')
+  }
+  function drawStars() {
+    const count = [40, 70, 90].filter(limit => points() >= limit).length
+    root.querySelectorAll('.pd-stars svg').forEach((star, i) => star.classList.toggle('on', i < count))
+  }
+  function progress(share) {
+    $('.pd-share i').style.width = share * 100 + '%'
+    $('.pd-share b').textContent = '%' + Math.round(share * 100)
+  }
+  function drawTasks() {
+    const list = page('mission').querySelector('.pd-tasks')
+    if (list) list.innerHTML = tasks.map((text, i) => `<li class="${i < finished ? 'done' : i === finished ? 'now' : ''}">${text}</li>`).join('')
+  }
+  const points = () => possible ? Math.round(score / possible * 100) : 0
+  function drawData() {
+    if (columns) {
+      page('data').innerHTML = rows.size ? `<table><thead><tr>${columns.map(name => `<th>${name}</th>`).join('')}</tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p>${empty}</p>`
+      return
+    }
+    page('data').innerHTML = rows.size
+      ? `<table><thead><tr><th>Metal</th><th>Süre</th><th>Gözlem</th></tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="pd-small">Pirinç tanesi kadar parça için yaklaşık süreler.</p>`
+      : '<p>Henüz ölçüm yok. Deneyi yaptıkça burası kendiliğinden dolar.</p>'
+  }
+  function pause(value = !paused) {
+    if (paused === value || (value && !sheet.hidden)) return
+    paused = value
+    sheet.hidden = !value
+    onPause(value)
+    if (!value) return
+    sheet.innerHTML = `<h2>Duraklatıldı</h2><p>Süre ${clock()} · Puan %${points()}</p><div class="pd-actions"><button type="button" class="pd-main">Devam et</button><button type="button">Deneylere dön</button></div>`
+    const [go, home] = sheet.querySelectorAll('button')
+    go.onclick = () => pause(false)
+    home.onclick = onHome
+    go.focus()
+  }
+  const clock = () => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+  $('nav').onclick = event => event.target.dataset.tab && show(event.target.dataset.tab)
+  $('.pd-lift').onclick = () => root.classList.toggle('down')
+  $('.pd-stop').onclick = () => pause()
+  $('.pd-help').onclick = () => {
+    show('mission')
+    const box = page('mission').querySelector('.pd-hint')
+    if (box) box.hidden = false
+  }
+  root.addEventListener('cancel', event => event.preventDefault())
+  function keydown(event) {
+    if (!root.open || /TEXTAREA|INPUT/.test(event.target.tagName) || document.querySelector('dialog:modal')) return
+    const button = event.target.closest?.('button')
+    if (event.code === 'Escape') {
+      event.preventDefault()
+      pause()
+    } else if (paused) return
+    else if (event.code === 'ArrowRight' || event.code === 'ArrowLeft') {
+      event.preventDefault()
+      onStep(event.code === 'ArrowRight' ? 1 : -1)
+    } else if (event.code === 'Enter' && !button && !event.repeat) onSelect()
+    else if (event.code === 'Space' && !button) {
+      event.preventDefault()
+      root.classList.toggle('down')
+    } else if (/^Digit[1-5]$/.test(event.code)) page('mission').querySelectorAll('.pd-options button:not(:disabled)')[event.code.at(-1) - 1]?.click()
+  }
+  window.addEventListener('keydown', keydown)
+
+  return {
+    root,
+    get paused() { return paused },
+    get score() { return points() },
+    open() {
+      if (!root.isConnected) document.body.append(root)
+      score = possible = seconds = 0
+      rows.clear()
+      drawData()
+      paused = false
+      sheet.hidden = true
+      root.classList.remove('down')
+      progress(0)
+      drawStars()
+      root.show()
+      document.activeElement?.blur()
+    },
+    close() {
+      paused = false
+      root.close()
+    },
+    update(dt) { seconds += dt },
+    get time() { return clock() },
+    progress,
+    /** Marks the running stage in the bar; everything before it is done. */
+    stage(current) {
+      root.querySelectorAll('.pd-bar li').forEach((item, i) => {
+        item.className = i < current ? 'done' : i === current ? 'now' : ''
+        item.firstElementChild.textContent = i < current ? '✓' : i + 1
+      })
+    },
+    /** Puts the safety goggles in front of the eyes. */
+    goggles(on) { root.classList.toggle('goggled', on) },
+    /** Checklist of the stage under every mission. tick() marks the next line. */
+    tasks(list) {
+      tasks = list
+      finished = 0
+      drawTasks()
+    },
+    tick() {
+      finished++
+      drawTasks()
+    },
+    /** Waits for the button under the mission. Resolves with the number of the pressed one. */
+    choose(...labels) {
+      const row = Object.assign(document.createElement('div'), { className: 'pd-row' })
+      page('mission').querySelector('.pd-tasks').before(row)
+      return new Promise(resolve => {
+        row.append(...labels.map((label, i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? 'pd-quiet' : 'pd-main', textContent: label, onclick: () => resolve(i) })))
+        row.firstElementChild.focus()
+      })
+    },
+    /** Next mission. text tells what to do, help is the hint behind "!". */
+    mission(title, text, help = '') {
+      hint = help
+      page('mission').innerHTML = `<h2>${title}</h2><p>${text}</p>${help ? '<p class="pd-hint" hidden></p>' : ''}<ol class="pd-tasks"></ol>`
+      drawTasks()
+      if (help) page('mission').querySelector('.pd-hint').textContent = hint
+      show('mission')
+    },
+    /** Runs until the right answer. Resolves with the first chosen index. open: every answer is fine (a prediction). */
+    ask({ title = 'Soru', stem, options, correct, why, open = false, onWrong }) {
+      page('mission').innerHTML = `<h2>${title}</h2><p>${stem}</p><div class="pd-options">${options.map((text, i) => `<button type="button"><kbd>${i + 1}</kbd>${text}</button>`).join('')}</div><p class="pd-why" hidden></p>`
+      show('mission')
+      root.classList.add('asking')
+      const buttons = [...page('mission').querySelectorAll('.pd-options button')], note = page('mission').querySelector('.pd-why')
+      let first = -1, tries = 0
+      return new Promise(resolve => buttons.forEach((button, i) => {
+        button.onclick = () => {
+          if (first < 0) first = i
+          const right = open || i === correct
+          if (!open) {
+            button.classList.add(right ? 'right' : 'wrong')
+            note.textContent = right ? why[i] ?? why : `${why[i] ?? ''} Bir daha dene.`.trim()
+            note.hidden = false
+          }
+          sfx(right ? 'take' : 'land')
+          if (!right) {
+            button.disabled = true
+            tries++
+            onWrong?.()
+            return
+          }
+          for (const other of buttons) {
+            other.disabled = true
+            other.hidden = other !== button
+          }
+          root.classList.remove('asking')
+          if (open) {
+            button.classList.add('picked')
+            return resolve(first)
+          }
+          score += POINTS[tries] ?? 2
+          possible += 10
+          drawStars()
+          const next = Object.assign(document.createElement('button'), { type: 'button', className: 'pd-main', textContent: `Devam · +${POINTS[tries] ?? 2} puan` })
+          next.onclick = () => resolve(first)
+          page('mission').append(next)
+          next.focus()
+        }
+      }))
+    },
+    /** Adds or replaces one row of the data table. */
+    record(key, ...cells) {
+      rows.set(key, cells)
+      drawData()
+    },
+    get table() { return page('data').innerHTML },
+    /** Label over an object of the laboratory. x, y in pixels; null hides it. */
+    tag(text, x, y, goal) {
+      tag.hidden = !text
+      if (!text) return
+      tag.firstElementChild.textContent = text
+      tag.classList.toggle('goal', goal)
+      tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`
+    },
+    held(text) {
+      held.hidden = !text
+      held.textContent = text ? 'Elinde: ' + text : ''
+    },
+    /** A safe test at home. The student writes what happened now or later; the note stays on this computer. */
+    home({ title, safe, steps, ask }) {
+      const saved = (() => { try { return localStorage.getItem(NOTE) ?? '' } catch { return '' } })()
+      sheet.hidden = false
+      sheet.innerHTML = `<h2>${title}</h2><p class="pd-safe">${safe}</p><ol>${steps.map(text => `<li>${text}</li>`).join('')}</ol><label>${ask}<textarea rows="3" maxlength="600"></textarea></label><div class="pd-actions"><button type="button" class="pd-main">Gözlemimi kaydet</button><button type="button">Sonra deneyeceğim</button></div>`
+      const field = sheet.querySelector('textarea'), [save, later] = sheet.querySelectorAll('button')
+      field.value = saved
+      return new Promise(resolve => {
+        save.onclick = () => {
+          if (!field.value.trim()) return field.focus()
+          try { localStorage.setItem(NOTE, field.value.trim()) } catch { /* Private mode: the note is not kept. */ }
+          resolve(true)
+        }
+        later.onclick = () => resolve(false)
+      })
+    },
+    /** Large sheet in the middle. buttons: [label, action] */
+    sheet(html, buttons) {
+      sheet.hidden = false
+      sheet.innerHTML = html + '<div class="pd-actions"></div>'
+      sheet.lastElementChild.append(...buttons.map(([label, action], i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? '' : 'pd-main', textContent: label, onclick: action })))
+      sheet.querySelector('button').focus()
+    },
+    closeSheet() { sheet.hidden = true },
+    dispose() {
+      window.removeEventListener('keydown', keydown)
+      root.remove()
+    }
+  }
+}

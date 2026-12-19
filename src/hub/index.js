@@ -1,136 +1,175 @@
 import * as T from 'three'
+import { loadKit } from '../chem/kit.js'
+import { createLabRoom } from '../chem/lab-room.js'
+import { createWater } from '../chem/water.js'
 import { createCan } from '../core/can.js'
-import { createInteractions } from '../core/interactions.js'
-import { getPlayer } from '../core/player.js'
 import { disposeTree } from '../core/room.js'
-import { hush, narrate } from '../core/speech.js'
-import { createGuide } from './guide.js'
-import { pickExperiment } from './picker.js'
-import { createSafetyArea } from './safety.js'
-import { createStation } from './station.js'
-import { askName } from './welcome.js'
+import { hush } from '../core/speech.js'
+import { CHOICES, STEPS, SUBJECTS } from './experiments.js'
+import './catalog.css'
 
-const FLIGHT = 4.2 // s, from the window back to the student
+const FOV = 46, EYE = [-.5, 1.62, 1.45], LOOK = [-.5, 1.06, -.3]
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'
 
 /**
- * Module A. Hall of the science station: the student chooses an experiment on the screens.
+ * Entrance: catalog of the experiments in front of the living laboratory.
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createHubScene() {
-  const bounds = { minX: -6.8, maxX: 6.8, minZ: -6, maxZ: 6.9, height: 6.2 }
-  const guide = createGuide()
-  const group = new T.Group(), path = new T.PerspectiveCamera()
-  let ctx, player, spots, can, station, safety, busy = false, intro = null, welcomed = false
+  const group = new T.Group(), mouse = { x: 0, y: 0 }, at = new T.Vector3(), page = document.createElement('main')
+  let ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false
+  page.className = 'catalog'
+  page.innerHTML = `
+    <div class="cat-top">
+    <section class="cat-hero">
+      <h1>Sana cevabı vermiyoruz.<br>Kanıtlamanı sağlıyoruz.</h1>
+      <p>Deneyi kendi ellerinle yap, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
+      <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Adın"><button>Deneye başla</button></form>
+    </section>
+    <p class="cat-say"><b>Can</b> “${CHOICES[0].claim}”</p>
+    <div class="cat-bottom">
+    <nav class="cat-subjects" aria-label="Ders seç">${SUBJECTS.map((name, i) => `<button type="button" aria-pressed="${!i}">${name}</button>`).join('')}</nav>
+    <p class="cat-soon" hidden>Bu dersin deneyi hazırlanıyor. Şimdilik başka bir ders seç.</p>
+    <section class="cat-list" aria-label="Deneyler">${CHOICES.map(({ subject, minutes, title, text, image }) => `
+      <button type="button" class="cat-card"><img src="${image}" alt=""><span class="cat-body"><strong>${title}</strong><span>${text}</span>
+        <span class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i class="cat-done" hidden>Tamamlandı</i></span></span></button>`).join('')}
+    </section>
+    </div>
+    </div>
+    <section class="cat-how">
+      <h2>Bir deney nasıl ilerler?</h2>
+      <ol>${STEPS.map(({ title, text, image }, i) => `<li><img src="${image}" alt="" loading="lazy"><h3><b>${i + 1}</b>${title}</h3><p>${text}</p></li>`).join('')}</ol>
+    </section>
+    <section class="cat-detail" hidden></section>`
+  const field = page.querySelector('input'), bubble = page.querySelector('.cat-say'), cards = [...page.querySelectorAll('.cat-card')], detail = page.querySelector('.cat-detail')
 
-  async function welcome() {
-    welcomed = true
-    intro = { time: 0, hold: true } // The Earth in the window is the background of the first screen.
-    const name = await askName(ctx.store.name)
-    player.character.root.rotation.y = 0
-    ctx.input.lock()
+  /** The page of one experiment: what it is about, what the student learns, how it runs. */
+  function open(choice) {
+    const { subject, minutes, level, title, about, goals, claim, image } = choice
+    detail.innerHTML = `
+      <button type="button" class="cat-back">← Deneyler</button>
+      <div class="cat-sheet">
+        <div><img class="cat-cover" src="${image}" alt=""><p class="cat-claim"><b>Can’ın iddiası</b>“${claim}”<span>Deneyi yap ve onu ikna et.</span></p></div>
+        <div>
+          <h1>${title}</h1>
+          <p class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i>${level}</i></p>
+          <p class="cat-about">${about}</p>
+          <h2>Bu deneyin sonunda</h2>
+          <ul>${goals.map(goal => `<li>${goal}</li>`).join('')}</ul>
+          <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Öğrenci adı"><button class="cat-go">Deneye gir</button></form>
+        </div>
+      </div>`
+    const name = detail.querySelector('input')
+    name.value = field.value
+    name.oninput = () => { field.value = name.value }
+    detail.querySelector('.cat-back').onclick = () => {
+      detail.hidden = true
+      page.classList.remove('opened')
+    }
+    detail.querySelector('form').onsubmit = event => {
+      event.preventDefault()
+      launch(choice)
+    }
+    detail.hidden = false
+    page.classList.add('opened')
+    page.scrollTop = 0
+    ;(name.value ? detail.querySelector('.cat-go') : name).focus()
+  }
+  function launch({ to, id }) {
+    const name = field.value.trim()
+    if (!name) return
+    if (leaving) return
+    leaving = true
     // Another name means another student: start with an empty profile.
     if (name !== ctx.store.name) ctx.store.reset()
     ctx.store.set({ name })
-    can.wave(5)
-    intro = { time: 0 }
-    station.reset()
-    await narrate(can, [
-      { id: 'welcome-1', text: `Hoş geldin ${name}! Ben Can, bilim arkadaşın.` },
-      { id: 'welcome-2', mood: 'stubborn' },
-      { id: 'welcome-3', mood: 'thinking' },
-      { id: 'welcome-4' }
-    ])
+    ctx.bus.emit('scene:goto', { to, params: { play: id } })
   }
-  /** Choose on the screens, get ready for the laboratory once, and go straight to the experiment. */
-  async function choose() {
-    if (busy) return
-    const choice = await pickExperiment(ctx.store.completedExperiments)
-    if (!choice) return ctx.input.lock()
-    busy = true
-    hush()
-    ctx.input.lock()
-    // The planets are free; a laboratory needs clean hands and safety gear.
-    if (choice.to !== 'planet-lab') {
-      if (!safety.washed) await safety.wash()
-      if (!safety.dressed) await safety.dress()
+  page.querySelector('form').onsubmit = event => {
+    event.preventDefault()
+    open(CHOICES.find(({ id }) => !ctx.store.completedExperiments.includes(id)) ?? CHOICES[0])
+  }
+  cards.forEach((card, i) => {
+    card.onclick = () => open(CHOICES[i])
+    card.onpointerenter = card.onfocus = () => { bubble.lastChild.textContent = ` “${CHOICES[i].claim}”` }
+  })
+  const subjects = [...page.querySelectorAll('.cat-subjects button')]
+  subjects.forEach((button, i) => {
+    button.onclick = () => {
+      for (const other of subjects) other.setAttribute('aria-pressed', other === button)
+      cards.forEach((card, k) => { card.hidden = i > 0 && CHOICES[k].subject !== SUBJECTS[i] })
+      page.querySelector('.cat-soon').hidden = cards.some(card => !card.hidden)
     }
-    busy = false
-    ctx.bus.emit('scene:goto', { to: choice.to, params: choice.id ? { play: choice.id } : {} })
+  })
+  const pointermove = ({ clientX, clientY }) => {
+    mouse.x = clientX / innerWidth - .5
+    mouse.y = clientY / innerHeight - .5
+  }
+  const show = ({ name, completedExperiments }) => {
+    field.value = name
+    cards.forEach((card, i) => { card.querySelector('.cat-done').hidden = !completedExperiments.includes(CHOICES[i].id) })
   }
 
-  /** Starts close to the window and glides back to the normal camera behind the student. */
-  function arrive(dt) {
-    const { camera, input } = ctx
-    if (!intro.hold) intro.time += dt
-    if (intro.time >= FLIGHT || (intro.time > .6 && (input.move.x || input.move.y))) {
-      intro = null
-      return
-    }
-    const t = T.MathUtils.smootherstep(intro.time, 0, FLIGHT)
-    path.position.set(0, 3 - t * .8, -6.4 + t * 13)
-    path.lookAt(1.2 * (1 - t), 3 - t * 1.2, -30)
-    const land = T.MathUtils.smoothstep(t, .7, 1)
-    camera.position.lerpVectors(path.position, camera.position, land)
-    camera.quaternion.slerpQuaternions(path.quaternion, camera.quaternion, land)
-  }
   return {
     id: 'hub',
-    init(context) {
+    async init(context) {
       ctx = context
-      player = getPlayer(ctx)
-      spots = createInteractions(ctx, player.position)
-      station = createStation()
-      group.add(station.group, guide.mesh)
-
-      const lamp = new T.DirectionalLight(0xffffff, 1.7)
-      lamp.position.set(-3, 12, 5)
-      lamp.castShadow = true
-      lamp.shadow.mapSize.set(1024, 1024)
-      lamp.shadow.normalBias = .03
-      Object.assign(lamp.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, far: 30 })
-      group.add(lamp, new T.HemisphereLight(0xeaf4ff, 0x5f7290, 1.15))
-      spots.add({ ...station.spot, label: 'Deney seç', use: choose })
-
+      room = createLabRoom(await loadKit())
+      water = createWater()
+      water.level = 1
       can = createCan()
-      can.root.position.set(-2.5, 1.2, -1.3)
-      group.add(can.root)
-      safety = createSafetyArea(player, can)
-      group.add(safety.group)
-      const wash = { ...safety.sink, auto: false, label: 'Ellerini yıka', enabled: () => !safety.washed, use: () => safety.wash() }
-      const dress = {
-        ...safety.stage, auto: false, label: 'Önlük, gözlük ve eldiveni tak', enabled: () => !safety.dressed,
-        use: () => safety.washed ? safety.dress() : narrate(can, [{ id: 'gate-wash', mood: 'stubborn' }])
-      }
-      for (const spot of [wash, dress]) {
-        spots.add(spot)
-        spots.add({ ...spot, radius: .65, touch: true })
-      }
+      can.root.scale.setScalar(.6)
+      group.add(room.group, water.group, can.root)
+      ctx.store.subscribe(show)
     },
     enter() {
+      leaving = false
       ctx.scene.add(group)
-      player.enter({ bounds, colliders: [safety.collider, station.collider], spawn: { x: 0, z: 2.9 } })
-      if (!welcomed) welcome()
+      ctx.scene.background = new T.Color(0xc9ced3)
+      fov = ctx.camera.fov
+      ctx.camera.fov = FOV
+      ctx.camera.updateProjectionMatrix()
+      document.exitPointerLock?.()
+      document.body.append(page)
+      detail.hidden = true
+      page.classList.remove('opened')
+      page.scrollTop = 0
+      show(ctx.store)
+      window.addEventListener('pointermove', pointermove)
+      can.wave(5)
     },
     update(dt) {
-      if (!safety.active) {
-        player.update(dt)
-        spots.update()
-      } else spots.clear()
-      if (intro) arrive(dt)
-      safety.update(dt, ctx.camera)
-      station.update(dt)
-      guide.update(dt, player.position, safety.active || intro ? null : station.spot)
-      can.update(dt, ctx.camera.position)
+      ctx.input.enabled = false // The page has its own keys and does not need the mouse look.
+      time += dt
+      // Potassium burns again and again behind the headline.
+      if (!water.busy && (pause -= dt) < 0) {
+        pause = 4.5
+        const piece = water.createPiece('potassium')
+        piece.scale.setScalar(.0165)
+        water.group.add(piece)
+        water.react('potassium', piece, () => {}).then(() => setTimeout(() => water.clean(), 1400))
+      }
+      water.update(dt)
+      const { camera } = ctx
+      camera.up.set(0, 1, 0)
+      camera.position.set(EYE[0] + Math.sin(time * .25) * .05 + mouse.x * .12, EYE[1] - mouse.y * .06, EYE[2])
+      camera.lookAt(at.set(...LOOK))
+      can.root.position.set(.92, 1.1 + Math.sin(time * 1.2) * .015, -1)
+      can.update(dt, camera.position)
+      camera.updateMatrixWorld()
+      at.set(.66, 1.4, -1).project(camera)
+      bubble.style.translate = `calc(${((at.x + 1) / 2 * innerWidth).toFixed(1)}px - 100%) calc(${((1 - at.y) / 2 * innerHeight).toFixed(1)}px - 100%)`
     },
     exit() {
       hush()
-      spots.clear()
-      player.exit()
+      ctx.input.enabled = true
+      window.removeEventListener('pointermove', pointermove)
+      page.remove()
+      water.stop()
+      ctx.camera.fov = fov
+      ctx.camera.updateProjectionMatrix()
       group.removeFromParent()
     },
-    dispose() {
-      station.dispose()
-      disposeTree(group)
-    }
+    dispose: () => disposeTree(group)
   }
 }
