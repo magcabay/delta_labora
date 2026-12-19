@@ -2,6 +2,15 @@
 
 Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölçütü burada.
 
+## Yeni görevler (19 Aralık akşamı, Miraç)
+
+Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
+
+1. PR 13'ü `main` ile güncelle (fizik deneyleri yeni tasarımda). PR 10 PR 13'ün içindeyse kapat.
+2. `/dev/physics` tarayıcı testi "Mars'a Işınlan" adımında takılıyor; düzelt, `node test/browser.mjs` baştan sona geçsin.
+3. Her fizik deneyinin tabletine `journal: { id, title }` ekle (Defterim'e kaydetsin) ve sona `src/chem/exam.js` gibi bir YKS tarzı soru koy.
+4. Odayı yeniden yapma: `createLabRoom` kullan; pencere, duvar ekranında görev brifingi (`drawBriefing`) ve tıkla-git (`createStations`) hazır.
+
 ## Başlangıç (bir kez)
 
 Gerekenler: Node.js 22+, Chrome, Git. Repo özel olduğu için önce GitHub davetini kabul et.
