@@ -7,6 +7,7 @@ import { createLesson } from '../core/lesson.js'
 import { getPlayer } from '../core/player.js'
 import { createBall, createFeather, createPump, createStopwatch } from '../core/props.js'
 import { createRoom } from '../core/room.js'
+import { CAN_LINES, FARADAY, createFaradayExperiment } from './faraday.js'
 import { DROP_HEIGHT, GRAVITY } from './fall.js'
 import { createFeatherExperiment } from './featherball.js'
 import { createGravityExperiment } from './gravity.js'
@@ -27,7 +28,11 @@ const GRAVITY_SUPPLY = { x: -6.1, z: .6 }
 const LAB_SKY = new T.Color(0x9db3c4) // Seen only past the edge of the view in the windows.
 const SURFACES = { mars: 'Mars Yüzeyi', moon: 'Ay Yüzeyi' }
 const GAME = { x: -1.9, z: .9 } // Where "Can'a karşı" starts
-const CAN_HOME = { feather: { x: PAIR.x - GAP / 2 - 2.2, y: 2.3, z: PAIR.z + .9 }, gravity: { x: TUBE.x + 2.4, y: 2.3, z: TUBE.z + 1.2 } }
+const CAGE = { x: 4.7, z: 4.5 } // Lightning cage: front right corner, its desk faces the room
+const CAN_HOME = {
+  feather: { x: PAIR.x - GAP / 2 - 2.2, y: 2.3, z: PAIR.z + .9 }, gravity: { x: TUBE.x + 2.4, y: 2.3, z: TUBE.z + 1.2 },
+  faraday: { x: CAGE.x + 1.5, y: 2.5, z: CAGE.z - 1.3 }
+}
 
 /**
  * Module B. The physics laboratory. Mars is not a scene of its own: the same scene
@@ -42,6 +47,9 @@ export function createPhysicsScene() {
   let gravityLesson, gravityProps, gravityStarted = false, gravityFinished = false, gravityLoading = false, gravityRun = 0
   let guide // the lesson that moves Can right now
   let retrying = 0 // counts short repeats: a newer one or exit() stops the one running
+  // Lightning cage (Issue #7): always with Can, who claims that the tyres protect you.
+  let faraday, faradayLesson, faradayStarted = false, faradayFinished = false, faradayRun = 0
+  const faradayBusy = () => faradayStarted && !faradayFinished
 
   /** Can and the student set up the feather and ball together. Lines: src/assets/voice/lines.json */
   async function featherSteps() {
@@ -74,6 +82,49 @@ export function createPhysicsScene() {
     finished = true
   }
 
+  /** Can claims the tyres protect you; four strikes later the student has the evidence. */
+  async function faradaySteps() {
+    const mine = ++faradayRun
+    const live = () => faradayRun === mine
+    const say = (...list) => faradayLesson.say(...list.map(([key, mood = 'happy']) => ({ text: CAN_LINES[key], mood })))
+    const measured = id => until(() => !live() || faraday.has(id))
+    faraday.reset()
+    await say(['claim', 'stubborn'])
+    faraday.open()
+    await say(['plastic'])
+    await measured('plastic')
+    if (!live()) return
+    await say(['plasticDone', 'thinking'], ['tyres', 'stubborn'])
+    faraday.go('tyres')
+    await measured('tyres')
+    if (!live()) return
+    await say(['tyresDone', 'stubborn'], ['cage', 'thinking'])
+    faraday.go('cage')
+    await measured('cage')
+    if (!live()) return
+    await say(['cageDone', 'surprised'], ['final'])
+    faraday.go('final')
+    await measured('final')
+    if (!live()) return
+    await say(['finalDone', 'surprised'], ['explain', 'thinking'])
+    faradayFinished = true
+  }
+
+  function startFaraday() {
+    faradayStarted = true
+    faradayFinished = false
+    guide = faradayLesson
+    faradayLesson.start(faradaySteps)
+  }
+
+  /** Back to the empty first round after a lightning lesson that was left half way. */
+  function resetFaradayLesson() {
+    faradayRun++
+    faradayLesson.stop()
+    faradayStarted = false
+    faraday.reset()
+  }
+
   const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
   const until = test => new Promise(resolve => {
     const check = () => test() ? resolve() : setTimeout(check, 100)
@@ -102,6 +153,20 @@ export function createPhysicsScene() {
       hud.toast('Kısa tekrar: Oda A hava, Oda B vakum. İkisi birden bırakılıyor.', 3)
       await wait(1500)
       if (live()) feather.drop()
+    } else if (experimentId === FARADAY) {
+      if (faradayBusy()) resetFaradayLesson()
+      else faraday.reset()
+      faradayStarted = faradayFinished = true // The lesson is not repeated.
+      faraday.open()
+      hud.toast('Kısa tekrar: plastik kabin, lastikli kafes, lastiksiz kafes.', 3)
+      for (const id of ['plastic', 'tyres', 'cage']) {
+        faraday.go(id)
+        await wait(700)
+        if (!live() || !faraday.active) return
+        faraday.strike()
+        await until(() => !live() || !faraday.striking)
+        if (!live()) return
+      }
     } else if (experimentId === EXPERIMENTS.gravity) {
       gravity.open()
       hud.toast("Kısa tekrar: önce Dünya'da, sonra Mars'ta bırakıyoruz.", 3)
@@ -201,7 +266,7 @@ export function createPhysicsScene() {
     if (planet !== 'moon') gravity.arrive(planet) // The tube measures on Earth and Mars only.
   }
 
-  const collidersOn = planet => [...(planet === 'earth' ? room : mars).colliders, tower.foot(), ...(planet === 'earth' ? feather.colliders() : [])]
+  const collidersOn = planet => [...(planet === 'earth' ? room : mars).colliders, tower.foot(), ...(planet === 'earth' ? [...feather.colliders(), ...faraday.colliders()] : [])]
 
   /** Gravity off or on in the lab: the student stays where they are, facing the same way. */
   function setGravity(g) {
@@ -240,6 +305,11 @@ export function createPhysicsScene() {
         lesson.stop()
         finished = true
       }
+      if (result.experimentId === FARADAY && faradayBusy()) {
+        faradayRun++
+        faradayLesson.stop()
+        faradayFinished = true
+      }
       ctx.bus.emit('teacher:open', { experimentId: result.experimentId, result })
     }
   }
@@ -272,7 +342,8 @@ export function createPhysicsScene() {
       })
       const useTube = {
         x: TUBE.x + .9, z: TUBE.z + 1.6, radius: 1.5, label: 'Yerçekimi deneyi', use: () => gravity.open(),
-        enabled: () => !(gravityStarted && !tower.ballLoaded) // In the lesson, only once the ball is in the clamp.
+        // In the lesson, only once the ball is in the clamp; not while Can is busy at the lightning cage.
+        enabled: () => !(gravityStarted && !tower.ballLoaded) && !faradayBusy()
       }
       const ring = new T.Mesh(new T.TorusGeometry(.95, .035, 10, 72).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(0xffa63d).multiplyScalar(1.8) }))
       ring.position.set(GAME.x, .03, GAME.z)
@@ -280,7 +351,7 @@ export function createPhysicsScene() {
       room.addSign({ text: "CAN'A KARŞI\nTopu sepete düşür", x: GAME.x, y: 2.3, z: GAME.z - .9, height: .3 })
       labSpots.add({
         ...GAME, radius: 1.2, auto: false, label: "Can'a karşı oyna",
-        enabled: () => !(gravityStarted && !gravityFinished) && !(started && !finished),
+        enabled: () => !(gravityStarted && !gravityFinished) && !(started && !finished) && !faradayBusy(),
         use() {
           can.root.visible = false // He drives the car.
           game.start()
@@ -305,6 +376,8 @@ export function createPhysicsScene() {
       // A lesson keeps Can's position at its start as Can's home: one home per lesson.
       can.root.position.set(CAN_HOME.gravity.x, CAN_HOME.gravity.y, CAN_HOME.gravity.z)
       gravityLesson = createLesson({ player, spots: labSpots, can, group: room.group })
+      can.root.position.set(CAN_HOME.faraday.x, CAN_HOME.faraday.y, CAN_HOME.faraday.z)
+      faradayLesson = createLesson({ player, spots: labSpots, can, group: room.group })
       can.root.position.set(CAN_HOME.feather.x, CAN_HOME.feather.y, CAN_HOME.feather.z)
       guide = lesson
       props = { ball: createBall(), feather: createFeather(), pump: createPump() }
@@ -326,13 +399,25 @@ export function createPhysicsScene() {
       // The student chooses to start with E, so walking past it does nothing.
       labSpots.add({
         x: GRAVITY_SUPPLY.x + 1.1, z: GRAVITY_SUPPLY.z, radius: 1, auto: false, label: "Yerçekimi deneyine Can'la başla",
-        enabled: () => !gravityStarted && !(started && !finished) && !gravity.active, use: startGravity
+        enabled: () => !gravityStarted && !(started && !finished) && !gravity.active && !faradayBusy(), use: startGravity
       })
-      labSpots.add({ x: BENCH.x, z: BENCH.z + 1.3, radius: 1.3, label: 'Tüy ve Gülle deneyine başla', enabled: () => !started && !(gravityStarted && !gravityFinished), use: startFeather })
+      labSpots.add({ x: BENCH.x, z: BENCH.z + 1.3, radius: 1.3, label: 'Tüy ve Gülle deneyine başla', enabled: () => !started && !(gravityStarted && !gravityFinished) && !faradayBusy(), use: startFeather })
       labSpots.add({
         x: BENCH.x - 1, z: BENCH.z + 1.2, radius: 1.4, auto: false, label: 'Deney düzeneğine bak',
         enabled: () => feather.loaded && !bringing && !feather.active, use: () => feather.open()
       })
+
+      // Lightning cage: a sphere at 1 million volts over a cabin, a desk with the lever.
+      faraday = createFaradayExperiment({ at: CAGE, stage, renderer: ctx.renderer, report })
+      room.group.add(faraday.group)
+      room.addSign({ text: 'Yıldırım Kafesi', x: CAGE.x - 1.6, y: 3.2, z: 6.9, turn: Math.PI })
+      const desk = { x: CAGE.x - 1.75, z: CAGE.z - 2.35, radius: 1.2, auto: false }
+      labSpots.add({
+        ...desk, label: "Yıldırım kafesi deneyine Can'la başla",
+        enabled: () => !faradayStarted && !(started && !finished) && !(gravityStarted && !gravityFinished) && !faraday.active,
+        use: startFaraday
+      })
+      labSpots.add({ ...desk, label: 'Yıldırım kafesine dön', enabled: () => faradayStarted && !faraday.active, use: () => faraday.open() })
 
       const door = room.addDoor({ x: 0, z: 6.95, turn: Math.PI, label: 'Ana Laboratuvar' })
       labSpots.add({ ...door, label: 'Ana laboratuvara dön', use: () => ctx.bus.emit('scene:goto', { to: 'hub' }) })
@@ -345,6 +430,7 @@ export function createPhysicsScene() {
         started = false
       }
       if (gravityStarted && !gravityFinished) resetGravityLesson()
+      if (faradayBusy()) resetFaradayLesson()
       if (params.retry === EXPERIMENTS.featherBall) feather.reset()
       settle('earth', { x: 0, z: 3.5 }) // Just inside the door.
       if (params.retry) replay(params.retry)
@@ -359,6 +445,7 @@ export function createPhysicsScene() {
       if (!game.active) (place === 'mars' ? marsSpots : labSpots).update()
       gravity.update(dt)
       feather.update(dt)
+      faraday.update(dt)
       stage.update(dt)
       game.update(dt)
     },
@@ -367,9 +454,12 @@ export function createPhysicsScene() {
       lesson.stop()
       gravityLesson.stop()
       gravityRun++
+      faradayLesson.stop()
+      faradayRun++
       game.end()
       gravity.close()
       feather.close()
+      faraday.close()
       labSpots.clear()
       marsSpots.clear()
       player.exit()
@@ -380,6 +470,7 @@ export function createPhysicsScene() {
       game.dispose()
       gravity.dispose()
       feather.dispose()
+      faraday.dispose()
       prediction.dispose()
       tower.dispose()
       mars.dispose()

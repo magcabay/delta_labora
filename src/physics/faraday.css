@@ -1,0 +1,26 @@
+/* Lightning cage panel. Shares the look of the other experiment panels (panel.css). */
+.fd-claim { margin: -4px 0 12px; color: var(--muted); font-size: 14px; line-height: 1.4 }
+.fd-claim b { color: var(--amber); font-weight: 600 }
+.fd-rounds { display: grid; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; counter-reset: round }
+.fd-rounds li {
+  counter-increment: round;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.fd-rounds li::before { content: counter(round); font-weight: 700; min-width: 1.2em }
+.fd-rounds li span { flex: 1 }
+.fd-rounds li b { font: 700 15px/1.2 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums; color: var(--muted) }
+.fd-rounds li.current { color: var(--text); border-color: color-mix(in srgb, var(--blue) 60%, transparent); background: color-mix(in srgb, var(--blue) 7%, transparent) }
+.fd-rounds li.danger b { color: var(--red) }
+.fd-rounds li.danger { border-color: color-mix(in srgb, var(--red) 55%, transparent) }
+.fd-rounds li.safe b { color: var(--green) }
+.fd-rounds li.safe { border-color: color-mix(in srgb, var(--green) 55%, transparent) }
+.fd-next { width: 100%; margin-top: 8px; font-size: 16px }
+.fd-next.next { background: var(--blue); border-color: var(--blue); color: #fff }

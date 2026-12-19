@@ -91,12 +91,14 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
   - Süreler: Dünya'da bırakış ~2,0 s, Mars'ta ~4,7 s (2,5 s donma dahil).
 - Mars ışığı (Issue #4, 5; `mars.js`): ufuktan tepeye koyulaşan gökyüzü kubbesi (sis rengi ufukla aynı, uzak tepeler göğe karışır), deney görünümünde tüpün solunda alçak güneş, çevresinde hafif mavi hale. Güneş alçaktan vurduğu için kayaların gölgeleri kameraya doğru uzanır (gölge haritası 2048). Zemin dokusu kare benekler yerine yumuşak lekeler; geniş ölçekte renk dalgalanması tekrarı kırar.
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
+- Yıldırım kafesi (Issue #4 madde 1, #7; `faraday.js`, deney kimliği `faraday`): salonun sağ ön köşesinde, 1 milyon voltluk kürenin altında kabin, toprak plakası ve kollu masa. Masada E ile "Yıldırım kafesi deneyine Can'la başla". Turlar: plastik kabin (sensör kırmızı, 480 kV/m) → lastikli metal kafes (yeşil, 0) → lastiksiz metal kafes (yeşil, 0) → final, öğrenci kafesin içinde. Can lastik iddiasını söyler, her turda tepki verir (replikler `faraday.js` içinde `CAN_LINES`). Yıldırım: kırık çizgili mavi-mor şimşek, salon kararır, kamera sarsılır, saniyede en fazla 3 parlama (`calm()` doğruysa tek parlama, sarsıntı yok). Üç kabin ölçülünce bir kez `experiment:done`, "Hocaya Anlat" ile `teacher:open`; ölçümler Akın'ın PR #9'daki adlarla: `plasticField`, `tyreField`, `cageField` (kV/m). Kısa tekrar: `scene:goto { to: "physics-lab", params: { retry: "faraday" } }` üç turu kendiliğinden yapar. `stage.open` isteğe bağlı kamera açısı alır (tüpler eskisi gibi).
 
 **Sıradaki**
 1. Elektrik devresi (`circuit`), sonra tüpte Ay ve Jüpiter
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
+- Miraç için: yıldırımın kendi gök gürültüsü sesi yok; şimdilik `sfx('fall')` (yüklenme), `sfx('release')` ve `sfx('impact')` kullanılıyor. `sfx.js`'e `thunder` eklenirse `faraday.js` içindeki `fire()` tek satırla ona geçer.
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
 - PR #2 (madde 3–6, Can'lı yerçekimi) birleşti; imza an ve Mars ışığı PR #8'de.
 - Miraç için: `npm run test:browser` şu an temiz `main`'de de (f05072d) `test/browser.mjs:186`'da düşüyor: `/dev/physics`'te tıklama sonrası `pointerLockElement` 30 s'de gelmiyor. Önceki adımlar (Dünya ve Mars ölçümü dahil) geçiyor. "Esc'den sonra fareyi bırak" değişikliğiyle ilgili olabilir.

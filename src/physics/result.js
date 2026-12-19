@@ -72,3 +72,26 @@ export function featherResult(runs) {
     ]
   }
 }
+
+/**
+ * Lightning cage result once the sensor has measured in all three cabins.
+ * The field is what the sensor read inside, in kV/m; the student's own turn
+ * in the cage adds nothing new to measure.
+ * @param {Record<string, number>} fields Keyed by round: plastic, tyres, cage
+ * @returns {import('../core/contracts.js').ExperimentResult | null}
+ */
+export function faradayResult(fields) {
+  const { plastic, tyres, cage } = fields
+  if (![plastic, tyres, cage].every(Number.isFinite)) return null
+  return {
+    experimentId: 'faraday',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: { plasticField: round(plastic, 1), tyreField: round(tyres, 1), cageField: round(cage, 1) },
+    graphData: [
+      point(1, plastic, 'Plastik kabin'),
+      point(2, tyres, 'Lastikli metal kafes'),
+      point(3, cage, 'Lastiksiz metal kafes')
+    ]
+  }
+}
