@@ -17,15 +17,22 @@ const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
  */
 export function createHubScene() {
   const group = new T.Group(), mouse = { x: 0, y: 0 }, at = new T.Vector3(), page = document.createElement('main')
-  let ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false
+  let ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false, visited = false
   page.className = 'catalog'
   page.innerHTML = `
     <div class="cat-top">
     <section class="cat-hero">
+      <p class="cat-kicker">Sanal laboratuvar · Kimya, fizik, uzay</p>
       <h1>Sana cevabı vermiyoruz.<br>Kanıtlamanı sağlıyoruz.</h1>
-      <p>Deneyi kendi ellerinle yap, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
-      <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Adın"><button>Deneye başla</button></form>
+      <p>Tehlikeli ya da okulda yapılamayan deneyleri kendi ellerinle yap. Her gözlemden sonra “Neden?” diye sor, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
+      <button type="button" class="cat-start">Hadi deney yapalım</button>
     </section>
+    <section class="cat-name" aria-label="Tanışma">
+      <h2>Seninle tanışalım</h2>
+      <p>Can deney boyunca sana adınla seslenecek.</p>
+      <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Adın"><button>Devam</button></form>
+    </section>
+    <h2 class="cat-hello"></h2>
     <p class="cat-say"><b>Can</b> “${CHOICES[0].claim}”</p>
     <div class="cat-bottom">
     <nav class="cat-subjects" aria-label="Ders seç">${SUBJECTS.map((name, i) => `<button type="button" aria-pressed="${!i}">${name}</button>`).join('')}</nav>
@@ -85,9 +92,24 @@ export function createHubScene() {
     ctx.store.set({ name })
     ctx.bus.emit('scene:goto', { to, params: { play: id } })
   }
-  page.querySelector('form').onsubmit = event => {
+  /** intro → name → list: first what this is, then who you are, then what you want to do. */
+  function step(name) {
+    page.dataset.step = name
+    page.scrollTop = 0
+    if (name === 'name') field.focus()
+    if (name === 'list') {
+      page.querySelector('.cat-hello').textContent = `Merhaba ${field.value.trim()}! Hangi dersi seçiyorsun?`
+      subjects[0].focus()
+    }
+  }
+  page.querySelector('.cat-start').onclick = () => step('name')
+  page.querySelector('.cat-name form').onsubmit = event => {
     event.preventDefault()
-    open(CHOICES.find(({ id }) => !ctx.store.completedExperiments.includes(id)) ?? CHOICES[0])
+    const name = field.value.trim()
+    if (!name) return
+    if (name !== ctx.store.name) ctx.store.reset()
+    ctx.store.set({ name })
+    step('list')
   }
   cards.forEach((card, i) => {
     card.onclick = () => open(CHOICES[i])
@@ -133,7 +155,9 @@ export function createHubScene() {
       document.body.append(page)
       detail.hidden = true
       page.classList.remove('opened')
-      page.scrollTop = 0
+      // Back from an experiment: straight to the list. A fresh visit starts with the introduction.
+      step(visited && ctx.store.name ? 'list' : 'intro')
+      visited = true
       show(ctx.store)
       window.addEventListener('pointermove', pointermove)
       can.wave(5)

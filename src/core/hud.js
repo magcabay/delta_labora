@@ -9,8 +9,8 @@ const STEPS = ['Tahmin', 'Deney', "Can'ı İkna Et", 'Soru']
 
 const markup = `
   <header class="hud-top panel">
-    <div class="hud-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(120 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
-    <div><strong class="hud-brand">Kanıtla<span>AI</span></strong><span class="hud-title pill"></span></div></div>
+    <div class="hud-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 3.5h8M13.6 3.5v8.4L7.1 24.3a2.6 2.6 0 0 0 2.3 3.9h13.2a2.6 2.6 0 0 0 2.3-3.9l-6.5-12.4V3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 19.2c1.9-1.2 3.8-1.2 5.6 0s3.7 1.2 5.6 0l3 5.6a1.6 1.6 0 0 1-1.4 2.4H8.8a1.6 1.6 0 0 1-1.4-2.4z" fill="currentColor"/><circle cx="15.2" cy="14.6" r="1.2" fill="currentColor"/><circle cx="17.4" cy="9.6" r=".9" fill="currentColor"/></svg>
+    <div><strong class="hud-brand">Labora</strong><span class="hud-title pill"></span></div></div>
     <ol class="hud-steps steps" hidden></ol>
     <button type="button" class="hud-name btn ghost" title="Profilim"></button>
     <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
@@ -25,7 +25,7 @@ const markup = `
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
-    <p><b>KanıtlaAI</b>, laboratuvarı olmayan okulların öğrencileri için BİLTAG Hackathon 2026'da geliştirildi.</p>
+    <p><b>Labora</b>, laboratuvarı olmayan okulların öğrencileri için BİLTAG Hackathon 2026'da geliştirildi.</p>
     <p>Altyapı <a href="https://github.com/Mnilax/aegis" target="_blank" rel="noopener">AEGIS</a> by <a href="https://x.com/mnilax" target="_blank" rel="noopener">Mnilax</a> projesinden uyarlandı ve değiştirildi. Oyun içeriği çıkarıldı; yürüyen karakter, laboratuvarlar ve yapay zeka hoca eklendi.</p>
     <p class="links">https://github.com/Mnilax/aegis<br>https://x.com/mnilax</p>
     <p>3B motor: <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">Three.js</a> (MIT). Yazı tipi: Inter (OFL).</p>

@@ -9,10 +9,11 @@ const read = file => readFileSync(root + file, 'utf8')
 
 /** Route -> entry point and output file inside dist/. */
 export const pages = {
-  '/': { entry: 'src/main.js', out: 'index.html', title: 'KanıtlaAI' },
+  '/': { entry: 'src/main.js', out: 'index.html', title: 'Labora' },
   '/dev/hub': { entry: 'src/dev/hub.js', out: 'dev/hub.html', title: 'Dev • Hub' },
   '/dev/physics': { entry: 'src/dev/physics.js', out: 'dev/physics.html', title: 'Dev • Fizik' },
   '/dev/chem': { entry: 'src/dev/chem.js', out: 'dev/chem.html', title: 'Dev • Kimya' },
+  '/dev/world': { entry: 'src/dev/world.js', out: 'dev/world.html', title: 'Dev • Gezegen' },
   '/dev/teacher': { entry: 'src/dev/teacher.js', out: 'dev/teacher.html', title: 'Dev • Hoca' },
   '/dev/lesson': { entry: 'src/dev/lesson.js', out: 'dev/lesson.html', title: 'Dev • Birlikte deney örneği' }
 }

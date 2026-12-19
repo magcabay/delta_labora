@@ -29,7 +29,11 @@ const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.s
   getComputedStyle(document.querySelector('.hud-fade')).opacity === '0', id)
 /** Fills in the name of the catalog and opens an experiment. */
 async function choose(page, card, name = 'Elif') {
-  await page.getByLabel('Adın').fill(name)
+  if (await page.locator('.cat-start').isVisible()) await page.locator('.cat-start').click()
+  if (await page.locator('.cat-name').isVisible()) {
+    await page.getByLabel('Adın').fill(name)
+    await page.getByLabel('Adın').press('Enter')
+  }
   await page.locator('.cat-card', { hasText: card }).press('Enter') // The log of the dev pages can lie over a card.
   await page.locator('.cat-go').press('Enter')
 }
@@ -52,12 +56,15 @@ try {
   const { page: player } = game
   await player.waitForTimeout(2500)
   await shot(player, 'hub')
-  // No name, no experiment.
+  // First the introduction, then the name: no name, no experiments.
+  await player.locator('.cat-start').click()
+  await player.getByLabel('Adın').press('Enter')
+  assert.equal(await player.locator('.cat-card:visible').count(), 0)
+  await player.getByLabel('Adın').fill('Elif')
+  await player.getByLabel('Adın').press('Enter')
   await player.getByRole('button', { name: 'Kimya', exact: true }).click()
   assert.equal(await player.locator('.cat-card:visible').count(), 1)
   await player.locator('.cat-card').first().click()
-  await player.locator('.cat-go').click()
-  assert.equal(await player.evaluate(() => document.body.dataset.scene), 'hub')
   await player.locator('.cat-back').click()
   await player.getByRole('button', { name: 'Tümü', exact: true }).click()
   await choose(player, 'Suya atılan')
@@ -134,7 +141,7 @@ try {
       await inScene(page, 'hub')
       // The catalog leads straight into the experiment and remembers what is finished.
       await page.evaluate(() => window.lab.bus.emit('experiment:done', { experimentId: 'orbit' }))
-      await page.locator('.cat-done:not([hidden])').waitFor()
+      await page.locator('.cat-done:not([hidden])').waitFor({ state: 'attached' }) // The list waits behind the introduction.
       await choose(page, 'Uyduyu')
       await inScene(page, 'planet-lab')
       await page.locator('.orbit .tg-card:not([hidden])').waitFor()
