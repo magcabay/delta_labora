@@ -30,7 +30,7 @@ export function createEarth(radius, sun) {
         ground = mix(ground, vec3(.2, .17, .13), smoothstep(.62, .75, land)) * (.65 + .7 * fbm(p * 22.));
         float isLand = smoothstep(shore - .006, shore + .006, land);
         vec3 color = mix(sea, ground, isLand);
-        color = mix(color, vec3(.85, .9, .95), smoothstep(.84, .9, abs(p.y) + (fbm(p * 8.) - .5) * .14));
+        color = mix(color, vec3(.62, .72, .84) * (.7 + .5 * fbm(p * 14.)), smoothstep(.86, .93, abs(p.y) + (fbm(p * 8.) - .5) * .14));
         // Long bands of cloud with torn edges.
         float a = time * .006; vec3 c = vec3(p.x * cos(a) - p.z * sin(a), p.y, p.x * sin(a) + p.z * cos(a));
         vec3 curl = vec3(noise3(c * 4.), noise3(c * 4. + 9.), noise3(c * 4. + 17.)) - .5;

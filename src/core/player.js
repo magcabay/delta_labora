@@ -230,6 +230,8 @@ function createPlayer({ scene, camera, input, store }) {
       arrival.play()
       sfx('arrive')
     },
+    /** Lets the arrival light fade while a game owns the camera and update() is not called. */
+    fade(dt) { arrival.update(dt) },
     /** Call from scene.exit(). */
     exit() {
       area = null

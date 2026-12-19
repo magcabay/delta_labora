@@ -167,6 +167,12 @@ export function createPhysicsScene() {
     tower.clock('0,000 s')
   }
 
+  /** "Can'a karşı": he drives the car. */
+  function startGame() {
+    can.root.visible = false
+    game.start()
+  }
+
   /** POE first, then the lesson. */
   async function startFeather() {
     if (!prediction.get(EXPERIMENTS.featherBall)) {
@@ -281,10 +287,7 @@ export function createPhysicsScene() {
       labSpots.add({
         ...GAME, radius: 1.2, auto: false, label: "Can'a karşı oyna",
         enabled: () => !(gravityStarted && !gravityFinished) && !(started && !finished),
-        use() {
-          can.root.visible = false // He drives the car.
-          game.start()
-        }
+        use: startGame
       })
       room.addSign({ text: 'Yerçekimi', x: TUBE.x - 1.9, y: 2.4, z: -6.9 })
       labSpots.add(useTube)
@@ -337,7 +340,7 @@ export function createPhysicsScene() {
       const door = room.addDoor({ x: 0, z: 6.95, turn: Math.PI, label: 'Ana Laboratuvar' })
       labSpots.add({ ...door, label: 'Ana laboratuvara dön', use: () => ctx.bus.emit('scene:goto', { to: 'hub' }) })
     },
-    /** @param {{retry?: string}} [params] retry: experiment id for the short repeat */
+    /** @param {{retry?: string, play?: string}} [params] retry: experiment id for the short repeat; play: start this experiment at once */
     enter(params = {}) {
       // An unfinished lesson starts again from the beginning; the prediction stays.
       if (started && !finished) {
@@ -346,8 +349,11 @@ export function createPhysicsScene() {
       }
       if (gravityStarted && !gravityFinished) resetGravityLesson()
       if (params.retry === EXPERIMENTS.featherBall) feather.reset()
-      settle('earth', { x: 0, z: 3.5 }) // Just inside the door.
+      const toFeather = params.play === EXPERIMENTS.featherBall
+      settle('earth', toFeather ? { x: BENCH.x, z: BENCH.z + 3 } : { x: 0, z: 3.5 }) // Default: just inside the door.
       if (params.retry) replay(params.retry)
+      else if (params.play === EXPERIMENTS.gravity) startGame()
+      else if (toFeather) until(() => !document.querySelector('.hud-fade.on')).then(() => { if (!started) startFeather() })
       else hud.toast('Can sarı halkada seni bekliyor: ona karşı oyna!', 5)
     },
     update(dt) {

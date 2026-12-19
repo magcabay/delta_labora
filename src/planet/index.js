@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { EXPERIMENTS } from '../core/contracts.js'
 import { createCan } from '../core/can.js'
 import { hud } from '../core/hud.js'
 import { noiseShader } from '../core/noise.js'
@@ -68,6 +69,11 @@ export function createPlanetScene() {
     billboards.push({ sign, y, height: sign.geometry.parameters.height })
   }
   const float = spawn => player.enter({ bounds, spawn, gravity: 0, spheres })
+  function startGame() {
+    hush()
+    sights.visible = false
+    game.start()
+  }
   return {
     id: 'planet-lab',
     init(context) {
@@ -132,17 +138,15 @@ export function createPlanetScene() {
       group.add(game.group)
       spots.add({
         x: GAME.x, z: GAME.z, radius: 4.4, auto: false, label: "Can'a karşı oyna: uydu fırlat",
-        use() {
-          hush()
-          sights.visible = false
-          game.start()
-        }
+        use: startGame
       })
     },
-    enter() {
+    /** @param {{play?: string}} [params] play: start this experiment at once */
+    enter(params = {}) {
       ctx.scene.add(group)
       float({ x: 0, y: 3.5, z: 30 })
       can.root.position.set(-1.5, 5, 26.5)
+      if (params.play === EXPERIMENTS.orbit) return startGame()
       can.wave(4)
       hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır, X frenler, H ana salona döndürür.', 7)
       narrate(can, [{ id: 'planets-1', mood: 'surprised' }, { id: 'planets-2' }, { id: 'planets-3', mood: 'thinking' }])
