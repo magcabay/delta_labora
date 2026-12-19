@@ -2,11 +2,11 @@
 
 ![Portal salonu tasarımı](docs/design/02-hub-portallar.jpg)
 
-Laboratuvarı olmayan okulların öğrencileri için tarayıcıda çalışan, yürünebilen 3B laboratuvar.
+Laboratuvarı olmayan okulların öğrencileri için tarayıcıda çalışan, internetsiz de açılan 3B laboratuvar.
 Öğrenci deneyi kendisi yapar, sonucu yapay zeka hocaya sesle anlatır ve onu ikna ederse konuyu geçer.
 
-> Türkiye'de binlerce okulda laboratuvar yok. Biz öğrenciyi Mars'a götürüyoruz, deneyi
-> yaptırıyoruz ve anlatamazsa öğrenmediğini kanıtlıyoruz.
+> Türkiye'de binlerce okulda laboratuvar yok. Labora'da öğrenci deneyi kendi yapar,
+> nedenini kendi cümlesiyle anlatır ve Can'ı ikna ederek anladığını kanıtlar.
 
 BİLTAG Hackathon 2026 · Alt Tema 1: Engelsiz Erişim · 07 Sanal Laboratuvar
 

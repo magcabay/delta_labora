@@ -1,5 +1,6 @@
 import { createMic, drawWave } from '../teacher/mic.js'
 import { answerFromFacts, answerFromTheory } from './ask-facts.js'
+import face from '../assets/can-wave.webp'
 import './ask.css'
 
 const TIMEOUT = 13000, MAX = 400
@@ -19,7 +20,8 @@ export function createAsk({ root, context, command, say, quiet }) {
   const open = document.createElement('button'), box = document.createElement('section')
   open.type = 'button'
   open.className = 'ask-open'
-  open.innerHTML = `${MIC}<span>Can'a sor</span>`
+  open.setAttribute('aria-label', "Can'a sor")
+  open.innerHTML = `<span>${MIC}Bana sor</span><img src="${face}" alt="" draggable="false">`
   box.className = 'ask'
   box.hidden = true
   box.setAttribute('aria-label', 'Can ile sohbet')

@@ -28,6 +28,8 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 | Dünya haritası (`src/assets/earth-day.webp`) | NASA Blue Marble, “Land Shallow Topo” (NASA Goddard / Visible Earth), Wikimedia Commons üzerinden · kamu malı (public domain) |
 | Tüy ve gülle ekran resmi, tasarım görselleri, öğrenci karakteri (model Blender ile kuruldu) | Ekip tarafından Gemini ile üretildi |
 | Laboratuvar penceresindeki manzaralar ve görev ekranındaki uydu (`src/assets/window-space.webp`, `window-campus.webp`, `brief-satellite.webp`) | Ekip tarafından yapay zekâ ile üretildi |
+| Can'ın kayıtlı sesi (`src/assets/voice/*.mp3`) | Yapay zekâ ile üretilmiş ses: [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) (Resemble AI) · MIT. Örnek ses, ekibin yapay zekâ ile oluşturulmuş sunucu videosundan alındı |
+| "Bana sor" maskotu (`src/assets/can-wave.webp`) | Can'ın kendi 3B modelinden (`src/core/can.js`) çizildi |
 
 ## El modelinin lisansı (MIT)
 
