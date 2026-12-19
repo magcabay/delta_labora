@@ -29,7 +29,7 @@ const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.s
   getComputedStyle(document.querySelector('.hud-fade')).opacity === '0', id)
 /** Fills in the name of the catalog and opens an experiment. */
 async function choose(page, card, name = 'Elif') {
-  if (await page.locator('.cat-start').isVisible()) await page.locator('.cat-start').click()
+  if (await page.locator('.cat-start').first().isVisible()) await page.locator('.cat-start').first().click()
   if (await page.locator('.cat-name').isVisible()) {
     await page.getByLabel('Adın').fill(name)
     await page.getByLabel('Adın').press('Enter')
@@ -57,7 +57,7 @@ try {
   await player.waitForTimeout(2500)
   await shot(player, 'hub')
   // First the introduction, then the name: no name, no experiments.
-  await player.locator('.cat-start').click()
+  await player.locator('.cat-start').first().click()
   await player.getByLabel('Adın').press('Enter')
   assert.equal(await player.locator('.cat-card:visible').count(), 0)
   await player.getByLabel('Adın').fill('Elif')
@@ -143,13 +143,20 @@ try {
       await page.evaluate(() => window.lab.bus.emit('experiment:done', { experimentId: 'orbit' }))
       await page.locator('.cat-done:not([hidden])').waitFor({ state: 'attached' }) // The list waits behind the introduction.
       await choose(page, 'Uyduyu')
-      await inScene(page, 'planet-lab')
-      await page.locator('.orbit .tg-card:not([hidden])').waitFor()
-      await page.keyboard.press('Space')
+      await inScene(page, 'orbit-lab')
+      // Story, prediction, the hologram, then the big Earth; the tablet asks why after the shot.
+      const pad = page.locator('dialog.lab[open]'), press = name => pad.getByRole('button', { name }).click()
+      await press('Göreve başla')
+      await page.locator('dialog.ls .ls-next').press('Enter') // Skip Can's lesson.
+      await press('Var, yerdekine yakın')
+      await press('Konsola geç')
+      await press('Hazırım')
       await page.locator('.og-aim:not([hidden])').waitFor()
       await page.evaluate(() => { const input = document.querySelector('.og-aim input'); input.value = 7.7; input.oninput() })
-      await page.keyboard.press('Space')
-      await page.locator('.og-guess:not([hidden])').waitFor() // A circle wins two rounds at once.
+      await page.locator('.og-aim button').press('Enter') // The log of the dev pages can lie over it.
+      await press(/Hâlâ düşüyor/)
+      await press(/^Devam/)
+      await pad.getByRole('button', { name: 'Dümdüz uzaklaşır' }).waitFor() // A circle wins two rounds at once.
       await shot(page, 'orbit')
       await page.keyboard.press('KeyH')
       await inScene(page, 'hub')
@@ -161,6 +168,7 @@ try {
         await lab.getByLabel('Sorun').fill(text)
         await lab.getByLabel('Sorun').press('Enter')
       }
+      await page.locator('dialog.ls .ls-next').press('Enter') // Skip Can's lesson.
       await lab.locator('.ask-open').press('Enter')
       for (const [first, second, guess, stopped, reason] of [['sirke', 'karbonat', 'Köpürür', false, 'Karbonattan'], ['çamaşır suyu', 'limon suyu', 'Tehlikeli', true, 'klora dönüştürür']]) {
         await heading('Bir madde')

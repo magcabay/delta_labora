@@ -23,6 +23,17 @@ const tr = (value, digits = 1) => value.toLocaleString('tr-TR', { minimumFractio
 const round100 = value => tr(Math.round(value / 100) * 100, 0)
 
 const GUESSES = ['Aynen dönmeye devam eder', 'Dümdüz uzaklaşır', "Dünya'ya düşer"]
+const GREEN = new T.Color(0x35f09a).multiplyScalar(1.4)
+function halo() {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 128, height: 128 }), pen = canvas.getContext('2d'), fill = pen.createRadialGradient(64, 64, 0, 64, 64, 64)
+  fill.addColorStop(0, 'rgba(255,255,255,1)')
+  fill.addColorStop(.12, 'rgba(255,240,200,.85)')
+  fill.addColorStop(.4, 'rgba(255,190,110,.18)')
+  fill.addColorStop(1, 'rgba(255,160,80,0)')
+  pen.fillStyle = fill
+  pen.fillRect(0, 0, 128, 128)
+  return new T.CanvasTexture(canvas)
+}
 
 function createSatellite() {
   const root = new T.Group()
@@ -53,10 +64,11 @@ function createSatellite() {
  * @param {object} player
  * @param {object} options
  * @param {() => void} options.leave Called when the game ends
+ * @param {object} [options.host] A lab scene that shows the cards and asks why: { card(card), after(shot): Promise, done(right) }
  */
-export function createOrbitGame({ camera, bus }, player, { leave }) {
+export function createOrbitGame({ camera, bus }, player, { leave, host }) {
   const dialog = document.createElement('dialog')
-  dialog.className = 'target orbit'
+  dialog.className = host ? 'target orbit hosted' : 'target orbit'
   dialog.setAttribute('aria-label', "Can'a karşı: uyduyu yörüngeye oturt")
   dialog.innerHTML = `
     <div class="tg-score panel"><span>Sen <b>0</b></span><i></i><span><b>0</b> Can</span></div>
@@ -115,7 +127,11 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
     return trail
   })
   const flash = new T.Mesh(new T.SphereGeometry(1, 24, 16), new T.MeshBasicMaterial({ color: new T.Color(0xffc27a).multiplyScalar(1.6), transparent: true, depthWrite: false }))
-  group.add(globe.group, tower, can.root, goal, satellite.root, sun, new T.HemisphereLight(0xa8ccff, 0x1c2438, 1.1), flash)
+  // The Sun rises over the rim of the Earth: a large soft glare far behind the globe.
+  const glare = new T.Sprite(new T.SpriteMaterial({ map: halo(), color: 0xffe2a8, transparent: true, depthWrite: false, blending: T.AdditiveBlending }))
+  glare.position.set(-.62, .5, -.6).normalize().multiplyScalar(70)
+  glare.scale.setScalar(46)
+  group.add(globe.group, tower, can.root, goal, satellite.root, sun, new T.HemisphereLight(0xa8ccff, 0x1c2438, 1.1), flash, glare)
   group.visible = false
 
   const eye = new T.Vector3(), target = new T.Vector3(), eyeGoal = new T.Vector3(), targetGoal = new T.Vector3()
@@ -123,7 +139,7 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
   /** idle | card | aim | flight | ride | off */
   let phase = 'idle', round = 0, score = [0, 0], misses = 0, shots = 0, run = 0, time = 0
   let body = null, plan = null, speed = 3, pace = 600, flown = 0, spacing = 0, wide = 0, gravity = true, held = 0, boom = 1, fov = 62
-  let onGo = null, guess = -1, ring = null, best = null
+  let onGo = null, guess = -1, ring = null, best = null, cheer = 0
   const last = new T.Vector3()
 
   function setPhase(next) {
@@ -154,6 +170,11 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
     $('.tg-stars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars)
     $('.tg-stars').setAttribute('aria-label', `${stars} yıldız`)
     guesses.hidden = !ask
+    if (host) {
+      onGo = next
+      setPhase('card')
+      return host.card({ title, text: sum ? `${text} ${sum}` : text, go, next, ask })
+    }
     $('.tg-go').hidden = !go
     $('.tg-go').innerHTML = go + ' <kbd>Boşluk</kbd>'
     onGo = next
@@ -190,6 +211,7 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
     if (plan.kind === 'fall') pace = 420
     flown = held = 0
     ring = trails[shots % KEEP]
+    ring.mesh.material.color.set(COLORS[shots % KEEP]).multiplyScalar(1.5)
     ring.count = 0
     ring.mesh.count = 0
     ring.mesh.material.opacity = 1
@@ -243,14 +265,25 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
       best = { speed, near, far }
     }
     const perfect = good && Math.abs(speed - CIRCLE) <= CLOSE
+    if (perfect) {
+      // A perfect circle: the target ring lights up gold and the trail glows.
+      cheer = 2.6
+      goal.visible = true
+      ring.mesh.material.color.set(0xffd34d).multiplyScalar(2)
+      confetti()
+    }
     if (perfect && round === 0) score[0]++ // The second round is won with the same shot.
     showScore()
     hud.headline(kind === 'fall' ? 'DÜŞTÜ!' : kind === 'escape' ? 'UZAYA KAÇTI!' : perfect ? 'TAM DAİRE!' : good ? 'YÖRÜNGEDE!' : 'OVAL OLDU!',
       kind === 'fall' ? `${round100(groundOf(body))} km öteye` : kind === 'escape' ? "Dünya onu tutamadı" : perfect ? 'Uzay İstasyonu da bu hızla dönüyor' : `En uzakta ${round100(far)} km`)
     held = 2.3
     onGo = null
-    judge = () => {
+    judge = async () => {
       hud.headline('')
+      if (host) {
+        phase = 'card'
+        try { await host.after({ kind, good, perfect, round, speed }) } catch { return }
+      }
       if (good && (perfect || round === 1)) return prepareRide()
       if (good) {
         round = 1
@@ -327,6 +360,10 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
     // Two shots to explore cost nothing.
     const stars = 3 - clamp(misses - 2, 0, 2), teacher = Object.hasOwn(GUIDES, EXPERIMENTS.orbit)
     bus.emit('experiment:done', result())
+    if (host) {
+      phase = 'card'
+      return host.done(right)
+    }
     showCard({
       stars, title: right ? `Bildin! ${score[0]} – ${score[1]}` : `Dümdüz gitti! ${score[0]} – ${score[1]}`,
       text: `Uyduyu Dünya'nın çevresinde tutan, yerçekimiymiş. 400 km yukarıda yerçekimi hâlâ yerdekinin %${Math.round(GRAVITY_LEFT * 100)}'u. Uydu sürekli düşüyor, ama o kadar hızlı ki yere hiç varamıyor.`,
@@ -438,6 +475,8 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
   }
   function keydown(event) {
     if (phase === 'idle' || document.querySelector('dialog:modal')) return
+    // In a lab the tablet owns Space, Enter, Escape and the digits; act() comes from there.
+    if (host && /^(Space|Enter|Escape|Digit\d)$/.test(event.code)) return
     const step = { ArrowRight: .1, ArrowUp: .1, KeyD: .1, KeyW: .1, ArrowLeft: -.1, ArrowDown: -.1, KeyA: -.1, KeyS: -.1 }[event.code]
     if (event.code === 'Space' || event.code === 'Enter') {
       if (event.target.closest?.('.og-guess')) return // A focused answer is pressed by itself.
@@ -469,7 +508,7 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
   return {
     group,
     get active() { return phase !== 'idle' },
-    start, end,
+    start, end, act, ride,
     update(dt) {
       if (phase === 'idle') return
       time += dt
@@ -500,6 +539,13 @@ export function createOrbitGame({ camera, bus }, player, { leave }) {
       flash.scale.setScalar(.2 + boom * 1.7)
       flash.material.opacity = (1 - boom) ** 2
       goal.material.opacity = .55 + Math.sin(time * 3) * .3
+      if (cheer > 0) {
+        cheer -= dt
+        goal.material.color.setRGB(2.2, 1.7, .4)
+        goal.material.opacity = 1
+        goal.scale.setScalar(1 + Math.sin(cheer * 12) * .006)
+      } else goal.material.color.copy(GREEN)
+      glare.material.opacity = .55 + Math.sin(time * .7) * .08
       satellite.lamp.visible = time % 1 < .5
       can.update(dt, camera.position)
       player.character.update(dt, 0, false)

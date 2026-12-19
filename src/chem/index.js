@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { remind } from './lesson.js'
+import { ALKALI_LESSON } from './lessons.js'
 import { createCan } from '../core/can.js'
 import { createGear } from '../core/gear.js'
 import { confetti } from '../core/confetti.js'
@@ -492,7 +494,7 @@ export function createChemScene() {
   async function ask(question) {
     quiz = question
     try {
-      return await stoppable(pad.ask({ ...question, onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking') }))
+      return await stoppable(pad.ask({ ...question, onWrong: () => question.recap && remind(ALKALI_LESSON, say)(question.recap) }))
     } finally { quiz = null }
   }
   /** The tablet waits for a button; leaving the laboratory ends that wait too. */

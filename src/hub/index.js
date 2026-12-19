@@ -6,8 +6,23 @@ import { createCan } from '../core/can.js'
 import { disposeTree } from '../core/room.js'
 import { hush } from '../core/speech.js'
 import { CHOICES, STEPS, SUBJECTS } from './experiments.js'
+import chat from '../assets/land-chat.webp'
+import danger from '../assets/land-danger.webp'
+import orbit from '../assets/land-orbit.webp'
+import venus from '../assets/land-venus.webp'
+import why from '../assets/land-why.webp'
 import './catalog.css'
 
+const shots = { orbit }
+// Floating atoms, stars and bubbles behind the hero.
+const SPARKS = Array.from({ length: 18 }, (_, i) => `<b style="--x:${(i * 37) % 100}%;--y:${(i * 53) % 100}%;--s:${6 + (i * 7) % 14}px;--d:${-(i * 1.3).toFixed(1)}s"></b>`).join('')
+/** What makes the lab different, each with a real screenshot. */
+const FEATURES = [
+  { tag: 'Sorgulama', title: 'Her gözlemden sonra: “Neden?”', image: why, text: 'Sirkeyle karbonat köpürdü. Peki karbondioksitin karbonu nereden geldi? Cevabı seçmek yetmez, nedenini bulursun. Yanlışta Can konuyu özetler ve “Hadi tekrar dene!” der.' },
+  { tag: 'Güvenlik', title: 'Tehlikeliyse Can durdurur', image: danger, text: 'Serbest laboratuvarda istediğini karıştırırsın. Çamaşır suyu ile limon suyu gibi gerçek hayatta zehirli gaz çıkaran bir çift seçersen Can seni durdurur ve nedenini anlatır.' },
+  { tag: 'Yapay zekâ', title: 'Takıldığın yerde Can’a sor', image: chat, text: 'Yazarak ya da sesle sorarsın. Can cevabı hemen vermez: nedenini anlatır, sonra sana küçük bir soru sorar. Anladığını göstermeden geçemezsin.' },
+  { tag: 'Gerçek veri', title: 'Gerçek değerler, gerçek bilim', image: venus, text: 'Gezegenini kendin şekillendirirsin: yıldıza uzaklık, sera etkisi, su. Sıcaklık gerçek formülle hesaplanır; Merkür, Venüs, Dünya ve Mars’ı karşılaştırırsın.' }
+]
 const FOV = 46, EYE = [-.5, 1.62, 1.45], LOOK = [-.5, 1.06, -.3]
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'
 
@@ -17,16 +32,37 @@ const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
  */
 export function createHubScene() {
   const group = new T.Group(), mouse = { x: 0, y: 0 }, at = new T.Vector3(), page = document.createElement('main')
-  let ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false, visited = false
+  let wanted = '', ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false, visited = false
   page.className = 'catalog'
   page.innerHTML = `
+    <div class="land">
+      <section class="land-hero">
+        <div class="land-sky" aria-hidden="true"><i></i><i></i><i></i>${SPARKS}</div>
+        <div class="land-copy">
+          <p class="land-kicker">Türkçe sanal fen laboratuvarı</p>
+          <h1>Deneyi sen yap.<br><em>Nedenini sen kanıtla.</em></h1>
+          <p class="land-sub">Okulda yapılamayan deneyleri kendi ellerinle yap. Her gözlemden sonra “Neden?” sorusunu cevapla, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
+          <div class="land-cta"><button type="button" class="cat-start">Hadi deney yapalım</button><a class="land-ghost" href="#land-how">Nasıl çalışır?</a></div>
+          <ul class="land-checks"><li>Kayıt gerekmez</li><li>İnternetsiz çalışır</li><li>Sesle de konuşabilirsin</li></ul>
+        </div>
+        <figure class="land-shot"><img src="${shots.orbit}" alt="Uydu deneyi: Dünya'nın çevresinde tam daire yörünge ve tablette Neden sorusu"><figcaption><b>Can</b>“Uzayda yerçekimi yok!” Gerçekten mi? Uyduyu fırlat ve kanıtla.</figcaption></figure>
+      </section>
+      <section class="land-stats" aria-label="Rakamlarla">
+        <p><b data-count="${CHOICES.length}">0</b>deney</p><p><b data-count="10">0</b>keşif</p><p><b data-count="${STEPS.length}">0</b>adımda kanıt</p><p><b data-count="100" data-pre="%">0</b>Türkçe</p>
+      </section>
+      ${FEATURES.map(({ title, text, image, tag }, i) => `<section class="land-row${i % 2 ? ' flip' : ''}"><div><p class="land-tag">${tag}</p><h2>${title}</h2><p>${text}</p></div><img src="${image}" alt="" loading="lazy"></section>`).join('')}
+      <section class="cat-how" id="land-how">
+        <h2>Bir deney nasıl ilerler?</h2>
+        <ol>${STEPS.map(({ title, text, image }, i) => `<li><img src="${image}" alt="" loading="lazy"><h3><b>${i + 1}</b>${title}</h3><p>${text}</p></li>`).join('')}</ol>
+      </section>
+      <section class="land-subjects">
+        <h2>Dersler</h2>
+        <div>${SUBJECTS.slice(1).map(name => { const list = CHOICES.filter(choice => choice.subject === name); return `<button type="button" class="land-subject" data-subject="${name}"><strong>${name}</strong><span>${list.length ? `${list.length} deney` : 'Yakında'}</span><ul>${list.map(({ title }) => `<li>${title}</li>`).join('') || '<li>Hazırlanıyor</li>'}</ul></button>` }).join('')}</div>
+      </section>
+      <section class="land-band"><h2>Can'ı ikna etmeye hazır mısın?</h2><p>Bir deney 5–10 dakika sürer. Sonunda evde güvenle deneyebileceğin bir görev seni bekler.</p><button type="button" class="cat-start">Hadi deney yapalım</button></section>
+      <footer class="land-foot"><strong>Labora</strong><span>BİLTAG Hackathon 2026 için geliştirildi. Altyapı: <a href="https://github.com/Mnilax/aegis" target="_blank" rel="noopener">AEGIS</a> by <a href="https://x.com/mnilax" target="_blank" rel="noopener">Mnilax</a>.</span></footer>
+    </div>
     <div class="cat-top">
-    <section class="cat-hero">
-      <p class="cat-kicker">Sanal laboratuvar · Kimya, fizik, uzay</p>
-      <h1>Sana cevabı vermiyoruz.<br>Kanıtlamanı sağlıyoruz.</h1>
-      <p>Tehlikeli ya da okulda yapılamayan deneyleri kendi ellerinle yap. Her gözlemden sonra “Neden?” diye sor, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
-      <button type="button" class="cat-start">Hadi deney yapalım</button>
-    </section>
     <section class="cat-name" aria-label="Tanışma">
       <h2>Seninle tanışalım</h2>
       <p>Can deney boyunca sana adınla seslenecek.</p>
@@ -43,16 +79,12 @@ export function createHubScene() {
     </section>
     </div>
     </div>
-    <section class="cat-how">
-      <h2>Bir deney nasıl ilerler?</h2>
-      <ol>${STEPS.map(({ title, text, image }, i) => `<li><img src="${image}" alt="" loading="lazy"><h3><b>${i + 1}</b>${title}</h3><p>${text}</p></li>`).join('')}</ol>
-    </section>
     <section class="cat-detail" hidden></section>`
   const field = page.querySelector('input'), bubble = page.querySelector('.cat-say'), cards = [...page.querySelectorAll('.cat-card')], detail = page.querySelector('.cat-detail')
 
   /** The page of one experiment: what it is about, what the student learns, how it runs. */
   function open(choice) {
-    const { subject, minutes, level, title, about, goals, claim, image } = choice
+    const { subject, minutes, level, title, about, goals, claim, image, story } = choice
     detail.innerHTML = `
       <button type="button" class="cat-back">← Deneyler</button>
       <div class="cat-sheet">
@@ -60,6 +92,7 @@ export function createHubScene() {
         <div>
           <h1>${title}</h1>
           <p class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i>${level}</i></p>
+          <p class="cat-story"><b>Görevin</b>${story}</p>
           <p class="cat-about">${about}</p>
           <h2>Bu deneyin sonunda</h2>
           <ul>${goals.map(goal => `<li>${goal}</li>`).join('')}</ul>
@@ -99,10 +132,39 @@ export function createHubScene() {
     if (name === 'name') field.focus()
     if (name === 'list') {
       page.querySelector('.cat-hello').textContent = `Merhaba ${field.value.trim()}! Hangi dersi seçiyorsun?`
-      subjects[0].focus()
+      const chosen = subjects[Math.max(0, SUBJECTS.indexOf(wanted))]
+      wanted = ''
+      chosen.click()
+      chosen.focus()
     }
   }
-  page.querySelector('.cat-start').onclick = () => step('name')
+  /** Sections slide in as they come into view; the numbers count up. */
+  let watcher
+  function reveal() {
+    watcher?.disconnect()
+    watcher = new IntersectionObserver(entries => entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return
+      target.classList.add('seen')
+      watcher.unobserve(target)
+      target.querySelectorAll('[data-count]').forEach(number => {
+        const goal = +number.dataset.count, start = performance.now()
+        const tick = now => {
+          const t = Math.min(1, (now - start) / 1400)
+          number.textContent = (number.dataset.pre || '') + Math.round(goal * (1 - (1 - t) ** 3))
+          if (t < 1) requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      })
+    }), { root: page, threshold: .2 })
+    page.querySelectorAll('.land > :not(.land-hero)').forEach(section => { section.classList.remove('seen'); watcher.observe(section) })
+  }
+  page.querySelectorAll('.cat-start').forEach(button => { button.onclick = () => step('name') })
+  page.querySelector('.land-ghost').onclick = event => {
+    event.preventDefault()
+    page.querySelector('#land-how').scrollIntoView({ behavior: 'smooth' })
+  }
+  // A subject card leads through the name to that subject.
+  page.querySelectorAll('.land-subject').forEach(card => { card.onclick = () => { wanted = card.dataset.subject; step('name') } })
   page.querySelector('.cat-name form').onsubmit = event => {
     event.preventDefault()
     const name = field.value.trim()
@@ -146,6 +208,8 @@ export function createHubScene() {
     },
     enter() {
       leaving = false
+      reveal()
+      hush() // Nothing from the last experiment keeps talking here.
       ctx.scene.add(group)
       ctx.scene.background = new T.Color(0xc9ced3)
       fov = ctx.camera.fov

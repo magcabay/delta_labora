@@ -1,4 +1,6 @@
 import * as T from 'three'
+import { remind, teach } from './lesson.js'
+import { FREE_LESSON } from './lessons.js'
 import { createCan } from '../core/can.js'
 import { confetti } from '../core/confetti.js'
 import { disposeTree } from '../core/room.js'
@@ -221,7 +223,7 @@ export function createFreeScene() {
       const order = question.open ? question.options.map((_, i) => i) : question.options.map((_, i) => i).sort(() => Math.random() - .5)
       const answer = await stoppable(pad.ask({
         ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
-        onWrong: () => say(question.recap + ' Hadi tekrar dene!', 'thinking')
+        onWrong: () => remind(FREE_LESSON, say)(question.recap)
       }))
       return order[answer]
     } finally { quiz = null }
@@ -292,8 +294,11 @@ export function createFreeScene() {
     retreat()
     turn = { x: 0, y: 0 }
     live = true
-    say(`${ctx.store.name || 'Arkadaşım'}, burada ne istersen karıştır. Tehlikeliyse ben durdururum.`)
-    ;(async () => { for (;;) await round() })().catch(error => { if (error !== STOP) throw error })
+    ;(async () => {
+      await stoppable(say(`${ctx.store.name || 'Arkadaşım'}, bugün evde temizlik günü! Hangi maddeleri karıştırmak güvenli, hangileri asla? Önce kısaca konuyu anlatayım.`))
+      await stoppable(teach({ slides: FREE_LESSON, say }))
+      for (;;) await round()
+    })().catch(error => { if (error !== STOP) throw error })
   }
   function stop() {
     live = close = false
