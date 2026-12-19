@@ -17,6 +17,25 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6
 /** Only for the report of the student on this computer. */
 const studentName = () => document.querySelector('.hud-name')?.textContent.trim() ?? ''
 
+const HOWTO = 'labora-howto'
+/** The first visit to a laboratory shows how to move: once, until the student drags or closes it. */
+function howTo(root) {
+  if (localStorage.getItem(HOWTO) || root.querySelector('.pd-howto')) return
+  const card = document.createElement('aside')
+  card.className = 'pd-howto'
+  card.setAttribute('role', 'note')
+  card.innerHTML = '<strong>Laboratuvarda nasıl gezilir?</strong><ul><li><b>Sürükle:</b> etrafına bak</li><li><b>Tıkla:</b> aleti al, zemine tıklayınca yürü</li><li><b>Tekerlek:</b> yaklaş, uzaklaş</li><li><b>Görev kartı</b> sıradaki adımı söyler</li></ul><button type="button">Anladım</button>'
+  const done = () => {
+    localStorage.setItem(HOWTO, '1')
+    card.remove()
+    window.removeEventListener('pointermove', drag)
+  }
+  const drag = event => { if (event.buttons && !event.target.closest?.('.labpad, .pd-howto')) setTimeout(done, 1200) }
+  card.querySelector('button').onclick = done
+  window.addEventListener('pointermove', drag)
+  root.append(card)
+}
+
 export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome, journal }) {
   const root = document.createElement('dialog')
   root.className = 'lab'
@@ -122,6 +141,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     get score() { return points() },
     open() {
       if (!root.isConnected) document.body.append(root)
+      howTo(root)
       score = possible = seconds = reached = wrong = 0
       learned = []
       stuck = null

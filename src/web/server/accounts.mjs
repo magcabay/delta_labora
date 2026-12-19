@@ -277,7 +277,7 @@ export function createAccounts({ file, store, addressOf = req => req.socket?.rem
         delete user.secret
         endSessions(user.id)
       }
-      user ??= addUser({ name: String(claims.name ?? email.split('@')[0]).slice(0, 40), email, role: 'student', grade: null, google: claims.sub })
+      user ??= addUser({ name: String(claims.given_name ?? claims.name ?? email.split('@')[0]).slice(0, 40), email, role: 'student', grade: null, google: claims.sub })
       const session = openSession(user)
       save()
       return { redirect: '/panel', cookies: [gone, session] }
