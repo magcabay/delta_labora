@@ -7,6 +7,8 @@ import { createLesson } from '../core/lesson.js'
 import { getPlayer } from '../core/player.js'
 import { createBall, createFeather, createPump, createStopwatch } from '../core/props.js'
 import { createRoom } from '../core/room.js'
+import { askQuick } from '../teacher/quick-question.js'
+import { createCircuitExperiment } from './electric.js'
 import { DROP_HEIGHT, GRAVITY } from './fall.js'
 import { createFeatherExperiment } from './featherball.js'
 import { createGravityExperiment } from './gravity.js'
@@ -24,6 +26,7 @@ const TUBE_SPHERES = [TUBE, { x: PAIR.x - GAP / 2, z: PAIR.z }, { x: PAIR.x + GA
 const BENCH = { x: 3.6, z: -2.7 }, SUPPLY = { x: 5.6, z: 1.6 }, TOP = .98
 // Gravity lesson: its materials wait on a side bench, away from the straight walk to the tube.
 const GRAVITY_SUPPLY = { x: -6.1, z: .6 }
+const CIRCUIT = { x: 4.4, z: 4.4 } // Third bench: the electric circuit, near the door on the right
 const LAB_SKY = new T.Color(0x9db3c4) // Seen only past the edge of the view in the windows.
 const SURFACES = { mars: 'Mars Yüzeyi', moon: 'Ay Yüzeyi' }
 const GAME = { x: -1.9, z: .9 } // Where "Can'a karşı" starts
@@ -35,7 +38,7 @@ const CAN_HOME = { feather: { x: PAIR.x - GAP / 2 - 2.2, y: 2.3, z: PAIR.z + .9 
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createPhysicsScene() {
-  let ctx, player, room, mars, tower, game, gravity, feather, prediction, stage, can, lesson
+  let ctx, player, room, mars, tower, game, gravity, feather, circuit, prediction, stage, can, lesson
   let labSpots, marsSpots, place = 'earth', traveling = false
   let props, started = false, finished = false, bringing = false
   // Gravity lesson. The tube also works without it: walking up to it opens the experiment.
@@ -334,6 +337,15 @@ export function createPhysicsScene() {
         enabled: () => feather.loaded && !bringing && !feather.active, use: () => feather.open()
       })
 
+      room.addBench({ ...CIRCUIT, w: 2.2, d: 1.3 })
+      room.addSign({ text: 'Elektrik Devresi', x: CIRCUIT.x, y: 1.55, z: CIRCUIT.z - .75, height: .16 })
+      circuit = createCircuitExperiment(ctx, {
+        at: CIRCUIT, top: .97, stage, report, can,
+        ask: (experimentId, questionId) => askQuick(ctx, { experimentId, questionId })
+      })
+      room.group.add(circuit.group)
+      labSpots.add({ x: CIRCUIT.x - 1.6, z: CIRCUIT.z + .5, radius: 1.1, label: 'Elektrik devresi', use: () => circuit.open() })
+
       const door = room.addDoor({ x: 0, z: 6.95, turn: Math.PI, label: 'Ana Laboratuvar' })
       labSpots.add({ ...door, label: 'Ana laboratuvara dön', use: () => ctx.bus.emit('scene:goto', { to: 'hub' }) })
     },
@@ -359,6 +371,7 @@ export function createPhysicsScene() {
       if (!game.active) (place === 'mars' ? marsSpots : labSpots).update()
       gravity.update(dt)
       feather.update(dt)
+      circuit.update(dt)
       stage.update(dt)
       game.update(dt)
     },
@@ -370,6 +383,7 @@ export function createPhysicsScene() {
       game.end()
       gravity.close()
       feather.close()
+      circuit.close()
       labSpots.clear()
       marsSpots.clear()
       player.exit()
@@ -380,6 +394,7 @@ export function createPhysicsScene() {
       game.dispose()
       gravity.dispose()
       feather.dispose()
+      circuit.dispose()
       prediction.dispose()
       tower.dispose()
       mars.dispose()

@@ -10,7 +10,7 @@ const FOV = 62, CLOSE_FOV = 45
 
 export function createStage({ camera }, player) {
   const look = new T.Vector3(), camGoal = new T.Vector3(), lookGoal = new T.Vector3()
-  let focus = null, snap = false
+  let focus = null, snap = false, view = null
   let frame = null // {low, high}: world heights the camera keeps in view during a fall
   let jolt = 0
 
@@ -28,10 +28,12 @@ export function createStage({ camera }, player) {
     /**
      * @param {{x:number, z:number}} centre Middle of the apparatus, on the floor
      * @param {{x:number, z:number}} stand Where the student waits
+     * @param {{camera:number[], look:number[], y:number}} [close] A nearer view, e.g. of a bench: offsets from the centre at height y
      */
-    open(centre, stand) {
+    open(centre, stand, close = null) {
       if (!focus) look.copy(camera.position).add(new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion))
       focus = { x: centre.x, z: centre.z }
+      view = close
       standAt(stand)
     },
     close() {
@@ -62,6 +64,9 @@ export function createStage({ camera }, player) {
         lookGoal.set(focus.x, middle, focus.z)
         fov = CLOSE_FOV
         rate = 6
+      } else if (view) {
+        camGoal.set(focus.x + view.camera[0], view.y + view.camera[1], focus.z + view.camera[2])
+        lookGoal.set(focus.x + view.look[0], view.y + view.look[1], focus.z + view.look[2])
       } else {
         camGoal.set(focus.x + 2.7, 5.7, focus.z + 11.6)
         lookGoal.set(focus.x + 2.5, 5.5, focus.z)

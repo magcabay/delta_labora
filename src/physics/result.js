@@ -72,3 +72,26 @@ export function featherResult(runs) {
     ]
   }
 }
+
+/** Resistance of the lamp in the circuit, ohms. */
+export const LAMP_OHMS = 10
+
+/**
+ * Circuit result once the current was measured on both sides of the lamp with one cell.
+ * graphData: current against voltage, one point per cell the student tried.
+ * @param {Array<{voltage:number, before?:number, after?:number}>} readings
+ */
+export function circuitResult(readings) {
+  const both = readings.findLast(reading => reading.before !== undefined && reading.after !== undefined)
+  if (!both) return null
+  return {
+    experimentId: 'circuit',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: { voltage: both.voltage, resistance: LAMP_OHMS, current: both.before, currentAfter: both.after },
+    graphData: readings
+      .filter(reading => reading.before !== undefined || reading.after !== undefined)
+      .map(reading => ({ x: reading.voltage, y: reading.before ?? reading.after, label: 'Ölçüm' }))
+      .sort((a, b) => a.x - b.x)
+  }
+}

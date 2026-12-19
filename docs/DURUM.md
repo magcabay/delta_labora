@@ -86,7 +86,7 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Elektrik devresi (`circuit`), sonra tüpte Ay ve Jüpiter
+1. Elektrik devresi (`circuit`, `src/physics/electric.js`) TASLAK hazır, bitirilecek: üçüncü masa kapıya yakın sağda; pil (1,5/3/4,5 V), anahtar, ampul (10 Ω), kablo fareyle yuvalara sürüklenir, akım noktaları ve sıcak ampul ışığı, ampermetre ampulden önce/sonra (aynı akım), Akın'ın hızlı sorusu `circuit-after-bulb`, kısa devrede sigorta atar ve Can uyarır, sonuç `{voltage, resistance, current, currentAfter}` + I–V grafiği. Tarayıcıda sürükleme, ölçüm, kısa devre ve onarım denendi. AÇIK HATA: gerçek döngüde ilk sürüklemeden sonra panel bir kez kendiliğinden kapandı (stage.close izi yok, yeniden üretilemedi); `npm run test:browser` ve Hocaya Anlat düğmesi bu dalda henüz denenmedi. Sonra tüpte Ay ve Jüpiter
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
