@@ -2,7 +2,7 @@
 import {
   Accessibility, ArrowLeft, ArrowRight, Atom, Award, Beaker, BookOpen, Box, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock,
   Copy, Dna, Eye, EyeOff, FlaskConical, Gauge, GraduationCap, Heart, House, Info, Languages, LayoutDashboard, Lightbulb, Lock, LogOut, Mail,
-  Menu, MessageCircle, Music, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, SlidersHorizontal, ShieldCheck, Star, Target, Telescope,
+  Menu, MessageCircle, Moon, Music, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, SlidersHorizontal, ShieldCheck, Star, Sun, Target, Telescope,
   Trash2, TrendingUp, TriangleAlert, Trophy, User, Users, WifiOff, X
 } from 'lucide'
 
@@ -12,7 +12,7 @@ const ICONS = {
   grade: GraduationCap, heart: Heart, home: House, info: Info, language: Languages, panel: LayoutDashboard, idea: Lightbulb, lock: Lock, logout: LogOut, mail: Mail,
   menu: Menu, chat: MessageCircle, music: Music, notebook: NotebookPen, orbit: Orbit, pause: Pause, play: Play, print: Printer, reset: RotateCcw, search: Search, send: Send,
   filters: SlidersHorizontal, settings: Settings, shield: ShieldCheck, star: Star, target: Target, telescope: Telescope, trash: Trash2, trend: TrendingUp, warning: TriangleAlert, trophy: Trophy,
-  user: User, users: Users, offline: WifiOff, close: X
+  sun: Sun, moon: Moon, user: User, users: Users, offline: WifiOff, close: X
 }
 
 /** Lucide icon as SVG markup. It is decoration: the text next to it carries the meaning. */
@@ -29,6 +29,19 @@ export const number = value => String(value).replace('.', ',')
 
 /** Motion curve of the whole site. */
 export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
+const THEME = 'labora-theme'
+/** The colours of the site: light unless the visitor chose dark. */
+export const darkTheme = () => document.body.dataset.tone === 'dark'
+export function setTheme(dark) {
+  document.body.dataset.tone = dark ? 'dark' : 'light'
+  try { localStorage.setItem(THEME, document.body.dataset.tone) } catch { /* Private mode: only for this visit. */ }
+  window.dispatchEvent(new Event('labora:theme'))
+}
+export function loadTheme() {
+  let saved = null
+  try { saved = localStorage.getItem(THEME) } catch { /* Private mode. */ }
+  document.body.dataset.tone = saved === 'dark' ? 'dark' : 'light'
+}
 const MOTION = 'labora-motion', quiet = matchMedia('(prefers-reduced-motion: reduce)')
 /** True when the system or the switch of the site asks for little motion. */
 export const still = () => quiet.matches || document.documentElement.classList.contains('calm')

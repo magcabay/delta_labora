@@ -6,7 +6,7 @@ import { entry, save } from '../core/journal.js'
 import { CARDS } from '../teacher/questions.js'
 import { card, liveCards } from './cards.js'
 import { EXPERIMENTS, findPage, iconOf } from './catalog-data.js'
-import { escape, icon, modal, motionOff, setMotion, toast } from './dom.js'
+import { darkTheme, escape, icon, modal, motionOff, setMotion, setTheme, toast } from './dom.js'
 import { studyOf } from './learning.js'
 import { addIdea, badges, clear, ideas, pageId, removeIdea, snapshot } from './progress.js'
 import { day, spent, summary } from './report.js'
@@ -228,6 +228,7 @@ export function profile(app) {
     ${user?.role === 'student' ? `<section class="set"><div><h2>Öğretmenim ve velim</h2><p>Sana verdikleri 6 karakterlik kodu yazarsan deneylerini, takıldığın yeri, puanını, test sonuçlarını ve ev gözlemlerini görürler. İstediğin an kaldırırsın.</p></div>
       <div><form data-form="follow" class="inline"><div class="lb-field"><label for="p-code">Kod</label><div class="lb-input"><input id="p-code" name="code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"></div></div><button class="lb-btn ghost">Bağlan</button></form><p class="lb-error" data-follow role="alert"></p>
         ${user.watchers.length ? `<ul class="watchers">${user.watchers.map(({ id, name, role }) => `<li>${icon(role === 'teacher' ? 'book' : 'users')}<span><strong>${escape(name)}</strong><small>${role === 'teacher' ? 'Öğretmen' : 'Veli'}</small></span><button type="button" class="lb-btn ghost small" data-unfollow="${escape(id)}">Kaldır</button></li>`).join('')}</ul>` : '<p class="quiet">Şu an çalışmanı kimse görmüyor.</p>'}</div></section>` : ''}
+    <section class="set"><div><h2>Görünüm</h2><p>Site açık temayla açılır. Seçimin bu tarayıcıda saklanır.</p></div><div><button type="button" class="lb-switch" role="switch" data-theme aria-checked="${darkTheme()}"><i></i>Koyu tema</button></div></section>
     <section class="set"><div><h2>Hareket</h2><p>Animasyonları, otomatik kaydırmayı ve deneylerdeki sarsıntıyı durdurur.</p></div><div><button type="button" class="lb-switch" role="switch" data-motion aria-checked="${motionOff()}"><i></i>Animasyonları durdur</button></div></section>
     ${user ? '' : `<section class="set"><div><h2>Hesap</h2><p>Hesap açarsan bu bilgisayardaki çalışman hesabına taşınır ve başka bilgisayarda da açılır.</p></div><div class="lb-row">${available === false ? '<p class="quiet">Üyelik sunucusu şu an kapalı.</p>' : `<a class="lb-btn" href="${href('/kayit')}">Hesap aç</a><a class="lb-btn ghost" href="${href('/giris')}">Giriş yap</a>`}</div></section>`}
     <section class="set"><div><h2>Verilerim</h2><p>Nasıl saklandığını <a href="${href('/gizlilik')}">gizlilik politikasında</a> oku.</p></div><div class="lb-row">
@@ -267,6 +268,9 @@ export function profile(app) {
       const motion = $('[data-motion]'), drawMotion = () => motion.setAttribute('aria-checked', motionOff())
       motion.onclick = () => setMotion(motionOff())
       window.addEventListener('labora:motion', drawMotion)
+      const theme = $('[data-theme]'), drawTheme = () => theme.setAttribute('aria-checked', darkTheme())
+      theme.onclick = () => setTheme(!darkTheme())
+      window.addEventListener('labora:theme', drawTheme)
       $('[data-reset]')?.addEventListener('click', () => confirm({ title: 'İlerlemen silinsin mi?', text: 'Deneylerin, defterin, rozetlerin, favorilerin ve önerilerin silinir. Bu geri alınamaz.', action: 'Hepsini sil' }, async () => {
         const { name, look } = app.store
         clear()
@@ -287,7 +291,10 @@ export function profile(app) {
         app.labStarted ? location.assign(href('/')) : app.go('/')
         toast('Hesabın silindi.')
       }))
-      return () => window.removeEventListener('labora:motion', drawMotion)
+      return () => {
+        window.removeEventListener('labora:motion', drawMotion)
+        window.removeEventListener('labora:theme', drawTheme)
+      }
     }
   }
 }

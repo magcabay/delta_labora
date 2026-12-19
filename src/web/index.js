@@ -11,7 +11,7 @@ import { hush } from '../core/speech.js'
 import { createStore } from '../core/store.js'
 import { createAccount } from './account.js'
 import { EXPERIMENTS, find, findPage } from './catalog-data.js'
-import { EASE, escape, icon, logo, modal, motionOff, reveal, setMotion, still, toast } from './dom.js'
+import { EASE, darkTheme, escape, icon, loadTheme, logo, modal, motionOff, reveal, setMotion, setTheme, still, toast } from './dom.js'
 import { snapshot } from './progress.js'
 import { createRouter, here, href, match } from './router.js'
 import { about, missing, privacy, terms } from './about.js'
@@ -21,7 +21,7 @@ import { home } from './home.js'
 import { badgesPage, courses, experiments, notebook, panel, profile } from './student.js'
 import { lessons, parent, skillMap, teacher } from './watchers.js'
 
-/** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: a personal page, always light and drawn again when the account changes. */
+/** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: a personal page, drawn again when the account changes. */
 const PAGES = [
   { pattern: '/', title: 'Sanal fen laboratuvarı', page: home },
   { pattern: '/deneyler', title: 'Deneyler', page: catalog },
@@ -53,12 +53,14 @@ function storage() {
 export function startSite({ createApp, scenes, overlays }) {
   const bus = createBus(), store = createStore(storage()), site = document.createElement('div')
   site.className = 'site'
+  loadTheme()
   site.innerHTML = `
     <a class="lb-skip" href="#main">İçeriğe geç</a>
     <header class="lb-nav">
       <div class="lb-wrap lb-nav-row">
         <a class="lb-logo" href="${href('/')}" aria-label="Labora ana sayfa">${logo}<span>Labora</span></a>
         <nav class="lb-menu" id="lb-menu" aria-label="Ana menü">${MENU.map(([path, text]) => `<a href="${href(path)}" data-path="${path}">${text}</a>`).join('')}<i class="lb-menu-line" aria-hidden="true"></i><div class="lb-menu-user"></div></nav>
+        <button type="button" class="lb-iconbtn lb-theme"></button>
         <div class="lb-nav-user"></div>
         <button type="button" class="lb-burger" aria-expanded="false" aria-controls="lb-menu" aria-label="Menüyü aç"><i></i><i></i><i></i></button>
       </div>
@@ -205,7 +207,6 @@ export function startSite({ createApp, scenes, overlays }) {
   }
   const account = createAccount({ store, onChange: () => { 
     drawUser()
-    if (current) drawTone()
     window.dispatchEvent(new Event('labora:account'))
     if (current?.live && !here().path.startsWith('/laboratuvar/')) app.refresh()
   } })
@@ -238,7 +239,7 @@ export function startSite({ createApp, scenes, overlays }) {
     current = { path: place.path, live: found?.live }
     document.title = (title ?? 'Sayfa bulunamadı') + ' · Labora'
     site.dataset.bare = String(Boolean(found?.bare))
-    drawTone()
+    onScroll()
     cleanup.push(view.mount?.(main), quick ? null : reveal(main))
     closeMenu()
     drawMenu()
@@ -250,11 +251,6 @@ export function startSite({ createApp, scenes, overlays }) {
       $('#lb-announce').textContent = document.title
       main.focus({ preventScroll: true })
     }
-  }
-  /** The public pages are a night film. Inside, where the student works, it is day, like in the laboratory. */
-  function drawTone() {
-    const { path } = here(), inside = Boolean(account.user || store.name)
-    document.body.dataset.tone = path !== '/' && site.dataset.bare !== 'true' && (current?.live || inside) ? 'light' : 'dark'
   }
   function scrollToPart(id, jump = false) {
     const part = document.getElementById(id)
@@ -321,9 +317,24 @@ export function startSite({ createApp, scenes, overlays }) {
     app.labStarted ? location.assign(href('/giris')) : app.go('/giris')
   })
   $('.lb-skip').onclick = event => { event.preventDefault(); main.focus() }
-  const onScroll = () => nav.classList.toggle('slim', scrollY > 24)
+  /** Over a night scene (the Earth, the tank, the covers) the bar has the colours of the night in both themes. */
+  function onScroll() {
+    nav.classList.toggle('slim', scrollY > 24)
+    const scene = main.querySelector('.collection.night')
+    nav.classList.toggle('night', Boolean(scene) && scene.getBoundingClientRect().bottom > 40)
+  }
   window.addEventListener('scroll', onScroll, { passive: true })
   window.addEventListener('resize', drawMenu)
+
+  const theme = $('.lb-theme')
+  const drawTheme = () => {
+    theme.innerHTML = icon(darkTheme() ? 'sun' : 'moon')
+    theme.title = darkTheme() ? 'Açık temaya geç' : 'Koyu temaya geç'
+    theme.setAttribute('aria-label', theme.title)
+  }
+  theme.onclick = () => setTheme(!darkTheme())
+  window.addEventListener('labora:theme', drawTheme)
+  drawTheme()
 
   const motion = $('.lb-motion')
   const drawMotion = () => {

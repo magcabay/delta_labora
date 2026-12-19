@@ -2,14 +2,14 @@
 @font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2') }
 @font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url('@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-024F, U+20A0-20CF }
 
-.site, .lb-modal, .lb-toast, .lb-loader {
+.site, .lb-modal, .lb-toast, .lb-loader, .night {
   color-scheme: dark;
   --white: #030a14; --soft: #071523; --card: #0a1b2b; /* page, quiet panel, raised part */
   --ink: #eaf5fb; --dim: #9fb4c5; --edge-line: #18303f; --field: #4d6779;
   --p: #22d3ee; --p-dark: #8ceaf8; --p-soft: #0a2b38; --on-p: #03212a; /* the accent: links, choices, light */
   --sky: #f2faff; --sky-hover: #c4f3fb; --sky-ink: #04121f; /* the main button */
   --navy: #071523; --navy-2: #0d2436; --cyan: #22d3ee;
-  --ghost: #0a1b2b99; --off: #12293a; --off-ink: #8fa6b7; --track: #1a3343; --bad-soft: #31161a; --warn-soft: #2a2113;
+  --glow: #0c4a63; --ghost: #0a1b2b99; --off: #12293a; --off-ink: #8fa6b7; --track: #1a3343; --bad-soft: #31161a; --warn-soft: #2a2113;
   --good: #5fe0a7; --bad: #ff9189; --warn: #f5bd68;
   --r: 12px; --r-big: 20px;
   --shadow: 0 6px 20px #0005;
@@ -202,7 +202,8 @@ dialog.lb-modal[open] { animation: lb-in .3s var(--ease) }
 /* ——— Small screens ——— */
 @media (max-width: 1000px) {
   .lb-nav-user { display: none }
-  .lb-burger { display: grid; place-items: center; position: relative; width: 48px; height: 48px; margin-left: auto; padding: 0; border: 0; background: none }
+  .lb-theme { margin-left: auto }
+  .lb-burger { display: grid; place-items: center; position: relative; width: 48px; height: 48px; margin-left: -20px; padding: 0; border: 0; background: none }
   .lb-burger i { position: absolute; left: 12px; width: 24px; height: 2px; border-radius: 1px; background: var(--ink); transition: transform .25s var(--ease), opacity .2s }
   .lb-burger i:nth-child(1) { transform: translateY(-7px) } .lb-burger i:nth-child(3) { transform: translateY(7px) }
   .open .lb-burger i:nth-child(1) { transform: rotate(45deg) } .open .lb-burger i:nth-child(2) { opacity: 0 } .open .lb-burger i:nth-child(3) { transform: rotate(-45deg) }
