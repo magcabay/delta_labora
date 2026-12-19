@@ -95,3 +95,34 @@ export function circuitResult(readings) {
       .sort((a, b) => a.x - b.x)
   }
 }
+
+/** Spring stiffness of the spring-and-mass bench, in N/m. */
+export const SPRING_K = 20
+
+/**
+ * Spring result once the three masses were timed on Earth.
+ * graphData: measured period against mass in grams.
+ * @param {Array<{key:string, mass:number, g:number, amplitude:number, stretch:number, tenTime:number, period:number}>} trials
+ */
+export function springResult(trials) {
+  const earth = trials.filter(trial => trial.g === GRAVITY.earth && trial.key === String(trial.mass * 1000)).sort((a, b) => a.mass - b.mass)
+  if (earth.length < 3) return null
+  const moon = trials.find(trial => trial.g === GRAVITY.moon), wide = trials.find(trial => trial.key === 'wide')
+  const round = (value, digits = 3) => Number(value.toFixed(digits))
+  return {
+    experimentId: 'spring',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: {
+      springConstant: SPRING_K,
+      masses: earth.map(trial => trial.mass),
+      stretches: earth.map(trial => round(trial.stretch)),
+      tenOscillations: earth.map(trial => round(trial.tenTime, 2)),
+      periods: earth.map(trial => round(trial.period)),
+      expectedPeriods: earth.map(trial => round(2 * Math.PI * Math.sqrt(trial.mass / SPRING_K))),
+      ...wide && { wideAmplitude: wide.amplitude, wideAmplitudePeriod: round(wide.period) },
+      ...moon && { moonG: GRAVITY.moon, moonStretch: round(moon.stretch), moonPeriod: round(moon.period) }
+    },
+    graphData: earth.map(trial => ({ x: trial.mass * 1000, y: round(trial.period), label: 'Ölçüm' }))
+  }
+}

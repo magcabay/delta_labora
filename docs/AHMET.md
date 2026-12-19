@@ -61,7 +61,7 @@ Bu dosyaları değiştirmen gerekirse önce Miraç'a sor. Yeni deneyi kataloğa 
 
 ## Görevlerin (sırayla)
 
-- [ ] **1. Yay ve kütle** (`src/physics/spring.js`, kimlik `spring`)
+- [x] **1. Yay ve kütle** (`src/physics/spring.js`, kimlik `spring`)
   - Can'ın iddiası: "Ağır kütle daha hızlı sallanır!"
   - Öğrenci eliyle yaya 100, 200, 400 g kütle asar, çeker, bırakır; 10 salınımın süresini kendi ölçer.
   - Uzama `x = m·g/k`, periyot `T = 2π·√(m/k)`. k = 20 N/m için T: 0,44 s, 0,63 s, 0,89 s. Kütle 4 katı olunca periyot 2 katı olur.
