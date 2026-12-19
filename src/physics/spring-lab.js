@@ -35,7 +35,7 @@ const VIEWS = {
 const SAFE = 8
 const STAGES = ['Tanıtım', 'Kütle as', 'Karşılaştır', 'Daha çok çek', 'Ay', 'Evde dene'], TASKS = 27
 /** The mission on the wall screen at the start. */
-const MISSION = { from: 'Oyun parkı · Tasarım ekibi', title: 'Yaylı salıncak', goal: 'Ağır çocukla hafif çocuk aynı hızda mı sallanır? Kütle değişince bir salınımın süresi nasıl değişir, ölçerek göster.', facts: ['Yay: k = 20 N/m', 'Kütle: 100, 200, 400 g', 'Ölçü: 10 salınım'] }
+const MISSION = { from: 'Oyun parkı · Tasarım ekibi', title: 'Yaylı salıncak', goal: 'Parkın yaylı salıncağında ağır çocukla hafif çocuk aynı hızda mı sallanır? Kütleleri yaya as, salınım süresini ölç: salıncağı sen tasarlayabilecek misin?', facts: ['Yay: k = 20 N/m', 'Kütle: 100, 200, 400 g', 'Ölçü: 10 salınım'] }
 const GUESSES = ['Daha hızlı', 'Aynı hızda', 'Daha yavaş']
 const THEORY = `<h3>Yayın uzaması</h3><p>Asılan kütlenin ağırlığı yayı uzatır: x = m·g / k. Bu yayın sertliği k = 20 N/m. Kütle 2 katı olunca uzama da 2 katı olur.</p>
   <h3>Periyot</h3><p>Bir gidip gelme bir salınımdır; süresi periyottur (T). T = 2π·√(m / k). Kütle 4 katı olunca periyot √4 = 2 katı olur.</p>
@@ -374,7 +374,7 @@ export function createSpringScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Yay ve kütle', 'Bir oyun parkı yaylı salıncak yapıyor. Ağır çocukla hafif çocuk aynı hızda mı sallanır? Yaya kütle as, salınımları say ve cevabı sen bul.'],
+      ['Yay ve kütle', 'Bir oyun parkı yaylı salıncak yapıyor. Ağır çocukla hafif çocuk aynı hızda mı sallanır? Bunun için yayın nasıl salındığını bilmemiz gerek. Yaya kütle as, salınımları ölç. Salıncağı sen tasarlayabilecek misin?'],
       ['Yay', 'Yayın sertliği k = 20 N/m. Kütle asınca yay uzar; arkadaki cetvel uzamayı gösterir.'],
       ['Periyot', 'Bir gidip gelme bir salınımdır, süresi periyottur. Tek salınım çok kısa; 10 salınımın süresini ölçüp 10’a böleceğiz.']
     ]
