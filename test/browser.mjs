@@ -71,6 +71,7 @@ try {
   await choose(player, 'Suya atılan')
   await player.locator('.hud-fade.on').waitFor()
   await inScene(player, 'chem-lab')
+  await player.locator('dialog.fm .fm-skip').click() // Skip the story film.
   await player.locator('.hud-name', { hasText: 'Elif' }).waitFor()
   // One invalid pixel in a shader spreads over the whole picture through the bloom.
   const blank = () => player.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
@@ -148,6 +149,7 @@ try {
       await inScene(page, 'orbit-lab')
       // Story, prediction, the hologram, then the big Earth; the tablet asks why after the shot.
       const pad = page.locator('dialog.lab[open]'), press = name => pad.getByRole('button', { name }).click()
+      await page.locator('dialog.fm .fm-skip').click() // Skip the story film.
       await press('Göreve başla')
       await page.locator('dialog.ls .ls-next').press('Enter') // Skip Can's lesson.
       await press('Var, yerdekine yakın')

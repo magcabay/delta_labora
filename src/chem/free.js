@@ -9,7 +9,7 @@ import { hush, narrate } from '../core/speech.js'
 import { fold } from '../teacher/concepts.js'
 import { createAsk } from './ask.js'
 import { createHand } from './hand.js'
-import { STOP, createTimeline, loadKit } from './kit.js'
+import { glassy, STOP, createTimeline, loadKit } from './kit.js'
 import { createLabPad } from './labpad.js'
 import { createLabRoom } from './lab-room.js'
 import { GUESSES, MIXES, THINGS, mixOf } from './mixes.js'
@@ -75,7 +75,7 @@ export function createFreeScene() {
     })
     const cup = kit.piece(1.84, 'beaker_med')
     cup.position.set(CUP.x, BENCH, CUP.z)
-    cup.traverse(node => { if (node.isMesh) node.material = Object.assign(node.material.clone(), { opacity: .13, envMapIntensity: 1.2 }) })
+    cup.traverse(node => { if (node.isMesh) node.material = glassy(Object.assign(node.material.clone(), { opacity: .08, envMapIntensity: 1.2 })) })
     const fluid = opacity => new T.MeshStandardMaterial({ transparent: true, opacity, roughness: .35, envMapIntensity: .5, depthWrite: false })
     liquid = new T.Mesh(new T.CylinderGeometry(CUP.r, CUP.r, 1, 48).translate(0, .5, 0), fluid(.94))
     top = new T.Mesh(liquid.geometry, fluid(.94))

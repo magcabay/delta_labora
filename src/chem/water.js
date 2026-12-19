@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { glassy } from './kit.js'
 
 export const DISH = { x: .16, y: .92, z: -.04, r: .31, h: .17, level: .105 }
 const { r: R, level: LEVEL } = DISH
@@ -101,7 +102,7 @@ export const METALS = {
 export function createWater() {
   const group = new T.Group()
   group.position.set(DISH.x, DISH.y + .011, DISH.z)
-  const glass = new T.MeshPhysicalMaterial({ color: 0xd4ebf7, roughness: .03, transparent: true, opacity: .085, envMapIntensity: 1.6, clearcoat: 1, side: T.DoubleSide, depthWrite: false })
+  const glass = glassy(new T.MeshPhysicalMaterial({ color: 0xb4ccd8, roughness: .03, transparent: true, opacity: .06, envMapIntensity: 1.6, clearcoat: 1, side: T.DoubleSide, depthWrite: false }), .6)
   const profile = [[0, .008], [R - .02, .008], [R - .004, .02], [R, .04], [R, DISH.h - .008], [R + .008, DISH.h], [R + .012, DISH.h - .006], [R + .008, .02], [R - .01, 0], [0, 0]]
   const bowl = new T.Mesh(new T.LatheGeometry(profile.map(([x, y]) => new T.Vector2(x, y)), 96), glass)
   bowl.renderOrder = 4

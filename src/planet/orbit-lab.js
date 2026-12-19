@@ -12,6 +12,8 @@ import { STOP, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { film } from '../chem/film.js'
+import dawn from '../assets/window-space.webp'
 import satellite from '../assets/brief-satellite.webp'
 import { TESTS, examSection } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
@@ -27,6 +29,11 @@ import { GRAVITY_LEFT } from './orbits.js'
 const BENCH = DISH.y, SAFE = 8
 const EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.2, 1.25, -.3), FOV = 50
 const HOLO = new T.Vector3(.42, 1.3, -.42)
+const CALL = { from: 'Uzay Ajansı · Haberleşme', shots: [
+  { image: dawn, focus: '56% 44%', text: 'Labora, beni duyuyor musunuz? Dağ köyündeki bir okulun interneti yok.' },
+  { image: satellite, focus: '55% 45%', text: 'Onlara bir uydu göndereceğiz. 400 kilometre yukarıdan, yana doğru fırlatacağız.' },
+  { image: dawn, focus: '20% 70%', text: 'Yavaş olursa düşer, fazla hızlı olursa kaçar. Doğru hızı bize sen bulacaksın.' }
+] }
 const STAGES = ['Görev', 'Fırlat', 'Tam daire', 'Yerçekimi', 'Kanıtla', 'Evde dene']
 const STORY = 'Bir uzay ajansı 400 km yükseğe yeni bir haberleşme uydusu yerleştirecek. Uydu yana doğru fırlatılacak. Senin görevin: uydunun düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bulmak.'
 const THEORY = `<h3>Yana atılan cisim</h3><p>Yavaş atarsan yakına, hızlı atarsan uzağa düşer. Dünya yuvarlak olduğu için yeterince hızlı atılan cisim düşerken yer de altından kıvrılır.</p>
@@ -163,8 +170,9 @@ export function createOrbitLabScene() {
     pad.root.classList.toggle('down', on)
   }
   async function run() {
-    opening = 0
     room.show(drawBriefing(MISSION))
+    await stoppable(film(CALL))
+    opening = 0
     asked = new Set()
     shots = 0
     step(0)

@@ -93,6 +93,21 @@ function createSatellite() {
     add(new T.BoxGeometry(.04, .04, .24), white, 0, 0, side * .28)
     for (let i = 0; i < 3; i++) add(new T.BoxGeometry(.42, .02, .28), cells, 0, 0, side * (.54 + i * .3))
   }
+  // White radiator, star camera, feed horns of the dishes and a whip antenna.
+  const dark = new T.MeshStandardMaterial({ color: 0x1b2129, metalness: .4, roughness: .6 }), steel = new T.MeshStandardMaterial({ color: 0xc3cad2, metalness: .9, roughness: .3 })
+  add(new T.BoxGeometry(.3, .24, .012), white, .02, 0, .176)
+  add(new T.BoxGeometry(.3, .24, .012), white, .02, 0, -.176)
+  add(new T.CylinderGeometry(.045, .055, .12, 24).rotateZ(Math.PI / 2 - .5), dark, .22, .2, .08)
+  add(new T.CylinderGeometry(.006, .006, .2, 8), steel, .1, -.33, 0)
+  add(new T.CylinderGeometry(.022, .014, .04, 16), dark, .1, -.43, 0)
+  add(new T.CylinderGeometry(.005, .005, .13, 8), steel, -.12, .41, 0)
+  add(new T.CylinderGeometry(.004, .008, .46, 8).rotateZ(-.9), steel, .4, -.16, .1)
+  // Frame around every solar panel, and the hinges between them.
+  for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+    const z = side * (.54 + i * .3)
+    for (const x of [-.213, .213]) add(new T.BoxGeometry(.012, .028, .29), steel, x, 0, z)
+    for (const x of [-.12, .12]) add(new T.BoxGeometry(.03, .03, .03), steel, x, 0, z - side * .15)
+  }
   const lamp = add(new T.SphereGeometry(.04, 12, 8), new T.MeshBasicMaterial({ color: new T.Color(0x5dffa6).multiplyScalar(2) }), .27, .12, 0)
   return { root, lamp }
 }
@@ -140,6 +155,24 @@ export function createOrbitGame({ camera, bus }, player, { leave, host }) {
     leg.position.set(x, top / 2, 0)
     tower.add(leg)
   }
+  // Lattice between the legs, a service deck under the rail and the concrete pad.
+  const beam = (x1, y1, z1, x2, y2, z2, size = .016) => {
+    const from = new T.Vector3(x1, y1, z1), to = new T.Vector3(x2, y2, z2), mesh = new T.Mesh(new T.CylinderGeometry(size, size, from.distanceTo(to), 8), metal)
+    mesh.position.lerpVectors(from, to, .5)
+    mesh.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.sub(from).normalize())
+    tower.add(mesh)
+  }
+  for (const z of [-.3, .3]) for (const x of [-.75, -.25]) beam(x, 0, z, x, top - .3, z, .03)
+  const floors = Math.max(2, Math.round(top / .5)), step = (top - .3) / floors
+  for (let i = 0; i < floors; i++) {
+    const low = i * step, high = low + step, [a, b] = i % 2 ? [-.75, -.25] : [-.25, -.75]
+    for (const z of [-.3, .3]) { beam(a, low, z, b, high, z); beam(-.75, high, z, -.25, high, z) }
+    for (const x of [-.75, -.25]) { beam(x, low, i % 2 ? -.3 : .3, x, high, i % 2 ? .3 : -.3); beam(x, high, -.3, x, high, .3) }
+  }
+  const deck = new T.Mesh(new T.BoxGeometry(1.1, .05, .8), metal), base = new T.Mesh(new T.CylinderGeometry(1, 1.15, .16, 40), new T.MeshStandardMaterial({ color: 0x8b929a, roughness: .95 }))
+  deck.position.set(-.5, top - .3, 0)
+  base.position.set(-.5, -.04, 0)
+  tower.add(deck, base)
   const rail = new T.Mesh(new T.CylinderGeometry(.24, .24, 1.3, 32, 1, true).rotateZ(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2a3b55, metalness: .7, roughness: .35, side: T.DoubleSide }))
   rail.position.set(-.5, top, 0)
   tower.add(rail)

@@ -37,8 +37,8 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Labster'a göre açıklar: görev listesi (19 Ara gece, Miraç)
 
 - [x] **Deneyden çıkış:** konu kartı açıkken "⌂ Deneyler" çalışmıyordu; kart artık kilitlemiyor (`src/chem/lesson.js`).
-- [ ] **Gerçekçilik (orta):** oda, sıvılar, NASA Dünyası, mat nitril eldiven ve dokuma önlük (`src/chem/hand.js`) tamam; aletler (damlalık, kaplar) daha gerçekçi olsun, uzay görüntüsü cilalansın.
-- [ ] **Hikaye (az):** açılışa karakterli kısa bir sinematik (görev veren kişinin sesi ve görüntüsü).
+- [x] **Gerçekçilik (orta):** oda, sıvılar, NASA Dünyası; mat nitril eldiven ve dokuma önlük (`hand.js`), kenarı parlayan gerçek cam (`glassy`, `kit.js`), ayrıntılı uydu ve kafes kule (`orbit-game.js`), ince Samanyolu (`space.js`).
+- [x] **Hikaye (az):** deney “görev çağrısı” filmiyle açılır (`src/chem/film.js`): hareketli görüntü, arayanın sesi, altyazı, “Geç”. Arayan görünmez (karakter yok kuralı).
 - [x] **Deney içi sorular (az):** her hazır deneyin sonunda 4 soruluk sınav (`src/chem/exam.js` `TESTS`, `examSection`); sonuç Defterim'e yazılıyor. Sorular Magenta TYT yayınlarından (Miraç'ın yayınevi) eklenecek: klasör yolu bekleniyor.
 - [ ] **İçerik (büyük):** jüri için 3 hazır deney ve ekibin deneyleri yeni tasarıma uyarlansın (Ahmet: fizik, Akın: biyoloji).
 - [ ] **Öğretmen ve veli paneli (büyük):** Akın'da (`docs/AKIN.md`).

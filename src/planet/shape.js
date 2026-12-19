@@ -12,6 +12,9 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { film } from '../chem/film.js'
+import dawn from '../assets/window-space.webp'
+import planet from '../assets/choose-world.webp'
 import { TESTS, examSection } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
 import { save } from '../core/journal.js'
@@ -33,6 +36,11 @@ export const WORLDS = {
 /** Mean surface temperature in kelvin. */
 export const kelvin = ({ d, a, sera }) => 278.6 * (1 - a) ** .25 / Math.sqrt(d) + sera
 const celsius = k => `${Math.round(k - 273)} °C`
+const CALL = { from: 'Gezegen Keşif Ekibi', accent: '#7CFFB2', shots: [
+  { image: dawn, focus: '56% 44%', text: 'Labora, burası Gezegen Keşif Ekibi. Canlı olduğunu bildiğimiz tek gezegen Dünya.' },
+  { image: planet, focus: '75% 50%', text: 'Bir benzerini tasarlamak istiyoruz: okyanusları ne donsun ne kaynasın.' },
+  { image: dawn, focus: '80% 70%', text: 'Yıldıza uzaklık, hava ve su senin elinde. Nasıl bir gezegen kurardın?' }
+] }
 const STAGES = ['Tahmin', 'Şekillendir', 'Karşılaştır', 'Kanıtla', 'Evde dene']
 const THEORY = `<h3>Sıcaklığı ne belirler?</h3><ul><li><b>Uzaklık:</b> yıldızdan uzaklaştıkça gelen ışık azalır.</li><li><b>Yansıtma:</b> parlak bulutlar ışığın bir kısmını geri yollar.</li><li><b>Sera etkisi:</b> atmosfer, yerden yükselen ısının uzaya kaçmasını zorlaştırır.</li></ul>
   <p class="pd-small">T = 278,6 K · (1 − A)<sup>¼</sup> / √d + sera</p><h3>Su ne zaman sıvıdır?</h3><p>0 °C (273 K) ile 100 °C (373 K) arasında.</p>`
@@ -177,12 +185,13 @@ export function createShapeScene() {
   const until = test => stoppable(new Promise(resolve => { watch = key => { if (test(key)) { watch = null; resolve() } } }))
 
   async function run() {
-    opening = 0
     room.show(drawBriefing(MISSION))
     Object.assign(world, WORLDS.Dünya)
     seen = new Set()
     // Defterim keeps the step: the student may go on from there, with the points and the table.
     const saved = pad.saved
+    if (!saved) await stoppable(film(CALL)) // Who comes back knows the story.
+    opening = 0
     step(0)
     pad.tasks([])
     let from = 0, guess = saved?.guess ?? 2

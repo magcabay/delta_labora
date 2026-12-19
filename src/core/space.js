@@ -13,12 +13,16 @@ export function createSpace() {
       ${noiseShader}
       void main() {
         vec3 d = normalize(ray);
-        float n = noise3(d * 4.) * .6 + noise3(d * 11.) * .3 + noise3(d * 27.) * .1;
-        float band = exp(-7. * abs(dot(d, normalize(vec3(.5, .75, -.35))))) * n;
+        float n = fbm(d * 9.) * .6 + fbm(d * 31. + 7.) * .4;
+        float off = dot(d, normalize(vec3(.5, .75, -.35)));
+        float band = exp(-22. * off * off) * smoothstep(.2, .75, n);
         vec3 color = vec3(.002, .003, .006) + vec3(.004, .006, .01) * n;
         // The Milky Way: dusty white, with dark lanes.
-        float dust = smoothstep(.35, .7, noise3(d * 14.));
-        color += band * vec3(.16, .15, .14) * (1. - .6 * dust) + band * band * vec3(.05, .045, .04);
+        float dust = smoothstep(.4, .62, fbm(d * 17. + 3.)) * exp(-60. * off * off);
+        color += band * vec3(.05, .047, .044) * (1. - .8 * dust);
+        // Unresolved stars: fine grain, denser inside the band.
+        float grain = noise3(d * 240.);
+        color += band * pow(grain, 6.) * vec3(.13, .125, .12);
         gl_FragColor = vec4(color, 1.);
       }`
   }))

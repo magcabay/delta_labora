@@ -61,7 +61,7 @@ async function download(text) {
   return null
 }
 
-async function speakLocally(text, mine) {
+async function speakLocally(text, mine, pitch) {
   const voice = await turkishVoice()
   const reading = (1200 + text.length * 62) / rate
   if (mine !== turn) return
@@ -69,7 +69,7 @@ async function speakLocally(text, mine) {
     let timer = setTimeout(resolve, reading), heard = false
     if (!voice) return
     const speech = new SpeechSynthesisUtterance(text)
-    Object.assign(speech, { voice, lang: voice.lang, rate: 1.06 * rate, pitch: 1.2 })
+    Object.assign(speech, { voice, lang: voice.lang, rate: 1.06 * rate, pitch })
     speech.onstart = () => {
       heard = true
       clearTimeout(timer)
@@ -91,8 +91,9 @@ async function speakLocally(text, mine) {
  * Browsers allow sound only after a click or key press.
  * @param {string} text
  * @param {string} [id] Line in src/assets/voice/lines.json
+ * @param {number} [pitch] Can is 1.2; a lower number sounds like somebody else
  */
-export async function speak(text, id) {
+export async function speak(text, id, pitch = 1.2) {
   // Can talks only inside an experiment; the entrance and the catalog stay silent.
   if (document.body.dataset.scene === 'hub') return
   const mine = turn
@@ -104,7 +105,7 @@ export async function speak(text, id) {
     if (url) URL.revokeObjectURL(url)
     if (played) return
   }
-  if (mine === turn) await speakLocally(text, mine)
+  if (mine === turn) await speakLocally(text, mine, pitch)
 }
 
 /** Stops the voice and hides the caption. */

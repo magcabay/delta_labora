@@ -5,6 +5,18 @@ import setFile from '../assets/lab/chemistry_set.glb'
 import handFile from '../assets/lab/hand.glb'
 import microscopeFile from '../assets/lab/industrial_microscope.glb'
 
+/** Real glass: clear where you look straight through it, bright and dense at the rim and the silhouette. */
+export function glassy(material, edge = .75) {
+  material.onBeforeCompile = shader => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `float rimView = 1. - abs(dot(normalize(vViewPosition), normal));
+      diffuseColor.a = mix(diffuseColor.a, ${edge.toFixed(2)}, pow(clamp(rimView, 0., 1.), 3.));
+      diffuseColor.a = max(diffuseColor.a, min(.9, dot(outgoingLight - totalDiffuse, vec3(.2126, .7152, .0722)) * .45));
+      #include <opaque_fragment>`)
+  }
+  material.customProgramCacheKey = () => 'glassy' + edge
+  return material
+}
+
 /** Laboratory ware: Poly Haven models (CC0) and the WebXR hand (MIT). See CREDITS.md. Loaded once for all scenes. */
 let kit
 export const loadKit = () => kit ??= load()
@@ -14,7 +26,7 @@ async function load() {
   const [set, burner, microscope, hand] = await Promise.all([setFile, burnerFile, microscopeFile, handFile].map(async file => (await loader.loadAsync(file)).scene))
   // The files carry no transparency, so the glass gets its own materials.
   const glass = (color, opacity) => new T.MeshPhysicalMaterial({ color, transparent: true, opacity, roughness: .05, clearcoat: 1, envMapIntensity: 2.4, side: T.DoubleSide, depthWrite: false })
-  const clear = glass(0xe2f1fa, .26), amber = glass(0x6b2c08, .82), fluids = [0x2fa8d8, 0x8a4fd0, 0xe0a030, 0x32b27a, 0xe0568a, 0x3f6fe0].map(color => new T.MeshPhysicalMaterial({ color, transparent: true, opacity: .8, roughness: .12, depthWrite: false }))
+  const clear = glassy(glass(0xa9c4d0, .1)), amber = glass(0x6b2c08, .82), fluids = [0x2fa8d8, 0x8a4fd0, 0xe0a030, 0x32b27a, 0xe0568a, 0x3f6fe0].map(color => new T.MeshPhysicalMaterial({ color, transparent: true, opacity: .8, roughness: .12, depthWrite: false }))
   for (const model of [set, burner, microscope]) model.traverse(node => {
     if (!node.isMesh) return
     const solid = node.material.name !== 'chemistry_set_glass', content = node.name.match(/content_([a-f])/)
