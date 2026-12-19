@@ -1,0 +1,30 @@
+dialog.target { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: inherit; pointer-events: none; transition: opacity .3s }
+dialog.target:not([open]) { display: none }
+.cinema dialog.target { opacity: 0 }
+dialog.target [hidden] { display: none }
+dialog.target .panel { position: absolute; left: 50%; translate: -50% 0; pointer-events: auto }
+.tg-score { top: 96px; display: flex; align-items: center; gap: 22px; padding: 8px 22px; border-radius: 99px; font-weight: 700; white-space: nowrap }
+.tg-score b { font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; vertical-align: -3px }
+.tg-score span:first-child b { color: var(--blue) }
+.tg-score span:last-child b { color: var(--amber) }
+.tg-score i { font-style: normal; font-weight: 500; color: var(--muted) }
+.tg-aim { bottom: 14px; display: flex; align-items: center; gap: 24px; padding: 10px 14px 10px 22px; white-space: nowrap }
+.tg-aim p { margin: 0 }
+.tg-aim strong { display: block; min-width: 4.2ch; font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--blue) }
+.tg-aim span, .tg-facts { font-size: 14px; color: var(--muted) }
+.tg-facts { order: -1; white-space: pre; line-height: 1.35 }
+.tg-drop { font-size: 22px; padding: .7em 1.4em }
+dialog.target .tg-card { left: auto; right: 28px; top: 54%; translate: 0 -50%; width: min(390px, calc(100vw - 32px)); padding: 24px 26px; text-align: center }
+.tg-card h2 { margin: 0 0 6px; font-size: 30px; letter-spacing: -.02em }
+.tg-card p { margin: 0 0 12px; font-size: 18px }
+.tg-card .tg-sum { display: inline-block; padding: 8px 16px; border-radius: 10px; background: #0a74c417; color: var(--blue); font-weight: 700; font-variant-numeric: tabular-nums }
+.tg-card .tg-stars { margin: 0; font-size: 54px; line-height: 1; letter-spacing: .1em; color: #f2a516 }
+.tg-card div { display: flex; justify-content: center; gap: 10px }
+.tg-card .tg-go { font-size: 18px; white-space: nowrap }
+body:has(dialog.target[open]) .hud-say { top: 164px; bottom: auto; left: 36vw }
+body:has(dialog.target[open]) .hud-help { visibility: hidden }
+body:has(dialog.target[open]) .hud-headline { inset: 26vh auto auto 5vw; width: 42vw; text-align: left }
+@media (max-width: 700px) {
+  dialog.target .tg-card { left: 16px; right: 16px; top: auto; bottom: 16px; translate: none; width: auto }
+  .tg-facts { display: none }
+}

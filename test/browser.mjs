@@ -30,12 +30,6 @@ const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.s
 async function enterName(page) {
   await page.getByLabel('Adın').fill('Elif')
   await page.keyboard.press('Enter')
-  await page.locator('dialog.choose[open]').waitFor()
-  await page.waitForTimeout(1900)
-  await page.keyboard.press('ArrowRight') // The second student
-  await page.waitForTimeout(1500)
-  await shot(page, 'choose')
-  await page.getByText('Benim karakterim bu').click()
   await page.locator('.hud-say', { hasText: 'Hoş geldin Elif' }).waitFor()
 }
 const shot = (page, name) => page.screenshot({ path: out + name + '.png' })
@@ -60,11 +54,10 @@ try {
   await shot(game.page, 'intro')
   await game.page.waitForTimeout(5000)
   await shot(game.page, 'hub')
-  // The student can be changed later from the name in the top bar.
+  // The name can be changed later from the name in the top bar.
   await game.page.evaluate(() => document.exitPointerLock())
   await game.page.locator('.hud-name').click()
   await game.page.locator('dialog.profile[open]').waitFor()
-  await game.page.getByText('Astronom').click()
   await game.page.waitForTimeout(1700)
   await shot(game.page, 'profile')
   await game.page.getByLabel('Adın').fill('Elif Ada')
@@ -181,9 +174,44 @@ try {
       await inScene(page, 'hub')
     }
     if (path === '/dev/physics') {
+      // Can's challenge: the mark that hits on Earth misses on Mars.
+      await page.keyboard.down('KeyW')
+      await page.keyboard.down('KeyA')
+      await page.locator('.hud-prompt:not([hidden])', { hasText: "Can'a karşı" }).waitFor()
+      await page.keyboard.up('KeyW')
+      await page.keyboard.up('KeyA')
+      await page.keyboard.press('KeyE')
+      const card = page.locator('.tg-card:not([hidden])')
+      const play = async (metres, name) => {
+        await card.waitFor()
+        await page.keyboard.press('Space')
+        await page.evaluate(metres => new Promise(resolve => {
+          const watch = () => {
+            const left = parseFloat(document.querySelector('.tg-aim strong').textContent.replace(',', '.'))
+            if (document.querySelector('.tg-aim').hidden || left > metres) return requestAnimationFrame(watch)
+            window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))
+            resolve()
+          }
+          watch()
+        }), metres)
+        await card.waitFor()
+        await shot(page, name)
+      }
+      await play(2.9, 'target-earth')
+      await card.getByText('Tam isabet').waitFor()
+      await page.keyboard.press('Space')
+      await card.getByText("Şimdi Mars'tayız").waitFor()
+      await play(2.9, 'target-mars')
+      await card.getByText('Iska').waitFor()
+      await page.keyboard.press('Escape')
+      await page.locator('.hud-title', { hasText: 'Fizik' }).waitFor()
+      await page.keyboard.press('Space') // Walking works again.
       // Mouse look and a held key must survive a teleport.
-      await page.mouse.click(400, 500)
-      await page.waitForFunction(() => document.pointerLockElement)
+      for (let i = 0; i < 8 && !await page.evaluate(() => document.pointerLockElement); i++) {
+        await page.mouse.click(400, 500) // Chrome sometimes refuses the first request.
+        await page.waitForTimeout(800)
+      }
+      assert(await page.evaluate(() => document.pointerLockElement !== null), 'The scene should capture the mouse')
       await page.keyboard.down('KeyW')
       await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'chem-lab' }))
       await inScene(page, 'chem-lab')

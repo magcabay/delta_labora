@@ -13,10 +13,11 @@ function seeded(seed) {
   }
 }
 
-function dust(random) {
+function dust(random, gray) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
   const pen = canvas.getContext('2d')
+  if (gray) pen.filter = 'grayscale(1) brightness(1.5)'
   pen.fillStyle = '#a5532c'
   pen.fillRect(0, 0, 256, 256)
   for (let i = 0; i < 2600; i++) {
@@ -31,6 +32,43 @@ function dust(random) {
   map.repeat.set(40, 40)
   map.anisotropy = 8
   return map
+}
+
+/** Stars and the Earth, as seen from the Moon. */
+function createMoonSky() {
+  const group = new T.Group(), random = seeded(77), stars = new Float32Array(900 * 3), point = new T.Vector3()
+  for (let i = 0; i < 900; i++) point.set(random() - .5, random() * .55 + .02, random() - .5).normalize().multiplyScalar(260).toArray(stars, i * 3)
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.BufferAttribute(stars, 3))
+  group.add(new T.Points(geometry, new T.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: false, fog: false })))
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 512 }), pen = canvas.getContext('2d')
+  pen.fillStyle = '#1c5fb4'
+  pen.fillRect(0, 0, 1024, 512)
+  const blobs = (count, colors, size) => {
+    for (let i = 0; i < count; i++) {
+      const x = random() * 1024, y = 60 + random() * 390
+      pen.fillStyle = colors[i % colors.length]
+      for (let k = 0; k < 14; k++) {
+        pen.beginPath()
+        pen.ellipse(x + (random() - .5) * size * 2.4, y + (random() - .5) * size, size * (.2 + random() * .5), size * (.12 + random() * .3), random() * 3, 0, 7)
+        pen.fill()
+      }
+    }
+  }
+  blobs(16, ['#3f8a4a', '#7d8f4d', '#a98f58'], 62)
+  pen.filter = 'blur(3px)'
+  blobs(46, ['#ffffff70', '#ffffff48'], 56)
+  pen.fillStyle = '#f4faff'
+  pen.fillRect(0, 0, 1024, 34)
+  pen.fillRect(0, 478, 1024, 34)
+  const map = new T.CanvasTexture(canvas)
+  map.colorSpace = T.SRGBColorSpace
+  const earth = new T.Mesh(new T.SphereGeometry(13, 48, 32), new T.MeshStandardMaterial({ map, roughness: .8, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .25 }))
+  earth.position.set(-105, 52, 22)
+  earth.rotation.z = .4
+  group.add(earth)
+  group.visible = false
+  return group
 }
 
 /**
@@ -56,7 +94,8 @@ export function createMars(tube) {
     points.setY(i, (hills + 3) * rise)
   }
   ground.computeVertexNormals()
-  const floor = new T.Mesh(ground, new T.MeshStandardMaterial({ map: dust(random), roughness: .97 }))
+  const soil = { mars: dust(random), moon: dust(seeded(99), true) }
+  const floor = new T.Mesh(ground, new T.MeshStandardMaterial({ map: soil.mars, roughness: .97 }))
   floor.receiveShadow = true
   group.add(floor)
 
@@ -114,7 +153,8 @@ export function createMars(tube) {
   sun.shadow.bias = -.0004
   sun.shadow.normalBias = .03
   Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, far: 70 })
-  group.add(sun, sun.target, new T.HemisphereLight(0xffcfa8, 0x6a2c16, 1.5))
+  const air = new T.HemisphereLight(0xffcfa8, 0x6a2c16, 1.5)
+  group.add(sun, sun.target, air)
 
   // Fine dust drifting in the thin air.
   const count = 700, specks = new Float32Array(count * 3)
@@ -128,10 +168,30 @@ export function createMars(tube) {
   const motes = new T.Points(cloud, new T.PointsMaterial({ color: 0xf0b483, size: .05, transparent: true, opacity: .7, depthWrite: false }))
   group.add(motes)
 
+  const moonSky = createMoonSky()
+  group.add(moonSky)
+  const skies = { mars: new T.Color(SKY), moon: new T.Color(0x03050a) }
+  const fog = new T.Fog(SKY, 30, 170)
+  let place = 'mars'
+
   return {
     group, bounds, colliders, portal,
-    sky: new T.Color(SKY),
-    fog: new T.Fog(SKY, 30, 170),
+    get sky() { return skies[place] },
+    get fog() { return place === 'mars' ? fog : null },
+    /** The same ground as the Moon: gray dust, black sky, hard sunlight and the Earth above. @param {"mars"|"moon"} next */
+    become(next) {
+      place = next
+      const moon = next === 'moon'
+      floor.material.map = soil[next]
+      rock.color.set(moon ? 0x8b8d92 : 0x7a3a22)
+      sun.color.set(moon ? 0xffffff : 0xffe1c4)
+      sun.intensity = moon ? 3.4 : 2.4
+      air.color.set(moon ? 0x9db4d6 : 0xffcfa8)
+      air.groundColor.set(moon ? 0x34363c : 0x6a2c16)
+      air.intensity = moon ? .55 : 1.5
+      moonSky.visible = moon
+      for (const part of [dome, rim, base, sign, portal.root, motes]) part.visible = !moon
+    },
     /** Where to stand to use the portal. */
     door: { x: door.x - 1.7, z: door.z },
     update(dt) {

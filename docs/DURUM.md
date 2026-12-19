@@ -29,6 +29,8 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- **Can'a karşı oyunu** (`src/physics/target.js`): fizik salonundaki sarı halkada E. Top, Can'ın hareketli aracındaki sepete düşürülür; Dünya → Mars → Ay. Mars'ta Dünya'nın çizgisi ıskalar. Zaman bir kez donar (1,43 s). Sonunda 3 yıldız ve "Can'ı ikna et".
+- Tek karakter: herkes lacivert kazaklı öğrenciyle oynar, seçim ekranı kaldırıldı.
 - Fare: Esc'ten sonra serbest kalır ve düğmelere basılabilir, sahneye tıklayınca geri döner. El yıkama ve giyinme 3'er saniye, Can konuşurken öğrenci yürüyebilir. El sallarken kol dirsekten bükülür.
 - Karşılama ekranı, isim girişi, Can'ın sesli karşılaması (`src/hub/welcome.js`, `src/core/speech.js`)
 - Portal salonu; portala yürüyünce ışınlanma
@@ -41,7 +43,6 @@ Son güncelleme: 19 Aralık 2026
 - El yıkama makinesi; yıkanıp giyinmeden laboratuvara girilmiyor (`src/hub/washer.js`, `safety.js`)
 - Aydınlık tema; kart kazanınca Can'ın meydan okuması (`src/core/challenge.js`)
 - H tuşu veya üstteki düğmeyle her yerden ana salona dönüş
-- Dört karakter (ikisi kız): girişte seçilir, üstteki ada tıklayınca veya P ile değişir (`src/core/looks.js`, `profile.js`). Sözleşmeye `look` alanı eklendi
 - Kart, avatar ve pencere manzaraları Gemini çizimi. Portreler: `scripts/portraits.sh`
 - Kodla üretilen ses efektleri (`src/core/sfx.js`), vinç kamera girişi, varış ışığı, yol okları, atom hologramı, konfeti
 - Laboratuvar araştırması ve sinema araçları: `hud.cinema()`, `hud.headline()`, deney sesleri; sıradaki portal büyüyüp çağırır
