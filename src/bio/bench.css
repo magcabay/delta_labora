@@ -1,0 +1,16 @@
+.ls-exit { position: absolute; top: 12px; right: 14px; padding: 8px 12px; border: 0; border-radius: 10px; background: #eef4fa; color: #013d70; font: 650 14px Inter, sans-serif; cursor: pointer }
+.ls-exit:hover { background: #dce9f6 }
+
+/* What Can says stays between the tablet and the right edge. */
+@media (min-width: 761px) { body:has(dialog.bench[open]) .hud-say { left: calc(50% + 195px); width: max-content; max-width: min(620px, calc(100vw - 440px)) } }
+/* No room for the step bar between the capsules: it goes one line down. */
+@media (max-width: 1500px) {
+  .lab.bench .pd-bar { top: 76px }
+  .lab.bench .ask, .lab.bench:has(.ask:not([hidden])) .pd-tools { top: 136px }
+}
+/* The eyepiece never hides the tablet. */
+.bench .labpad { z-index: 1 }
+.bench .ask { z-index: 2 }
+.bench .pd-sheet { z-index: 3 }
+/* The lesson window shows the same words. */
+body:has(dialog.bench[open]):has(dialog.ls[open]) .hud-say { display: none }

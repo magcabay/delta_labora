@@ -1,3 +1,4 @@
+import { TOPICS } from './concepts.js'
 import { isCircuit } from './results.js'
 
 const W = 420, H = 210, LEFT = 60, RIGHT = 14, TOP = 34, BOTTOM = 40
@@ -17,7 +18,7 @@ function axes(result, points) {
 export function drawGraph(result) {
   const points = result.graphData
   const valid = (points ?? []).filter(({ x, y }) => Number.isFinite(x) && Number.isFinite(y))
-  if (valid.length < 2) return ''
+  if (valid.length < 2 || Object.values(TOPICS).includes(result.experimentId)) return ''
   const [axisX, axisY] = axes(result, valid)
   const maxX = Math.max(...valid.map(point => point.x)) || 1, maxY = Math.max(...valid.map(point => point.y)) || 1
   const px = x => LEFT + x / maxX * (W - LEFT - RIGHT), py = y => H - BOTTOM - Math.max(0, y) / maxY * (H - TOP - BOTTOM)

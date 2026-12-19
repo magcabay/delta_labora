@@ -1,7 +1,10 @@
+import { EXPERIMENTS } from '../core/contracts.js'
+import gravityArt from './art/card-gravity.webp'
 import { CARDS } from './questions.js'
 import { measuredLine } from './results.js'
 
 const element = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text })
+const ART = { [EXPERIMENTS.gravity]: gravityArt } // A card without a picture keeps its plain front.
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
@@ -13,6 +16,15 @@ export function createCardFront({ result, proofs, explanations, attempts, name }
   const paper = element('article', 'proof-card')
   const list = element('ul', 'proof-list')
   list.append(...proofs.map(text => element('li', '', text)))
+  const art = ART[result.experimentId]
+  if (art) {
+    const banner = element('div', 'proof-art'), medal = element('i', 'medal')
+    banner.style.backgroundImage = `url(${art})`
+    medal.setAttribute('aria-hidden', 'true')
+    banner.append(medal)
+    paper.classList.add('with-art')
+    paper.append(banner)
+  }
   paper.append(
     element('p', 'proof-kind', 'Kanıt Kartı'),
     element('h3', '', card.title),
@@ -31,8 +43,8 @@ export function createCardFront({ result, proofs, explanations, attempts, name }
 function createBack({ result, name }) {
   const back = element('div', 'proof-back')
   back.setAttribute('aria-hidden', 'true')
-  back.innerHTML = '<svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.2"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(120 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>'
-  back.append(element('strong', '', 'KanıtlaAI'), element('p', '', CARDS[result.experimentId].formula), element('p', '', name || 'Öğrenci'))
+  back.innerHTML = '<svg viewBox="0 0 32 32"><path d="M12 3.5h8M13.6 3.5v8.4L7.1 24.3a2.6 2.6 0 0 0 2.3 3.9h13.2a2.6 2.6 0 0 0 2.3-3.9l-6.5-12.4V3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.4 19.2c1.9-1.2 3.8-1.2 5.6 0s3.7 1.2 5.6 0l3 5.6a1.6 1.6 0 0 1-1.4 2.4H8.8a1.6 1.6 0 0 1-1.4-2.4z" fill="currentColor"/><circle cx="15.2" cy="14.6" r="1.2" fill="currentColor"/><circle cx="17.4" cy="9.6" r=".9" fill="currentColor"/></svg>'
+  back.append(element('strong', '', 'Labora'), element('p', '', CARDS[result.experimentId].formula), element('p', '', name || 'Öğrenci'))
   return back
 }
 

@@ -1,5 +1,8 @@
 import { EXPERIMENTS } from '../core/contracts.js'
-import { isCircuit, number } from './results.js'
+import { HOURS, PHASES, drawHour } from '../bio/cells.js'
+import { REGIONS, SPECIES, diversity } from '../bio/survey.js'
+import { TOPICS } from './concepts.js'
+import { number } from './results.js'
 
 const TOP = 30, FLOOR = 250, W = 420
 const seconds = value => value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' s'
@@ -67,39 +70,218 @@ function createFall(root, result, lanes = fallLanes(result)) {
   }
 }
 
+/** The wire in the picture, measured in the Blender scene: clockwise from the top left corner. */
+const WIRE = 'M105 84H315Q333 84 337 96L358 169Q361 186 340 186H80Q59 186 62 169L84 96Q88 84 105 84Z'
+/** Where the wire runs behind or into a part: [left, top, right, bottom]. */
+const PARTS = [[30, 93, 112, 155], [308, 93, 392, 155], [186, 60, 234, 100], [95, 150, 212, 204], [239, 170, 320, 204]]
+
 /** A lamp circuit with an ammeter on both sides of the lamp. The switch closes, then opens again. */
 function createCircuit(root, result) {
-  const { voltage = 3, resistance = 10, current = voltage / resistance } = result.measurements ?? {}
-  const CLOSE = 2, OPEN = 9, end = 12, DOTS = 18
-  const meter = (x, y) => `<circle cx="${x}" cy="${y}" r="27" class="meter"/><text x="${x}" y="${y + 5}" text-anchor="middle" class="clock"></text>`
-  root.innerHTML = `<svg viewBox="0 0 ${W} 270" role="img" aria-label="Devre canlandırması">
-    <path d="M60 40H360V210H60Z" class="wire"/><g class="dots">${'<circle r="5"/>'.repeat(DOTS)}</g>
-    <rect x="180" y="192" width="60" height="36" rx="6" class="cell"/><text x="210" y="216" text-anchor="middle" class="place">${number(voltage)} V</text>
-    <rect x="270" y="196" width="44" height="28" class="gap"/><path d="M270 210H314" class="lever"/>
-    <circle cx="210" cy="40" r="44" class="glow"/><circle cx="210" cy="40" r="24" class="bulb"/><path d="M200 48l5-16 5 16 5-16 5 16" class="coil"/>
-    ${meter(60, 125)}${meter(360, 125)}
-    <text x="96" y="130">Önce</text><text x="324" y="130" text-anchor="end">Sonra</text>
-    <text x="210" y="258" text-anchor="middle" class="state"></text></svg>`
+  const { voltage = 3, resistance = 10, current = voltage / resistance, currentAfter = current } = result.measurements ?? {}
+  const CLOSE = 2, OPEN = 9, end = 12, DOTS = 26
+  root.innerHTML = `<div class="photo"><i class="lit-photo"></i><svg viewBox="0 0 ${W} 262.5" role="img" aria-label="Devre canlandırması">
+    <path d="${WIRE}" class="path"/><g class="dots">${'<circle r="3.4"/>'.repeat(DOTS)}</g>
+    <text x="70" y="112" text-anchor="middle" class="clock"></text><text x="350" y="112" text-anchor="middle" class="clock"></text>
+    <text x="65" y="149" text-anchor="middle" class="part">Önce</text><text x="355" y="149" text-anchor="middle" class="part">Sonra</text>
+    <text x="136" y="180" text-anchor="middle" class="volt">${number(voltage)} V</text>
+    <text x="210" y="240" text-anchor="middle" class="place"></text></svg></div>`
   const $ = selector => root.querySelector(selector)
-  const wire = $('.wire'), length = wire.getTotalLength(), dots = root.querySelectorAll('.dots circle'), clocks = root.querySelectorAll('.clock')
+  const wire = $('.path'), length = wire.getTotalLength(), dots = root.querySelectorAll('.dots circle'), clocks = root.querySelectorAll('.clock')
   return {
     end, slow: 1,
     note: 'Hesaplanmış canlandırma: I = V / R. Noktalar akımın yönünü gösterir.',
     draw(time) {
       const on = time >= CLOSE && time < OPEN, run = Math.min(Math.max(0, time - CLOSE), OPEN - CLOSE) * 60
-      $('.lever').setAttribute('transform', on ? '' : 'rotate(-32 270 210)')
-      $('.glow').style.opacity = $('.dots').style.opacity = on ? 1 : 0
-      $('.bulb').classList.toggle('on', on)
-      $('.state').textContent = on ? 'Devre kapalı' : 'Devre açık'
-      for (const clock of clocks) clock.textContent = number(on ? current : 0) + ' A'
+      $('.lit-photo').style.opacity = $('.dots').style.opacity = on ? 1 : 0
+      $('.place').textContent = on ? 'Devre kapalı' : 'Devre açık'
+      clocks.forEach((clock, i) => { clock.textContent = number(on ? (i ? currentAfter : current) : 0) + ' A' })
       dots.forEach((dot, i) => {
         const { x, y } = wire.getPointAtLength((run + i * length / DOTS) % length)
+        const hidden = PARTS.some(([left, top, right, bottom]) => x > left && x < right && y > top && y < bottom)
         dot.setAttribute('cx', x)
         dot.setAttribute('cy', y)
+        dot.style.opacity = hidden ? 0 : 1
       })
     }
   }
 }
+
+const ease = value => {
+  const t = Math.min(1, Math.max(0, value))
+  return t * t * (3 - 2 * t)
+}
+
+/** Three cabins, one lightning each. Only what stands between the bolt and the sensor changes. */
+function createCages(root) {
+  const cabins = [{ name: 'Plastik', tyres: true }, { name: 'Metal, lastikli', metal: true, tyres: true }, { name: 'Metal, lastiksiz', metal: true }]
+  const LEFT = -42, RIGHT = 42, ROOF = 92, STRIKES = [1.2, 3.4, 5.6], GROUND = 214
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Yıldırım canlandırması"><rect width="${W}" height="${GROUND}" rx="12" class="storm"/>
+    ${cabins.map(({ name, metal, tyres }, i) => {
+    const floor = tyres ? 196 : GROUND
+    return `<g class="cabin" transform="translate(${70 + i * 140} 0)"><circle cy="16" r="13" class="iron"/>
+      <rect x="${LEFT}" y="${ROOF}" width="84" height="${floor - ROOF}" rx="6" class="${metal ? 'cage' : 'plastic'}"/>
+      ${metal ? [-21, 0, 21].map(x => `<path d="M${x} ${ROOF}V${floor}" class="cage"/>`).join('') : ''}
+      ${tyres ? [-26, 26].map(x => `<circle cx="${x}" cy="204" r="10" class="tyre"/>`).join('') : ''}
+      <circle cy="150" r="13" class="sensor"/><path class="bolt"/><g class="charge">${'<circle r="3.5"/>'.repeat(6)}</g>
+      <text y="236" text-anchor="middle" class="place">${name}</text><text y="257" text-anchor="middle" class="verdict"></text></g>`
+  }).join('')}</svg>`
+  const groups = [...root.querySelectorAll('.cabin')]
+  const zigzag = (from, to) => Array.from({ length: 8 }, (_, i) => `${i ? 'L' : 'M'}${i % 7 ? (i % 2 ? 9 : -8) : 0} ${from + (to - from) * i / 7}`).join('')
+  return {
+    end: 8, slow: 1,
+    note: 'Model canlandırması. Sarı noktalar elektrik yükünün yolunu gösterir.',
+    draw(time) {
+      groups.forEach((group, i) => {
+        // One bolt that fades once: nothing here flickers.
+        const { metal, tyres } = cabins[i], after = time - STRIKES[i], hit = after >= 0, floor = tyres ? 196 : GROUND
+        const bolt = group.querySelector('.bolt')
+        bolt.setAttribute('d', zigzag(30, metal ? ROOF : 138))
+        bolt.style.opacity = hit ? Math.max(0, 1 - after / 1.3) : 0
+        group.querySelector('.sensor').dataset.state = hit ? (metal ? 'safe' : 'hit') : ''
+        group.querySelector('.verdict').textContent = hit ? (metal ? 'İçerisi güvenli' : 'Alan içeride') : ''
+        group.querySelector('.verdict').dataset.state = metal ? 'safe' : 'hit'
+        group.querySelectorAll('.charge circle').forEach((dot, n) => {
+          const side = n % 2 ? 1 : -1, way = after * 130 - (n >> 1) * 22, down = floor - ROOF
+          dot.style.opacity = metal && way > 0 && way < 42 + down + (GROUND - floor) ? 1 : 0
+          dot.setAttribute('cx', side * Math.min(42, Math.max(0, way)))
+          dot.setAttribute('cy', ROOF + Math.max(0, way - 42))
+        })
+      })
+    }
+  }
+}
+
+/** Newton's cannon: three sideways throws from one mountain, worked out with the real law of gravity. */
+function createOrbits(root, result) {
+  const { circleSpeed, escapeSpeed } = result.measurements ?? {}
+  const X = 210, Y = 138, EARTH = 78, SURFACE = 7.9, DT = .004 // Units: Earth's radius and the orbital speed at its surface.
+  const shots = [5, circleSpeed > 0 ? circleSpeed : 7.9, escapeSpeed > 0 ? escapeSpeed : 11.2].map((speed, i) => {
+    let x = 0, y = 1.12, vx = speed / SURFACE, vy = 0, turned = 0
+    const path = [[x, y]]
+    while (path.length < 4000 && Math.hypot(x, y) > 1 && Math.hypot(x, y) < 5 && turned < Math.PI * 2) {
+      const pull = DT / Math.hypot(x, y) ** 3
+      vx -= x * pull
+      vy -= y * pull
+      const before = Math.atan2(x, y)
+      x += vx * DT
+      y += vy * DT
+      turned += (Math.atan2(x, y) - before + Math.PI * 2) % (Math.PI * 2)
+      path.push([x, y])
+    }
+    return { speed, path, start: [.4, 2.3, 7][i], name: ['Yavaş: yere iner', 'Yörüngede: durmadan düşer', 'Çok hızlı: kaçar'][i], color: ['var(--red)', 'var(--green)', 'var(--purple)'][i] }
+  })
+  const at = ([x, y]) => `${(X + x * EARTH).toFixed(1)} ${(Y - y * EARTH).toFixed(1)}`
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Yörünge canlandırması"><rect width="${W}" height="262" rx="12" class="storm"/>
+    <circle cx="${X}" cy="${Y}" r="${EARTH}" class="earth"/><path d="M${X - 9} ${Y - EARTH + 2}L${X} ${Y - EARTH * 1.12}L${X + 9} ${Y - EARTH + 2}Z" class="iron"/>
+    ${shots.map(({ color }) => `<path class="track" style="stroke:${color}"/><circle r="6" class="probe" style="fill:${color}"/>`).join('')}
+    <text x="12" y="24" class="sky"></text><text x="12" y="45" class="sky"></text></svg>`
+  const tracks = root.querySelectorAll('.track'), probes = root.querySelectorAll('.probe'), [title, speedText] = root.querySelectorAll('.sky')
+  return {
+    end: 9.5, slow: 1,
+    note: 'Hesaplanmış canlandırma: hava direnci yok, dağın yüksekliği abartılı.',
+    draw(time) {
+      const now = shots.findLast(shot => time >= shot.start)
+      title.textContent = now?.name ?? ''
+      speedText.textContent = now ? number(now.speed) + ' km/s' : ''
+      shots.forEach(({ path, start }, i) => {
+        const step = Math.min(path.length - 1, Math.max(0, Math.round((time - start) * 1.6 / DT)))
+        tracks[i].setAttribute('d', time < start ? '' : 'M' + path.filter((_, n) => n <= step && (n % 12 === 0 || n === step)).map(at).join('L'))
+        probes[i].setAttribute('transform', `translate(${at(path[step])})`)
+        probes[i].style.opacity = time < start ? 0 : 1
+      })
+    }
+  }
+}
+
+/** Lithium, sodium and potassium on water. Equal pieces; only the metal differs. */
+function createMetals(root) {
+  const metals = [{ name: 'Lityum', bubbles: 5, speed: 22, roam: 3, says: 'Yavaşça köpürür' },
+    { name: 'Sodyum', bubbles: 10, speed: 42, roam: 24, says: 'Hızla kayar' }, { name: 'Potasyum', bubbles: 16, speed: 70, roam: 36, flame: true, says: 'Mor alevle yanar' }]
+  const SURFACE = 112, START = 1
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Alkali metal canlandırması">${metals.map(({ name, bubbles, flame }, i) => `<g class="beaker" transform="translate(${70 + i * 140} 0)">
+      <path d="M-56 ${SURFACE}H56V196Q56 206 46 206H-46Q-56 206-56 196Z" class="water"/><path d="M-60 66H-56V196Q-56 206-46 206H46Q56 206 56 196V66H60" class="glass"/>
+      <g class="piece">${flame ? '<path d="M-13 -4C-17 -24 -5 -30 0 -50C5 -30 17 -24 13 -4Z" class="flame"/>' : ''}<circle r="9" class="iron"/></g>
+      <g class="bubbles">${'<circle/>'.repeat(bubbles)}</g>
+      <text y="230" text-anchor="middle" class="place">${name}</text><text y="252" text-anchor="middle" class="kind"></text></g>`).join('')}</svg>`
+  const groups = [...root.querySelectorAll('.beaker')]
+  return {
+    end: 8, slow: 1,
+    note: 'Model canlandırması. Kabarcıklar tepkimede çıkan hidrojen gazıdır.',
+    draw(time) {
+      const after = Math.max(0, time - START), drop = Math.min(1, time / START)
+      groups.forEach((group, i) => {
+        const { speed, roam, flame, says } = metals[i], x = Math.sin(after * (1 + i * .9)) * roam * Math.min(1, after)
+        const y = 20 + (SURFACE - 24) * drop * drop
+        group.querySelector('.piece').setAttribute('transform', `translate(${x} ${y}) scale(${1 - ease(after / 9) * .5})`)
+        if (flame) group.querySelector('.flame').style.opacity = ease((after - .5) / .8)
+        group.querySelectorAll('.bubbles circle').forEach((bubble, n) => {
+          // The gas leaves the water right at the piece.
+          const age = (after * speed + n * 37) % 34
+          bubble.setAttribute('cx', x + Math.sin(n * 2.4) * (6 + age * .5))
+          bubble.setAttribute('cy', SURFACE + 10 - age)
+          bubble.setAttribute('r', 1.5 + n % 3)
+          bubble.style.opacity = after ? 1 - age / 34 : 0
+        })
+        group.querySelector('.kind').textContent = after > 1 ? says : ''
+      })
+    }
+  }
+}
+
+/** One cell through its whole cycle; the bar below shows how long every phase takes. */
+function createCycle(root) {
+  root.innerHTML = '<canvas width="840" height="524" role="img" aria-label="Hücre döngüsü canlandırması" style="display:block;width:100%"></canvas>'
+  const pen = root.firstElementChild.getContext('2d')
+  return {
+    end: 14, slow: 1,
+    note: 'Model canlandırması. Şeridin uzunluğu evrenin süresidir: 24 saatin 18 saati interfaz.',
+    draw(time) {
+      const hour = Math.min(HOURS, time / 13 * HOURS), X = 40, LONG = 760
+      pen.clearRect(0, 0, 840, 524)
+      pen.save()
+      pen.translate(420, 200)
+      const phase = drawHour(pen, hour, 440, 346)
+      pen.restore()
+      for (const { color, from, to } of Object.values(PHASES)) {
+        pen.fillStyle = color
+        pen.fillRect(X + from / HOURS * LONG, 452, (to - from) / HOURS * LONG, 26)
+      }
+      pen.fillStyle = '#14202e'
+      pen.fillRect(X + hour / HOURS * LONG - 3, 442, 6, 46)
+      pen.textAlign = 'center'
+      pen.font = '700 30px Inter, sans-serif'
+      pen.fillStyle = PHASES[phase].color
+      pen.fillText(`${PHASES[phase].name} · ${Math.floor(hour)}. saat`, 420, 424)
+    }
+  }
+}
+
+/** Two animals are drawn again and again in every region. The share of different pairs comes near the index. */
+function createPairs(root) {
+  const areas = Object.values(REGIONS), colors = Object.values(SPECIES).map(({ color }) => color), DRAWS = 40
+  const herds = areas.map(({ counts }) => Object.values(counts).flatMap((count, species) => Array(count).fill(species)))
+  const pick = n => { const x = Math.sin(n * 127.1 + 7) * 43758.5453; return Math.floor((x - Math.floor(x)) * 20) } // The same draws every time
+  const picks = herds.map((herd, i) => Array.from({ length: DRAWS }, (_, n) => [herd[pick(n * 2 + i * 100)], herd[pick(n * 2 + 1 + i * 100)]]))
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Biyoçeşitlilik canlandırması">${areas.map(({ name, counts }, i) => `<g class="area" transform="translate(${70 + i * 140} 0)">
+      ${herds[i].map((species, n) => `<circle cx="${(n % 5 - 2) * 22}" cy="${24 + Math.floor(n / 5) * 23}" r="8" fill="${colors[species]}"/>`).join('')}
+      <g class="pair"><circle cx="-20" cy="142" r="15"/><circle cx="20" cy="142" r="15"/></g>
+      <text y="186" text-anchor="middle" class="kind"></text><text y="218" text-anchor="middle" class="place">${name}</text><text y="246" text-anchor="middle" class="kind">indeks %${Math.round(diversity(counts) * 100)}</text></g>`).join('')}</svg>`
+  const groups = [...root.querySelectorAll('.area')]
+  return {
+    end: 11, slow: 1,
+    note: 'Model canlandırması. Her bölgeden 40 kez iki canlı seçiliyor: kaçı farklı türden?',
+    draw(time) {
+      const n = Math.min(DRAWS, Math.floor(time * 4) + 1)
+      groups.forEach((group, i) => {
+        const now = picks[i][n - 1], different = picks[i].slice(0, n).filter(([a, b]) => a !== b).length
+        group.querySelectorAll('.pair circle').forEach((circle, k) => circle.setAttribute('fill', colors[now[k]]))
+        group.querySelector('.kind').textContent = `${n} çiftte ${different} farklı`
+      })
+    }
+  }
+}
+
+const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle, [TOPICS.biodiversity]: createPairs }
 
 /** The short repeat of the experiment: a calculated animation, at most 30 seconds. */
 export function createReplay(root, onEnd) {
@@ -117,7 +299,7 @@ export function createReplay(root, onEnd) {
      * @returns {string} What the student sees, for the line below
      */
     show(result, lanes) {
-      film = isCircuit(result) ? createCircuit(root, result) : createFall(root, result, lanes)
+      film = (FILMS[result.experimentId] ?? createFall)(root, result, lanes)
       play()
       return film.note
     },

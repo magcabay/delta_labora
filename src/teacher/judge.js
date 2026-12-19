@@ -43,10 +43,25 @@ export function proven(concepts, claims, message, result) {
   }).map(concept => concept.id)
 }
 
-/** Can's next objection, about the first concept that is still missing. */
-export function objection(concepts, missing, turn, question) {
-  const hints = question?.hints?.[missing[0]] ?? concepts.find(concept => concept.id === missing[0]).hints
-  return hints[turn % hints.length]
+/** What Can said last. */
+export const lastSaid = history => String(history.findLast(turn => turn?.role === 'can')?.text ?? '')
+
+export const AGAIN = 'Hadi tekrar dene!'
+
+/** The student tried but the reason is missing: Can sums up the idea and asks about another case. Null when that does not fit. */
+function retry({ about }, concepts, missing, message, history) {
+  const { recap, example } = concepts.find(concept => concept.id === missing[0])
+  if (!recap || lastSaid(history).includes(example.ask)) return null
+  if (!about.test(message) && !/ (bilm|emin degil|fikrim yok|anlamad)/.test(message)) return null // Small talk
+  return `Burada bir neden eksik, {ad}. ${recap} ${AGAIN} ${example.ask}`
+}
+
+/** Can's next objection, about the first concept that is still missing. Never the same one twice in a row. */
+export function objection(concepts, missing, history, question) {
+  const own = concepts.find(concept => concept.id === missing[0]).hints
+  const said = lastSaid(history), turn = history.filter(item => item?.role === 'can').length
+  const fresh = [question?.hints?.[missing[0]] ?? own, own].map(hints => hints.filter(hint => !said.includes(hint))).find(hints => hints.length)
+  return fresh[turn % fresh.length]
 }
 
 /**
@@ -62,20 +77,25 @@ export function answerLocally(request) {
   }
   const { experimentResult, studentMessage, history } = request
   const question = knownQuestion(request), concepts = required(experimentResult, question)
-  const before = score(concepts, coveredSoFar(history)), turn = history.filter(item => item?.role === 'can').length
+  const before = score(concepts, coveredSoFar(history)), asked = fold(lastSaid(history))
   if (repeatsOption(studentMessage, question)) {
     return { reply: 'Bu şıkkın kendisi, {ad}. Nedenini kendi sözlerinle anlat.', ...before }
   }
   // A rule may hold for the whole message or for one part: "Süre kısaysa çekim büyük, uzunsa küçük."
   const parts = [studentMessage, ...studentMessage.split(/[.;!?]|,(?!\d)| ama | fakat /)].map(fold)
-  const found = concepts.filter(({ says }) => says && parts.some(part => says(part))).map(concept => concept.id)
+  const found = concepts.filter(({ says, example }) => parts.some(part => says?.(part, asked) ||
+    (example && asked.includes(fold(example.ask)) && example.says(part)))).map(concept => concept.id)
   const now = score(concepts, [...before.covered, ...found, ...proven(concepts, [], studentMessage, experimentResult)])
   if (now.persuaded) return { reply: (question ?? GUIDES[experimentResult.experimentId]).convinced, ...now }
 
   let start = 'Hmm, henüz ikna olmadım.'
   if (now.covered.length > before.covered.length) start = 'Bak bunu kabul ediyorum, {ad}.'
   else if (/ ikna ol/.test(fold(studentMessage))) start = 'Ricayla ikna olmam, {ad}. Kanıt isterim!'
-  return { reply: start + ' ' + objection(concepts, now.missing, turn, question), ...now }
+  else {
+    const again = !question && retry(GUIDES[experimentResult.experimentId], concepts, now.missing, fold(studentMessage), history)
+    if (again) return { reply: again, ...now }
+  }
+  return { reply: start + ' ' + objection(concepts, now.missing, history, question), ...now }
 }
 
 /** The name never leaves the browser: Can writes {ad} and the page fills it in. */

@@ -7,11 +7,16 @@ import { CARDS, QUESTIONS, questionsFor } from './questions.js'
 import { fallen, fallTime } from './replay.js'
 import { QUICK, heardOption, quickQuestion } from './quick.js'
 import { handleTeacher } from './server/handler.mjs'
-import { OWN_EXPERIMENT, readScenario } from './whatif.js'
+import { OWN_EXPERIMENT, ownExample, readScenario } from './whatif.js'
 
 const RESULTS = {
   ...SAMPLE_RESULTS,
-  circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] }
+  circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] },
+  faraday: { experimentId: 'faraday', planet: 'earth', g: 9.8, measurements: { plasticField: 320, tyreField: 0, cageField: 0 }, graphData: [] },
+  orbit: { experimentId: 'orbit', planet: 'earth', g: 8.7, measurements: { height: 400, speed: 7.9, circleSpeed: 7.67, escapeSpeed: 10.85, period: 99 }, graphData: [] },
+  alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] },
+  division: { experimentId: 'division', planet: 'earth', g: 9.8, measurements: { interphaseCells: 54, metaphaseCells: 4, drugMetaphaseCells: 18, metaphaseMinutes: 80 }, graphData: [] },
+  biodiversity: { experimentId: 'biodiversity', planet: 'earth', g: 9.8, measurements: { plainDiversity: 18.5, slopeDiversity: 66.5, forestDiversity: 50, plainSpecies: 3, slopeSpecies: 3 }, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
@@ -19,6 +24,59 @@ const covers = (id, text) => answerLocally(ask(id, text)).covered
 // Written rules: right, wrong, typed without Turkish letters, and begging.
 for (const [id, text, expected] of [
   ['gravity', 'Mars\'ta yerçekimi daha küçük', ['g_mars_kucuk']],
+  ['faraday', 'Metal kafes içeridekini korur', ['metal_korur']],
+  ['faraday', 'Plastik kabinde sensör kırmızı yandı', ['metal_korur']],
+  ['faraday', 'Metal kafes korumaz, lastik korur', []],
+  ['faraday', 'Lastikler korur', []],
+  ['faraday', 'Lastiksiz kafeste de sensör yeşil kaldı', ['metal_korur', 'lastik_onemsiz']],
+  ['faraday', 'Lastiksiz kafes korumaz', []],
+  ['faraday', 'koruyan lastik degil metal', ['metal_korur', 'lastik_onemsiz']],
+  ['faraday', 'Yük dış yüzeyde kalır', ['yuk_dis_yuzeyde']],
+  ['faraday', 'Yıldırım toprağa akar', ['yuk_dis_yuzeyde']],
+  ['faraday', 'Yıldırım içeri girer', []],
+  ['orbit', 'Orada da yerçekimi var', ['yercekimi_var']],
+  ['orbit', 'Yerçekimi yok', []],
+  ['orbit', 'Yerçekimi olmasaydı uydu düz gider', ['yercekimi_var']],
+  ['orbit', 'Uydu da sürekli düşüyor', ['surekli_duser']],
+  ['orbit', 'Uydu düşmez', []],
+  ['orbit', 'Yavaşlarsa düşer', []],
+  ['orbit', 'Yatay hızı sayesinde yere varamaz', ['yatay_hiz']],
+  ['orbit', 'cok hizli oldugu icin yere carpmiyor', ['yatay_hiz']],
+  ['orbit', 'Hızın ilgisi yok, asılı duruyor', []],
+  ['alkali', 'Üçü de farklı davrandı', ['ayni_degil']],
+  ['alkali', 'Hepsi aynı davranır', []],
+  ['alkali', 'Potasyum en şiddetli tepkimeyi verdi', ['ayni_degil', 'siralama']],
+  ['alkali', 'Lityum potasyumdan daha şiddetli', []],
+  ['alkali', 'Potasyum lityumdan daha hızlı tepkimeye girer', ['ayni_degil', 'siralama']],
+  ['alkali', 'Lityumdan potasyuma doğru şiddet artar', ['ayni_degil', 'siralama']],
+  ['alkali', 'Potasyumdan lityuma doğru şiddet artar', []],
+  ['alkali', 'Son elektron çekirdekten uzak olunca kolay kopar', ['elektron_uzak']],
+  ['alkali', 'Lityumun elektronu daha kolay kopar', []],
+  ['division', 'İnterfaz uzun sürdüğü için çok hücre görüyoruz', ['cok_uzun']],
+  ['division', 'cok gorulen evre daha uzun surer', ['cok_uzun']],
+  ['division', 'Metafaz kısa sürüyor, o yüzden az gördük', ['cok_uzun']],
+  ['division', 'İnterfaz en hızlı evredir', []],
+  ['division', 'İnterfaz uzun değil', []],
+  ['division', 'Metafaz çok uzun sürer', []],
+  ['division', 'İlaçlı kökte hücreler metafazda takıldı', ['metafazda_kalir']],
+  ['division', 'Kromatitler ayrılamadı', ['metafazda_kalir']],
+  ['division', 'İlaç hücreleri öldürdü', []],
+  ['division', 'Mitozda aynı kalır, mayozda yarıya iner', ['yariya_iner']],
+  ['division', 'mitozda 8 mayozda 4 olur', ['yariya_iner']],
+  ['division', 'Mitozda 4, mayozda 8 olur', []],
+  ['division', 'Mayozda yarıya iner', []],
+  ['biodiversity', 'Toplam sayı yetmez, kaç farklı tür olduğuna bakılır', ['tur_sayisi']],
+  ['biodiversity', 'Ormanda iki tür var', ['tur_sayisi']],
+  ['biodiversity', 'Hepsinde 20 canlı var, eşitler', []],
+  ['biodiversity', 'Yamaçta canlılar dengeli dağılmış', ['denge']],
+  ['biodiversity', 'Ovada 18 tanesi tombik', ['denge']],
+  ['biodiversity', 'Ova daha dengeli', []],
+  ['biodiversity', 'Görmemek yok demek değildir', ['algilama_siniri']],
+  ['biodiversity', 'İkinci gece uzunbacak çıktı', ['algilama_siniri']],
+  ['biodiversity', 'Ormanda uzunbacak yok', []],
+  ['gravity', 'Yerçekimi artınca süre azalır', ['sure_g_ile_ilgili']],
+  ['gravity', 'Yerçekimi artınca süre uzar', []],
+  ['gravity', 'mars düşük dünya yüksek', []],
   ['gravity', 'marsta yercekimi daha az oldugu icin daha yavas duser', ['g_mars_kucuk', 'sure_g_ile_ilgili']],
   ['gravity', 'Dünya\'nın çekimi daha güçlü', ['g_mars_kucuk']],
   ['gravity', 'Mars\'ta yerçekimi daha büyük', []],
@@ -47,6 +105,33 @@ for (const [id, text, expected] of [
   ['circuit', 'Akım azalmaz, ampul enerjiyi ışık ve ısıya çevirir', ['akim_ayni', 'enerji_donusumu']],
   ['circuit', 'Enerji ışığa dönüşmez', []]
 ]) assert.deepEqual(covers(id, text), expected, text)
+
+// A short answer is read together with Can's last question.
+{
+  const [pull, g] = GUIDES.gravity.concepts[0].hints, [time] = GUIDES.gravity.concepts[1].hints
+  for (const [asked, text, expected] of [
+    [pull, 'mars düşük dünya yüksek', ['g_mars_kucuk']],
+    [g, 'dünya yüksek mars düşük', ['g_mars_kucuk']],
+    [pull, 'Mars 3,7 Dünya 9,8', ['g_mars_kucuk', 'olcum_kaniti']],
+    [pull, 'aynı değil marsta daha az', ['g_mars_kucuk']],
+    [pull, 'marsınki küçük', ['g_mars_kucuk']],
+    [pull, 'mars yüksek dünya düşük', []],
+    [pull, 'ikisi aynı', []],
+    [pull, 'dünyada süre fazla', []],
+    [time, 'mars düşük dünya yüksek', []],
+    [time, 'azalınca uzuyor', ['sure_g_ile_ilgili']]
+  ]) assert.deepEqual(answerLocally(ask('gravity', text, [{ role: 'can', text: 'Hmm. ' + asked, covered: [] }])).covered, expected, text)
+}
+
+// Can never gives the same hint twice in a row.
+for (const id of Object.keys(GUIDES)) {
+  const talk = []
+  for (let i = 0; i < 6; i++) {
+    const { reply, covered } = answerLocally(ask(id, 'bilmem ki', talk))
+    assert.notEqual(reply, talk.at(-1)?.text)
+    talk.push({ role: 'student', text: 'bilmem ki' }, { role: 'can', text: reply, covered })
+  }
+}
 
 // Progress adds up over the conversation, and the code decides.
 const key = process.env.TEACHER_API_KEY
@@ -84,6 +169,22 @@ for (const [id, text, persuaded] of [
   ['feather-pumped', 'Hava direnci olmayınca ikisi aynı anda düşer', true],
   ['feather-parachute', 'Hava direncinin artması', false],
   ['feather-parachute', 'Paraşüt açılınca hava direnci artıyor ve onu yavaşlatıyor', true],
+  ['faraday-tyres', 'II ve III', false],
+  ['faraday-tyres', 'Lastiksiz metal kafes de korudu', true],
+  ['faraday-charge', 'Gövdenin dış yüzeyinden akar.', false],
+  ['faraday-charge', 'Elektrik yükü metalin dışında kaldığı için içeri girmez', true],
+  ['orbit-station', 'İstasyon sürekli düşüyor ama yatay hızı büyük olduğu için yere varamıyor', true],
+  ['orbit-weightless', 'İstasyonla birlikte sürekli düşmeleri', false],
+  ['orbit-weightless', 'Yerçekimi var ama istasyonla birlikte düşüyorlar', true],
+  ['alkali-order', 'K > Na > Li', false],
+  ['alkali-order', 'Potasyum alev aldı, lityum yavaş köpürdü', true],
+  ['alkali-reason', 'Atom büyüyünce son elektron uzaklaşır ve kolay kopar', true],
+  ['division-time', 'Uzun süren evrede daha çok hücre yakalarız', true],
+  ['division-count', '8 ve 4', false],
+  ['biodiversity-even', 'L daha çeşitlidir.', false],
+  ['biodiversity-even', 'L’de canlılar türlere dengeli dağılmış', true],
+  ['biodiversity-zero', 'Tek kapan her şeyi göremez', true],
+  ['division-count', 'Mitoz sayıyı aynı tutar, mayoz yarıya indirir', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır', false],
   ['circuit-battery', 'Akım harcanmaz, pilin enerjisi ışığa dönüşür', true],
@@ -118,6 +219,9 @@ assert(readScenario('Ay\'da bıraksak?', RESULTS['feather-ball']).facts.includes
 assert(readScenario('İki pil bağlasak?', RESULTS.circuit).facts.includes('0,6 A'))
 assert(readScenario('İkinci bir ampul eklesek?', RESULTS.circuit).facts.includes('0,15 A'))
 for (const text of ['Prize taksak ne olur?', '220 volt versek?', '50 volt versek ne olur?']) assert(readScenario(text, RESULTS.circuit).unsafe, text)
+assert(readScenario('Uydu 12 km hızla gitse?', RESULTS.orbit).facts.includes('kaçış hızı'))
+assert(readScenario('Evde denesek ne olur?', RESULTS.alkali).unsafe)
+for (const result of Object.values(RESULTS)) assert(readScenario(ownExample(result), result)?.facts, result.experimentId)
 assert.equal(readScenario('En sevdiğin renk ne?', RESULTS.gravity), null)
 const own = (text, history) => ({ ...ask('gravity', text, history), question: { id: OWN_EXPERIMENT } })
 const ownTalk = []
@@ -205,11 +309,44 @@ try {
 }
 // Two runs stand side by side, one run keeps its single column.
 {
-  const { measurementRows } = await import('./results.js')
+  const { keyNumbers, measurementRows } = await import('./results.js')
   const gravity = { experimentId: 'gravity', planet: 'mars', g: 3.7, measurements: { height: 10, fallTime: 2.325, earthTime: 1.429, earthG: 9.79 } }
   assert.deepEqual(measurementRows(gravity)[2], ['Düşme süresi', '1,43 s', '2,33 s'])
   assert.deepEqual(measurementRows({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }).at(-1), ['Düşme süresi', '2,33 s'])
+  assert.deepEqual(keyNumbers(gravity).items.map(item => item.value), ['1,43 s', '2,33 s'])
+  assert.equal(keyNumbers({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }), null)
+  assert.deepEqual(keyNumbers(RESULTS.faraday).items.map(item => item.value), ['320 kV/m', '0 kV/m', '0 kV/m'])
   const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
   assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])
 }
+// Spelling as students type it.
+assert.deepEqual(covers('gravity', 'marsta yer cekimi dahaaz o yuzden gec dustu'), ['g_mars_kucuk', 'sure_g_ile_ilgili'])
+assert.deepEqual(covers('orbit', 'uydu aslinda hep dusuyo ama cok hizli gitdigi icin yere varamıyo'), ['surekli_duser', 'yatay_hiz'])
+
 console.log('Teacher checks passed.')
+
+// A missing reason: Can sums up the idea, says "try again" and asks about another case.
+{
+  const turn = (text, covered) => ({ role: 'can', text, covered })
+  const answers = {
+    ayni_degil: [['Hayır alev almaz, paslanır', true], ['Evet alev alır', false], ['bilmiyorum', false]],
+    siralama: [['Daha şiddetli çünkü grupta aşağı inince artıyor', true], ['Daha şiddetli', false], ['Daha sakin olurdu çünkü altında', false]],
+    elektron_uzak: [['Uzakken rahat ayrılır, potasyumun elektronu da uzakta kolay kopar', true], ['Yakınken rahat ayrılır, potasyumun elektronu da öyle', false], ['Uzakken', false]],
+    cok_uzun: [['Kırmızı daha uzun yanıyor', true], ['Kırmızı hızlı geçiyor', false], ['bilmiyorum', false]],
+    metafazda_kalir: [['Hücreler metafazda takılıyor, anafaza geçemiyor', true], ['Asansör bozuk', false]],
+    yariya_iner: [['Deride 46, yumurtada 23', true], ['Deride 23, yumurtada 46', false], ['İkisinde de 46', false]],
+    tur_sayisi: [['İkinci bahçe, çünkü üç farklı tür var', true], ['İlk bahçe daha çeşitli', false]],
+    denge: [['B sınıfı, daha dengeli', true], ['İkisi aynı', false]],
+    algilama_siniri: [['Bilemeyiz, daha uzun beklemek gerek', true], ['Kesinlikle yok', false]]
+  }
+  for (const guide of ['alkali', 'division', 'biodiversity']) GUIDES[guide].concepts.forEach(({ id, recap, example }, i, concepts) => {
+    const before = concepts.slice(0, i).map(concept => concept.id)
+    const first = answerLocally(ask(guide, 'metal işte, hücre işte, canlı işte bilmiyorum', [turn('Anlat bakalım.', before)]))
+    for (const part of [recap, 'Hadi tekrar dene!', example.ask]) assert(first.reply.includes(part), id)
+    assert.deepEqual(first.covered, before)
+    // Neither the summary nor the question gives the answer away.
+    for (const text of [recap, example.ask]) assert(!answerLocally(ask(guide, text, [turn('Anlat bakalım.', before)])).covered.includes(id), text)
+    for (const [text, right] of answers[id]) assert.equal(answerLocally(ask(guide, text, [turn(first.reply, before)])).covered.includes(id), right, text)
+  })
+  assert(!answerLocally(ask('alkali', 'selam nasılsın')).reply.includes('Hadi tekrar dene'))
+}
