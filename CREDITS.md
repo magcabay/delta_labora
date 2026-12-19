@@ -22,6 +22,7 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 | Kimyadaki el modeli | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), generic-hand · © 2019 Amazon · MIT |
 | Gezegen yüzeyi, bulut atmosferi ve bulut dokusu (`src/planet/procedural.js`) | [threejs-procedural-planets](https://github.com/dgreenheck/threejs-procedural-planets) · © 2023 Daniel Greenheck · MIT; simplex gürültü Ian McEwan, Ashima Arts |
 | Tüy ve gülle ekran resmi, tasarım görselleri | Ekip tarafından Gemini ile üretildi |
+| Laboratuvar penceresindeki uzay manzarası (`src/assets/window-space.webp`) | Ekip tarafından yapay zekâ ile üretildi |
 
 ## El modelinin lisansı (MIT)
 

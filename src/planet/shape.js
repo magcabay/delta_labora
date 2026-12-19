@@ -13,6 +13,7 @@ import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
 import { EXAM } from '../chem/exam.js'
+import { createStations } from '../chem/stations.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -53,7 +54,7 @@ const mixPalette = (out, from, to, t) => out.forEach((color, i) => color.forEach
 export function createShapeScene() {
   const group = new T.Group(), timeline = createTimeline(), spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3()
   const world = { d: 1, a: .3, sera: 33, water: .6 }
-  let air, ctx, room, can, hand, left, pad, chat, planet, star, glow, sliders = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = { x: 0 }
+  let air, ctx, room, can, hand, left, pad, chat, planet, star, glow, sliders = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = new T.Vector2()
   let stops = [], watch = null, seen = new Set(), live = false
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
@@ -63,10 +64,12 @@ export function createShapeScene() {
   // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
   const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Gezegen Keşif Ekibi', title: 'Yaşanabilir gezegen', goal: 'İnsanların yaşayabileceği bir gezegen tasarla: okyanusları ne donmalı ne kaynamalı.', facts: ['Su: 0–100 °C', 'Yıldıza uzaklık', 'Sera etkisi'], accent: '#7CFFB2' }
   let opening = 1
+  const stations = createStations()
   async function lesson() {
     touring = true
     tourTime = 0
-    try { await stoppable(teach({ slides: WORLD_LESSON, say })) } finally { touring = false }
+    stations.enabled = false
+    try { await stoppable(teach({ slides: WORLD_LESSON, say })) } finally { touring = false; stations.enabled = true }
   }
 
   function build(kit) {
@@ -306,7 +309,7 @@ export function createShapeScene() {
   // ---- Mouse: drag to look around -----------------------------------------------------------
   const pointerdown = event => { drag = { x: event.clientX, y: event.clientY, far: 0 } }
   function pointermove(event) {
-    mouse.x = event.clientX / innerWidth * 2 - 1
+    mouse.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2)
     if (!drag) return
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     Object.assign(drag, { x: event.clientX, y: event.clientY, far: drag.far + Math.hypot(dx, dy) })
@@ -314,7 +317,11 @@ export function createShapeScene() {
     turn.x = clamp(turn.x + dx * .0044, -2.8, 2.8)
     turn.y = clamp(turn.y + dy * .0036, -.6, .6)
   }
-  const pointerup = () => { drag = null }
+  function pointerup(event) {
+    const far = drag?.far ?? SAFE
+    drag = null
+    if (far < SAFE && opening >= 1 && event.target === ctx.renderer.domElement) stations.click(mouse, ctx.camera)
+  }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
     canvas[change]('pointerdown', pointerdown)
@@ -346,6 +353,7 @@ export function createShapeScene() {
       aim.subVectors(LOOK, EYE).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -372,6 +380,8 @@ export function createShapeScene() {
         else tourLook.copy(OPEN_LOOK).lerp(spot, smooth((opening - .55) / .45))
         camera.lookAt(tourLook)
       }
+      stations.update(dt, camera, spot)
+      ctx.renderer.domElement.style.cursor = stations.hover(mouse, camera) ? 'pointer' : 'grab'
       if (tourMix > .002) {
         tourTime += dt
         const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
@@ -418,6 +428,7 @@ export function createShapeScene() {
       stop()
       room.show(null)
       listen(false)
+      stations.unmount()
       pad.close()
       ctx.camera.fov = fov
       ctx.camera.updateProjectionMatrix()

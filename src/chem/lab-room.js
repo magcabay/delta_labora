@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import space from '../assets/window-space.webp'
 
 /** Middle of the wash basin. */
 export const SINK = { x: -3.22, z: 1.3 }
@@ -37,8 +38,8 @@ function periodicTable() {
   return map
 }
 
-// Pictures for the big window go here, by view name: import space from '../assets/window-space.webp', then VIEWS = { space }.
-const VIEWS = {}
+// Pictures for the big window, by view name. A view without a picture is drawn.
+const VIEWS = { space }
 
 /** A drawn view for when there is no picture: a sky over hills, or Earth seen from orbit. */
 function drawnView(view) {

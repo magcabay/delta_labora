@@ -13,6 +13,7 @@ import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
 import { EXAM } from '../chem/exam.js'
+import { createStations } from '../chem/stations.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -79,10 +80,12 @@ export function createOrbitLabScene() {
   // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
   const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Uzay Ajansı · Haberleşme', title: 'Haberleşme uydusu', goal: 'Uydu 400 km yükseğe yana doğru fırlatılacak. Düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bul.', facts: ['Yükseklik: 400 km', 'Yerçekimi: %89', 'Hedef: tam daire'] }
   let opening = 1
+  const stations = createStations()
   async function lesson() {
     touring = true
     tourTime = 0
-    try { await stoppable(teach({ slides: ORBIT_LESSON, say })) } finally { touring = false }
+    stations.enabled = false
+    try { await stoppable(teach({ slides: ORBIT_LESSON, say })) } finally { touring = false; stations.enabled = true }
   }
 
   function build(kit) {
@@ -285,9 +288,10 @@ export function createOrbitLabScene() {
     const far = drag?.far ?? SAFE
     drag = null
     pointer(event)
-    if (far >= SAFE || !onHolo || outside) return
+    if (far >= SAFE || outside || opening < 1 || event.target !== ctx.renderer.domElement) return
     ray.setFromCamera(mouse, ctx.camera)
-    if (ray.ray.distanceToPoint(HOLO) < .16) onHolo()
+    if (onHolo && !stations.away && ray.ray.distanceToPoint(HOLO) < .16) return onHolo()
+    stations.click(mouse, ctx.camera)
   }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
@@ -322,6 +326,7 @@ export function createOrbitLabScene() {
       aim.subVectors(LOOK, EYE).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -366,6 +371,7 @@ export function createOrbitLabScene() {
         else tourLook.copy(OPEN_LOOK).lerp(spot, smooth((opening - .55) / .45))
         camera.lookAt(tourLook)
       }
+      stations.update(dt, camera, spot)
       if (tourMix > .002) {
         tourTime += dt
         const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
@@ -387,12 +393,13 @@ export function createOrbitLabScene() {
       can.root.position.y = 1.42 + Math.sin(time) * .01
       can.update(dt, camera.position)
       ray.setFromCamera(mouse, camera)
-      ctx.renderer.domElement.style.cursor = onHolo && ray.ray.distanceToPoint(HOLO) < .16 ? 'pointer' : 'grab'
+      ctx.renderer.domElement.style.cursor = (onHolo && ray.ray.distanceToPoint(HOLO) < .16) || stations.hover(mouse, camera) ? 'pointer' : 'grab'
     },
     exit() {
       stop()
       room.show(null)
       listen(false)
+      stations.unmount()
       pad.close()
       ctx.camera.fov = fov
       ctx.camera.updateProjectionMatrix()
