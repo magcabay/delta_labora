@@ -1,7 +1,9 @@
 import * as T from 'three'
+import { createFeather } from '../core/props.js'
 import { disposeTree } from '../core/room.js'
+import { createSign } from '../core/sign.js'
 
-const BASE = .25, BALL = .12, TUBE = .4, GHOSTS = 48
+const BASE = .25, BALL = .1, TUBE = .4, GHOSTS = 48, MOTES = 160
 const LASER = 0xff4d5e
 
 function canvasTexture(width, height, draw) {
@@ -42,11 +44,11 @@ function ruler(height) {
   return mesh
 }
 
-/** Digital stopwatch on a stand. set(text) redraws it. */
-function stopwatch() {
+/** Digital display, e.g. a stopwatch. set(text) redraws it. */
+function display(width = .8, height = .3) {
   const { map, pen } = canvasTexture(320, 120, () => {})
   const material = new T.MeshBasicMaterial({ map, toneMapped: false })
-  const screen = new T.Mesh(new T.PlaneGeometry(.8, .3), material)
+  const screen = new T.Mesh(new T.PlaneGeometry(width, height), material)
   let shown = null
   function set(text, color = '#7fe0ff') {
     if (text === shown) return
@@ -65,6 +67,40 @@ function stopwatch() {
   }
   set('0,000 s')
   return { screen, set }
+}
+
+/** Round pressure dial, 0 to 110 kPa. set(kPa) turns the needle. */
+function gauge() {
+  const group = new T.Group(), angle = kPa => (135 - 270 * Math.min(kPa, 110) / 110) * Math.PI / 180
+  const { map } = canvasTexture(256, 256, pen => {
+    pen.fillStyle = '#e9eef4'
+    pen.beginPath()
+    pen.arc(128, 128, 124, 0, Math.PI * 2)
+    pen.fill()
+    pen.strokeStyle = pen.fillStyle = '#13243a'
+    pen.textAlign = 'center'
+    pen.textBaseline = 'middle'
+    for (let kPa = 0; kPa <= 110; kPa += 5) {
+      const a = Math.PI / 2 - angle(kPa), major = kPa % 50 === 0
+      pen.lineWidth = major ? 5 : 2
+      pen.beginPath()
+      pen.moveTo(128 + Math.cos(a) * 112, 128 - Math.sin(a) * 112)
+      pen.lineTo(128 + Math.cos(a) * (major ? 88 : 100), 128 - Math.sin(a) * (major ? 88 : 100))
+      pen.stroke()
+      if (major) {
+        pen.font = '700 26px Inter, sans-serif'
+        pen.fillText(String(kPa), 128 + Math.cos(a) * 68, 128 - Math.sin(a) * 68)
+      }
+    }
+    pen.font = '600 22px Inter, sans-serif'
+    pen.fillText('kPa', 128, 186)
+  })
+  const face = new T.Mesh(new T.CircleGeometry(.2, 48), new T.MeshBasicMaterial({ map }))
+  const rim = new T.Mesh(new T.TorusGeometry(.2, .018, 10, 48), new T.MeshStandardMaterial({ color: 0xb7c4d4, metalness: .9, roughness: .25 }))
+  const needle = new T.Mesh(new T.BoxGeometry(.012, .16, .006).translate(0, .06, 0), new T.MeshBasicMaterial({ color: 0xe0303f }))
+  needle.position.z = .006
+  group.add(face, rim, needle)
+  return { group, set(kPa) { needle.rotation.z = angle(kPa) } }
 }
 
 /** A red beam across the tube with an emitter on each side. */
@@ -93,16 +129,21 @@ function gate(width) {
 }
 
 /**
- * Glass drop tube with a release clamp at the top and laser gates at both ends.
+ * Glass drop tube with release clamps at the top and laser gates at both ends.
  * The ball's centre travels exactly `height` metres between the gates.
  * @param {number} height Metres between the gates
+ * @param {object} [options]
+ * @param {boolean} [options.feather] A feather falls beside the ball
+ * @param {string} [options.label] Glass sign above the stopwatch
+ * @param {boolean} [options.dial] Pressure dial on the right
  */
-export function createTower(height) {
+export function createTower(height, { feather: withFeather = false, label, dial = false } = {}) {
   const group = new T.Group()
   const metal = new T.MeshStandardMaterial({ color: 0x9fb0c4, metalness: .85, roughness: .28 })
   const dark = new T.MeshStandardMaterial({ color: 0x243246, metalness: .5, roughness: .45 })
   const glowRing = new T.MeshBasicMaterial({ color: new T.Color(0x45bdf7).multiplyScalar(1.8) })
   const bottom = BASE + BALL, top = bottom + height, tubeHeight = height + .75
+  const ballX = withFeather ? -.17 : 0, featherX = .14
 
   function add(geometry, material, x = 0, y = 0, z = 0, parent = group) {
     const mesh = new T.Mesh(geometry, material)
@@ -122,35 +163,82 @@ export function createTower(height) {
   for (const y of [BASE + .02, BASE + tubeHeight]) add(new T.TorusGeometry(TUBE, .03, 10, 56).rotateX(Math.PI / 2), metal, 0, y)
   add(new T.CylinderGeometry(TUBE + .06, TUBE + .06, .1, 48), dark, 0, BASE + tubeHeight + .05)
 
-  // Release clamp: an electromagnet with two jaws that swing open.
+  // Release clamps: an electromagnet with two jaws that swing open, one per object.
   const magnet = BASE + tubeHeight - (top + BALL)
-  add(new T.CylinderGeometry(.07, .07, magnet, 16), metal, 0, top + BALL + magnet / 2)
-  const jaws = [-1, 1].map(side => {
-    const pivot = new T.Group()
-    pivot.position.set(side * .05, top + BALL + .04, 0)
-    add(new T.BoxGeometry(.03, .2, .08), metal, side * .06, -.1, 0, pivot).rotation.z = side * .35
-    group.add(pivot)
-    return { pivot, side }
-  })
+  const jaws = []
+  for (const x of withFeather ? [ballX, featherX] : [ballX]) {
+    add(new T.CylinderGeometry(.05, .05, magnet, 16), metal, x, top + BALL + magnet / 2)
+    for (const side of [-1, 1]) {
+      const pivot = new T.Group()
+      pivot.position.set(x + side * .04, top + BALL + .03, 0)
+      add(new T.BoxGeometry(.025, .17, .07), metal, side * .05, -.085, 0, pivot).rotation.z = side * .35
+      group.add(pivot)
+      jaws.push({ pivot, side })
+    }
+  }
   let open = 0, opening = 0
 
-  // Two supports carry the scale and the stopwatch.
+  // Supports carry the scale and the stopwatch.
   add(new T.BoxGeometry(.05, tubeHeight, .05), metal, TUBE + .22, BASE + tubeHeight / 2, -.08)
   const scale = ruler(height)
   scale.position.set(TUBE + .43, bottom + height / 2, -.06)
   group.add(scale)
   add(new T.BoxGeometry(.05, 1.3, .05), metal, -(TUBE + .7), .65, .1)
-  const clock = stopwatch()
+  const clock = display()
   clock.screen.position.set(-(TUBE + .7), 1.45, .14)
   group.add(clock.screen)
   add(new T.BoxGeometry(.86, .36, .06), dark, -(TUBE + .7), 1.45, .1)
+  if (label) {
+    const sign = createSign(label, { height: .17 })
+    sign.position.set(-(TUBE + .7), 1.88, .14)
+    group.add(sign)
+  }
+
+  let pressure = null
+  if (dial) {
+    add(new T.BoxGeometry(.05, 1.05, .05), metal, TUBE + .95, .52, .1)
+    const dialFace = gauge()
+    dialFace.group.position.set(TUBE + .95, 1.2, .16)
+    const readout = display(.44, .16)
+    readout.screen.position.set(TUBE + .95, .86, .16)
+    add(new T.BoxGeometry(.5, .2, .04), dark, TUBE + .95, .86, .13)
+    group.add(dialFace.group, readout.screen)
+    pressure = { dial: dialFace, readout }
+  }
 
   const gates = { top: gate(TUBE * 2 + .3), bottom: gate(TUBE * 2 + .3) }
   gates.top.group.position.y = top
   gates.bottom.group.position.y = bottom
   group.add(gates.top.group, gates.bottom.group)
 
-  const ball = add(new T.SphereGeometry(BALL, 32, 20), new T.MeshStandardMaterial({ color: 0x8a96a6, metalness: 1, roughness: .22 }), 0, top)
+  const ball = add(new T.SphereGeometry(BALL, 32, 20), new T.MeshStandardMaterial({ color: 0x8a96a6, metalness: 1, roughness: .22 }), ballX, top)
+  // The feather turns around its middle.
+  const plume = new T.Group()
+  if (withFeather) {
+    // Larger than life and faintly lit, so it reads from the far end of the room.
+    const mesh = createFeather()
+    mesh.scale.setScalar(1.4)
+    mesh.position.y = -.05
+    mesh.traverse(part => part.material?.emissive?.setHex(0x40505e))
+    plume.add(mesh)
+    plume.position.set(featherX, top, 0)
+    group.add(plume)
+  }
+
+  // Air: faint specks inside the tube that fade as the pump empties it.
+  let motes = null
+  if (withFeather) {
+    const specks = new Float32Array(MOTES * 3)
+    for (let i = 0; i < MOTES; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * (TUBE - .05)
+      specks.set([Math.cos(a) * r, BASE + Math.random() * tubeHeight, Math.sin(a) * r], i * 3)
+    }
+    const cloud = new T.BufferGeometry()
+    cloud.setAttribute('position', new T.BufferAttribute(specks, 3))
+    motes = new T.Points(cloud, new T.PointsMaterial({ color: 0xbfe6ff, size: .025, transparent: true, opacity: .55, depthWrite: false }))
+    group.add(motes)
+  }
+
   // Stroboscope: a faint copy of the ball every tenth of a second shows the speed growing.
   const ghosts = new T.InstancedMesh(new T.SphereGeometry(BALL, 16, 10),
     new T.MeshBasicMaterial({ color: 0x45bdf7, transparent: true, opacity: .35, depthWrite: false }), GHOSTS)
@@ -168,13 +256,32 @@ export function createTower(height) {
     }),
     /** Height of the ball's centre above the lower gate. */
     setBall(metres) { ball.position.y = bottom + metres },
-    /** Opens (true) or closes the clamp. */
+    /**
+     * Feather above the lower gate. sway moves it sideways, roll and spin turn it.
+     * Landed, it lies on the floor of the tube.
+     */
+    setFeather(metres, { sway = 0, roll = 0, spin = 0, landed = false } = {}) {
+      plume.position.set(featherX + sway, landed ? BASE + .045 : bottom + metres, 0)
+      plume.rotation.set(0, spin, landed ? 0 : roll)
+    },
+    /** Shows the objects in the clamps, or hides them before the student brings them. */
+    loaded(on) {
+      ball.visible = on
+      plume.visible = on
+    },
+    /** Opens (true) or closes the clamps. */
     release(on) { opening = on ? 1 : 0 },
     flash(which) { gates[which].flash() },
     clock: clock.set,
+    /** Pressure inside, kPa: needle, readout and the specks of air. */
+    setPressure(kPa, text) {
+      pressure?.dial.set(kPa)
+      pressure?.readout.set(text, kPa < .05 ? '#5ff0b0' : '#7fe0ff')
+      if (motes) motes.material.opacity = .55 * Math.min(1, kPa / 101.3)
+    },
     addGhost(metres) {
       if (ghosts.count >= GHOSTS) return
-      ghosts.setMatrixAt(ghosts.count++, place.makeTranslation(0, bottom + metres, 0))
+      ghosts.setMatrixAt(ghosts.count++, place.makeTranslation(ballX, bottom + metres, 0))
       ghosts.instanceMatrix.needsUpdate = true
     },
     clearGhosts() { ghosts.count = 0 },
@@ -183,6 +290,7 @@ export function createTower(height) {
       for (const { pivot, side } of jaws) pivot.rotation.z = side * open * .9
       gates.top.update(dt)
       gates.bottom.update(dt)
+      if (motes) motes.rotation.y += dt * .15
     },
     dispose: () => disposeTree(group)
   }

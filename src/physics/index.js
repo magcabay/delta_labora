@@ -1,16 +1,22 @@
 import { EXPERIMENTS, SCENE_TITLES } from '../core/contracts.js'
+import { createCan } from '../core/can.js'
 import { hud } from '../core/hud.js'
 import { createInteractions } from '../core/interactions.js'
+import { createLesson } from '../core/lesson.js'
 import { getPlayer } from '../core/player.js'
+import { createBall, createFeather, createPump } from '../core/props.js'
 import { createRoom } from '../core/room.js'
-import { SAMPLE_RESULTS } from '../core/sample-results.js'
 import { DROP_HEIGHT, GRAVITY } from './fall.js'
+import { createFeatherExperiment } from './featherball.js'
 import { createGravityExperiment } from './gravity.js'
 import { createMars } from './mars.js'
 import { createPrediction } from './prediction.js'
+import { createStage } from './stage.js'
 import { createTower } from './tower.js'
 
-const TUBE = { x: -4.5, z: -5 }
+const TUBE = { x: -4.5, z: -5 } // gravity drop tube
+const PAIR = { x: 3.6, z: -5 }, GAP = 2.8 // feather and ball: middle of the two tubes
+const BENCH = { x: 3.6, z: -2.7 }, SUPPLY = { x: 5.6, z: 1.6 }, TOP = .98
 
 /**
  * Module B. The physics laboratory. Mars is not a scene of its own: the same scene
@@ -18,22 +24,50 @@ const TUBE = { x: -4.5, z: -5 }
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createPhysicsScene() {
-  let ctx, player, room, mars, tower, gravity, prediction
+  let ctx, player, room, mars, tower, gravity, feather, prediction, stage, can, lesson
   let labSpots, marsSpots, place = 'earth', traveling = false
+  let props, started = false, finished = false, bringing = false
 
-  /** POE: lock a prediction before the experiment that asks for one. */
-  async function start(experimentId) {
-    if (prediction.needs(experimentId) && !prediction.get(experimentId)) {
-      const locked = await prediction.ask(experimentId)
+  /** Can and the student set up the feather and ball together. Lines: src/assets/voice/lines.json */
+  async function featherSteps() {
+    const slot = dx => ({ x: BENCH.x + dx, y: TOP, z: BENCH.z })
+    const bring = async (id, where) => {
+      bringing = true
+      await lesson.bring(id, where)
+      bringing = false
+    }
+    for (const mesh of Object.values(props)) mesh.visible = true
+    await lesson.say('feather-start', 'feather-bring-ball')
+    await bring('ball', slot(-.8))
+    await lesson.say('feather-bring-feather')
+    await bring('feather', slot(-.3))
+    props.ball.visible = props.feather.visible = false // They are in the tubes now.
+    feather.load()
+    feather.open()
+    await lesson.say('feather-air')
+    await feather.settled()
+    await lesson.say({ id: 'feather-air-result', mood: 'stubborn' })
+    feather.close()
+    await lesson.say('feather-bring-pump')
+    await bring('pump', slot(.75))
+    feather.connectPump()
+    feather.open()
+    await feather.pumped()
+    await lesson.say('feather-vacuum')
+    await feather.settled({ vacuum: true })
+    await lesson.say({ id: 'feather-vacuum-result', mood: 'surprised' }, { id: 'feather-explain', mood: 'thinking' })
+    finished = true
+  }
+
+  /** POE first, then the lesson. */
+  async function startFeather() {
+    if (!prediction.get(EXPERIMENTS.featherBall)) {
+      const locked = await prediction.ask(EXPERIMENTS.featherBall)
       if (!locked) return
       hud.toast('Tahminin kilitlendi: ' + locked.text)
     }
-    finish(experimentId)
-  }
-  function finish(experimentId) {
-    const result = SAMPLE_RESULTS[experimentId] // TODO(B): replace with the student's own measurements.
-    ctx.bus.emit('experiment:done', result)
-    ctx.bus.emit('teacher:open', { experimentId, result })
+    started = true
+    lesson.start(featherSteps)
   }
 
   /**
@@ -50,10 +84,8 @@ export function createPhysicsScene() {
     here.group.add(tower.group)
     ctx.scene.background = planet === 'mars' ? mars.sky : null
     ctx.scene.fog = planet === 'mars' ? mars.fog : null
-    player.enter({
-      bounds: here.bounds, colliders: [...here.colliders, tower.foot()],
-      spawn, gravity: GRAVITY[planet]
-    })
+    const colliders = [...here.colliders, tower.foot(), ...(planet === 'earth' ? feather.colliders() : [])]
+    player.enter({ bounds: here.bounds, colliders, spawn, gravity: GRAVITY[planet] })
     hud.title(planet === 'mars' ? 'Mars Yüzeyi' : SCENE_TITLES['physics-lab'])
     gravity.arrive(planet)
   }
@@ -82,39 +114,74 @@ export function createPhysicsScene() {
       labSpots = createInteractions(ctx, player.position)
       marsSpots = createInteractions(ctx, player.position)
       prediction = createPrediction()
-      room = createRoom({ width: 16, depth: 14, height: 12, accent: 0x2f8fd0 })
+      stage = createStage(ctx, player)
+      room = createRoom({ width: 16, depth: 14, height: 12, theme: 'physics', accent: 0x2f8fd0 })
+
+      // Gravity: one tube, on Earth and on Mars.
       tower = createTower(DROP_HEIGHT)
       tower.group.position.set(TUBE.x, 0, TUBE.z)
       mars = createMars(TUBE)
-      gravity = createGravityExperiment(ctx, tower, { travel, player })
-
+      gravity = createGravityExperiment(tower, { travel, stage })
       const useTube = { x: TUBE.x + .9, z: TUBE.z + 1.6, radius: 1.5, label: 'Yerçekimi deneyi', use: () => gravity.open() }
       room.addSign({ text: 'Yerçekimi', x: TUBE.x - 1.9, y: 2.4, z: -6.9 })
       labSpots.add(useTube)
       marsSpots.add(useTube)
       marsSpots.add({ ...mars.door, radius: 1.8, label: 'Fizik laboratuvarına dön', use: () => travel('earth') })
 
-      const feather = { x: 3.5, title: 'Tüy ve Gülle', experimentId: EXPERIMENTS.featherBall }
-      room.addBench({ x: feather.x, z: -6.1 })
-      room.addSign({ text: feather.title, x: feather.x, z: -6.95 })
-      labSpots.add({ x: feather.x, z: -5.1, label: feather.title + ' deneyi (örnek veri)', use: () => start(feather.experimentId) })
+      // Feather and ball: two tubes, a bench in front of them and the materials on a side bench.
+      const pumpAt = { x: BENCH.x + .75, z: BENCH.z }
+      feather = createFeatherExperiment({ at: PAIR, gap: GAP, pumpAt, stage, prediction })
+      room.group.add(feather.group)
+      room.addSign({ text: 'Tüy ve Gülle', x: PAIR.x, y: 2.4, z: -6.9 })
+      room.addBench({ ...BENCH, w: 2.6 })
+      room.addBench({ ...SUPPLY, w: .9, d: 3 })
+      can = createCan()
+      can.root.position.set(PAIR.x - GAP / 2 - 2.2, 2.3, PAIR.z + .9)
+      room.group.add(can.root)
+      lesson = createLesson({ player, spots: labSpots, can, group: room.group })
+      props = { ball: createBall(), feather: createFeather(), pump: createPump() }
+      const supplies = [['ball', 'Demir topu', -.9], ['feather', 'Tüyü', 0], ['pump', 'Vakum pompasını', .9]]
+      for (const [id, label, dz] of supplies) {
+        props[id].position.set(SUPPLY.x, TOP, SUPPLY.z + dz)
+        room.group.add(props[id])
+        lesson.addItem(id, { mesh: props[id], label })
+      }
+      labSpots.add(lesson.spot)
+      labSpots.add({ x: BENCH.x, z: BENCH.z + 1.3, radius: 1.3, label: 'Tüy ve Gülle deneyine başla', enabled: () => !started, use: startFeather })
+      labSpots.add({
+        x: BENCH.x - 1, z: BENCH.z + 1.2, radius: 1.4, auto: false, label: 'Deney düzeneğine bak',
+        enabled: () => feather.loaded && !bringing && !feather.active, use: () => feather.open()
+      })
 
       const door = room.addDoor({ x: 0, z: 6.95, turn: Math.PI, label: 'Ana Laboratuvar' })
       labSpots.add({ ...door, label: 'Ana laboratuvara dön', use: () => ctx.bus.emit('scene:goto', { to: 'hub' }) })
     },
     enter() {
+      // An unfinished lesson starts again from the beginning; the prediction stays.
+      if (started && !finished) {
+        feather.reset()
+        started = false
+      }
       settle('earth', { x: 0, z: 3.5 }) // Just inside the door.
       hud.toast('Fizik laboratuvarına ışınlandınız.')
     },
     update(dt) {
-      if (!gravity.active) player.update(dt)
+      if (!stage.active) player.update(dt)
       room.update(dt)
       if (place === 'mars') mars.update(dt)
+      else {
+        lesson.update(dt)
+        can.update(dt, ctx.camera.position)
+      }
       ;(place === 'mars' ? marsSpots : labSpots).update()
       gravity.update(dt)
+      feather.update(dt)
+      stage.update(dt)
     },
     exit() {
+      lesson.stop()
       gravity.close()
+      feather.close()
       labSpots.clear()
       marsSpots.clear()
       player.exit()
@@ -123,6 +190,7 @@ export function createPhysicsScene() {
     },
     dispose() {
       gravity.dispose()
+      feather.dispose()
       prediction.dispose()
       tower.dispose()
       mars.dispose()
