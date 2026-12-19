@@ -19,18 +19,18 @@ export const STEPS = [
   { title: 'Kanıtla', text: 'Nedenini kendi cümlenle anlat. Can anladığına inanana kadar sorar.', image: stepProve }
 ]
 
-/** The catalog. claim: the mistake Can defends. Only finished experiments belong here. */
+/** The catalog. story: the mission in one sentence, as in Labster. claim: the mistake Can defends. Only finished experiments belong here. */
 export const CHOICES = [
-  { id: EXPERIMENTS.alkali, to: 'chem-lab', subject: 'Kimya', minutes: 8, title: 'Suya atılan metaller', text: 'Üç metali suya bırak, mor alevi izle ve atomun içinde nedenini bul.', claim: 'Bütün metaller suda aynı davranır!', image: alkali,
+  { id: EXPERIMENTS.alkali, to: 'chem-lab', subject: 'Kimya', minutes: 8, tease: 'Potasyum mor alevle yanar', story: 'Bir okul deposunda üç kavanozun etiketi düşmüş. İçlerinde lityum, sodyum ve potasyum var. Hangisinin hangisi olduğunu suya atarak bulacaksın.', title: 'Suya atılan metaller', text: 'Üç metali suya bırak, mor alevi izle ve atomun içinde nedenini bul.', claim: 'Bütün metaller suda aynı davranır!', image: alkali,
     about: 'Potasyum suda mor alevle yanar ve sıçrar. Bu yüzden okulda denemek güvenli değildir. Burada üç metali sırayla suya bırakır, farkı görür ve nedenini atomun içinde ararsın.',
     goals: ['Suyun neden pembe olduğunu açıklarsın', 'Çıkan gazın ne olduğunu bulursun', 'Aynı ailenin neden farklı davrandığını kanıtlarsın', 'Evde güvenli bir belirteç denersin'], level: 'Lise 9–12' },
-  { id: EXPERIMENTS.orbit, to: 'planet-lab', subject: 'Uzay', minutes: 5, title: 'Uyduyu yörüngeye oturt', text: 'Hızı ayarla, uyduyu Dünya’nın çevresinde tut ve yerçekimini kapat.', claim: 'Uzayda yerçekimi yok!', image: orbit,
+  { id: EXPERIMENTS.orbit, to: 'orbit-lab', subject: 'Uzay', minutes: 5, tease: 'Uydu saniyede 7,7 km', story: 'Bir uzay ajansı 400 km yükseğe yeni bir haberleşme uydusu yerleştirecek. Uydunun düşmeden dönmesi için gereken hızı sen bulacaksın.', title: 'Uyduyu yörüngeye oturt', text: 'Hızı ayarla, uyduyu Dünya’nın çevresinde tut ve yerçekimini kapat.', claim: 'Uzayda yerçekimi yok!', image: orbit,
     about: 'Uyduyu çok yavaş fırlatırsan düşer, çok hızlı fırlatırsan kaçar. Doğru hızı kendin bulur, sonra yerçekimini kapatıp ne olduğuna bakarsın.',
     goals: ['Uydunun neden düşmediğini açıklarsın', 'Yörünge için gereken hızı bulursun', 'Yerçekimi olmasa ne olacağını görürsün'], level: 'Ortaokul ve lise' },
-  { id: EXPERIMENTS.world, to: 'world-lab', subject: 'Uzay', minutes: 8, title: 'Gezegenini şekillendir', text: 'Yıldıza uzaklığı, sera etkisini ve suyu ayarla. Gezegen buz, okyanus ya da çöl olsun.', claim: 'Yıldıza en yakın gezegen en sıcaktır!', image: world,
+  { id: EXPERIMENTS.world, to: 'world-lab', subject: 'Uzay', minutes: 8, tease: 'Venüs 459 °C', story: 'Bir uzay ajansı insanların yaşayabileceği bir gezegen tasarlamanı istiyor. Okyanusları ne donmalı ne kaynamalı.', title: 'Gezegenini şekillendir', text: 'Yıldıza uzaklığı, sera etkisini ve suyu ayarla. Gezegen buz, okyanus ya da çöl olsun.', claim: 'Yıldıza en yakın gezegen en sıcaktır!', image: world,
     about: 'Merkür yıldıza en yakın gezegendir, ama en sıcağı Venüs’tür. Burada kendi gezegenini şekillendirir, suyu sıvı tutmaya çalışır ve gerçek gezegenleri karşılaştırarak nedenini bulursun.',
     goals: ['Uzaklığın sıcaklığı nasıl değiştirdiğini açıklarsın', 'Suyun sıvı kaldığı aralığı bulursun', 'Venüs’ün neden Merkür’den sıcak olduğunu kanıtlarsın', 'Evde bardakla sera etkisini denersin'], level: 'Ortaokul ve lise' },
-  { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
+  { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, tease: 'On keşif seni bekliyor', story: 'Evde temizlik günü. Hangi maddeleri karıştırmak güvenli, hangileri asla? Mutfağın kimyagerisin.', title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
     about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
     goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }
 ]

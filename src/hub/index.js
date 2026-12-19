@@ -23,10 +23,11 @@ export function createHubScene() {
     <div class="cat-top">
     <section class="cat-hero">
       <p class="cat-kicker">Sanal laboratuvar · Kimya, fizik, uzay</p>
-      <h1>Sana cevabı vermiyoruz.<br>Kanıtlamanı sağlıyoruz.</h1>
+      <h1><span>Sana cevabı vermiyoruz.</span><br><span><em>Kanıtlamanı</em> sağlıyoruz.</span></h1>
       <p>Tehlikeli ya da okulda yapılamayan deneyleri kendi ellerinle yap. Her gözlemden sonra “Neden?” diye sor, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
       <button type="button" class="cat-start">Hadi deney yapalım</button>
     </section>
+    <div class="cat-orbs">${CHOICES.map(({ image, tease, title }) => `<button type="button" class="cat-orb" aria-label="${title}"><img src="${image}" alt=""><span>${tease}</span></button>`).join('')}</div>
     <section class="cat-name" aria-label="Tanışma">
       <h2>Seninle tanışalım</h2>
       <p>Can deney boyunca sana adınla seslenecek.</p>
@@ -52,7 +53,7 @@ export function createHubScene() {
 
   /** The page of one experiment: what it is about, what the student learns, how it runs. */
   function open(choice) {
-    const { subject, minutes, level, title, about, goals, claim, image } = choice
+    const { subject, minutes, level, title, about, goals, claim, image, story } = choice
     detail.innerHTML = `
       <button type="button" class="cat-back">← Deneyler</button>
       <div class="cat-sheet">
@@ -60,6 +61,7 @@ export function createHubScene() {
         <div>
           <h1>${title}</h1>
           <p class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i>${level}</i></p>
+          <p class="cat-story"><b>Görevin</b>${story}</p>
           <p class="cat-about">${about}</p>
           <h2>Bu deneyin sonunda</h2>
           <ul>${goals.map(goal => `<li>${goal}</li>`).join('')}</ul>
@@ -103,6 +105,7 @@ export function createHubScene() {
     }
   }
   page.querySelector('.cat-start').onclick = () => step('name')
+  page.querySelectorAll('.cat-orb').forEach((orb, i) => { orb.onclick = () => open(CHOICES[i]) })
   page.querySelector('.cat-name form').onsubmit = event => {
     event.preventDefault()
     const name = field.value.trim()
@@ -146,6 +149,7 @@ export function createHubScene() {
     },
     enter() {
       leaving = false
+      hush() // Nothing from the last experiment keeps talking here.
       ctx.scene.add(group)
       ctx.scene.background = new T.Color(0xc9ced3)
       fov = ctx.camera.fov

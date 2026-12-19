@@ -6,7 +6,7 @@ const METALS = [['Li', 'Lityum', [2, 1], 60], ['Na', 'Sodyum', [2, 8, 1], 78], [
 /** What Can explains before the experiment. say: his words; draw: the picture on the wall screen. */
 export const SLIDES = [
   {
-    title: 'Suya atılan metaller', say: 'Bugün suya metal atacağız! Lityum, sodyum ve potasyum.',
+    title: 'Görev: etiketsiz kavanozlar', say: 'Depoda üç kavanozun etiketi düşmüş: lityum, sodyum ve potasyum. Hangisi hangisi? Suya atarak bulacağız!',
     draw(pen, text) {
       METALS.forEach(([symbol, name], i) => {
         const x = 130 + i * 340

@@ -92,6 +92,8 @@ const SOUNDS = {
  * @param {number} [seconds] Length, for the sounds that last (fall)
  */
 export function sfx(name, seconds) {
+  // The entrance is quiet: only the buttons click.
+  if (document.body.dataset.scene === 'hub' && name !== 'click') return
   if (audio?.state === 'running') SOUNDS[name](seconds)
 }
 

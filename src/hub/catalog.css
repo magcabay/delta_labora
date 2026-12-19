@@ -83,3 +83,31 @@ body[data-scene='hub'] .hud :is(.hud-help, .hud-prompt) { display: none }
 .cat-name form { margin: 0 auto }
 .cat-hello { margin: 0; font-size: clamp(28px, 2.8vw, 44px); letter-spacing: -.03em; color: #013d70 }
 .catalog[data-step='list'] .cat-top { justify-content: flex-start }
+.cat-story { margin: 0 0 18px; max-width: 36em; padding: 16px 20px; border-left: 5px solid #0070d1; border-radius: 4px 16px 16px 4px; background: #fff; font-size: 19px; line-height: 1.45; color: #013d70 }
+.cat-story b { display: block; margin-bottom: 4px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #0070d1 }
+/* Intro show: a lighter veil with a vignette, a title that slides in and shines, experiments floating around it. */
+.catalog[data-step='intro'] .cat-top { background: radial-gradient(ellipse 52% 48% at 50% 52%, #eef6fdf2 0, #eef6fdc4 52%, #eef6fd00 100%), radial-gradient(ellipse at center, #0b1e3a00 55%, #0b1e3a59 100%) }
+.catalog[data-step='intro'] h1 span { display: inline-block; animation: cat-rise .9s cubic-bezier(.2, .8, .2, 1) both }
+.catalog[data-step='intro'] h1 span + br + span { animation-delay: .35s }
+.catalog[data-step='intro'] :is(.cat-kicker, .cat-hero p, .cat-start) { animation: cat-rise .9s .7s cubic-bezier(.2, .8, .2, 1) both }
+.catalog h1 em { font-style: normal; background: linear-gradient(100deg, #0070d1 0, #0070d1 35%, #8a5cff 50%, #0070d1 65%, #0070d1 100%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cat-shine 4.5s 1.4s ease-in-out infinite }
+@keyframes cat-rise { from { opacity: 0; translate: 0 28px; filter: blur(6px) } }
+@keyframes cat-shine { 0%, 55% { background-position: 100% 0 } 100% { background-position: 0 0 } }
+.cat-start { position: relative; overflow: hidden }
+.cat-start::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, #fff0 30%, #ffffff80 50%, #fff0 70%) -150% 0 / 60% 100% no-repeat; animation: cat-sweep 3.2s 2s ease-in-out infinite }
+@keyframes cat-sweep { 0%, 60% { background-position: -150% 0 } 100% { background-position: 250% 0 } }
+.cat-orbs { display: none }
+.catalog[data-step='intro'] .cat-orbs { display: block; position: absolute; inset: 0; pointer-events: none }
+.cat-orb { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: #013d70; font: 650 15px Inter, sans-serif; pointer-events: auto; animation: cat-pop .8s cubic-bezier(.2, 1.4, .4, 1) both, cat-float 6s ease-in-out infinite }
+.cat-orb img { width: clamp(92px, 8.5vw, 132px); aspect-ratio: 1; object-fit: cover; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 16px 40px #0b3a6640, 0 0 0 10px #ffffff40; transition: scale .25s }
+.cat-orb span { padding: 6px 12px; border-radius: 99px; background: #fff; box-shadow: 0 8px 22px #0b3a6626; white-space: nowrap }
+.cat-orb:is(:hover, :focus-visible) img { scale: 1.08; box-shadow: 0 20px 50px #0070d166, 0 0 0 10px #0070d133 }
+.cat-orb:nth-child(1) { left: 9%; top: 24%; animation-delay: 1s, 0s }
+.cat-orb:nth-child(2) { right: 9%; top: 30%; animation-delay: 1.15s, -1.5s }
+.cat-orb:nth-child(3) { left: 13%; bottom: 13%; animation-delay: 1.3s, -3s }
+.cat-orb:nth-child(4) { right: 13%; bottom: 11%; animation-delay: 1.45s, -4.5s }
+@keyframes cat-pop { from { opacity: 0; scale: .4 } }
+@keyframes cat-float { 50% { translate: 0 -14px } }
+.catalog[data-step='intro'] ~ * .cat-say, .catalog[data-step='intro'] .cat-say { display: none }
+@media (max-width: 1100px) { .catalog[data-step='intro'] .cat-orbs { display: none } }
+@media (prefers-reduced-motion: reduce) { .catalog *, .catalog *::after { animation: none !important } }
