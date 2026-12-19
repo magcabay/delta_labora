@@ -5,6 +5,7 @@ import { TOPICS } from '../teacher/concepts.js'
 import { createBench } from './bench.js'
 import { COUNT, HOURS, ORDER, PHASES, SAMPLES, layout, minutes } from './cells.js'
 import { createEyepiece } from './eyepiece.js'
+import { DIVISION_LESSON } from './lessons.js'
 
 const SCOPE = { x: .3, z: -.16 }, STAGE = new T.Vector3(SCOPE.x, 1.06, SCOPE.z + .03), CLOSE = new T.Vector3(.32, 1.08, -.1)
 const SLIDES = { normal: { name: 'İlaçsız kök', color: 0xd98bbd, x: .55, z: -.2 }, drug: { name: 'Paklitakselli kök', color: 0x8a5fd0, x: .55, z: -.08 } }
@@ -73,12 +74,12 @@ function drawDivisions(pen, width) {
   for (const to of [125, 255]) line(190, 230, to, 350)
   cell(190, 190, 62, full, '8')
   for (const x of [125, 255]) cell(x, 380, 60, full, '8')
-  for (const [first, x] of [[1, 400], [0, 510]]) {
+  for (const [first, x] of [[1, 392], [0, 518]]) {
     line(455, 230, x, 320)
-    for (const side of [-1, 1]) line(x, 330, x + side * 29, 430)
+    for (const side of [-1, 1]) line(x, 330, x + side * 31, 430)
     cell(x, 325, 42, half(first), '4')
-    cell(x - 29, 445, 27, half(first), '4')
-    cell(x + 29, 445, 27, half(first, first ? FATHER : MOTHER), '4')
+    cell(x - 31, 445, 29, half(first), '4')
+    cell(x + 31, 445, 29, half(first, first ? FATHER : MOTHER), '4')
   }
   cell(455, 190, 62, full, '8')
   pen.restore()
@@ -200,6 +201,8 @@ export function createDivisionScene() {
     pad.mission('Görev: bölünmeyi ne durdurdu?', 'Bir ilaç laboratuvarı, soğan kökünü paklitaksel adlı ilaca batırmış. Kök uzamayı bırakmış. Nedenini mikroskopla sen bulacaksın.')
     say(`${name}, kök neden büyümeyi bıraktı? Mikroskopla bakıp ilacın neyi bozduğunu bulalım.`)
     await stoppable(pad.choose('Göreve başla'))
+    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+    await bench.lesson()
     say('Bence iş kolay: mikroskopta en çok hangi evreyi görürsem, en hızlısı odur!', 'thinking')
     const guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “En çok gördüğüm evre, en hızlı evredir!” Sence en çok görülen evre nasıl bir evredir?', options: SPEEDS, open: true })
 
@@ -341,7 +344,7 @@ export function createDivisionScene() {
   }
 
   return createBench({
-    id: 'bio-lab', stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], theory: THEORY,
+    id: 'bio-lab', stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], theory: THEORY, slides: DIVISION_LESSON,
     columns: ['Evre', 'İlaçsız', 'İlaçlı'], empty: 'Henüz sayım yok. “Say” adımında dolar.',
     where: () => `Hücre bölünmesi: ${eye.open ? 'mikroskopta soğan kökü hücreleri' : 'preparat hazırlama'}`,
     build, start, run,

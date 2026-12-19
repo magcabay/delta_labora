@@ -1,5 +1,6 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 import { HOURS, PHASES, drawHour } from '../bio/cells.js'
+import { REGIONS, SPECIES, diversity } from '../bio/survey.js'
 import { TOPICS } from './concepts.js'
 import { number } from './results.js'
 
@@ -255,7 +256,32 @@ function createCycle(root) {
   }
 }
 
-const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle }
+/** Two animals are drawn again and again in every region. The share of different pairs comes near the index. */
+function createPairs(root) {
+  const areas = Object.values(REGIONS), colors = Object.values(SPECIES).map(({ color }) => color), DRAWS = 40
+  const herds = areas.map(({ counts }) => Object.values(counts).flatMap((count, species) => Array(count).fill(species)))
+  const pick = n => { const x = Math.sin(n * 127.1 + 7) * 43758.5453; return Math.floor((x - Math.floor(x)) * 20) } // The same draws every time
+  const picks = herds.map((herd, i) => Array.from({ length: DRAWS }, (_, n) => [herd[pick(n * 2 + i * 100)], herd[pick(n * 2 + 1 + i * 100)]]))
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Biyoçeşitlilik canlandırması">${areas.map(({ name, counts }, i) => `<g class="area" transform="translate(${70 + i * 140} 0)">
+      ${herds[i].map((species, n) => `<circle cx="${(n % 5 - 2) * 22}" cy="${24 + Math.floor(n / 5) * 23}" r="8" fill="${colors[species]}"/>`).join('')}
+      <g class="pair"><circle cx="-20" cy="142" r="15"/><circle cx="20" cy="142" r="15"/></g>
+      <text y="186" text-anchor="middle" class="kind"></text><text y="218" text-anchor="middle" class="place">${name}</text><text y="246" text-anchor="middle" class="kind">indeks %${Math.round(diversity(counts) * 100)}</text></g>`).join('')}</svg>`
+  const groups = [...root.querySelectorAll('.area')]
+  return {
+    end: 11, slow: 1,
+    note: 'Model canlandırması. Her bölgeden 40 kez iki canlı seçiliyor: kaçı farklı türden?',
+    draw(time) {
+      const n = Math.min(DRAWS, Math.floor(time * 4) + 1)
+      groups.forEach((group, i) => {
+        const now = picks[i][n - 1], different = picks[i].slice(0, n).filter(([a, b]) => a !== b).length
+        group.querySelectorAll('.pair circle').forEach((circle, k) => circle.setAttribute('fill', colors[now[k]]))
+        group.querySelector('.kind').textContent = `${n} çiftte ${different} farklı`
+      })
+    }
+  }
+}
+
+const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle, [TOPICS.biodiversity]: createPairs }
 
 /** The short repeat of the experiment: a calculated animation, at most 30 seconds. */
 export function createReplay(root, onEnd) {

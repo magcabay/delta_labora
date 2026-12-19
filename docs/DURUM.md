@@ -177,6 +177,11 @@ Son güncelleme: 19 Aralık 2026
 - Can'ı ikna ekranı yeni tasarımla: `labpad` ile aynı adım çubuğu (yüzde, kanıtlanan kavramların payıdır), beyaz kartlar, mavi düğmeler. Sıradaki eksik kavramın rozeti mavi çerçevelidir.
 - Eksik neden akışı: öğrenci konuyla ilgili ama eksik ya da yanlış bir şey söylerse Can özetler, "Hadi tekrar dene!" der ve başka bir örnek sorar (demir çivi, rubidyum, mıknatıs). Örneğe verilen doğru cevap da kavramı kanıtlar. Özet ve örnek `concepts.js` içindeki `recap` ve `example` alanlarıdır; şimdilik yalnız `alkali` için yazıldı, öteki deneyler eski ipuçlarını kullanır.
 - Kimya deneyi katalogdan başlanıp oynandı, sonunda Can ikna edilip soruya geçildi.
+- **Hücre bölünmesi laboratuvarı** (`src/bio/division.js`, sahne `bio-lab`, kimlik `division`): hikaye → konu anlatımı → tahmin → preparatı mikroskoba koy ve netleştir → dört evreyi hücreye tıklayarak bul → 72 hücreyi say → 24 saatlik döngüyü izle → paklitakselli kökle karşılaştır → mitoz ve mayoz → Evde dene → Can'ı ikna.
+- **Biyoçeşitlilik laboratuvarı** (`src/bio/biodiversity.js`, sahne `field-lab`, kimlik `biodiversity`): kurgu gezegenin üç bölgesi masada. Fotokapanları kur → gece canlılar parlar → iki yollu tanı anahtarı → say → çeşitlilik indeksi → sıfır ne demek, ikinci gece → Evde dene → Can'ı ikna.
+- İki laboratuvarın da Can tarafı hazır: yanlış iddia, 3 kavram (özet ve örnekle), 2 soru, 1 kart, 1 kısa soru, tekrar canlandırması. Geçici bir sayfada baştan sona oynandı. Sayılar örnek modeldir, ekranda da böyle yazar. `node src/bio/cells.test.mjs` ve `node src/bio/survey.test.mjs` sayıların formülle uyuştuğunu denetler.
+- Yeni biyoloji deneyi için ortak masa `src/bio/bench.js`: oda, eller, tablet, fare, konu anlatımı ve sorular hazır gelir.
+- Demir çivi örneği "sıralama" kavramını kendisi kanıtlıyordu; sorusu değişti.
 - Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
 - Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
 - Sesli sohbet: tek tıkla (veya boşlukla) başlar, susunca gönderir, Can cevaplayınca yeniden dinler; canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
@@ -203,6 +208,9 @@ Son güncelleme: 19 Aralık 2026
 - Can kısa cevabı son sözüyle birlikte okur: g'yi sorduysa "mars düşük dünya yüksek" veya "Mars 3,7 Dünya 9,8" kabul edilir. Aynı ipucu art arda gelmez.
 - Görsel denemeler (Blender ve Gemini): yerçekimi kartının resmi ve dönen madalyası, elektrik devresi tekrarındaki düzenek (`src/teacher/art`)
 - "Laboratuvarda tekrar et": yanlış cevaptan sonra `scene:goto { to: "physics-lab", params: { retry } }` gönderir. "Hocaya Anlat" ile dönünce öğrenci aynı soruya devam eder. Can'ın penceresindeki canlandırma da kalır.
+
+**Miraç için**
+- İki biyoloji laboratuvarı henüz katalogda yok. Gerekenler: `main.js` içinde `'bio-lab': createDivisionScene` ve `'field-lab': createBiodiversityScene`; `contracts.js` içinde `field-lab` sahne adı ve `division`, `biodiversity` kimlikleri; `experiments.js` içinde iki satır (ders: Biyoloji); istenirse `/dev/bio` sayfası.
 
 **Ahmet için**
 - Laboratuvarda tekrar iki deney için de baştan sona denendi.

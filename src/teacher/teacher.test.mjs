@@ -15,7 +15,8 @@ const RESULTS = {
   faraday: { experimentId: 'faraday', planet: 'earth', g: 9.8, measurements: { plasticField: 320, tyreField: 0, cageField: 0 }, graphData: [] },
   orbit: { experimentId: 'orbit', planet: 'earth', g: 8.7, measurements: { height: 400, speed: 7.9, circleSpeed: 7.67, escapeSpeed: 10.85, period: 99 }, graphData: [] },
   alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] },
-  division: { experimentId: 'division', planet: 'earth', g: 9.8, measurements: { interphaseCells: 54, metaphaseCells: 4, drugMetaphaseCells: 18, metaphaseMinutes: 80 }, graphData: [] }
+  division: { experimentId: 'division', planet: 'earth', g: 9.8, measurements: { interphaseCells: 54, metaphaseCells: 4, drugMetaphaseCells: 18, metaphaseMinutes: 80 }, graphData: [] },
+  biodiversity: { experimentId: 'biodiversity', planet: 'earth', g: 9.8, measurements: { plainDiversity: 18.5, slopeDiversity: 66.5, forestDiversity: 50, plainSpecies: 3, slopeSpecies: 3 }, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
@@ -64,6 +65,15 @@ for (const [id, text, expected] of [
   ['division', 'mitozda 8 mayozda 4 olur', ['yariya_iner']],
   ['division', 'Mitozda 4, mayozda 8 olur', []],
   ['division', 'Mayozda yarıya iner', []],
+  ['biodiversity', 'Toplam sayı yetmez, kaç farklı tür olduğuna bakılır', ['tur_sayisi']],
+  ['biodiversity', 'Ormanda iki tür var', ['tur_sayisi']],
+  ['biodiversity', 'Hepsinde 20 canlı var, eşitler', []],
+  ['biodiversity', 'Yamaçta canlılar dengeli dağılmış', ['denge']],
+  ['biodiversity', 'Ovada 18 tanesi tombik', ['denge']],
+  ['biodiversity', 'Ova daha dengeli', []],
+  ['biodiversity', 'Görmemek yok demek değildir', ['algilama_siniri']],
+  ['biodiversity', 'İkinci gece uzunbacak çıktı', ['algilama_siniri']],
+  ['biodiversity', 'Ormanda uzunbacak yok', []],
   ['gravity', 'Yerçekimi artınca süre azalır', ['sure_g_ile_ilgili']],
   ['gravity', 'Yerçekimi artınca süre uzar', []],
   ['gravity', 'mars düşük dünya yüksek', []],
@@ -171,6 +181,9 @@ for (const [id, text, persuaded] of [
   ['alkali-reason', 'Atom büyüyünce son elektron uzaklaşır ve kolay kopar', true],
   ['division-time', 'Uzun süren evrede daha çok hücre yakalarız', true],
   ['division-count', '8 ve 4', false],
+  ['biodiversity-even', 'L daha çeşitlidir.', false],
+  ['biodiversity-even', 'L’de canlılar türlere dengeli dağılmış', true],
+  ['biodiversity-zero', 'Tek kapan her şeyi göremez', true],
   ['division-count', 'Mitoz sayıyı aynı tutar, mayoz yarıya indirir', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır', false],
@@ -321,11 +334,14 @@ console.log('Teacher checks passed.')
     elektron_uzak: [['Uzakken rahat ayrılır, potasyumun elektronu da uzakta kolay kopar', true], ['Yakınken rahat ayrılır, potasyumun elektronu da öyle', false], ['Uzakken', false]],
     cok_uzun: [['Kırmızı daha uzun yanıyor', true], ['Kırmızı hızlı geçiyor', false], ['bilmiyorum', false]],
     metafazda_kalir: [['Hücreler metafazda takılıyor, anafaza geçemiyor', true], ['Asansör bozuk', false]],
-    yariya_iner: [['Deride 46, yumurtada 23', true], ['Deride 23, yumurtada 46', false], ['İkisinde de 46', false]]
+    yariya_iner: [['Deride 46, yumurtada 23', true], ['Deride 23, yumurtada 46', false], ['İkisinde de 46', false]],
+    tur_sayisi: [['İkinci bahçe, çünkü üç farklı tür var', true], ['İlk bahçe daha çeşitli', false]],
+    denge: [['B sınıfı, daha dengeli', true], ['İkisi aynı', false]],
+    algilama_siniri: [['Bilemeyiz, daha uzun beklemek gerek', true], ['Kesinlikle yok', false]]
   }
-  for (const guide of ['alkali', 'division']) GUIDES[guide].concepts.forEach(({ id, recap, example }, i, concepts) => {
+  for (const guide of ['alkali', 'division', 'biodiversity']) GUIDES[guide].concepts.forEach(({ id, recap, example }, i, concepts) => {
     const before = concepts.slice(0, i).map(concept => concept.id)
-    const first = answerLocally(ask(guide, 'metal işte, hücre işte bilmiyorum', [turn('Anlat bakalım.', before)]))
+    const first = answerLocally(ask(guide, 'metal işte, hücre işte, canlı işte bilmiyorum', [turn('Anlat bakalım.', before)]))
     for (const part of [recap, 'Hadi tekrar dene!', example.ask]) assert(first.reply.includes(part), id)
     assert.deepEqual(first.covered, before)
     // Neither the summary nor the question gives the answer away.

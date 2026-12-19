@@ -114,10 +114,17 @@ function readDivision(text, said) {
   return null
 }
 
-const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision }
+function readSurvey(text, said) {
+  if (/ (kapan|kamera|gece|uzun sure)\S* /.test(said)) return { facts: 'Daha çok kapan ve daha çok gece, az rastlanan türleri görme şansını artırır. Ama her bölgeye aynı sayıda koymak gerekir, yoksa karşılaştırma adil olmaz.' }
+  if (/ (yeni tur|bir tur|dorduncu)/.test(said)) return { facts: 'Yeni bir tür gelirse tür zenginliği bir artar. Yeni tür ötekiler kadar kalabalık olursa indeks de belirgin artar.' }
+  if (/ ova\S* /.test(said) && / tombik\S* /.test(said) && / (artsa|cogalsa|fazla|daha cok|iki kat)/.test(said)) return { facts: 'Ova’da Tombik zaten çoğunlukta. Daha da artarsa toplam büyür ama denge bozulur: çeşitlilik indeksi düşer.' }
+  return null
+}
+
+const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision, [TOPICS.biodiversity]: readSurvey }
 const EXAMPLES = {
   [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.faraday]: 'Yıldırım uçağa düşse ne olur?',
-  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?', [TOPICS.division]: 'Yaprağa baksak ne olur?'
+  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?', [TOPICS.division]: 'Yaprağa baksak ne olur?', [TOPICS.biodiversity]: 'Daha çok kapan koysak ne olur?'
 }
 /** A question that Can can always answer. */
 export const ownExample = ({ experimentId }) => EXAMPLES[experimentId] ?? 'Ay\'da denesek ne olur?'

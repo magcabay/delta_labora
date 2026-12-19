@@ -2,6 +2,7 @@ import * as T from 'three'
 import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
+import { remind, teach } from '../chem/lesson.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { createCan } from '../core/can.js'
@@ -18,7 +19,7 @@ const { damp, clamp } = T.MathUtils
  * brings its own things (build), its steps (run) and what moves (update).
  * @returns {import('../core/contracts.js').LabScene}
  */
-export function createBench({ id, stages, theory, columns, empty, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
+export function createBench({ id, stages, theory, columns, empty, slides, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
   const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), things = new Map()
   let ctx, chat, stops = [], quiz = null, picking = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, fov = 50
@@ -52,11 +53,13 @@ export function createBench({ id, stages, theory, columns, empty, where, build, 
         if (!question.open) order.sort(() => Math.random() - .5)
         const answer = await bench.stoppable(bench.pad.ask({
           ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
-          onWrong: () => bench.say(question.recap + ' Hadi tekrar dene!', 'thinking')
+          onWrong: () => remind(slides, text => bench.say(text, 'thinking'))(question.recap)
         }))
         return order[answer]
       } finally { quiz = null }
     },
+    /** Can explains the topic first, with pictures. */
+    lesson: () => bench.stoppable(teach({ slides, say: bench.say })),
     /** Registers something the student can take. height: where its label floats. */
     thing(key, object, name, height = .1) { things.set(key, { object, name, height }) },
     /** Waits until the student clicks one of these things. */

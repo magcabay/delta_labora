@@ -217,6 +217,26 @@ export const QUESTIONS = [
     conceptIds: ['yariya_iner'],
     convinced: 'İkna oldum! Mitoz kopyalıyor, mayoz ise yarıya indiriyor.',
     doubt: 'Hmm, kök hücresi kromozomlarının yarısını kaybederse ne olurdu? Deneye bir daha bakalım, sonra yeniden çöz.'
+  },
+  {
+    id: 'biodiversity-even',
+    experimentId: TOPICS.biodiversity,
+    stem: 'K ve L alanlarında üçer tür ve toplam 30’ar canlı sayılıyor. K’de sayılar 28, 1, 1; L’de 10, 10, 10. Hangisi doğrudur?',
+    options: ['K daha çeşitlidir.', 'L daha çeşitlidir.', 'İkisinin çeşitliliği eşittir.', 'L’nin tür zenginliği daha fazladır.'],
+    correct: 1,
+    conceptIds: ['denge'],
+    convinced: 'Tamam, ikna oldum! Tür sayısı aynı olsa da dağılım dengeliyse çeşitlilik yüksek.',
+    doubt: 'Hmm, K’de rastgele iki canlı seçsen farklı türden çıkar mı? Sayımı bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'biodiversity-zero',
+    experimentId: TOPICS.biodiversity,
+    stem: 'Bir vadiye bir gece için tek bir fotokapan kuruluyor ve fotoğraflarda hiç vaşak görülmüyor. Buna göre hangisi söylenebilir?',
+    options: ['Vadide vaşak yaşamaz.', 'Vaşakların soyu tükenmiştir.', 'Fotokapan bozuktur.', 'Vaşak bu yöntemle o gece görülmemiştir.'],
+    correct: 3,
+    conceptIds: ['algilama_siniri'],
+    convinced: 'İkna oldum! Tek kapan her şeyi göremez. Emin olmak için daha çok gece ve daha çok kapan gerekir.',
+    doubt: 'Hmm, Orman’da ikinci gece ne görmüştük? Sayımı bir daha izleyelim, sonra yeniden çöz.'
   }
 ]
 
@@ -277,6 +297,14 @@ export const CARDS = {
     myth: 'Mikroskopta en çok görülen evre en hızlı evredir.',
     truth: 'Uzun süren evrede daha çok hücre görülür. İplikler çalışmazsa hücre metafazda takılır.',
     life: 'Paklitaksel bazı kanserlerin tedavisinde kullanılır: hızla bölünen hücreleri durdurur.'
+  },
+  [TOPICS.biodiversity]: {
+    id: 'card-biodiversity',
+    title: 'Biyoçeşitlilik',
+    formula: 'D = 1 − Σp²',
+    myth: 'Çok canlı olan yer daha çeşitlidir.',
+    truth: 'Çeşitlilik, tür sayısına ve canlıların türlere ne kadar dengeli dağıldığına bağlıdır.',
+    life: 'Korunacak alanlar seçilirken çeşitlilik de ölçülür. Fotokapanlar, insandan kaçan canlıları rahatsız etmeden sayar.'
   }
 }
 

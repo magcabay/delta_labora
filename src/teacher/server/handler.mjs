@@ -53,7 +53,7 @@ ${concepts.map(concept => `- ${concept.id}: ${concept.meaning}`).join('\n')}
 
 Öğrencinin ölçümleri:
 ${JSON.stringify(numbers(result))}
-${isCircuit(result) ? 'Yalnızca küçük pillerle çalışıyorsunuz; prizle deney önerme.' : ''}${Object.values(TOPICS).includes(result.experimentId) && result.experimentId !== TOPICS.division ? 'Bu deney gerçek hayatta tehlikelidir; öğrenciye kendi başına denemesini asla önerme.' : ''}${isFall(result) ? 'Karşılaştırma için: Dünya\'da g yaklaşık 9,8 m/s², Mars\'ta yaklaşık 3,7 m/s².' : ''}
+${isCircuit(result) ? 'Yalnızca küçük pillerle çalışıyorsunuz; prizle deney önerme.' : ''}${Object.values(TOPICS).includes(result.experimentId) && ![TOPICS.division, TOPICS.biodiversity].includes(result.experimentId) ? 'Bu deney gerçek hayatta tehlikelidir; öğrenciye kendi başına denemesini asla önerme.' : ''}${isFall(result) ? 'Karşılaştırma için: Dünya\'da g yaklaşık 9,8 m/s², Mars\'ta yaklaşık 3,7 m/s².' : ''}
 
 Değerlendirme:
 - covered: yalnızca <son_mesaj> içinde öğrencinin kendi sözleriyle doğru açıkladığı kavramlar. quote, son mesajdan kelimesi kelimesine kopyalanan ve kavramı gösteren bölümdür.

@@ -62,6 +62,12 @@ export const QUICK = [
     stem: 'İlaç iğ ipliklerini dondurursa sence metafazdaki hücre sayısı nasıl değişir?',
     options: ['Azalır', 'Artar'],
     words: [/ (azal|duser|dusuk)/, / (artar|cogal|fazla|birik)/]
+  },
+  {
+    id: 'biodiversity-total', experimentId: TOPICS.biodiversity, correct: 1,
+    stem: 'İki bölgede de 20 canlı saydık. Sence çeşitlilikleri kesin eşit midir?',
+    options: ['Evet, eşittir', 'Hayır, türlere bakmak gerekir'],
+    words: [/ (evet|esittir|aynidir)/, / (hayir|tur|bakmak|degil)/]
   }
 ]
 

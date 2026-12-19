@@ -12,7 +12,7 @@
 .eye-focus { display: grid; gap: 8px; margin: 14px 0 4px; font-weight: 600 }
 .eye-focus input { width: 100%; accent-color: #0070d1 }
 .eye-bars { display: grid; gap: 8px; margin: 6px 0 14px }
-.eye-bars div { display: grid; grid-template-columns: 74px 1fr 34px; align-items: center; gap: 10px; font-size: 15px }
+.eye-bars div { display: grid; grid-template-columns: 84px 1fr 34px; align-items: center; gap: 10px; font-size: 15px }
 .eye-bars i { height: 14px; border-radius: 5px; background: var(--tint); width: calc(var(--share) * 100%); min-width: 2px; transition: width .4s }
 .eye-bars b { text-align: right; font-variant-numeric: tabular-nums }
 

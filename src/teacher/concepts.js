@@ -1,7 +1,7 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 
 /** New experiments. Their scenes are not built yet, so these ids are not in the shared contract. */
-export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali', division: 'division' }
+export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali', division: 'division', biodiversity: 'biodiversity' }
 
 /** Lower case, no Turkish accents, no punctuation, one space around every word. */
 export function fold(text) {
@@ -352,6 +352,52 @@ export const GUIDES = {
         },
         says: text => !/ mitoz\S*( (?!mayoz)\S+){0,3} (yari\S*|4|23) /.test(text) && !/ mayoz\S*( (?!mitoz)\S+){0,3} (ayni|8|46|degisme\S*|korun\S*) /.test(text) &&
           / mayoz\S* .*(yari|4 |23 )/.test(text) && / mitoz\S* .*(ayni|8 |46 |degisme|korun|sabit)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.biodiversity]: {
+    about: / (tur\S*|canli\S*|hayvan\S*|cesit\S*|denge\S*|esit\S*|dagil\S*|ova\S*|yamac\S*|orman\S*|tombik\S*|pulkanat\S*|uzunbaca\S*|kapan\S*|sayi\S*|gece\S*|zengin\S*) /,
+    claim: 'Üç bölgede de 20 canlı saydık, demek ki üçü de eşit çeşitli! Orman’da ilk gece Uzunbacak görmedik, orada hiç yok. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Toplam sayı yetmiyormuş: kaç tür olduğu ve canlıların nasıl dağıldığı önemli. Görmemek de yok demek değil.',
+    concepts: [
+      {
+        id: 'tur_sayisi',
+        topic: 'Toplam sayı yeter mi?',
+        meaning: 'Çeşitlilik canlıların toplam sayısıyla değil, önce kaç farklı tür olduğuyla ilgilidir.',
+        hints: ['Üç bölgede de 20 canlı var. Peki Orman’da Yamaç’taki her şeyi gördün mü?', 'Tabloda satırları karşılaştır. Toplam aynı, ne farklı?'],
+        recap: 'Bir kutuda 20 kalem olabilir. Kutunun kaç renk taşıdığını kalem sayısı söylemez.',
+        example: {
+          ask: 'Bir bahçede 100 papatya var. Ötekinde 10 papatya, 10 lale, 10 gül. Hangisi daha çeşitli, neden?',
+          says: text => / (ikinci|oteki|obur|diger|lale|gul)\S* /.test(text) && / (tur|cesit|farkli|3|uc)\S* /.test(text) && !/ (ilk|birinci|100)\S* .*daha cesitli/.test(text)
+        },
+        says: text => !/ tur sayi\S* (ayni|esit|onemsiz)/.test(text) &&
+          (/ (farkli|iki|2|uc|3) tur/.test(text) || / tur sayi\S* .*(farkli|onemli|bak\S*|az|fazla|cok) /.test(text) || / (toplam|sayi|20)\S* .*(yetme[zd]|yetmiyor|onemli degil|gostermez)/.test(text))
+      },
+      {
+        id: 'denge',
+        topic: 'Ova ile Yamaç',
+        meaning: 'Tür sayısı aynıyken canlılar türlere daha dengeli dağılmışsa çeşitlilik daha yüksektir.',
+        hints: ['Ova’da da Yamaç’ta da üç tür var. İndeksleri neden %19 ve %67 çıktı?', 'Ova’daki 20 canlının kaçı aynı türdendi? Yamaç’ta durum nasıldı?'],
+        recap: 'İndeks şunu sorar: rastgele iki canlı seçsen ne kadar sık farklı çıkarlar?',
+        example: {
+          ask: 'A sınıfında 18 kişi futbol, 1 kişi satranç, 1 kişi resim seçti. B sınıfında 7, 7 ve 6 kişi. Hangi sınıfın ilgisi daha çeşitli, neden?',
+          says: text => / (b|ikinci|7)\S* /.test(text) && / (denge|esit|yakin|dagil|18|cogu|tek)\S* /.test(text) && !/ a (sinifi )?daha cesitli/.test(text)
+        },
+        says: text => !/ yamac\S* dengesiz| ova\S* (daha )?(dengeli|esit dagil)/.test(text) &&
+          (/ (dengeli|dengesiz|esit dagil\S*) /.test(text) || / (18|cogu|neredeyse hepsi)\S* .*(ayni|tek|tombik)/.test(text) || / ova\S* .*(tek|ayni) tur/.test(text))
+      },
+      {
+        id: 'algilama_siniri',
+        topic: 'Orman’daki sıfır',
+        meaning: 'Bir canlının görülmemesi onun orada olmadığını kanıtlamaz; yöntemin algılama sınırı vardır.',
+        hints: ['Orman’da ilk gece Uzunbacak sıfırdı. İkinci gece ne oldu?', 'Tek kapan ve tek gece bütün ormanı görebilir mi?'],
+        recap: 'Bir kapan yalnız önünden geçeni çeker, o da çalıştığı süre boyunca.',
+        example: {
+          ask: 'Bir gölde bir saat balık tuttun, hiç sazan gelmedi. Gölde sazan var mı, yok mu? Nasıl emin olursun?',
+          says: text => / (bilinmez|bilemeyiz|bilemem|emin olama\S*|olabilir|kesin degil|soylenemez|soyleyeme\S*|daha (cok|uzun|fazla)|tekrar|yeniden|bir daha)/.test(text) && !/ (kesinlikle|kesin) yok/.test(text)
+        },
+        says: text => / (gorme|gorulme|gorunme|cekme|sifir)\S* .*(yok .*(degil|gelmez)|olabilir|kanitlama|kanit degil)/.test(text) || / (ikinci|2|ertesi|sonraki) (gece|gun)\S* .*(gor[du]|cik|geldi)/.test(text) ||
+          / (kapan|yontem|kamera)\S* .*(goreme|kacir|sinir)/.test(text) || / (daha (cok|uzun|fazla)|tek) gece\S* .*(bekle|gerek|yetme)/.test(text)
       }
     ]
   }

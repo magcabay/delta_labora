@@ -10,7 +10,9 @@ const MEASUREMENTS = {
   plasticField: ['Plastik kabinin içi', 'kV/m'], tyreField: ['Lastikli metal kafesin içi', 'kV/m'], cageField: ['Lastiksiz metal kafesin içi', 'kV/m'],
   speed: ['Senin uydunun hızı', 'km/s'], circleSpeed: ['Tam daire için hız', 'km/s'], period: ['Bir tur', 'dakika'], escapeSpeed: ['Kaçış hızı', 'km/s'],
   lithiumTime: ['Lityumun tepkime süresi', 's'], sodiumTime: ['Sodyumun tepkime süresi', 's'], potassiumTime: ['Potasyumun tepkime süresi', 's'],
-  interphaseCells: ['İlaçsız kökte interfaz', 'hücre'], metaphaseCells: ['İlaçsız kökte metafaz', 'hücre'], drugMetaphaseCells: ['İlaçlı kökte metafaz', 'hücre'], metaphaseMinutes: ['Metafazın süresi', 'dakika']
+  interphaseCells: ['İlaçsız kökte interfaz', 'hücre'], metaphaseCells: ['İlaçsız kökte metafaz', 'hücre'], drugMetaphaseCells: ['İlaçlı kökte metafaz', 'hücre'], metaphaseMinutes: ['Metafazın süresi', 'dakika'],
+  plainDiversity: ['Ova’nın çeşitlilik indeksi', '/ 100'], slopeDiversity: ['Yamaç’ın çeşitlilik indeksi', '/ 100'], forestDiversity: ['Orman’ın çeşitlilik indeksi', '/ 100'],
+  plainSpecies: ['Ova’daki tür sayısı', 'tür'], slopeSpecies: ['Yamaç’taki tür sayısı', 'tür']
 }
 
 export const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
@@ -63,6 +65,9 @@ export function keyNumbers({ experimentId, planet, g, measurements: m = {} }) {
   }
   if (experimentId === TOPICS.division && all(m.metaphaseCells, m.drugMetaphaseCells)) {
     return pair('72 hücrede metafaz', ['İlaçsız kök', number(m.metaphaseCells) + ' hücre'], ['İlaçlı kök', number(m.drugMetaphaseCells) + ' hücre'])
+  }
+  if (experimentId === TOPICS.biodiversity && all(m.plainDiversity, m.slopeDiversity)) {
+    return pair('Çeşitlilik indeksi, 20’şer canlı', ['Ova', '%' + Math.round(m.plainDiversity)], ['Yamaç', '%' + Math.round(m.slopeDiversity)])
   }
   return null
 }
