@@ -333,7 +333,15 @@ export function createCircuitScene() {
   async function ask(question) {
     quiz = question
     try {
-      return await stoppable(pad.ask({ ...question, onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking') }))
+      // Answers are written with the right one first; the student sees them in a new order each time.
+      const order = question.options.map((_, i) => i)
+      if (!question.open) order.sort(() => Math.random() - .5)
+      const answer = await stoppable(pad.ask({
+        ...question, options: order.map(i => question.options[i]), why: Array.isArray(question.why) ? order.map(i => question.why[i]) : question.why,
+        correct: question.open ? undefined : order.indexOf(question.correct ?? 0),
+        onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking')
+      }))
+      return order[answer]
     } finally { quiz = null }
   }
   const stage = (index, ...list) => {
@@ -344,7 +352,8 @@ export function createCircuitScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Elektrik devresi', 'Bugün pil, anahtar, ampul ve kabloyla bir devre kuracağız. Duvardaki ekranda devrenin şeması var.'],
+      ['Elektrik devresi', 'Bir el feneri firması yeni lambasını deniyor. Mühendisler soruyor: ampul akımı tüketiyor mu? Devreyi kur, akımı ölç ve cevabı sen bul.'],
+      ['Devre', 'Pil, anahtar, ampul ve kabloyla bir devre kuracağız. Duvardaki ekranda devrenin şeması var.'],
       ['Ampermetre', 'Sarı alet ampermetre. Akımı ölçer. Onu ampulün önüne ve arkasına takıp akımı karşılaştıracağız.'],
       ['Güvenlik', 'Biz yalnız düşük gerilimli pil kullanırız. Prizdeki elektrik öldürür: prizle asla deneme yapma!']
     ]
