@@ -65,7 +65,7 @@ Bu dosyaları değiştirmen gerekirse önce Miraç'a sor. Yeni deneyi kataloğa 
 
 En önemli farkımız görüntü değil: **öğrencinin anladığını yapay zekaya kanıtlaması.** Bu senin bölümün.
 
-- [ ] **1. Can'ı ikna ekranı, yeni tasarımla** (`src/teacher`): renkler, düğmeler ve kartlar `labpad` ile aynı olsun. Öğrenci yazarak ya da sesle anlatır → Can eksik nedeni bulur → özetler → "Hadi tekrar dene" → farklı bir örnekle yeniden sorar. Önce kimya deneyinde (`alkali`) çalışsın.
+- [x] **1. Can'ı ikna ekranı, yeni tasarımla** (`src/teacher`): renkler, düğmeler ve kartlar `labpad` ile aynı olsun. Öğrenci yazarak ya da sesle anlatır → Can eksik nedeni bulur → özetler → "Hadi tekrar dene" → farklı bir örnekle yeniden sorar. Önce kimya deneyinde (`alkali`) çalışsın.
 - [ ] **2. Kişisel ilerleme** (`src/teacher/progress.js`, `createProgress(ctx)` bir `<dialog>` döndürür; düğmeyi Miraç bağlar)
   - Bitirilen deneyler, kanıtlanan ve zorlanılan kavramlar, "ilk cevabım → şimdiki açıklamam", sıradaki öneri.
   - Her sayı gerçek veriden gelir (`experiment:done`, `teacher:persuaded`, `covered` / `missing`). Veri yoksa "Henüz deney yapmadın" yazar.

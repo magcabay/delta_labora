@@ -166,6 +166,9 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- Can'ı ikna ekranı yeni tasarımla: `labpad` ile aynı adım çubuğu (yüzde, kanıtlanan kavramların payıdır), beyaz kartlar, mavi düğmeler. Sıradaki eksik kavramın rozeti mavi çerçevelidir.
+- Eksik neden akışı: öğrenci konuyla ilgili ama eksik ya da yanlış bir şey söylerse Can özetler, "Hadi tekrar dene!" der ve başka bir örnek sorar (demir çivi, rubidyum, mıknatıs). Örneğe verilen doğru cevap da kavramı kanıtlar. Özet ve örnek `concepts.js` içindeki `recap` ve `example` alanlarıdır; şimdilik yalnız `alkali` için yazıldı, öteki deneyler eski ipuçlarını kullanır.
+- Kimya deneyi katalogdan başlanıp oynandı, sonunda Can ikna edilip soruya geçildi.
 - Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
 - Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
 - Sesli sohbet: tek tıkla (veya boşlukla) başlar, susunca gönderir, Can cevaplayınca yeniden dinler; canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
@@ -183,7 +186,7 @@ Son güncelleme: 19 Aralık 2026
 - İkna anı: yeni kanıtlanan kavramın rozeti parlar. Hepsi tamamlanınca `sfx('freeze')`, ışıklar kısılır, Can turuncudan yeşile aşağıdan yukarı döner, sonra `sfx('win')`. Aynı an sorunun açıklaması kabul edilince de olur; kart oradan sonra gelir.
 - İkna anında kanıtlanan bütün rozetler sırayla, her biri kendi sesiyle yanar; Can yeşile dönünce ekranı konfeti kaplar (`convince`, `showProofs`)
 - Uydu oyununun gerçek ölçüm adları okunur: `speed`, `circleSpeed`, `escapeSpeed`, `period` (PR #9'da yazan `orbitSpeed` artık yok)
-- 3 dakikalık sunum metni yeni salona göre yazıldı ([DEMO.md](DEMO.md)). Süreler plandır, provada ölçülmedi.
+- Sunum metni ([DEMO.md](DEMO.md)) eskidi: kaldırılan istasyon salonunu anlatıyor, katalog girişine göre yeniden yazılacak.
 - Yerel model (`handler.mjs`): yazılı kuralların tanıdığı doğru cevap modeli beklemeden hemen kabul edilir. Model yalnız geri kalanına cevap verir; 11 s içinde bitiremezse, cevabı ele verirse ya da erken ikna olursa hazır cevap kullanılır. "dahaaz", "düşüyo" gibi yazımlar tanınır.
 - Qwen denemesi (15 öğrenci cümlesi, RTX 3050 4 GB): kanıtların hepsi doğru sayıldı. Modele giden 10 cümlede cevap 7-11 s sürdü, 2'si süreyi aştı ve 5'inde daha hazır cevap kullanıldı. Daha güçlü bir bilgisayar ya da gerçek anahtar daha canlı konuşturur. `gemma3:4b` de denendi, sık sık süreyi aştı.
 - Yarım: Can'ın sesi seçilmedi: `src/core/speech.js` ortak kod olduğu için Miraç'ın onayı gerekiyor.
@@ -201,8 +204,9 @@ Son güncelleme: 19 Aralık 2026
 - Yıldırım kafesi `experimentId: 'faraday'` ile açılır. Ölçümler isteğe bağlı: `plasticField`, `tyreField`, `cageField` (kabinin içindeki elektrik alanı, kV/m). Kısa soru: `faraday-no-tyres`.
 
 **Miraç için**
+- Kimya deneyinde Can'ın penceresi kapanınca bitiş sayfası geri gelmiyor; ekranda son sorunun eski kartı kalıyor (`finish`, `src/chem/index.js`). Öğrenci H ile kataloğa dönebiliyor.
 - `orbit` ve `alkali` sahneleri `teacher:open { experimentId, result }` göndersin. Ölçümler isteğe bağlı; yoksa Can öğrencinin gördüklerini kanıt sayar. `planet: 'earth'`, `g: 9.8` yine gerekli.
-  - `orbit`: `orbitSpeed`, `escapeSpeed` (km/s)
+  - `orbit`: `speed`, `circleSpeed`, `escapeSpeed` (km/s), `period` (dakika)
   - `alkali`: `lithiumTime`, `sodiumTime`, `potassiumTime` (saniye). Üç parça eşit büyüklükte olsun.
 - Bu adlar `EXPERIMENTS` içinde yok; şimdilik `src/teacher/concepts.js` içindeki `TOPICS`'te duruyor. Sözleşmeye eklersen oradan alırım.
 - Defter şu an yalnızca Can'ın penceresinden açılır. Üst çubuğa düğme istersen `openNotebook(ctx)` hazır.

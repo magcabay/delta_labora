@@ -1,3 +1,4 @@
+import '../chem/labpad.css' // The step bar of the laboratories
 import './teacher.css'
 import { EXPERIMENTS } from '../core/contracts.js'
 import { confetti } from '../core/confetti.js'
@@ -8,7 +9,7 @@ import { createCanView } from './can-view.js'
 import { showCard } from './card.js'
 import { GUIDES, fold } from './concepts.js'
 import { drawGraph } from './graph.js'
-import { addName, answerLocally, coveredSoFar, repeatsOption, required, score } from './judge.js'
+import { AGAIN, addName, answerLocally, coveredSoFar, repeatsOption, required, score } from './judge.js'
 import { createMic, drawWave } from './mic.js'
 import { getNotebook } from './notebook.js'
 import { questionsFor } from './questions.js'
@@ -21,7 +22,7 @@ const MAX_EXPLANATIONS = 3 // After this many tries at one question the experime
 const LETTERS = 'ABCDE'
 const BADGE = 450 // ms from one new badge to the next
 const TALK = 'Sesli sohbet'
-const HINT = 'veya yazarak anlat…'
+const HINT = 'Yazarak anlat…'
 const IN_LAB = [EXPERIMENTS.gravity, EXPERIMENTS.featherBall] // The physics laboratory can repeat these by itself.
 const MOODS = {
   happy: 'Mutlu', stubborn: 'İnatçı', suspicious: 'Şüpheli', thinking: 'Düşünüyor', surprised: 'Şaşırdı', shy: 'Utandı', convinced: 'İkna oldu'
@@ -35,7 +36,7 @@ const TALKING = ['persuade', 'explain', 'own']
 const markup = `
   <header>
     <h2 id="teacher-title"></h2>
-    <ol class="steps" aria-label="Adımlar"></ol>
+    <div class="pd-bar"><ol class="steps" aria-label="Adımlar"></ol><span class="pd-share" title="Kanıtladığın kavramlar"><i></i><b></b></span></div>
     <div class="tools"><button type="button" class="open-book btn ghost">Defter</button><button type="button" class="voice btn ghost"></button><form method="dialog"><button class="btn ghost">Kapat</button></form></div>
   </header>
   <div class="columns">
@@ -57,9 +58,9 @@ const markup = `
       <div class="log" role="log" tabindex="0" aria-label="Can ile konuşma"></div>
       <p class="note status" role="status" hidden></p>
       <form class="say">
-        <button type="button" class="mic btn"><canvas class="wave" width="72" height="28" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>${TALK}</span></button>
         <textarea rows="2" maxlength="600" aria-label="Can'a açıklaman" placeholder="${HINT}"></textarea>
-        <button class="send btn ghost">Gönder</button>
+        <button type="button" class="mic btn"><canvas class="wave" width="72" height="28" aria-hidden="true"></canvas><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>${TALK}</span></button>
+        <button class="send btn">Gönder</button>
       </form>
       <button type="button" class="next btn green" hidden></button>
     </section>
@@ -111,6 +112,13 @@ export function createTeacherOverlay() {
     const line = document.createElement('p')
     line.className = 'bubble ' + role
     line.textContent = text
+    const recap = role === 'can-says' && text.includes(AGAIN) && GUIDES[result.experimentId].concepts.find(concept => concept.recap && text.includes(concept.recap))?.recap
+    if (recap) { // The summary stands out from the question.
+      const box = document.createElement('span'), [start, end] = text.split(recap)
+      box.className = 'recap'
+      box.textContent = recap
+      line.replaceChildren(start.trim(), box, end.trim())
+    }
     $('.log').append(line)
     showLast()
   }
@@ -141,8 +149,9 @@ export function createTeacherOverlay() {
     const current = phase === 'persuade' ? 2 : phase === 'card' || phase === 'own' ? STEPS.length : 3
     $('.steps').replaceChildren(...STEPS.map((text, i) => {
       const item = document.createElement('li')
-      item.className = 'pill' + (i < current ? ' done' : i === current ? ' active' : '')
-      item.textContent = `${i + 1}. ${text}`
+      item.className = i < current ? 'done' : i === current ? 'now' : ''
+      item.title = text
+      item.innerHTML = `<b>${i + 1}</b><span>${text}</span>`
       if (i === current) item.setAttribute('aria-current', 'step')
       return item
     }))
@@ -166,14 +175,16 @@ export function createTeacherOverlay() {
   function focusInput() {
     $(mic.supported && spoke ? '.mic' : 'textarea').focus()
   }
-  /** A newly proven concept lights up. */
   /** New badges light up one after another, each with a sound. Returns how long that takes in ms. */
   function showProofs(covered, before = covered) {
     const concepts = required(result, phase === 'persuade' ? null : question), current = visit
+    const share = Math.round(covered.length / concepts.length * 100), open = concepts.find(({ id }) => !covered.includes(id))?.id
     let fresh = 0
+    $('.pd-share i').style.width = share + '%'
+    $('.pd-share b').textContent = '%' + share
     $('.proofs').replaceChildren(...concepts.map(({ id, topic }) => {
       const item = document.createElement('li'), done = covered.includes(id)
-      item.className = !done ? 'pill' : before.includes(id) ? 'pill done' : 'pill done lit'
+      item.className = !done ? id === open ? 'pill open' : 'pill' : before.includes(id) ? 'pill done' : 'pill done lit'
       item.textContent = done ? topic + ' ✓' : topic
       if (done && !before.includes(id)) {
         const wait = calm() ? 0 : fresh * BADGE
@@ -362,7 +373,7 @@ export function createTeacherOverlay() {
       })
     }
     const begging = / ikna ol/.test(fold(studentMessage))
-    canSays(answer.reply, progress ? 'surprised' : begging ? 'stubborn' : 'suspicious', covered)
+    canSays(answer.reply, progress ? 'surprised' : answer.reply.includes(AGAIN) ? 'thinking' : begging ? 'stubborn' : 'suspicious', covered)
     focusInput()
   }
 

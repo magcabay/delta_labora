@@ -294,3 +294,23 @@ assert.deepEqual(covers('gravity', 'marsta yer cekimi dahaaz o yuzden gec dustu'
 assert.deepEqual(covers('orbit', 'uydu aslinda hep dusuyo ama cok hizli gitdigi icin yere varamıyo'), ['surekli_duser', 'yatay_hiz'])
 
 console.log('Teacher checks passed.')
+
+// A missing reason: Can sums up the idea, says "try again" and asks about another case.
+{
+  const { concepts } = GUIDES.alkali, turn = (text, covered) => ({ role: 'can', text, covered })
+  const answers = {
+    ayni_degil: [['Hayır alev almaz, paslanır', true], ['Evet alev alır', false], ['bilmiyorum', false]],
+    siralama: [['Daha şiddetli çünkü grupta aşağı inince artıyor', true], ['Daha şiddetli', false], ['Daha sakin olurdu çünkü altında', false]],
+    elektron_uzak: [['Uzakken rahat ayrılır, potasyumun elektronu da uzakta kolay kopar', true], ['Yakınken rahat ayrılır, potasyumun elektronu da öyle', false], ['Uzakken', false]]
+  }
+  concepts.forEach(({ id, recap, example }, i) => {
+    const before = concepts.slice(0, i).map(concept => concept.id)
+    const first = answerLocally(ask('alkali', 'metal işte bilmiyorum', [turn('Anlat bakalım.', before)]))
+    for (const part of [recap, 'Hadi tekrar dene!', example.ask]) assert(first.reply.includes(part), id)
+    assert.deepEqual(first.covered, before)
+    // Neither the summary nor the question gives the answer away.
+    for (const text of [recap, example.ask]) assert(!answerLocally(ask('alkali', text, [turn('Anlat bakalım.', before)])).covered.includes(id), text)
+    for (const [text, right] of answers[id]) assert.equal(answerLocally(ask('alkali', text, [turn(first.reply, before)])).covered.includes(id), right, text)
+  })
+  assert(!answerLocally(ask('alkali', 'selam nasılsın')).reply.includes('Hadi tekrar dene'))
+}

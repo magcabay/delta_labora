@@ -69,7 +69,10 @@ function alkaliOrder(whole) {
 /**
  * Required concepts per experiment. "topic" is shown to the student, so it must not give the answer away.
  * @type {Record<string, { claim: string, convinced: string, concepts: Array<{ id: string, topic: string,
- *   meaning: string, hints: string[], measured?: boolean, says?: (text: string, asked: string) => boolean }> }>}
+ *   meaning: string, hints: string[], measured?: boolean, says?: (text: string, asked: string) => boolean,
+ *   recap?: string, example?: { ask: string, says: (text: string) => boolean } }> }>}
+ * "about" matches a message on the subject. "recap" is the idea without the answer; "example" asks for the
+ * same concept in another case, and its "says" only judges the answer to that question.
  */
 export const GUIDES = {
   [EXPERIMENTS.gravity]: {
@@ -253,6 +256,7 @@ export const GUIDES = {
     ]
   },
   [TOPICS.alkali]: {
+    about: / (metal|lityum|sodyum|potasyum|su(da|ya|yla)? |tepki|tepkime|alev|kabarcik|elektron|atom|cekirdek|siddet|hizli|yavas|farkli|ayni )/,
     claim: 'Bütün metaller suda aynı davranır! Metal metaldir, suya atarsın, dibe batar. Aksini kanıtlayabilir misin?',
     convinced: 'Tamam, ikna oldum! Lityum, sodyum, potasyum sırasıyla tepkime şiddetleniyor. Son elektron uzaklaştıkça daha kolay kopuyormuş.',
     concepts: [
@@ -261,6 +265,11 @@ export const GUIDES = {
         topic: 'Metallerin tepkisi',
         meaning: 'Metaller suda aynı davranmaz; tepkimelerin şiddeti farklıdır.',
         hints: ['Üç metali suya attın. Üçünde de aynı şeyi mi gördün?', 'Lityumla potasyumu karşılaştır. Suda ne yaptılar?'],
+        recap: 'Kardeşlerin soyadı birdir, huyları değil. Bir maddenin huyu da ancak denenerek anlaşılır.',
+        example: {
+          ask: 'Demir çivi de metal. Onu suya atsan potasyum gibi alev alır mı, ne olur?',
+          says: text => / (almaz|almiyor|yanmaz|yanmiyor|olmaz|vermez|paslan|batar|sakin)/.test(text) && !/ (evet|ayni sekilde|ayni sey)/.test(text)
+        },
         says: text => !/ farkli (degil|davranma)/.test(text) &&
           (/ (farkli|degisik)/.test(text) || / ayni .*(degil|davranma[zd]|davranmiyor|verme[zd]|vermiyor|olma[zd])/.test(text) || alkaliOrder(text))
       },
@@ -269,6 +278,12 @@ export const GUIDES = {
         topic: 'Tepkimenin sırası',
         meaning: 'Suyla tepkime lityum, sodyum, potasyum sırasıyla şiddetlenir.',
         hints: ['Üçünü sakinden şiddetliye doğru sıralayabilir misin?', 'Hangisi yavaşça köpürdü, hangisi alev aldı?'],
+        recap: 'Bir tepkimenin gücü ısısından, alevinden ve ne kadar çabuk bittiğinden anlaşılır. Üçünü de sen gördün.',
+        example: {
+          ask: 'Rubidyum, aynı grupta potasyumun hemen altında durur. Suda potasyumdan daha mı sakin olurdu, daha mı şiddetli? Nedenini de söyle.',
+          says: text => / (siddetli|hizli|guclu|patla|tehlikeli)/.test(text) && !/ (sakin|yavas|degil|siddetsiz)/.test(text) &&
+            / (cunku|icin|sira|alt(ta|inda)|asagi|indikce|buyu|elektron|grup|art(ar|iyor|tigi|tikca))/.test(text)
+        },
         says: (text, asked) => alkaliOrder(text) ||
           (/ siralayabilir/.test(asked) && / (lityum|li) .*(sodyum|na) .*(potasyum|k) /.test(text))
       },
@@ -277,6 +292,12 @@ export const GUIDES = {
         topic: 'Şiddetin nedeni',
         meaning: 'Grupta aşağı indikçe atom büyür; son elektron çekirdekten uzaklaşır ve daha kolay kopar.',
         hints: ['Üçünün de son katmanında bir elektron var. Öyleyse farkı ne yaratıyor?', 'Hangi atom daha büyük? Bu, son elektronu nasıl etkiler?'],
+        recap: 'Çekirdek artı, elektron eksi yüklüdür; birbirlerini çekerler. Bu çekimin gücü mesafeye bağlıdır.',
+        example: {
+          ask: 'Bir mıknatıs düşün: çivi yakınken mi rahat ayrılır, uzakken mi? Peki bu, potasyumun son elektronu için ne demek?',
+          says: text => / uza[kg]/.test(text) && / (kolay|rahat|zayif|az |kop)/.test(text) && / (potasyum|elektron|atom)/.test(text) &&
+            !/ uza[kg]\S*( \S+)? (zor|guclu)/.test(text) && !/ yakin\S*( \S+)? (kolay|rahat|zayif)/.test(text)
+        },
         says: text => {
           if (!/ (elektron|atom|yaricap|cekirde|katman)/.test(text)) return false
           const far = / (uzak|uzag|kolay|buyu|artar|artiyor|fazla)/.test(text), near = / (zor|yakin|kucuk|kucul)/.test(text)

@@ -1,7 +1,7 @@
 // Server only. Never import this file from browser code: it reads TEACHER_API_KEY.
 import { GUIDES, TOPICS, fold } from '../concepts.js'
 import { OWN_EXPERIMENT, STEPS, UNSAFE, openQuestion, readScenario } from '../whatif.js'
-import { answerLocally, coveredSoFar, knownQuestion, objection, proven, repeatsOption, required, score } from '../judge.js'
+import { AGAIN, answerLocally, coveredSoFar, knownQuestion, objection, proven, repeatsOption, required, score } from '../judge.js'
 import { isCircuit, isFall, named } from '../results.js'
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
@@ -26,6 +26,15 @@ Yalnızca şık metnini tekrar etmek açıklama değildir.
 
 const numbers = result => isFall(result) ? { ortam: result.planet, g: result.g, olcumler: result.measurements } : { olcumler: result.measurements }
 
+/** How Can helps after a wrong or incomplete reason. */
+function retryPrompt(concepts) {
+  const list = concepts.filter(concept => concept.recap)
+  return !list.length ? '' : `
+Öğrenci bir nedeni yanlış ya da eksik anlatırsa: hangi nedenin eksik kaldığını söyle, aşağıdaki özeti kendi sözlerinle tek cümlede ver, "${AGAIN}" de ve örneği sor. Bu durumda 4 cümle olabilir. Aynı örneği art arda sorma. Örneğe nedeniyle verilen doğru cevap da o kavramı kanıtlar.
+${list.map(({ id, recap, example }) => `- ${id}: özet "${recap}" örnek "${example.ask}"`).join('\n')}
+`
+}
+
 function systemPrompt(guide, concepts, result, question) {
   return `Sen Can'sın: öğrencinin robot arkadaşı. Öğrenci sana bir fen deneyinin sonucunu anlatıyor ve seni ikna etmeye çalışıyor.
 
@@ -38,7 +47,7 @@ Konuşma biçimin:
 - Sayı kullanacaksan yalnızca aşağıdaki ölçümleri kullan.
 - Öğrencinin adını bilmiyorsun. Adıyla seslenmek istersen {ad} yaz, örneğin "Peki {ad}, ...". Ek getirme.
 - Konu dışına çıkılırsa tek cümleyle deneye geri getir.
-
+${question ? '' : retryPrompt(concepts)}
 Öğrencinin kanıtlaması gereken kavramlar:
 ${concepts.map(concept => `- ${concept.id}: ${concept.meaning}`).join('\n')}
 
@@ -232,7 +241,7 @@ export async function handleTeacher(body) {
   const local = !process.env.TEACHER_API_KEY, prompt = local ? localPrompt : systemPrompt
   // The written rules need no time. The small model only answers what they do not understand.
   const written = local && answerLocally(request)
-  if (local && written.covered.length > before.length) return written
+  if (local && (written.covered.length > before.length || written.reply.includes(AGAIN))) return written
   const answer = await askModel(request, prompt(guide, concepts, experimentResult, question), (local ? localSchema : schema)(concepts), before).catch(error => {
     if (!local) throw error
     console.warn('[teacher] Local model: ' + error.message)

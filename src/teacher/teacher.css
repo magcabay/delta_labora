@@ -1,10 +1,25 @@
-dialog.teacher { width: min(1120px, calc(100vw - 32px)); height: min(720px, calc(100vh - 32px)); padding: 20px; overflow: hidden }
-dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px }
-.teacher h2 { margin: 0 }
+/* Same look as the laboratory tablet (src/chem/labpad.css): white cards and blue buttons over the bright laboratory. */
+dialog.teacher {
+  --bg: #eaf2fa; --panel: #fff; --panel-solid: #fff; --line: #dfe6ee; --text: #14202e; --muted: #5a6878; --blue: #0070d1; --green: #0d7a45;
+  width: min(1240px, calc(100vw - 32px)); height: min(820px, calc(100vh - 32px)); max-width: none; max-height: none; padding: 4px;
+  border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--text); overflow: clip; overflow-clip-margin: 40px;
+}
+dialog.teacher::backdrop { background: #dcebf8d9; backdrop-filter: blur(9px) }
+dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px }
+.teacher h2 { margin: 0; color: #013d70; letter-spacing: -.015em }
+.teacher .panel { border: 0; border-radius: 20px; box-shadow: 0 10px 34px #0b3a6626 }
+.teacher .btn { border-radius: 13px; padding: 12px 20px }
+.teacher .btn:hover:not(:disabled) { background: #005cae; filter: none }
+.teacher .btn.green { background: var(--blue) }
+.teacher .btn.ghost { border: 1.5px solid #cdd8e4; background: #fff }
+.teacher .btn.ghost:hover:not(:disabled) { border-color: #2f7fe0; background: #f1f7ff }
+.teacher :focus-visible { outline: 3px solid #2f7fe0 }
 .teacher h3 { font-size: 16px; font-weight: 650 }
 .teacher header { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-.teacher .steps { margin: 0; padding: 0; list-style: none }
-.teacher .tools { display: flex; gap: 8px }
+.teacher header > :is(h2, .tools) { flex: 1 1 0 }
+.teacher .pd-bar { position: static; flex: none; translate: none }
+.teacher .tools { display: flex; justify-content: flex-end; gap: 8px }
+.teacher .tools .btn { padding: 10px 16px; white-space: nowrap }
 /* Half of the window is Can, the other half is the talk. When the left half is needed he moves above the talk. */
 .teacher .columns { display: grid; grid-template: 176px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; min-height: 0 }
 .teacher .left { grid-area: 1 / 1 / 3 / 2 }
@@ -34,11 +49,11 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 :is(.teacher, .notebook) svg .grid { stroke: var(--line) }
 :is(.teacher, .notebook) svg polyline { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
 
-.teacher .talk { display: flex; flex-direction: column; gap: 12px; min-height: 0; border-color: color-mix(in srgb, var(--blue) 40%, transparent) }
+.teacher .talk { display: flex; flex-direction: column; gap: 12px; min-height: 0 }
 @property --aura { syntax: '<color>'; inherits: true; initial-value: transparent }
 .teacher .can {
   --aura: var(--blue); position: relative; display: grid; grid-template-rows: subgrid; min-height: 0; overflow: hidden;
-  border: 1px solid var(--line); border-radius: 14px; transition: --aura .8s;
+  border-radius: 20px; box-shadow: 0 10px 34px #0b3a6626; transition: --aura .8s;
   background: radial-gradient(60% 60% at 60% 45%, color-mix(in srgb, var(--aura) 42%, transparent), transparent), linear-gradient(var(--bg), var(--panel-solid));
 }
 .teacher .can:has(.stubborn, .suspicious) { --aura: var(--amber) }
@@ -73,28 +88,31 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher .mood:is(.convinced, .happy) { color: var(--green) }
 .teacher .proofs { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none }
 .teacher .proofs .pill { background: var(--panel-solid) }
+.teacher .proofs .open { border-color: var(--blue); color: var(--blue); font-weight: 650 }
 .teacher .proofs .done { background: var(--green); box-shadow: 0 0 14px color-mix(in srgb, var(--green) 65%, transparent) }
 .teacher .proofs .lit { animation: lit .8s ease-out backwards }
 @keyframes lit { from { scale: .9; background: var(--panel-solid); color: var(--muted); box-shadow: none } 35% { scale: 1.18; background: #fff; color: var(--green); box-shadow: 0 0 46px 14px #ffe08a } }
 @media (prefers-reduced-motion: reduce) { .teacher .proofs .lit { animation: none } }
 .teacher .log { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px }
 .teacher .log > :first-child { margin-top: auto }
-.teacher .log p { max-width: 82%; align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap }
-.teacher .log .student { align-self: flex-end; border-color: var(--blue); background: var(--blue); color: #fff }
+.teacher .log p { max-width: 88%; align-self: flex-start; padding: 12px 16px; border: 0; border-radius: 16px 16px 16px 4px; background: #eaf2fa; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap }
+.teacher .log .student { align-self: flex-end; border-radius: 16px 16px 4px; background: var(--blue); color: #fff }
+.teacher .recap { display: block; margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #fff3dd; color: #6b4200 }
 .teacher .note { color: var(--muted); font-size: 14px }
 .teacher .say { display: flex; gap: 10px; align-items: stretch }
 .teacher .say.busy { opacity: .6 }
 .teacher .mic {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-width: 176px; user-select: none;
+  min-width: 132px; user-select: none; background: #eaf2fa; color: #013d70;
 }
-.teacher .mic.on { background: var(--green) }
+.teacher .mic:hover:not(:disabled, .on) { background: #d8e8f7 }
+.teacher .mic.on, .teacher .mic.on:hover { background: #d3263f; color: #fff }
 .teacher .mic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
 .teacher .mic:not(.on) .wave, .teacher .mic.on svg { display: none }
 .teacher .film-buttons { display: flex; flex-wrap: wrap; gap: 10px }
 .teacher .wave { width: 72px; height: 28px; pointer-events: none }
 .teacher textarea {
-  flex: 1; min-width: 0; resize: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+  flex: 1; min-width: 0; resize: none; padding: 10px 14px; border: 1.5px solid #b9cfe4; border-radius: 12px;
   background: var(--panel-solid); color: var(--text); font: inherit;
 }
 .teacher textarea::placeholder { color: var(--muted) }
@@ -102,10 +120,10 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 
 .teacher .stem { font-size: 17px; white-space: pre-line }
 .teacher .options { display: flex; flex-direction: column; gap: 8px }
-.teacher .options label { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer }
+.teacher .options label { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 1.5px solid #cdd8e4; border-radius: 13px; cursor: pointer }
 .teacher .options label:hover { background: color-mix(in srgb, var(--blue) 6%, transparent) }
 .teacher .options label:has(:checked) { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, transparent) }
-.teacher .options label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px }
+.teacher .options label:has(:focus-visible) { outline: 3px solid #2f7fe0; outline-offset: 2px }
 .teacher .options label:has(:disabled) { cursor: default }
 .teacher .options input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 2px solid var(--muted); border-radius: 50%; outline: none }
 .teacher .options input:checked { border: 6px solid var(--blue) }
@@ -221,7 +239,7 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
   .teacher h2 { font-size: 18px }
   .teacher .tools { gap: 6px }
   .teacher .tools .btn { padding: .4em .6em; font-size: 14px; white-space: nowrap }
-  .teacher .steps { display: none }
+  .teacher .pd-bar { display: none }
   .teacher .columns { grid-template: 104px fit-content(45%) minmax(0, 1fr) / minmax(0, 1fr); gap: 10px }
   .teacher .can { grid-area: 1 / 1 }
   .teacher .left { grid-area: 2 / 1 }
@@ -242,5 +260,5 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
   .teacher .options label { padding: 8px 12px }
   .teacher .talk { padding: 12px 16px }
   .teacher .say { flex-wrap: wrap }
-  .teacher .mic { flex-basis: 100%; flex-direction: row }
+  .teacher .mic { order: -1; flex-basis: 100%; flex-direction: row }
 }

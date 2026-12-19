@@ -46,6 +46,16 @@ export function proven(concepts, claims, message, result) {
 /** What Can said last. */
 export const lastSaid = history => String(history.findLast(turn => turn?.role === 'can')?.text ?? '')
 
+export const AGAIN = 'Hadi tekrar dene!'
+
+/** The student tried but the reason is missing: Can sums up the idea and asks about another case. Null when that does not fit. */
+function retry({ about }, concepts, missing, message, history) {
+  const { recap, example } = concepts.find(concept => concept.id === missing[0])
+  if (!recap || lastSaid(history).includes(example.ask)) return null
+  if (!about.test(message) && !/ (bilm|emin degil|fikrim yok|anlamad)/.test(message)) return null // Small talk
+  return `Burada bir neden eksik, {ad}. ${recap} ${AGAIN} ${example.ask}`
+}
+
 /** Can's next objection, about the first concept that is still missing. Never the same one twice in a row. */
 export function objection(concepts, missing, history, question) {
   const own = concepts.find(concept => concept.id === missing[0]).hints
@@ -73,13 +83,18 @@ export function answerLocally(request) {
   }
   // A rule may hold for the whole message or for one part: "Süre kısaysa çekim büyük, uzunsa küçük."
   const parts = [studentMessage, ...studentMessage.split(/[.;!?]|,(?!\d)| ama | fakat /)].map(fold)
-  const found = concepts.filter(({ says }) => says && parts.some(part => says(part, asked))).map(concept => concept.id)
+  const found = concepts.filter(({ says, example }) => parts.some(part => says?.(part, asked) ||
+    (example && asked.includes(fold(example.ask)) && example.says(part)))).map(concept => concept.id)
   const now = score(concepts, [...before.covered, ...found, ...proven(concepts, [], studentMessage, experimentResult)])
   if (now.persuaded) return { reply: (question ?? GUIDES[experimentResult.experimentId]).convinced, ...now }
 
   let start = 'Hmm, henüz ikna olmadım.'
   if (now.covered.length > before.covered.length) start = 'Bak bunu kabul ediyorum, {ad}.'
   else if (/ ikna ol/.test(fold(studentMessage))) start = 'Ricayla ikna olmam, {ad}. Kanıt isterim!'
+  else {
+    const again = !question && retry(GUIDES[experimentResult.experimentId], concepts, now.missing, fold(studentMessage), history)
+    if (again) return { reply: again, ...now }
+  }
   return { reply: start + ' ' + objection(concepts, now.missing, history, question), ...now }
 }
 
