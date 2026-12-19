@@ -1,7 +1,10 @@
+import { EXPERIMENTS } from '../core/contracts.js'
+import gravityArt from './art/card-gravity.webp'
 import { CARDS } from './questions.js'
 import { measuredLine } from './results.js'
 
 const element = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text })
+const ART = { [EXPERIMENTS.gravity]: gravityArt } // A card without a picture keeps its plain front.
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
@@ -13,6 +16,15 @@ export function createCardFront({ result, proofs, explanations, attempts, name }
   const paper = element('article', 'proof-card')
   const list = element('ul', 'proof-list')
   list.append(...proofs.map(text => element('li', '', text)))
+  const art = ART[result.experimentId]
+  if (art) {
+    const banner = element('div', 'proof-art'), medal = element('i', 'medal')
+    banner.style.backgroundImage = `url(${art})`
+    medal.setAttribute('aria-hidden', 'true')
+    banner.append(medal)
+    paper.classList.add('with-art')
+    paper.append(banner)
+  }
   paper.append(
     element('p', 'proof-kind', 'Kanıt Kartı'),
     element('h3', '', card.title),

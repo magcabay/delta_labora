@@ -119,6 +119,28 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .confetti i { position: absolute; top: -14px; width: 8px; height: 13px; background: var(--amber); animation: confetti 2.6s ease-in both }
 .confetti i:nth-child(3n) { background: var(--blue) }
 .confetti i:nth-child(3n+1) { background: var(--green) }
+.proof-card.with-art { position: relative; gap: 6px; padding-top: 0; overflow: hidden }
+.card-body .with-art { box-shadow: 0 2px 6px #1c3d5c3d }
+.proof-art { flex: none; position: relative; height: 128px; margin: 0 -22px 4px; background: center 80% / cover }
+.with-art .proof-kind { position: absolute; top: 12px; left: 16px; padding: .1em .8em; border-radius: 99px; background: var(--panel-solid) }
+.with-art h3 { padding-right: 96px }
+/* 24 frames of half a turn, rendered in Blender. Both faces are the same, so it loops. */
+.medal {
+  position: absolute; right: 8px; bottom: -58px; width: 116px; height: 116px; background: url(./art/medal.webp) 0 0 / 2400% 100%;
+  animation: medal-in .9s .9s cubic-bezier(.3, 1.6, .5, 1) both, medal-turn .5s .9s steps(24, jump-none) 4, medal-rest 5s 2.9s steps(24, jump-none) infinite;
+}
+.card-body .with-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; translate: -120%;
+  background: linear-gradient(105deg, #fff0 35%, #ffffffb0 50%, #fff0 65%); animation: sheen 1.1s 1.5s ease-in-out;
+}
+.notebook .proof-card.with-art { gap: 4px; padding: 0 16px 10px }
+.notebook .proof-art { height: 100px; margin-inline: -16px }
+.notebook .medal { animation: medal-rest 5s steps(24, jump-none) infinite }
+@keyframes medal-in { from { opacity: 0; transform: translateY(-190px) scale(2.2) rotate(-40deg) } }
+@keyframes medal-turn { from { background-position-x: 0% } to { background-position-x: 100% } }
+@keyframes medal-rest { from { background-position-x: 0% } 40%, to { background-position-x: 100% } } /* Rests on its face. */
+@keyframes sheen { to { translate: 120% } }
+@media (prefers-reduced-motion: reduce) { .medal, .notebook .medal, .card-body .with-art::after { animation: none } }
 @keyframes card-in { from { opacity: 0; transform: translateY(60px) rotateY(-200deg) scale(.4) } }
 @keyframes light { from { opacity: 0; scale: .3 } 35% { opacity: 1 } to { opacity: .55 } }
 @keyframes rays { to { rotate: 1turn } }
