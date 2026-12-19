@@ -3,17 +3,21 @@ import { createWarp } from './warp.js'
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
+const STEPS = ['Tahmin', 'Deney', "Can'ı İkna Et", 'Soru']
+
 const markup = `
   <header class="hud-top panel">
     <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(120 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
     <strong class="hud-brand">Kanıtla<span>AI</span></strong>
     <span class="hud-title pill"></span>
+    <ol class="hud-steps steps" hidden></ol>
     <span class="hud-name"></span>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
+  <p class="hud-say panel" role="status" hidden><b>Can</b><span></span></p>
   <p class="hud-toast bubble" role="status"></p>
-  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fare bak (sahneye tıkla) · Shift koş · Boşluk zıpla · V kamera</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
+  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Bakmak için sahneye tıkla ya da ← → tuşları · Shift koş · Boşluk zıpla · V kamera</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
@@ -39,6 +43,20 @@ function createHud() {
     mount: () => document.body.append(root),
     name(text) { $('.hud-name').textContent = text || 'Öğrenci' },
     title(text) { $('.hud-title').textContent = text },
+    /**
+     * Shows the learning steps. Cleared on every scene change.
+     * @param {number} [current] 0 Tahmin, 1 Deney, 2 Can'ı İkna Et, 3 Soru; leave out to hide
+     */
+    steps(current) {
+      const list = $('.hud-steps')
+      list.hidden = current === undefined
+      list.replaceChildren(...STEPS.map((text, i) => {
+        const item = document.createElement('li')
+        item.className = 'pill' + (i < current ? ' done' : i === current ? ' active' : '')
+        item.textContent = `${i + 1}. ${text}`
+        return item
+      }))
+    },
     /** Switches the help line between walking and weightless flight. */
     flying(on) { root.classList.toggle('flying', on) },
     /** Shows "E <label>"; an empty label hides it. */
@@ -46,6 +64,11 @@ function createHud() {
       onPrompt = onPress
       if (prompt.lastElementChild.textContent !== label) prompt.lastElementChild.textContent = label
       prompt.hidden = !label
+    },
+    /** Caption for Can's voice; empty text hides it. */
+    say(text) {
+      $('.hud-say span').textContent = text
+      $('.hud-say').hidden = !text
     },
     toast(text, seconds = 3) {
       clearTimeout(toastTimer)

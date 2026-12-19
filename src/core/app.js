@@ -53,7 +53,7 @@ export async function createApp({ scenes, overlays, start }) {
   renderer.setAnimationLoop(now => {
     const dt = Math.min(.05, Math.max(0, (now - last) / 1000))
     last = now
-    input.beginFrame()
+    input.beginFrame(dt)
     manager.update(dt)
     view.render(dt)
     input.endFrame()

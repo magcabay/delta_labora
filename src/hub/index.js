@@ -8,8 +8,10 @@ import { createInteractions } from '../core/interactions.js'
 import { getPlayer } from '../core/player.js'
 import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
-import { createSign } from '../core/sign.js'
 import { createSpace } from '../core/space.js'
+import { hush, narrate } from '../core/speech.js'
+import { createSafetyArea } from './safety.js'
+import { askName } from './welcome.js'
 
 const RADIUS = 11
 const PORTALS = [
@@ -57,9 +59,38 @@ function createDome() {
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createHubScene() {
-  const bounds = { minX: -6.8, maxX: 7, minZ: -5.2, maxZ: 7.5, height: 6 }
-  const group = new T.Group(), portals = []
-  let ctx, player, spots, can, greeting, dome
+  const bounds = { minX: -6.8, maxX: 7, minZ: -6.9, maxZ: 7.5, height: 6 }
+  const group = new T.Group(), portals = [], orbit = new T.PerspectiveCamera()
+  let ctx, player, spots, can, dome, safety, dressSpots, intro = null, welcomed = false
+
+  async function welcome() {
+    welcomed = true
+    const name = await askName(ctx.store.name)
+    ctx.store.set({ name })
+    can.wave(5)
+    intro = { time: 0 }
+    await narrate(can, [
+      { text: `Hoş geldin ${name}! Ben Can, bilim arkadaşın.` },
+      { text: 'Baştan söyleyeyim: bence ağır cisimler her zaman daha hızlı düşer!', mood: 'stubborn' },
+      { text: 'Yanıldığımı düşünüyorsan deneyle kanıtla.', mood: 'thinking' },
+      { text: 'Ama önce solundaki güvenlik alanına gel, ekipmanlarını takalım.' }
+    ])
+  }
+  /** Circles from the student's face to the normal camera behind the back. */
+  function present(dt) {
+    const { camera, input } = ctx
+    intro.time += dt
+    const leave = T.MathUtils.smoothstep(intro.time, 3.6, 5)
+    if (leave === 1 || input.move.x || input.move.y) {
+      intro = null
+      return
+    }
+    const angle = player.character.root.rotation.y + Math.PI - .5 + T.MathUtils.smoothstep(intro.time, 0, 4.6) * 2.6
+    orbit.position.set(player.position.x + Math.sin(angle) * 2.3, 1.45, player.position.z + Math.cos(angle) * 2.3)
+    orbit.lookAt(player.position.x, 1.05, player.position.z)
+    camera.position.lerpVectors(orbit.position, camera.position, leave)
+    camera.quaternion.slerpQuaternions(orbit.quaternion, camera.quaternion, leave)
+  }
   return {
     id: 'hub',
     init(context) {
@@ -81,32 +112,39 @@ export function createHubScene() {
         portal.root.add(light)
         group.add(portal.root)
         portals.push(portal)
-        spots.add({
-          x: x + Math.sin(turn) * 2.2, z: z + Math.cos(turn) * 2.2, radius: 1.6, label: use,
-          use: () => ctx.bus.emit('scene:goto', { to })
-        })
+        const travel = () => ctx.bus.emit('scene:goto', { to })
+        const at = distance => ({ x: x + Math.sin(turn) * distance, z: z + Math.cos(turn) * distance })
+        spots.add({ ...at(2.4), radius: 1.7, label: use, use: travel })
+        spots.add({ ...at(.3), touch: true, label: use, use: travel })
       }
 
       can = createCan()
       can.root.position.set(-1.25, 1.2, -1)
-      greeting = createSign('Hoş geldin! Bugün\nnereye ışınlanıyoruz?', { height: .2, background: '#1d3a52ee' })
-      greeting.position.set(0, .98, .1)
-      can.root.add(greeting)
       group.add(can.root)
-      // TODO(A): name entry, and the safety area with coat, goggles and gloves.
+      safety = createSafetyArea(player, can)
+      group.add(safety.group)
+      const dress = { ...safety.spot, label: 'Önlük, gözlük ve eldiveni tak', use: () => safety.dress() }
+      dressSpots = [dress, { ...dress, radius: .6, touch: true }]
+      dressSpots.forEach(spots.add)
     },
     enter() {
       ctx.scene.add(group)
       player.enter({ bounds, spawn: { x: 0, z: 5 } })
-      can.wave(5)
+      if (!welcomed) welcome()
     },
     update(dt) {
-      player.update(dt)
-      spots.update()
+      if (!safety.active) {
+        player.update(dt)
+        if (safety.dressed) for (const spot of dressSpots) spot.radius = 0
+        spots.update()
+      } else spots.clear()
+      if (intro) present(dt)
+      safety.update(dt, ctx.camera)
       for (const portal of portals) portal.update(dt)
       can.update(dt, ctx.camera.position)
     },
     exit() {
+      hush()
       spots.clear()
       player.exit()
       group.removeFromParent()
