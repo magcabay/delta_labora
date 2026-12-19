@@ -98,16 +98,35 @@ Son güncelleme: 19 Aralık 2026
 - Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
 - Sesli sohbet: tek tıkla (veya boşlukla) başlar, susunca gönderir, Can cevaplayınca yeniden dinler; canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
 - Soru, cevabı anlatma, yanlışta kısa tekrar, kanıt kartı (`questions.js`, `replay.js`, `card.js`)
-- Deney başına 2 soru ve 1 kart
+- Açık tema: Can'ın pencereleri ortak renk değişkenlerini kullanır
+- Üç deney (yerçekimi, tüy ve gülle, elektrik devresi) için 4'er soru ve 1'er kart. Önce AYT tarzı, beş şıklı sorular gelir. Bunları biz yazdık; MEB'in çıkmış sorular kitabından yalnızca soru biçimi örnek alındı, metin kopyalanmadı.
+- Deney sırasında kısa soru balonu (`quick-question.js`)
+- Can'ın duyguları: şüpheli, utanmış, ikna olunca dönüş ve konfeti (`can-view.js`)
+- Fareyle veya ok tuşlarıyla dönen 3B kanıt kartı; kart deftere uçar (`card.js`)
+- Laboratuvar Defteri: kartlar, ölçümler ve grafikler (`notebook.js`)
+- Kendi deneyin: öğrenci sorar, Can önce tahmin ister, sonra hesabı anlatır (`whatif.js`)
+- Ahmet'in gerçek sonuçları: tabloda Dünya ve havadaki süreler de var; grafik adları üstteki satırda durur, taşmaz. Yerçekimi deneyi oynanıp "Hocaya Anlat" ile kanıt kartına kadar denendi. Tüy deneyi `result.js` çıktısıyla denendi, sahnede oynanmadı.
+- Jüri notları (`docs/JURI.md`): öğrenci balonu mavi üstüne beyaz, "Yükseklik (m)" y ekseninin yanında, sesli sohbet düğmesinde mikrofon simgesi, Dünya ve Mars (tüy deneyinde hava var ve hava yok) yan yana
+- "Laboratuvarda tekrar et": yanlış cevaptan sonra `scene:goto { to: "physics-lab", params: { retry } }` gönderir. "Hocaya Anlat" ile dönünce öğrenci aynı soruya devam eder. Can'ın penceresindeki canlandırma da kalır.
+
+**Ahmet için**
+- Laboratuvarda tekrar, `modul-b` ile birleşik bir kopyada iki deney için de baştan sona denendi. Oyunda çalışması için PR #2'nin `main`'e girmesi gerekir; o zamana kadar düğme öğrenciyi laboratuvara götürür, deneyi öğrenci kendisi yapar.
+- Soru balonu: `const answer = await askQuick(ctx, { experimentId, questionId })`. Cevap `{ questionId, choice, text, correct }`, öğrenci geçerse `null` olur. `questionId` yazılmazsa deneyin ilk sorusu gelir.
+- Soru kimlikleri: `gravity-mars-time`, `gravity-mass`, `feather-air`, `feather-vacuum`, `circuit-after-bulb`, `circuit-open`
+- Devre deneyi `experimentId: 'circuit'` ile açılır. Ölçümler: `voltage`, `resistance`, `current`, `currentAfter`. Grafik: x gerilim, y akım.
+
+**Miraç için**
+- Defter şu an yalnızca Can'ın penceresinden açılır. Üst çubuğa düğme istersen `openNotebook(ctx)` hazır.
+- `SAMPLE_RESULTS` içinde devre örneği yok, bu yüzden `/dev/teacher` sayfasında devre düğmesi de yok.
+- `npm run test:browser` Akın'ın bilgisayarında `/dev/physics` adımında fare kilidini beklerken düşüyor (`test/browser.mjs:177`). `/dev/teacher` adımı tek başına geçiyor.
 
 **Sıradaki**
 1. `.env` içine anahtar yazıp gerçek modelle denemek
 2. Gerçek mikrofonla Türkçe konuşarak denemek
-3. Ahmet'in gerçek ölçümleriyle uçtan uca denemek
-4. İkinci tur: Kimya ve Biyoloji soruları
+3. İkinci tur: Kimya ve Biyoloji soruları
 
 **Bilinen eksikler**
-- Tekrar, Ahmet'in sahnesinde değil, Can'ın penceresinde hesaplanmış bir canlandırmadır.
+- Devre deneyinin yalnızca Can'ın penceresinde hesaplanmış tekrarı var.
 - Hazır cevaplar anahtar kelimeyle karar verir; alışılmadık doğru cümleleri kaçırabilir.
 
 Denetim: `node src/teacher/teacher.test.mjs`

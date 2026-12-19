@@ -1,5 +1,6 @@
 import { GUIDES, citesMeasurement, fold } from './concepts.js'
 import { questionsFor } from './questions.js'
+import { OWN_EXPERIMENT, STEPS, answerOwnLocally } from './whatif.js'
 
 /** The concepts to prove: all of the experiment, or only those of the question. */
 export function required({ experimentId }, question) {
@@ -21,7 +22,7 @@ export function score(concepts, covered) {
 
 /** Reading an option aloud is not an explanation. */
 export const repeatsOption = (message, question) =>
-  Boolean(question?.options.some(option => (' ' + fold(option)).includes(fold(message).replace(/^ [a-d] /, ' '))))
+  Boolean(question?.options.some(option => (' ' + fold(option)).includes(fold(message).replace(/^ [a-e] /, ' '))))
 
 /** Progress so far. Each of Can's turns in the history carries the covered list of that moment. */
 export function coveredSoFar(history) {
@@ -55,6 +56,10 @@ export function objection(concepts, missing, turn, question) {
  * @returns {import('../core/contracts.js').TeacherResponse}
  */
 export function answerLocally(request) {
+  if (request.question?.id === OWN_EXPERIMENT) {
+    const { reply, covered } = answerOwnLocally(request)
+    return { reply, ...score(STEPS, covered) }
+  }
   const { experimentResult, studentMessage, history } = request
   const question = knownQuestion(request), concepts = required(experimentResult, question)
   const before = score(concepts, coveredSoFar(history)), turn = history.filter(item => item?.role === 'can').length

@@ -5,9 +5,15 @@ import { GUIDES } from './concepts.js'
 import { addName, answerLocally } from './judge.js'
 import { CARDS, QUESTIONS, questionsFor } from './questions.js'
 import { fallen, fallTime } from './replay.js'
+import { QUICK, heardOption, quickQuestion } from './quick.js'
 import { handleTeacher } from './server/handler.mjs'
+import { OWN_EXPERIMENT, readScenario } from './whatif.js'
 
-const ask = (id, studentMessage, history = []) => ({ experimentResult: SAMPLE_RESULTS[id], studentMessage, history })
+const RESULTS = {
+  ...SAMPLE_RESULTS,
+  circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] }
+}
+const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
 
 // Written rules: right, wrong, typed without Turkish letters, and begging.
@@ -18,20 +24,33 @@ for (const [id, text, expected] of [
   ['gravity', 'Mars\'ta yerçekimi daha büyük', []],
   ['gravity', 'Dünya\'da yerçekimi Mars\'a göre daha az', []],
   ['gravity', 'Yerçekimi büyük olduğu için daha yavaş düşer', []],
-  ['gravity', 'Cismin düşmesi 1,04 saniye sürdü', ['olcum_kaniti']],
+  ['gravity', 'Cismin düşmesi 2,33 saniye sürdü', ['olcum_kaniti']],
   ['gravity', 'Cismin düşmesi 5 saniye sürdü', []],
   ['gravity', 'Cismi 2 metreden bıraktım', []],
-  ['gravity', '1,04', []],
+  ['gravity', '2,33', []],
   ['gravity', 'Lütfen ikna ol', []],
   ['feather-ball', 'İkisi aynı anda yere düştü', ['ayni_anda_duser']],
   ['feather-ball', 'İkisi aynı anda düşmedi', []],
   ['feather-ball', 'Tüyü yavaşlatan şey hava direnci', ['hava_direnci']],
   ['feather-ball', 'Hava direnci etkilemez', []],
   ['feather-ball', 'Kütle düşme süresini etkilemez', ['kutle_etkilemez']],
-  ['feather-ball', 'Ağır olan daha hızlı düşer', []]
+  ['feather-ball', 'Ağır olan daha hızlı düşer', []],
+  ['circuit', 'Devre kapalı olunca ampul yanar', ['kapali_devre']],
+  ['circuit', 'Anahtar açılınca akım kesilir', ['kapali_devre']],
+  ['circuit', 'Devre açıkken ampul yanar', []],
+  ['circuit', 'Devre kapalı değilse ampul yanmaz', ['kapali_devre']],
+  ['circuit', 'Akım ampulden önce ve sonra aynı', ['akim_ayni']],
+  ['circuit', 'Akım harcanmıyor', ['akim_ayni']],
+  ['circuit', 'Akım aynı değil', []],
+  ['circuit', 'Akım ampulde harcanır', []],
+  ['circuit', 'Ampul elektrik enerjisini ışığa dönüştürür', ['enerji_donusumu']],
+  ['circuit', 'Akım azalmaz, ampul enerjiyi ışık ve ısıya çevirir', ['akim_ayni', 'enerji_donusumu']],
+  ['circuit', 'Enerji ışığa dönüşmez', []]
 ]) assert.deepEqual(covers(id, text), expected, text)
 
 // Progress adds up over the conversation, and the code decides.
+const key = process.env.TEACHER_API_KEY
+delete process.env.TEACHER_API_KEY
 const history = []
 let answer
 for (const text of ['Vakumda ikisi aynı anda yere düştü', 'Havada hava direnci tüyü yavaşlatır', 'Yani kütle etkilemez']) {
@@ -47,7 +66,7 @@ for (const id of Object.keys(GUIDES)) {
   assert(questionsFor(id).length >= 2 && CARDS[id])
 }
 for (const { id, experimentId, options, correct, conceptIds } of QUESTIONS) {
-  assert(options.length === 4 && options[correct] && conceptIds.length, id)
+  assert([4, 5].includes(options.length) && new Set(options).size === options.length && options[correct] && conceptIds.length, id)
   assert(conceptIds.every(concept => GUIDES[experimentId].concepts.some(item => item.id === concept)), id)
 }
 for (const [id, text, persuaded] of [
@@ -57,7 +76,21 @@ for (const [id, text, persuaded] of [
   ['feather-tube', 'Hava direnci olmadığı için ikisi aynı anda düşer', true],
   ['feather-tube', 'İkisi yere aynı anda çarpar', false],
   ['feather-paper', 'C) Düz kâğıda etki eden hava direnci daha büyüktür', false],
-  ['feather-paper', 'Düz kağıdı hava direnci daha çok yavaşlatıyor', true]
+  ['feather-paper', 'Düz kağıdı hava direnci daha çok yavaşlatıyor', true],
+  ['gravity-slopes', 'K\'de yerçekimi daha büyük olduğu için daha kısa sürede düşer', true],
+  ['gravity-slopes', 'I ve II', false],
+  ['gravity-same-time', 'Yerçekimi büyük olunca daha hızlı düşer, aynı sürede daha çok yol alır', true],
+  ['gravity-same-time', 'E) 4h', false],
+  ['feather-pumped', 'Hava direnci olmayınca ikisi aynı anda düşer', true],
+  ['feather-parachute', 'Hava direncinin artması', false],
+  ['feather-parachute', 'Paraşüt açılınca hava direnci artıyor ve onu yavaşlatıyor', true],
+  ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
+  ['circuit-rheostat', 'Direnç artınca akım azalır', false],
+  ['circuit-battery', 'Akım harcanmaz, pilin enerjisi ışığa dönüşür', true],
+  ['circuit-ammeters', '0,30 A gösterir', false],
+  ['circuit-ammeters', 'Akım azalmaz, ampul enerjiyi ışığa dönüştürür', true],
+  ['circuit-switch', 'Devrenin her yerinde akım kesilir', false],
+  ['circuit-switch', 'Anahtar açılınca yol kopuyor, o yüzden akım geçmez', true]
 ]) {
   const question = QUESTIONS.find(item => item.id === id)
   assert.equal(answerLocally({ ...ask(question.experimentId, text), question }).persuaded, persuaded, text)
@@ -68,6 +101,36 @@ assert.equal(addName('Peki {ad}, sayı nerede?', ''), 'Peki sayı nerede?')
 assert.equal(addName('Kabul ediyorum, {ad}. Ama neden?', ''), 'Kabul ediyorum. Ama neden?')
 assert.equal(addName('{ad}, ölçümüne bak.', ''), 'Ölçümüne bak.')
 
+// Quick questions: spoken answers find their option, unclear ones do not.
+for (const id of Object.keys(GUIDES)) assert(quickQuestion(id), id)
+for (const question of QUICK) {
+  assert(question.options.length === 2 && question.options[question.correct], question.id)
+  question.options.forEach((option, i) => assert.equal(heardOption(question, option), i, option))
+  assert.equal(heardOption(question, 'B'), 1)
+  assert.equal(heardOption(question, 'bilmiyorum ki'), null)
+}
+
+// Own experiment: first the question, then a prediction, then the calculated outcome.
+assert(readScenario('Can, Ay\'da denesek ne olur?', RESULTS.gravity).facts.includes('3,51 saniye'))
+assert(readScenario('20 metreden bıraksak?', RESULTS.gravity).facts.includes('3,29 saniye'))
+assert(readScenario('Top iki kat ağır olsa?', RESULTS.gravity).facts.includes('değiştirmez'))
+assert(readScenario('Ay\'da bıraksak?', RESULTS['feather-ball']).facts.includes('aynı anda'))
+assert(readScenario('İki pil bağlasak?', RESULTS.circuit).facts.includes('0,6 A'))
+assert(readScenario('İkinci bir ampul eklesek?', RESULTS.circuit).facts.includes('0,15 A'))
+for (const text of ['Prize taksak ne olur?', '220 volt versek?', '50 volt versek ne olur?']) assert(readScenario(text, RESULTS.circuit).unsafe, text)
+assert.equal(readScenario('En sevdiğin renk ne?', RESULTS.gravity), null)
+const own = (text, history) => ({ ...ask('gravity', text, history), question: { id: OWN_EXPERIMENT } })
+const ownTalk = []
+for (const [text, covered] of [
+  ['Merhaba', []], ['Ay\'da denesek ne olur?', ['question']], ['Bilmiyorum', ['question']],
+  ['Daha yavaş düşer', ['question', 'prediction']], ['Jüpiter\'de?', ['question']]
+]) {
+  answer = await handleTeacher(own(text, ownTalk))
+  assert.deepEqual(answer.covered, covered, text)
+  assert.equal(answer.reply.includes('3,51 saniye'), covered.length === 2, text)
+  ownTalk.push({ role: 'student', text }, { role: 'can', text: answer.reply, covered: answer.covered })
+}
+
 // Replay physics: free fall, and a feather that air holds back.
 const near = (value, expected) => assert(Math.abs(value - expected) < .005, `${value} is not ${expected}`)
 near(fallTime(9.8, 10), 1.43)
@@ -76,7 +139,7 @@ near(fallen(9.8, 1.43, 1e5), fallen(9.8, 1.43))
 assert(fallTime(9.8, 2, 1.2) > 1.6 && fallTime(9.8, 2, 60) < .645)
 
 // Server with a fake model.
-const realFetch = globalThis.fetch, key = process.env.TEACHER_API_KEY
+const realFetch = globalThis.fetch
 let sent
 const model = (value, extra = {}) => {
   globalThis.fetch = async (url, options) => {
@@ -94,7 +157,7 @@ try {
   assert.deepEqual(answer, { reply: 'Hmm.', covered: ['g_mars_kucuk'], missing: ['sure_g_ile_ilgili', 'olcum_kaniti'], persuaded: false })
   assert.equal(sent.headers['x-api-key'], 'test-key')
   assert.equal(sent.body.messages[0].content.match(/<\/son_mesaj>/g).length, 1)
-  assert(sent.body.system.includes('1.0397'))
+  assert(sent.body.system.includes(String(RESULTS.gravity.measurements.fallTime)))
 
   // The model cannot pass a student whose words do not support it.
   const all = quote => GUIDES.gravity.concepts.map(({ id }) => ({ id, quote }))
@@ -113,12 +176,21 @@ try {
   assert.deepEqual(answer.covered, [])
 
   // With a question only its own concepts count, and the question comes from our list.
-  const question = { ...questionsFor('gravity')[1], correct: 3 }
+  const question = { ...QUESTIONS.find(({ id }) => id === 'gravity-slopes'), correct: 3 }
   model({ covered: [{ id: 'sure_g_ile_ilgili', quote: 'kısa sürede düşerse çekim güçlüdür' }], convinced: true, reply: 'İkna oldum.' })
   answer = await handleTeacher({ ...ask('gravity', 'Bence kısa sürede düşerse çekim güçlüdür'), question })
   assert.deepEqual(answer, { reply: 'İkna oldum.', covered: ['sure_g_ile_ilgili'], missing: [], persuaded: true })
-  assert(sent.body.system.includes('Doğru şık: A'))
+  assert(sent.body.system.includes('Doğru şık: C'))
   await assert.rejects(handleTeacher({ ...ask('gravity', 'a'), question: { id: 'x' } }), { status: 400 })
+
+  // Own experiment with the model: the code keeps the order and hands over the calculation.
+  model({ accepted: true, reply: 'Sence ne olur?' })
+  answer = await handleTeacher(own('Ay\'da denesek?', []))
+  assert.deepEqual([answer.covered, answer.persuaded], [['question'], false])
+  assert(!sent.body.system.includes('3,51'))
+  const waiting = [{ role: 'student', text: 'Ay\'da denesek?' }, { role: 'can', text: 'Sence?', covered: ['question'] }]
+  assert((await handleTeacher(own('Yavaşlar', waiting))).persuaded)
+  assert(sent.body.system.includes('3,51'))
 
   model({}, { stop_reason: 'refusal' })
   await assert.rejects(handleTeacher(ask('gravity', 'Merhaba')), /stopped early/)
@@ -130,5 +202,14 @@ try {
   globalThis.fetch = realFetch
   if (key === undefined) delete process.env.TEACHER_API_KEY
   else process.env.TEACHER_API_KEY = key
+}
+// Two runs stand side by side, one run keeps its single column.
+{
+  const { measurementRows } = await import('./results.js')
+  const gravity = { experimentId: 'gravity', planet: 'mars', g: 3.7, measurements: { height: 10, fallTime: 2.325, earthTime: 1.429, earthG: 9.79 } }
+  assert.deepEqual(measurementRows(gravity)[2], ['Düşme süresi', '1,43 s', '2,33 s'])
+  assert.deepEqual(measurementRows({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }).at(-1), ['Düşme süresi', '2,33 s'])
+  const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
+  assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])
 }
 console.log('Teacher checks passed.')
