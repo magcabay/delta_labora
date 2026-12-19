@@ -44,7 +44,7 @@ Hepsi `src/web/` içinde. Çatı (framework) yok, düz JavaScript modülleri.
 | `index.js` | `startSite`: gezinme, sayfa seçimi, laboratuvara giriş ve çıkış |
 | `router.js` | Gerçek adresler; dosyadan açılınca `#/...` |
 | `dom.js` | Simge, pencere, bildirim, belirme, FLIP, hareket anahtarı |
-| `stage.js`, `scenes.js` | 3B resimler: Can, Dünya, uydu, cam malzeme. Görünmeyince durur, yavaşlayınca çözünürlüğü düşürür |
+| `stage.js`, `scenes.js`, `sky.js` | 3B resimler: Can, Dünya, uydu, cam malzeme. Görünmeyince durur, yavaşlayınca çözünürlüğü düşürür |
 | `home.js`, `home-data.js` | Ana sayfa ve metinleri |
 | `carousel.js`, `cards.js`, `refraction.js` | Öne çıkanlar, deney kartı, küçük kırılma deneyi |
 | `catalog.js`, `catalog-data.js` | Katalog ve deney sayfası. Veri `src/hub/experiments.js` dosyasından gelir |
@@ -54,7 +54,7 @@ Hepsi `src/web/` içinde. Çatı (framework) yok, düz JavaScript modülleri.
 | `student.js` | Panel, defter, başarılar, profil |
 | `watchers.js` | Öğretmen ve veli paneli, yazdırılabilir özet |
 | `about.js` | Hakkında, gizlilik, koşullar, 404 |
-| `site.css`, `pages.css` | Ortak bileşenler ve sayfa stilleri |
+| `site.css`, `pages.css`, `interface.css` | Ortak bileşenler ve sayfa stilleri |
 
 **Sayfa sözleşmesi:** `sayfa(app, params)` → `{ html, mount?(root) → temizlik }` ya da `{ redirect }`.
 Kullanıcıdan gelen her metin `escape()` içinden geçer.
@@ -119,6 +119,7 @@ npm run setup
 npm run build
 npm start          # http://localhost:4173
 npm test
+npm run test:interface # çevrimdışı açılış, kartlar, sohbet, optik ve filtreler
 npm run test:site     # geçici hesaplar, öğretmen ve veli kodları
 npm run test:browser
 ```

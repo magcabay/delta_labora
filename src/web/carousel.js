@@ -21,7 +21,7 @@ export function createCarousel(root) {
   }
   bars.innerHTML = real.map((_, i) => `<button type="button" aria-label="${i + 1}. deneye git"><i></i></button>`).join('')
   const dots = [...bars.children]
-  let at = 0, off = still(), held = false, seen = true, start = performance.now(), used = 0, raf = 0, busy = null
+  let at = 0, off = false, hovered = false, seen = false, start = performance.now(), used = 0, raf = 0, busy = null
 
   const step = () => real[1].getBoundingClientRect().left - real[0].getBoundingClientRect().left || track.clientWidth
   const place = (x, animate) => {
@@ -68,13 +68,15 @@ export function createCarousel(root) {
   }
   function loop(now) {
     raf = requestAnimationFrame(loop)
-    const running = !off && !held && seen && !document.hidden && !busy
-    if (running) used += now - start
+    const running = !off && !still() && !hovered && !root.contains(document.activeElement) && !drag && seen && !document.hidden && !busy
+    if (running) used += Math.min(100, now - start)
     start = now
-    bars.style.setProperty('--share', off ? 1 : Math.min(1, used / EVERY))
+    if (running) bars.style.setProperty('--share', Math.min(1, used / EVERY))
     if (used >= EVERY) go(1)
   }
   function drawPause() {
+    pause.hidden = still()
+    bars.style.setProperty('--share', off || still() ? 1 : used / EVERY)
     pause.innerHTML = icon(off ? 'play' : 'pause', 18)
     pause.setAttribute('aria-label', off ? 'Otomatik kaydırmayı başlat' : 'Otomatik kaydırmayı duraklat')
     pause.setAttribute('aria-pressed', off)
@@ -112,10 +114,9 @@ export function createCarousel(root) {
   // A drag must not open the card under the finger.
   frame.addEventListener('click', event => { if (frame.classList.contains('dragging')) { event.preventDefault(); event.stopPropagation() } }, true)
 
-  root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') held = true })
-  root.addEventListener('pointerleave', () => { held = false })
+  root.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') hovered = true })
+  root.addEventListener('pointerleave', () => { hovered = false })
   frame.addEventListener('focusin', event => {
-    held = true
     // The row itself never scrolls: a card reached with Tab is moved into view.
     frame.scrollLeft = 0
     const item = event.target.closest('.lb-card'), index = real.indexOf(item)
@@ -123,10 +124,12 @@ export function createCarousel(root) {
     const box = frame.getBoundingClientRect(), { left, right } = item.getBoundingClientRect()
     if (left < box.left - 2 || right > box.right + 2) go(index - at)
   })
-  frame.addEventListener('focusout', event => { if (!frame.contains(event.relatedTarget)) held = false })
   const sizes = new ResizeObserver(() => { rest(); inertness() }), sight = new IntersectionObserver(([entry]) => { seen = entry.isIntersecting })
   sizes.observe(frame)
   sight.observe(root)
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
+  preference.addEventListener('change', drawPause)
+  window.addEventListener('labora:motion', drawPause)
   drawPause()
   draw()
   rest()
@@ -134,6 +137,8 @@ export function createCarousel(root) {
   return () => {
     cancelAnimationFrame(raf)
     clearTimeout(busy)
+    preference.removeEventListener('change', drawPause)
+    window.removeEventListener('labora:motion', drawPause)
     sizes.disconnect()
     sight.disconnect()
   }

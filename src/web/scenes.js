@@ -1,12 +1,11 @@
 // The 3D pictures of the site: the laboratory bench of the first screen, and Can alone.
 import * as T from 'three'
 import { createCan } from '../core/can.js'
-import { loadKit } from '../chem/kit.js'
 import { createEarth } from '../planet/earth.js'
 import { still } from './dom.js'
 
 const TURN = Math.PI * 2 / 60 // The Earth needs 60 seconds for one turn.
-const CYAN = 0x22d3ee, SUN = new T.Vector3(-.75, .55, .8)
+const CYAN = 0x22d3ee, SUN = new T.Vector3(-.86, .55, .38)
 const ease = t => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3
 
 /** Our own shaders are written for the bloom of the laboratory; here they go straight to the screen. */
@@ -59,6 +58,11 @@ function createSatellite() {
 function createHologram(radius) {
   const root = new T.Group(), globe = new T.Group(), earth = createEarth(radius, SUN)
   toScreen(earth.group)
+  // Fade the atmosphere to transparency at the edge of the WebGL canvas.
+  const air = earth.group.children[1].material
+  air.blending = T.NormalBlending
+  air.fragmentShader = air.fragmentShader.replace('vec3(.2, .5, 1.) * glow * .95, 1.', 'vec3(.16, .53, 1.), glow * .87')
+  earth.group.rotation.y = -1.72
   // Light lines of the projector over the real surface.
   const lines = new T.Mesh(new T.SphereGeometry(radius * 1.012, 64, 48), new T.ShaderMaterial({
     uniforms: { time: { value: 0 }, power: { value: 1 } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
@@ -67,8 +71,8 @@ function createHologram(radius) {
       varying vec3 n, v, p; uniform float time, power;
       void main() {
         float rim = pow(1. - max(0., dot(n, v)), 3.);
-        float scan = smoothstep(.985, 1., sin(p.y * 4. - time * .9)) * .35 + (.5 + .5 * sin(p.y * 150.)) * .035;
-        gl_FragColor = vec4(vec3(.13, .83, .93) * (rim * .75 + scan) * power, 1.);
+        float scan = smoothstep(.996, 1., sin(p.y * 4. - time * .9)) * .022;
+        gl_FragColor = vec4(vec3(.13, .83, .93) * (rim * .22 + scan) * power, 1.);
         #include <colorspace_fragment>
       }`
   }))
@@ -90,7 +94,7 @@ function createHologram(radius) {
   orbit.add(trail, satellite)
   orbit.rotation.set(-1.18, .3, 0)
   root.add(globe, orbit)
-  let angle = 2.4, time = 0, power = 1
+  let angle = 2.97, time = 0, power = 1
   return {
     root,
     set power(value) {
@@ -158,6 +162,77 @@ function createDust(count) {
   return new T.Points(geometry, new T.PointsMaterial({ map: dot, color: 0x9fd8ff, size: .022, transparent: true, opacity: .5, depthWrite: false, blending: T.AdditiveBlending }))
 }
 
+// A graduated optical table and a pair of laboratory flasks. Static geometry is shared between frames.
+function instruments(world, light) {
+  const metal = new T.MeshStandardMaterial({ color: 0x193855, metalness: .72, roughness: .28 })
+  function mesh(parent, geometry, material, x, y, z) {
+    const item = new T.Mesh(geometry, material)
+    item.position.set(x, y, z)
+    parent.add(item)
+    return item
+  }
+  const surface = paint(1024, 1024, ctx => {
+    ctx.translate(512, 512)
+    ctx.fillStyle = '#0a1c32'
+    ctx.fillRect(-512, -512, 1024, 1024)
+    ctx.strokeStyle = '#274463'
+    ctx.lineWidth = 1.2
+    ctx.beginPath()
+    for (let i = -500; i <= 500; i += 40) {
+      ctx.moveTo(i, -512); ctx.lineTo(i, 512)
+      ctx.moveTo(-512, i); ctx.lineTo(512, i)
+    }
+    ctx.stroke()
+    for (const radius of [171, 186, 447, 490, 508]) {
+      ctx.beginPath()
+      ctx.arc(0, 0, radius, 0, Math.PI * 2)
+      ctx.strokeStyle = radius === 490 ? '#559cc9' : '#33638c'
+      ctx.lineWidth = 2
+      ctx.stroke()
+    }
+    for (let i = 0; i < 180; i++) {
+      ctx.rotate(Math.PI / 90)
+      ctx.fillStyle = i % 5 ? '#4681a6' : '#97d8fa'
+      ctx.fillRect(-1, 454, 2, i % 5 ? 13 : 26)
+    }
+  })
+  surface.colorSpace = T.SRGBColorSpace
+  surface.anisotropy = light ? 2 : 8
+  const base = mesh(world, new T.CylinderGeometry(1.66, 1.61, .092, 128), metal, 0, -.052, 0)
+  base.scale.z = .79
+  const top = mesh(world, new T.CircleGeometry(1.66, 128), new T.MeshBasicMaterial({ map: surface, toneMapped: false }), 0, -.004, 0)
+  top.rotation.x = -Math.PI / 2
+  top.scale.y = .79
+  const rim = mesh(world, new T.TorusGeometry(1.657, .004, 6, 128), new T.MeshBasicMaterial({ color: 0x4289b5 }), 0, -.013, 0)
+  rim.rotation.x = -Math.PI / 2
+  rim.scale.y = .79
+  const glass = new T.MeshPhysicalMaterial({ color: 0xb8e9ff, metalness: .18, roughness: .09, clearcoat: 1, transparent: true, opacity: .32, depthWrite: false, side: T.DoubleSide })
+  const line = new T.MeshBasicMaterial({ color: 0xc7efff, transparent: true, opacity: .69 })
+  function bottle(x, z, size, tint, tall) {
+    const group = new T.Group()
+    world.add(group)
+    group.position.set(x, 0, z)
+    group.scale.setScalar(size)
+    const lathe = (profile, mat) => mesh(group, new T.LatheGeometry(profile.map(p => new T.Vector2(...p)), light ? 28 : 56), mat, 0, 0, 0)
+    const neck = tall ? .056 : .15
+    const profile = tall ? [[.14, .01], [.16, .03], [.16, .06], [.056, .33], [.056, .47]] : [[.14, .01], [.15, .02], [.15, .35]]
+    lathe(profile, glass)
+    const fill = tall ? .18 : .16
+    const liquid = new T.MeshStandardMaterial({ color: tint, emissive: tint, emissiveIntensity: .36, roughness: .16, transparent: true, opacity: .88 })
+    lathe([[0,.012],[.135,.012],[.148,.03],[.148,.06],[tall ? .106 : .148,fill],[0,fill]], liquid)
+    for (const [radius, y] of [[neck, tall ? .47 : .35],[.144,.014],[tall ? .106 : .148,fill]]) {
+      mesh(group, new T.TorusGeometry(radius, .004, 8, 48), line, 0, y, 0).rotation.x = Math.PI / 2
+    }
+    for (let i = 0; i < 7; i++) {
+      const y = .07 + .035 * i, radius = tall ? .16 - (y - .06) * .38 : .15
+      mesh(group, new T.BoxGeometry(i % 2 ? .027 : .054, .004, .003), line, 0, y, radius + .003)
+    }
+  }
+  bottle(-1.16, -.14, 1.42, 0x1474eb, true)
+  bottle(-.82, -.22, .9, 0x19bdb8, false)
+  bottle(1.03, .52, .93, 0x8163e5, false)
+}
+
 /** Follows Can on the screen: `place(x, y, size)` in pixels of the host. */
 function tracker(stage, can, place) {
   const at = new T.Vector3(), edge = new T.Vector3()
@@ -207,21 +282,23 @@ export const benchScene = ({ kind = 'hero', onCan = () => {}, place = () => {} }
   scene.add(key, rim, lamp)
 
   // The bench fades into the page, so there is no edge between the picture and the text.
-  const bench = new T.Mesh(new T.CircleGeometry(3.4, 64), new T.MeshStandardMaterial({
-    color: 0x0f2748, roughness: .3, metalness: .35, transparent: true,
-    alphaMap: paint(256, 256, pen => {
-      const soft = pen.createRadialGradient(128, 128, 20, 128, 128, 128)
-      soft.addColorStop(0, '#fff')
-      soft.addColorStop(.45, '#888')
-      soft.addColorStop(1, '#000')
-      pen.fillStyle = soft
-      pen.fillRect(0, 0, 256, 256)
-    })
-  }))
-  bench.rotation.x = -Math.PI / 2
-  world.add(bench)
+  if (!hero) {
+    const bench = new T.Mesh(new T.CircleGeometry(3.4, 64), new T.MeshStandardMaterial({
+      color: 0x0f2748, roughness: .3, metalness: .35, transparent: true,
+      alphaMap: paint(256, 256, pen => {
+        const soft = pen.createRadialGradient(128, 128, 20, 128, 128, 128)
+        soft.addColorStop(0, '#fff')
+        soft.addColorStop(.45, '#888')
+        soft.addColorStop(1, '#000')
+        pen.fillStyle = soft
+        pen.fillRect(0, 0, 256, 256)
+      })
+    }))
+    bench.rotation.x = -Math.PI / 2
+    world.add(bench)
+  }
 
-  const radius = hero ? .6 : .66, hologram = createHologram(radius), height = hero ? 1.18 : 1.2
+  const radius = hero ? .735 : .66, hologram = createHologram(radius), height = hero ? 1.32 : 1.2
   hologram.root.position.set(0, height, 0)
   const metal = new T.MeshStandardMaterial({ color: 0x1d2c44, metalness: .8, roughness: .3 })
   const foot = new T.Mesh(new T.CylinderGeometry(.4, .46, .09, 64), metal)
@@ -238,35 +315,20 @@ export const benchScene = ({ kind = 'hero', onCan = () => {}, place = () => {} }
   world.add(hologram.root, foot, ring, cone)
 
   const can = createCan()
-  can.root.scale.setScalar(hero ? .72 : .66)
+  can.root.scale.setScalar(hero ? .81 : .66)
   world.add(can.root)
-  const home = hero ? new T.Vector3(1.22, .74, .55) : new T.Vector3(.86, .72, .7), actor = createActor(can)
+  const home = hero ? new T.Vector3(1.13, 1.01, .44) : new T.Vector3(.86, .72, .7), actor = createActor(can)
 
   let prism = null
   if (hero) {
     prism = createPrism()
-    prism.root.position.set(-.82, .125, .78)
+    prism.root.position.set(-.66, .155, .76)
+    prism.root.scale.setScalar(1.22)
     prism.root.rotation.y = .12
     world.add(prism.root)
-    // The same glassware as in the chemistry laboratory. The bench works without it, so it may come later.
-    loadKit().then(kit => {
-      const put = (scale, names, x, z, turn = 0) => {
-        const piece = kit.piece(scale, ...names)
-        piece.position.set(x, 0, z)
-        piece.rotation.y = turn
-        world.add(piece)
-      }
-      put(2.2, ['beaker_large'], -1.12, -.28, .4)
-      put(2.5, ['bottle_clear_a', 'bottle_content_a', 'bottle_clear_lid'], -.76, -.62)
-      put(2.5, ['bottle_clear_b', 'bottle_content_b', 'bottle_clear_b_cork'], 1.72, -.42)
-      if (!light) {
-        put(2.4, ['bottle_dark_a', 'bottle_dark_a_lid'], -1.52, -.66)
-        put(2.3, ['bottle_clear_d', 'bottle_content_d', 'bottle_clear_d_cork'], 1.34, -.78)
-        put(2, ['beaker_med'], .82, -.5)
-      }
-    }).catch(() => {})
+    instruments(world, light)
   }
-  const dust = light ? null : createDust(70)
+  const dust = light ? null : createDust(110)
   if (dust) world.add(dust)
 
   const look = new T.Vector3(), eye = new T.Vector3(), follow = tracker(stage, can, place), gaze = { x: 0, y: 0 }
@@ -277,14 +339,14 @@ export const benchScene = ({ kind = 'hero', onCan = () => {}, place = () => {} }
     resize(aspect) {
       // Wide: the bench stands on the right of the text. Narrow: it fills its own box.
       const wide = hero && stage.host.dataset.layout === 'wide'
-      distance = wide ? Math.max(6.1, 6.1 * 1.65 / Math.max(1, aspect)) : Math.max(5.2, 5.4 / Math.min(1.25, aspect) * (hero ? 1.08 : .95))
-      shift = wide ? -Math.min(1.28, .74 * aspect) : 0
+      distance = hero ? (wide ? 6.08 : 5.98) : 5.2
+      shift = wide ? -.08 : 0
       // Keep Can's waving hand and the entire greeting button inside the camera.
       const halfWidth = Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * aspect
-      distance = Math.max(distance, home.z + .12 + (home.x - shift + .56) / halfWidth)
+      distance = Math.max(distance, home.z + .12 + (home.x - shift + .68) / halfWidth)
     },
     update(dt, pointer) {
-      time += dt
+      time = still() ? Math.max(time, 1.4) : time + dt
       const power = ease((time - .15) / .95)
       hologram.power = power
       cone.material.uniforms.power.value = power * (.94 + Math.sin(time * 2.1) * .06)
@@ -297,9 +359,9 @@ export const benchScene = ({ kind = 'hero', onCan = () => {}, place = () => {} }
       gaze.x = T.MathUtils.damp(gaze.x, pointer.x, 4, dt)
       gaze.y = T.MathUtils.damp(gaze.y, pointer.y, 4, dt)
       // At most 2.5 degrees around the bench.
-      const turn = gaze.x * .044, lift = .1 - gaze.y * .02
+      const turn = gaze.x * .044, lift = .145 - gaze.y * .02
       eye.set(Math.sin(turn) * distance, 1.05 + Math.sin(lift) * distance, Math.cos(turn) * distance)
-      look.set(shift, hero ? .93 : .98, 0)
+      look.set(shift, hero ? .95 : .98, 0)
       camera.position.copy(eye).x += shift
       camera.lookAt(look)
       camera.updateMatrixWorld()

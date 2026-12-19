@@ -1,3 +1,4 @@
+import { sky } from './sky.js'
 import orbitCover from '../assets/choose-orbit.webp'
 import { GUESSES, MIXES, mixOf } from '../chem/mixes.js'
 import { card, liveCards } from './cards.js'
@@ -15,14 +16,16 @@ export function home(app) {
   return {
     html: `
     <section class="hero">
+      ${sky()}
       <div class="hero-stage" data-layout="wide"><img class="lb-still" src="${orbitCover}" alt=""><button type="button" class="can-spot" aria-label="Can’a merhaba de"></button><p class="can-bubble" role="status" hidden></p></div>
       <div class="lb-wrap hero-copy">
         <p class="lb-kicker">İnteraktif sanal laboratuvar</p>
-        <h1><span>Deneyi sen yap.</span> <span>Nedenini sen kanıtla.</span></h1>
+        <h1><span>Deneyi sen yap.</span> <span>Nedenini sen <em>kanıtla.</em></span></h1>
         <p class="hero-text">Sanal laboratuvarda deney yap, gözlemlerini topla ve yapay zekâ arkadaşın Can’ı ikna et.</p>
-        <div class="lb-row"><a class="lb-btn big" href="${href(known ? '/panel' : '/kayit')}">${known ? 'Devam et' : 'Ücretsiz başla'}${icon('right')}</a><button type="button" class="lb-btn big glass" data-film>${icon('play')}Tanıtımı izle</button></div>
-        <dl class="hero-facts"><div><dt>deney</dt><dd>${EXPERIMENTS.length}</dd></div><div><dt>dakika, bir deney</dt><dd>${Math.min(...minutes)}–${Math.max(...minutes)}</dd></div><div><dt>kurulum</dt><dd>0</dd></div></dl>
+        <div class="lb-row"><a class="lb-btn big" href="${href(known ? '/panel' : location.protocol === 'file:' ? '/deneyler' : '/kayit')}">${known ? 'Devam et' : 'Ücretsiz başla'}${icon('right')}</a><button type="button" class="lb-btn big glass" data-film>${icon('play')}Tanıtımı izle</button></div>
+        <ul class="hero-facts"><li>${icon('flask',18)}${EXPERIMENTS.length} deney</li><li>${icon('clock',18)}${Math.min(...minutes)}–${Math.max(...minutes)} dk</li><li>${icon('offline',18)}Çevrimdışı erişim</li></ul>
       </div>
+      <button class="scene-toggle" type="button" hidden></button>
     </section>
 
     <section class="lb-section how" id="nasil"><div class="lb-wrap">
@@ -99,7 +102,24 @@ function mountHero(root, app) {
       bubble.style.transform = `translate(${left}px, ${Math.max(150, y - size * .62)}px) translate(-50%, -100%)`
     }
   }))
+  const toggle = $('.scene-toggle')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  function controls() {
+    toggle.hidden = !stage || reduced.matches || host.classList.contains('no-gl')
+    toggle.innerHTML = icon(motionOff() ? 'play' : 'pause', 18)
+    toggle.title = motionOff() ? 'Animasyonları başlat' : 'Animasyonları durdur'
+    toggle.setAttribute('aria-label', toggle.title)
+    stage?.poke()
+  }
+  toggle.onclick = () => setMotion(motionOff())
+  window.addEventListener('labora:motion', controls)
+  reduced.addEventListener('change', controls)
+  controls()
   if (!stage) spot.hidden = true
+  else stage.ready.then(() => {
+    spot.hidden = host.classList.contains('no-gl')
+    controls()
+  })
   spot.onpointerenter = spot.onfocus = () => { actor?.mood('surprised', 1); stage?.poke() }
   spot.onclick = () => {
     const name = app.store.name
@@ -116,6 +136,8 @@ function mountHero(root, app) {
   return () => {
     stop()
     stage?.dispose()
+    window.removeEventListener('labora:motion', controls)
+    reduced.removeEventListener('change', controls)
     narrow.removeEventListener('change', layout)
   }
 }

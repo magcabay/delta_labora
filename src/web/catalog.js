@@ -17,11 +17,12 @@ export function catalog(app, { query }) {
   const list = withState(), open = list.filter(({ state }) => state.status === 'open').sort((a, b) => b.state.date - a.state.date)[0]
   return {
     html: `<div class="lb-wrap page">
-      <div class="page-head"><h1>Deneyler</h1><p>Merak ettiğini seç. Her deney 5–10 dakika sürer ve sende bir iz bırakır.</p></div>
+      <div class="page-head catalog-title"><div><h1>Deneyler</h1><p>Bir konu seç, tahminini yap ve laboratuvarda sına.</p></div><a class="lb-link" href="${href('/defterim')}">${icon('notebook')}Defterim ${icon('right', 18)}</a></div>
       ${open ? `<a class="resume" href="${href('/laboratuvar/' + open.id)}" data-resume="${open.id}"><img src="${open.image}" alt=""><span><small>Kaldığın yerden devam et</small><strong>${escape(open.title)}</strong><span>${escape(open.state.note)}</span><i class="lb-bar"><i style="--share:${open.state.share}"></i></i></span>${icon('right', 24)}</a>` : ''}
       <div class="filters">
         <label class="lb-search">${icon('search')}<input type="search" name="q" placeholder="Deney, konu ya da ders ara" aria-label="Deney ara" autocomplete="off"></label>
-        ${FILTERS.map(({ name, label, options }) => `<label class="lb-select"><span>${label}</span><select name="${name}"><option value="">Hepsi</option>${options.map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>`).join('')}
+        <button type="button" class="lb-btn ghost filter-toggle" aria-expanded="false" aria-controls="filter-group">${icon('filters')}<span class="lb-sr">Filtreler</span></button>
+        <div id="filter-group">${FILTERS.map(({ name, label, options }) => `<label class="lb-select"><span>${label}</span><select name="${name}"><option value="">Hepsi</option>${options.map(([value, text]) => `<option value="${value}">${text}</option>`).join('')}</select></label>`).join('')}</div>
       </div>
       <div class="tabs" role="group" aria-label="Kategori">${CATEGORIES.map(({ name, value, icon: image }) => `<button type="button" data-subject="${value}" aria-pressed="${value === ''}">${image ? icon(image, 18) : ''}${name}</button>`).join('')}</div>
       <p class="found" role="status"></p>
@@ -32,9 +33,14 @@ export function catalog(app, { query }) {
       const $ = selector => root.querySelector(selector), cards = [...root.querySelectorAll('.lb-card')], tabs = [...root.querySelectorAll('[data-subject]')], field = $('[name=q]')
       const words = list.map(item => plain([item.title, item.text, item.about, item.subject, item.claim, item.tease].join(' ')))
       const selects = FILTERS.map(({ name }) => $(`select[name=${name}]`))
+      const toggle = $('.filter-toggle')
+      toggle.onclick = () => toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true')
       let subject = ''
       function apply() {
         const parts = plain(field.value).split(/\s+/).filter(Boolean)
+        const active = selects.filter(select => select.value).length
+        toggle.classList.toggle('filtered', active > 0)
+        toggle.setAttribute('aria-label', active ? 'Filtreler, ' + active + ' etkin' : 'Filtreler')
         let count = 0
         rearrange(cards, () => cards.forEach((node, i) => {
           const fits = (!subject || list[i].subject === subject) && parts.every(part => words[i].includes(part)) && FILTERS.every(({ test }, k) => !selects[k].value || test(list[i], selects[k].value))

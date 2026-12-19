@@ -36,7 +36,7 @@ export function panel(app) {
   const facts = [['done', `${done.length}/${list.length}`, 'tamamlanan deney'], ['target', average === null ? '–' : `%${average}`, 'ortalama puan'], ['clock', spent(seconds), 'deneyde geçen süre'], ['award', data.profile.cards?.length ?? 0, 'kanıt kartı']]
   return {
     html: frame('/panel', `
-      <div class="page-head"><h1>Merhaba${name ? `, ${escape(name)}` : ''}</h1><p>Bugün ne keşfetmek istersin?</p></div>
+      <div class="page-head"><div><h1>Merhaba${name ? `, ${escape(name)}` : ''}</h1><p>Bugün ne keşfetmek istersin?</p></div><a class="lb-btn" href="${href('/deneyler')}">${icon('flask')}Deneyleri keşfet</a></div>
       ${user ? '' : `<p class="lb-note">${icon('info', 18)}<span>Misafir olarak çalışıyorsun. İlerlemen yalnız bu bilgisayarda saklanır. <a href="${href('/kayit')}">Hesap açarsan</a> çalışman hesabına taşınır.</span></p>`}
       ${top ? `<section class="go-on"><img src="${top.image}" alt=""><div><p class="lb-kicker">Kaldığın yerden devam et</p><h2>${escape(top.title)}</h2><p>${escape(top.state.note)}</p><i class="lb-bar"><i style="--share:${top.state.share}"></i></i><button type="button" class="lb-btn" data-start="${top.id}">Deneye devam et ${icon('right')}</button></div></section>`
         : tip ? `<section class="go-on"><img src="${tip.image}" alt=""><div><p class="lb-kicker">${done.length ? 'Sıradaki deneyin' : 'İlk deneyin'}</p><h2>${escape(tip.title)}</h2><p>${escape(tip.story)}</p><button type="button" class="lb-btn" data-start="${tip.id}">Deneye başla ${icon('right')}</button></div></section>`

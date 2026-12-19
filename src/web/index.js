@@ -1,6 +1,7 @@
 // The site around the laboratory: pages, navigation and the way into an experiment and back.
 import './site.css'
 import './pages.css'
+import './interface.css'
 import { createBus } from '../core/bus.js'
 import { SCENE_TITLES } from '../core/contracts.js'
 import { hush } from '../core/speech.js'

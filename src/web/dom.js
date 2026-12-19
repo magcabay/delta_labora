@@ -2,7 +2,7 @@
 import {
   Accessibility, ArrowLeft, ArrowRight, Atom, Award, Beaker, BookOpen, Box, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock,
   Copy, Dna, Eye, EyeOff, FlaskConical, Gauge, GraduationCap, Heart, House, Info, Languages, LayoutDashboard, Lightbulb, Lock, LogOut, Mail,
-  Menu, MessageCircle, Music, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, ShieldCheck, Star, Target, Telescope,
+  Menu, MessageCircle, Music, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, SlidersHorizontal, ShieldCheck, Star, Target, Telescope,
   Trash2, TrendingUp, TriangleAlert, Trophy, User, Users, WifiOff, X
 } from 'lucide'
 
@@ -11,7 +11,7 @@ const ICONS = {
   prev: ChevronLeft, next: ChevronRight, done: CircleCheck, clock: Clock, copy: Copy, dna: Dna, eye: Eye, eyeOff: EyeOff, flask: FlaskConical, gauge: Gauge,
   grade: GraduationCap, heart: Heart, home: House, info: Info, language: Languages, panel: LayoutDashboard, idea: Lightbulb, lock: Lock, logout: LogOut, mail: Mail,
   menu: Menu, chat: MessageCircle, music: Music, notebook: NotebookPen, orbit: Orbit, pause: Pause, play: Play, print: Printer, reset: RotateCcw, search: Search, send: Send,
-  settings: Settings, shield: ShieldCheck, star: Star, target: Target, telescope: Telescope, trash: Trash2, trend: TrendingUp, warning: TriangleAlert, trophy: Trophy,
+  filters: SlidersHorizontal, settings: Settings, shield: ShieldCheck, star: Star, target: Target, telescope: Telescope, trash: Trash2, trend: TrendingUp, warning: TriangleAlert, trophy: Trophy,
   user: User, users: Users, offline: WifiOff, close: X
 }
 
@@ -49,6 +49,7 @@ export function reveal(root) {
       if (!isIntersecting) continue
       watcher.unobserve(target)
       target.classList.remove('waiting')
+      if (still()) continue
       target.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: +target.dataset.reveal || 0, easing: EASE, fill: 'backwards' })
     }
   }, { rootMargin: '0px 0px -8% 0px' })

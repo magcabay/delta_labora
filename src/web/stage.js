@@ -43,14 +43,16 @@ export function createStage(host, build, { fov = 30 } = {}) {
     content?.resize?.(camera.aspect)
     camera.updateProjectionMatrix()
     dirty = true
+    if (host.classList.contains('ready')) run()
   }
   function draw(now) {
-    frame = requestAnimationFrame(draw)
+    frame = 0
     const passed = (now - last) / 1000, dt = Math.min(.05, Math.max(0, passed))
     last = now
     const quiet = still()
     // Without motion the picture is drawn once and again only after a change.
     if (quiet && !dirty) return
+    if (!quiet) frame = requestAnimationFrame(draw)
     dirty = false
     content.update(quiet ? 0 : dt, quiet ? { x: 0, y: 0 } : pointer)
     renderer.render(scene, camera)
@@ -62,7 +64,7 @@ export function createStage(host, build, { fov = 30 } = {}) {
     }
   }
   function run() {
-    const wanted = content && seen && !document.hidden && !dead
+    const wanted = content && seen && !document.hidden && !dead && host.classList.contains('ready')
     if (!wanted) cancelAnimationFrame(frame), frame = 0
     else if (!frame) {
       last = performance.now()
@@ -79,6 +81,9 @@ export function createStage(host, build, { fov = 30 } = {}) {
   sizes.observe(host)
   sight.observe(host)
   if (!stage.light) window.addEventListener('pointermove', move, { passive: true })
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
+  preference.addEventListener('change', run)
+  window.addEventListener('labora:motion', run)
   document.addEventListener('visibilitychange', run)
   canvas.addEventListener('webglcontextlost', event => { event.preventDefault(); host.classList.add('no-gl') })
 
@@ -99,13 +104,15 @@ export function createStage(host, build, { fov = 30 } = {}) {
   return {
     ready,
     /** Draws once more while motion is off. */
-    poke() { dirty = true },
+    poke() { dirty = true; run() },
     dispose() {
       dead = true
       run()
       sizes.disconnect()
       sight.disconnect()
       window.removeEventListener('pointermove', move)
+      preference.removeEventListener('change', run)
+      window.removeEventListener('labora:motion', run)
       document.removeEventListener('visibilitychange', run)
       scene.environment?.dispose()
       scene.traverse(node => {

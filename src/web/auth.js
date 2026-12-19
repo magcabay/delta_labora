@@ -1,3 +1,4 @@
+import { sky } from './sky.js'
 // Sign in, sign up and a new password. The rules are checked here for quick answers and again on the server.
 import orbitCover from '../assets/choose-orbit.webp'
 import { EASE, escape, icon, still, toast } from './dom.js'
@@ -18,12 +19,12 @@ const field = ({ name, label, type = 'text', complete, check = name, hint = '' }
   ${type === 'password' ? `<button type="button" class="lb-eye" aria-label="Şifreyi göster" aria-pressed="false">${icon('eye')}</button>` : ''}</div><p class="lb-error" id="e-${name}" role="alert">${hint}</p></div>`
 
 const frame = (app, inside) => `<div class="auth">
-  <section class="auth-side" aria-hidden="true"><img class="lb-still" src="${orbitCover}" alt=""><div class="auth-stage"></div><div><strong>Merak et, dene, kanıtla.</strong><p>Laboratuvarın seni bekliyor. Kaldığın yer burada saklanır.</p></div></section>
+  <section class="auth-side" aria-hidden="true">${sky()}<img class="lb-still" src="${orbitCover}" alt=""><div class="auth-stage"></div><div><strong>Merak et, dene, kanıtla.</strong><p>Laboratuvarın seni bekliyor. Kaldığın yer burada saklanır.</p></div></section>
   <section class="auth-main"><div class="auth-box">${inside}</div></section></div>`
 
 const others = `<div class="auth-or"><span>ya da</span></div>
   <button type="button" class="lb-btn ghost wide" data-google>${GOOGLE}Google ile devam et</button><p class="auth-google" hidden></p>
-  <div class="auth-guest"><p>Hesap açmadan dene</p><div class="lb-row"><button type="button" class="lb-btn ghost small" data-demo="student">${icon('flask', 18)}Demo öğrenci</button><button type="button" class="lb-btn ghost small" data-demo="parent">${icon('users', 18)}Demo veli</button></div><small>Şifre yok. Çalışman yalnız bu bilgisayarda kalır; demo veli, bu bilgisayardaki çalışmayı gösterir.</small></div>`
+  <div class="auth-guest"><p>Hesap açmadan dene</p><div class="lb-row"><button type="button" class="lb-btn ghost small" data-demo="student">${icon('flask', 18)}Misafir olarak devam et</button><button type="button" class="lb-btn ghost small" data-demo="parent">${icon('users', 18)}Veli önizlemesi</button></div><small>Çalışman bu tarayıcıda saklanır. Veli önizlemesinde yalnızca bu tarayıcıdaki kayıtlar görünür.</small></div>`
 
 /** Where each role begins. */
 export const startOf = user => user.role === 'teacher' ? '/ogretmen' : user.role === 'parent' ? '/veli' : '/panel'
@@ -42,7 +43,7 @@ function mountFrame(root, app, stay = false) {
   }
   for (const demo of root.querySelectorAll('[data-demo]')) demo.onclick = () => {
     if (demo.dataset.demo === 'parent') return app.go('/veli')
-    if (!app.store.name) app.store.set({ name: 'Demo öğrenci' })
+    if (!app.store.name) app.store.set({ name: 'Misafir' })
     app.go('/panel')
   }
   const google = $('[data-google]'), note = $('.auth-google'), away = $('.auth-away')
