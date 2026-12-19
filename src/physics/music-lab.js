@@ -11,6 +11,7 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
+import { examSection } from '../chem/exam.js'
 import { SCALE, STRINGS, TUNED, fretAt, fretLength, frequencyOf, loudness, noteFrequency, noteName, pitchOf, pluck } from './music.js'
 import './music-lab.css'
 // Real recordings, trimmed to a few seconds (see CREDITS.md). Between them the pitch is shifted.
@@ -38,19 +39,64 @@ const RECORDINGS = {
   piano: { 60: pianoC4, 63: pianoDs4, 66: pianoFs4, 69: pianoA4, 72: pianoC5, 75: pianoDs5, 78: pianoFs5, 81: pianoA5, 84: pianoC6 },
   guitar: { 40: guitarE2, 45: guitarA2, 50: guitarD3, 55: guitarG3, 59: guitarB3, 64: guitarE4, 67: guitarG4, 71: guitarB4, 74: guitarD5 }
 }
-const BENCH = DISH.y, SAFE = 8
-const EYE = new T.Vector3(.08, 1.42, .52), LOOK = new T.Vector3(.08, .96, -.28), FOV = 50
+const BENCH = DISH.y, SAFE = 8, FOV = 50
+/** Each experiment shows one instrument, right of the tablet on the left. */
+const VIEW = {
+  piano: { eye: new T.Vector3(.42, 1.3, .44), look: new T.Vector3(.34, .95, -.08) },
+  guitar: { eye: new T.Vector3(.25, 1.52, .62), look: new T.Vector3(.23, .96, -.42) }
+}
 /** Piano: two octaves from Do4, white keys from the left end. */
-const PIANO = { x: -.53, z: .02, white: .0235, low: 60, high: 83 }
+const PIANO = { x: .215, z: .02, white: .0235, low: 60, high: 83 }
 /** Guitar lying on the bench: the nut, the strings run to +x, the bridge is SCALE further. */
-const NUT = new T.Vector3(-.06, BENCH + .108, -.42), GAP = .0105
-/** White-key letters, then black-key letters, on a computer keyboard. */
-const WHITE_KEYS = 'asdfghjklö', BLACK_KEYS = { w: 61, e: 63, t: 66, y: 68, u: 70, o: 73, p: 75 }
-const STRING_KEYS = 'zxcvbn' // 6th (thickest) … 1st string
-const STAGES = ['Çal', 'Tahmin', 'Vuruş', 'Perde', 'Akort', 'Kanıtla', 'Evde dene']
-const THEORY = `<h3>Ses nedir?</h3><p>Ses, titreşen bir cismin havayı itip çekmesiyle yayılan dalgadır. Saniyedeki titreşim sayısına <b>frekans</b> denir, birimi hertz (Hz).</p>
-  <h3>Frekans ve şiddet</h3><ul><li>Frekans büyüdükçe ses <b>incelir</b> (tizleşir).</li><li>Titreşimin büyüklüğü (genlik) arttıkça ses <b>yükselir</b>, ama incelmez.</li></ul>
-  <h3>Telin frekansı</h3><p class="pd-small">f = 1 / (2L) · √(T / μ)</p><ul><li>L: titreşen telin boyu · T: gerginlik · μ: telin metresinin kütlesi</li><li>Tel yarıya inerse frekans 2 katına çıkar: bir oktav.</li><li>Gerginlik 4 katına çıkarsa frekans 2 katına çıkar.</li></ul>`
+const NUT = new T.Vector3(-.05, BENCH + .108, -.42), GAP = .0105
+/**
+ * Computer keys, chosen apart from the app's shortcuts (H experiments, P profile, Esc, Enter, Space, arrows).
+ * Upper letter row: white keys Do4 … Re5; digits above: the black keys between them. Z … N: guitar strings 6 … 1.
+ */
+const WHITE_KEYS = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyU', 'KeyI', 'KeyO']
+const BLACK_KEYS = { Digit2: 61, Digit3: 63, Digit5: 66, Digit6: 68, Digit7: 70, Digit9: 73 }
+const STRING_KEYS = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN']
+const STAGES = {
+  piano: ['Çal', 'Tahmin', 'Ölç', 'Oktav', 'Yarım ses', 'Kanıtla', 'Evde dene'],
+  guitar: ['Çal', 'Tahmin', 'Vuruş', 'Perde', 'Akort', 'Kanıtla', 'Evde dene']
+}
+const SOUND = `<h3>Ses nedir?</h3><p>Ses, titreşen bir cismin havayı itip çekmesiyle yayılan dalgadır. Saniyedeki titreşim sayısına <b>frekans</b> denir, birimi hertz (Hz).</p>
+  <h3>Frekans ve şiddet</h3><ul><li>Frekans büyüdükçe ses <b>incelir</b> (tizleşir).</li><li>Titreşimin büyüklüğü (genlik) arttıkça ses <b>yükselir</b>, ama incelmez.</li></ul>`
+const THEORY = {
+  piano: SOUND + `<h3>Oktav ve yarım ses</h3><ul><li>Bir oktav yukarısı frekansın <b>2 katıdır</b>: La4 440 Hz, La5 880 Hz.</li><li>Oktavda 12 yarım ses var. Her yarım ses frekansı aynı oranla, yaklaşık <b>1,06 kat</b> artırır.</li><li>f = 440 · 2<sup>n/12</sup> (n: La4'ten kaç yarım ses uzakta)</li></ul>`,
+  guitar: SOUND + `<h3>Telin frekansı</h3><p class="pd-small">f = 1 / (2L) · √(T / μ)</p><ul><li>L: titreşen telin boyu · T: gerginlik · μ: telin metresinin kütlesi</li><li>Tel yarıya inerse frekans 2 katına çıkar: bir oktav.</li><li>Gerginlik 4 katına çıkarsa frekans 2 katına çıkar.</li></ul>`
+}
+const TITLES = { piano: 'Piyano: oktavın sırrı', guitar: 'Gitar: telin sesi' }
+// Exam at the end, written by us in the style of YKS (as src/chem/exam.js). The first option is right.
+const q = (stem, options, why, recap) => ({ title: 'YKS tarzı soru', correct: 0, stem, options, why, recap })
+const PIANO_TEST = [
+  q('Frekansı 440 Hz olan La sesinin iki oktav üstündeki La sesinin frekansı kaç Hz’dir?', ['1760', '880', '1320', '480', '2200'],
+    ['Doğru! Her oktav iki katı: 440 → 880 → 1760 Hz.', 'Bu bir oktav üstü; iki oktav için bir kez daha ikiye katla.', 'Oktavlar toplamayla değil, katlamayla gider: 440 · 2 · 2.', 'Oktav 40 Hz eklemek değildir.', 'Beş katı olmaz; iki oktav dört kattır.'],
+    'Her oktav frekansı ikiye katlar; iki oktav dört kat eder.'),
+  q('Bir piyanoda aynı tuşa önce hafif, sonra sert basılıyor. Sesin hangi özelliği değişir?', ['Yalnız şiddeti', 'Yalnız frekansı', 'Frekansı ve şiddeti', 'Yalnız havadaki hızı', 'Hiçbiri'],
+    ['Doğru! Sert basış genliği büyütür; notanın frekansı aynı kalır.', 'Frekans aynı tuşta aynı kalır; değişen şiddettir.', 'Frekans değişmez, yalnız şiddet değişir.', 'Sesin havadaki hızı ses ne kadar güçlü olursa olsun aynıdır.', 'Ses güçlenir, yani şiddet değişir.'],
+    'Basma gücü genliği, yani şiddeti değiştirir. Nota (frekans) aynı kalır.'),
+  q('Havadaki hızı değişmeyen bir ses dalgasının frekansı iki katına çıkarılırsa dalga boyu nasıl değişir?', ['Yarıya iner', 'İki katına çıkar', 'Değişmez', 'Dört katına çıkar', 'Dörtte birine iner'],
+    ['Doğru! v = λ · f; hız sabitse frekans iki kat olunca dalga boyu yarıya iner.', 'Frekans ile dalga boyu ters orantılıdır.', 'Hız sabitken frekans değişirse dalga boyu da değişir.', 'Ters orantı var, kare değil.', 'Dört kat frekans olsaydı dörtte biri olurdu.'],
+    'Dalga hızı v = λ · f. Hız sabitse frekans arttıkça dalga boyu aynı oranda kısalır.'),
+  q('Bir oktavda 12 yarım ses vardır ve her yarım ses frekansı aynı oranla artırır. Bu oran yaklaşık kaçtır?', ['1,06', '1,5', '2', '12', '0,5'],
+    ['Doğru! 1,06’yı 12 kez çarpınca yaklaşık 2 olur: bir oktav.', '1,5 kat aşağı yukarı beş yarım ses değil, yedi yarım ses (beşli) eder.', '2 kat bir oktavın tamamıdır, tek yarım ses değil.', '12 kat çok büyük; bu üç oktavdan fazlası olur.', 'Yukarı çıkarken frekans azalmaz.'],
+    'On iki yarım ses frekansı iki katına çıkarır; her biri yaklaşık 1,06 kattır.')
+]
+const GUITAR_TEST = [
+  q('Boyları ve gerginlikleri eşit K ve L tellerinden K’nin birim uzunluğunun kütlesi L’ninkinin 4 katıdır. Tellerin temel titreşim frekansları f_K ve f_L olduğuna göre f_K / f_L oranı kaçtır?', ['1/2', '1/4', '1', '2', '4'],
+    ['Doğru! f, 1/√μ ile orantılı: μ 4 katına çıkınca f yarıya iner. Kalın teller bu yüzden pes ses verir.', 'Frekans μ ile değil, √μ ile ters orantılı.', 'Boy ve gerginlik aynı, ama kütle farkı frekansı değiştirir.', 'Ağır tel daha yavaş titreşir; frekansı büyümez, küçülür.', 'Ağır tel daha yavaş titreşir; oran 1’den küçük olmalı.'],
+    'f = 1/(2L)·√(T/μ). Boy ve gerginlik aynıysa frekans √μ ile ters orantılıdır: μ 4 kat, f yarı.'),
+  q('Gerginliği değiştirilmeyen bir gitar telinin titreşen boyu yarıya indirilirse frekansı nasıl değişir?', ['2 katına çıkar', 'Yarıya iner', 'Değişmez', '4 katına çıkar', '4’te 1’ine iner'],
+    ['Doğru! Frekans boyla ters orantılı: 12. perdede ses bir oktav incelir.', 'Kısa tel daha hızlı titreşir; frekans azalmaz.', 'Deneyde 12. perdede frekans iki katına çıktı.', 'Boyla orantı karekök değil, doğrudan ters orantı: 2 kat.', 'Kısalınca frekans artar, azalmaz.'],
+    'f = 1/(2L)·√(T/μ): L yarıya inince f iki katına çıkar.'),
+  q('Boyu ve kalınlığı aynı kalan bir telin gerginliği 4 katına çıkarılırsa frekansı nasıl değişir?', ['2 katına çıkar', '4 katına çıkar', 'Yarıya iner', 'Değişmez', '16 katına çıkar'],
+    ['Doğru! Frekans gerginliğin kareköküyle artar: √4 = 2.', 'Doğrudan değil, karekökle orantılı.', 'Gerginlik artınca ses incelir, frekans artar.', 'Akort ederken gördün: burgu frekansı değiştirdi.', 'Kare değil, karekök.'],
+    'Frekans √T ile orantılıdır: gerginlik 4 kat, frekans 2 kat.'),
+  q('Bir gitarın teline daha sert vurulduğunda aşağıdakilerden hangisi artar?', ['Sesin şiddeti', 'Sesin frekansı', 'Telin boyu', 'Telin gerginliği', 'Sesin havadaki hızı'],
+    ['Doğru! Sert vuruş genliği büyütür; nota aynı kalır.', 'Deneyde hafif ve sert vuruşta aynı frekansı ölçtün.', 'Tel boyu köprü ile perde arasında sabittir.', 'Gerginliği burgu belirler.', 'Sesin havadaki hızı şiddetine bağlı değildir.'],
+    'Vuruş gücü yalnız genliği, yani sesin şiddetini artırır.')
+]
 const { clamp } = T.MathUtils
 const hertz = value => `${Math.round(value)} Hz`
 const newtons = value => `${value.toFixed(1).replace('.', ',')} N`
@@ -59,13 +105,18 @@ const STRENGTH = value => value < .35 ? 'hafif' : value > .7 ? 'sert' : 'orta'
 /** Lesson string out of tune at the start: about 298 Hz instead of 330. */
 const LOOSE = 60
 
+/** Piano: Can claims every key is the same number of hertz higher. The student measures octaves and half steps. */
+export const createPianoScene = () => createMusicScene('piano')
+/** Guitar: Can claims a harder pluck makes a higher note. The student measures, frets and tunes a string to Mi (330 Hz). */
+export const createGuitarScene = () => createMusicScene('guitar')
+
 /**
- * The music room: a piano and a guitar to play, then a lesson on one string.
- * Can claims that a harder pluck makes a higher note. The student measures pitch and loudness,
- * shortens the string with a fret, hears the octave on the piano and tunes the string to Mi (330 Hz).
+ * The music room with one instrument to play, then its lesson.
+ * @param {'piano' | 'guitar'} kind
  * @returns {import('../core/contracts.js').LabScene}
  */
-export function createMusicScene() {
+function createMusicScene(kind) {
+  const EYE = VIEW[kind].eye, LOOK = VIEW[kind].look
   const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), pointer = new T.Vector2(), spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3()
   const lesson = { fret: 0, tension: TUNED, strength: .5, on: false }
   let ctx, can, hand, left, pad, chat, keys = [], strings = [], picks = [], marker, peg, panel = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = { x: 0 }
@@ -85,17 +136,15 @@ export function createMusicScene() {
       analyser = audio.createAnalyser()
       analyser.fftSize = 4096
       master.connect(analyser).connect(audio.destination)
-      for (const [kind, list] of Object.entries(RECORDINGS)) {
-        for (const [midi, url] of Object.entries(list)) {
-          fetch(url).then(answer => answer.arrayBuffer()).then(data => audio.decodeAudioData(data)).then(buffer => buffers[kind].set(Number(midi), buffer)).catch(() => {})
-        }
+      for (const [midi, url] of Object.entries(RECORDINGS[kind])) {
+        fetch(url).then(answer => answer.arrayBuffer()).then(data => audio.decodeAudioData(data)).then(buffer => buffers[kind].set(Number(midi), buffer)).catch(() => {})
       }
     }
     if (audio.state === 'suspended') audio.resume()
     return true
   }
   /** Plays a piano or guitar note at any frequency: the nearest recording, shifted. Without it, a computed string. */
-  function play(kind, frequency, strength = .7) {
+  function play(frequency, strength = .7) {
     if (!wake()) return
     const loaded = [...buffers[kind].keys()], source = audio.createBufferSource(), gain = audio.createGain()
     if (loaded.length) {
@@ -130,8 +179,8 @@ export function createMusicScene() {
   function build(kit) {
     const room = createLabRoom(kit)
     group.add(room.group)
-    buildPiano()
-    buildGuitar()
+    if (kind === 'piano') buildPiano()
+    else buildGuitar()
     hand = createHand(kit.hand)
     left = createHand(kit.hand, -1)
     for (const side of [hand, left]) side.wear(true, true)
@@ -284,11 +333,14 @@ export function createMusicScene() {
     const mesh = keys.find(item => item.userData.midi === midi)
     if (!mesh) return
     mesh.userData.down = 1
-    play('piano', noteFrequency(midi), .75)
+    play(noteFrequency(midi), .75)
     touch(mesh.getWorldPosition(spot).clone().add(new T.Vector3(0, .02, .02)))
     heard.piano.add(midi)
     watch?.()
-    readNote(noteFrequency(midi), `Piyano: ${noteName(noteFrequency(midi))}`)
+    last = { note: noteName(noteFrequency(midi)), frequency: noteFrequency(midi) }
+    const reading = readNote(noteFrequency(midi), `Piyano: ${noteName(noteFrequency(midi))}`)
+    onKey?.(midi, reading)
+    return reading
   }
   function strum(index, at = null) {
     const string = strings[index], frequency = stringFrequency(index), strength = index === 0 && lesson.on ? lesson.strength : .7
@@ -298,7 +350,7 @@ export function createMusicScene() {
       note.source.stop(audio.currentTime + .1)
     }
     ringing = ringing.filter(item => item.index !== index)
-    const note = play('guitar', frequency, strength)
+    const note = play(frequency, strength)
     if (note) ringing.push({ ...note, index })
     Object.assign(string, { amp: .0016 + strength * .0034, phase: 0, age: 0, fret: index === 0 && lesson.on ? lesson.fret : 0, rate: 5 + frequency / 45 })
     touch(at ?? new T.Vector3(NUT.x + SCALE * .82, NUT.y + .015, NUT.z + (index - 2.5) * GAP))
@@ -340,6 +392,7 @@ export function createMusicScene() {
     out('strength') && (out('strength').textContent = STRENGTH(lesson.strength))
     out('fret') && (out('fret').textContent = lesson.fret ? `${lesson.fret}. perde · ${centimetres(fretLength(lesson.fret))}` : `perdesiz · ${centimetres(SCALE)}`)
     out('tension') && (out('tension').textContent = newtons(lesson.tension))
+    if (!marker) return
     marker.visible = lesson.on && lesson.fret > 0
     if (marker.visible) marker.position.set(NUT.x + (fretAt(lesson.fret - 1) + fretAt(lesson.fret)) / 2 + .004, NUT.y + .004, NUT.z - 2.5 * GAP)
     if (peg) peg.rotation.y = (lesson.tension - TUNED) * .08
@@ -410,19 +463,138 @@ export function createMusicScene() {
     heard.guitar.clear()
     draw()
     step(0)
-    pad.mission('Müzik salonu', 'Piyanonun tuşlarına ya da gitarın tellerine tıkla. Klavyede A S D F G H J K piyanoyu, Z X C V B N gitarın tellerini çalar.', 'Siyah tuşlar W E T Y U O P harfleriyle çalar.')
-    pad.tasks(['Piyanoda 3 farklı nota çal', 'Gitarın 3 teline vur'])
+    if (kind === 'piano') {
+      pad.mission('Müzik salonu: piyano', 'Tuşlara tıkla ya da klavyede Q W E R T Y U I O ile beyaz, 2 3 5 6 7 9 ile siyah tuşları çal.', 'Tablette çaldığın notanın frekansı ve dalgası görünür.')
+      pad.tasks(['5 farklı nota çal'])
+    } else {
+      pad.mission('Müzik salonu: gitar', 'Tellere tıkla ya da klavyede Z X C V B N ile 6. telden 1. tele kadar çal.', 'Tablette çaldığın telin frekansı ve dalgası görünür.')
+      pad.tasks(['3 farklı tele vur'])
+    }
     meter()
     say(`${ctx.store.name || 'Arkadaşım'}, müzik salonuna hoş geldin! Önce biraz çal, sonra sana bir görev vereceğim.`)
-    const ticked = [false, false]
+    let ticked = false
     watch = () => {
-      if (!ticked[0] && heard.piano.size >= 3) { ticked[0] = true; pad.tick() }
-      if (ticked[0] && !ticked[1] && heard.guitar.size >= 3) { ticked[1] = true; pad.tick() }
+      if (!ticked && (kind === 'piano' ? heard.piano.size >= 5 : heard.guitar.size >= 3)) { ticked = true; pad.tick() }
     }
     await stoppable(new Promise(resolve => buttons(['Göreve başla'], resolve)))
     watch = null
     panel = null
+    const guess = await (kind === 'piano' ? pianoLesson() : guitarLesson())
+    const tried = await stoppable(pad.home(kind === 'piano' ? {
+      title: 'Evde dene: bardak ksilofonu', safe: 'Bardaklara metal kaşıkla hafifçe vur. Bardak çatlarsa dokunma, bir büyüğüne haber ver.',
+      steps: ['Aynı dört cam bardağı yan yana diz.', 'Birine az, birine yarım, birine çok su koy, birini boş bırak.', 'Hepsine sırayla kaşıkla vur: hangisi en ince sesi veriyor?', 'Suyu ayarlayıp iki bardağın sesini bir oktav aralığına getirmeyi dene; istersen telefondaki akort uygulamasıyla frekansları oku.'],
+      ask: 'Hangi bardak en ince sesi verdi? Sence neden?'
+    } : {
+      title: 'Evde dene: lastik bant gitarı', safe: 'Lastiği yüzüne doğru germe, kopabilir. Kutuyu keserken bir büyüğünden yardım iste.',
+      steps: ['Boş bir ayakkabı kutusunun ya da plastik kabın üstüne kalınlığı farklı üç lastik bant geçir.', 'Aynı lastiğe önce hafif, sonra sert vur: ses inceliyor mu, yalnız güçleniyor mu?', 'Bir kalemi lastiklerin altına sokup kaydır: titreşen kısım kısalınca ses ne oluyor?', 'İstersen telefondaki ücretsiz bir akort uygulamasıyla frekansları oku.'],
+      ask: 'Hangi lastik en ince sesi verdi? Sence neden?'
+    }))
+    step(STAGES[kind].length)
+    pad.finish()
+    const summary = kind === 'piano'
+      ? `Piyanoda tuşlar sabit sayıda hertz değil, sabit oranla incelir: her yarım ses yaklaşık 1,06 kat, her oktav 2 kat. Tahminin “${['iki katı', '20 Hz fazlası', 'sekiz katı', 'aynı frekans'][guess]}” idi${guess === 0 ? ', kanıtladın' : '; deney onu değiştirdi'}.`
+      : `Vuruş gücü sesi yalnız güçlendirir. Notayı telin boyu, gerginliği ve kalınlığı belirler: f = 1/(2L)·√(T/μ). Tahminin “${['ses yükselir, nota aynı kalır', 'ses incelir', 'ses kalınlaşır', 'hiçbir şey değişmez'][guess]}” idi${guess === 0 ? ', kanıtladın' : '; deney onu değiştirdi'}.`
+    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>${summary} ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
+      ['Yeniden dene', () => { pad.closeSheet(); start() }], ['Serbest çal', () => { pad.closeSheet(); freePlay() }], ['Deneylere dön', () => ctx.bus.emit('scene:goto', { to: 'hub' })]
+    ])
+  }
 
+  /** The piano: Can claims each key is the same number of hertz higher. Returns the first guess. */
+  async function pianoLesson() {
+    step(1)
+    pad.tasks([])
+    pad.mission('Görev: koronun La’sı', 'Okul korosu yarın konserde La notasıyla (440 Hz) başlayacak, sonra bir oktav yukarı çıkacak. Piyanodaki notaların frekansını ölçüp korosunu sen hazırlayacaksın.')
+    say('Piyano kolay: her tuş bir öncekinden aynı sayıda hertz daha incedir. Sağa gittikçe hep 20 Hz eklenir!')
+    const guess = await ask({
+      title: 'Önce tahmin et', stem: 'Can diyor ki: “Her tuşta aynı sayıda hertz eklenir!” Do4 yaklaşık 262 Hz. Sekiz beyaz tuş sağdaki Do5 kaç Hz olur?',
+      options: ['Yaklaşık 523 Hz: iki katı', 'Yaklaşık 422 Hz: her tuşta 20 Hz eklenir', 'Yaklaşık 2093 Hz: sekiz katı', '262 Hz: ikisi de Do'], open: true
+    })
+
+    step(2)
+    pad.mission('Notaları ölç', 'Do4, Mi4, Sol4 ve Do5’e bas. Her basış “Veri” sekmesine yazılır.', 'Do4 en soldaki beyaz tuş (Q), Do5 sekizinci beyaz tuş (I).')
+    pad.tasks(['Do4’e bas', 'Mi4 ve Sol4’e bas', 'Do5’e bas'])
+    meter()
+    const measured = new Map()
+    onKey = (midi, reading) => reading.then(({ frequency }) => {
+      measured.set(midi, frequency)
+      pad.record(String(midi), noteName(noteFrequency(midi)), hertz(frequency), (frequency / (measured.get(60) ?? noteFrequency(60))).toFixed(2).replace('.', ','))
+    })
+    heard.piano.clear()
+    await until(() => heard.piano.has(60))
+    pad.tick()
+    await until(() => heard.piano.has(64) && heard.piano.has(67))
+    pad.tick()
+    await until(() => heard.piano.has(72))
+    pad.tick()
+    sfx('take')
+    await timeline.wait(.4)
+    say(`Do5 ${hertz(measured.get(72) ?? noteFrequency(72))}, Do4 ${hertz(measured.get(60) ?? noteFrequency(60))}… Tam iki katı! 20 Hz eklesek 422 olurdu.`, 'thinking')
+    await timeline.wait(1.2)
+    panel = null
+    await ask({
+      title: 'Neden?', stem: 'Do4’ten bir oktav yukarıdaki Do5’e çıkınca frekans neden iki katına çıktı?',
+      options: ['Bir oktav yukarısı saniyede iki kat titreşim demektir', 'Do5’in tuşu daha ağır olduğu için', 'Do5’e daha sert basıldığı için', 'Sağdaki teller daha gevşek olduğu için'],
+      why: ['Evet. Oktav, frekansın iki katı demektir; kulağımız sesleri farkla değil oranla duyar.', 'Tuşun ağırlığı sesin frekansını belirlemez; teli titreştirir.', 'Basma gücü yalnız sesin şiddetini değiştirir.', 'Piyanoda sağdaki teller daha kısa ve ince; gevşek değil.'],
+      recap: 'Bir oktav yukarısı, saniyedeki titreşim sayısının iki katıdır. Do4 262 Hz, Do5 523 Hz.'
+    })
+
+    step(3)
+    pad.mission('Oktavı dinle', 'La4’e, sonra La5’e bas. Tablette iki dalgayı karşılaştır.', 'La4 altıncı beyaz tuş (Y), La5 bir oktav sağda.')
+    pad.tasks(['La4’e bas', 'La5’e bas'])
+    meter()
+    heard.piano.clear()
+    await until(() => heard.piano.has(69))
+    pad.tick()
+    await until(() => heard.piano.has(81))
+    pad.tick()
+    say(`La4 ${hertz(measured.get(69) ?? 440)}, La5 ${hertz(measured.get(81) ?? 880)}. Bak, La5’in dalgasında tepeler iki kat sık!`, 'thinking')
+    await timeline.wait(1.2)
+    panel = null
+    await ask({
+      title: 'Neden?', stem: 'La4 ile La5 farklı frekansta olduğu hâlde neden kulağa “aynı nota” gibi gelir?',
+      options: ['La5’in tam iki titreşimi La4’ün bir titreşimine denk gelir; dalgalar uyum içindedir', 'İkisinin frekansı aslında aynıdır', 'İkisi de aynı tuşla çalınır', 'Kulağımız 400 Hz’in üstünü duymaz'],
+      why: ['Evet. Frekansları tam 2’ye 1 olduğu için dalgaları düzenli örtüşür; bu yüzden aynı ada sahiptirler.', 'Ölçer 440 ve 880 Hz gösterdi.', 'Bir oktav arayla iki ayrı tuştur.', 'Kulağımız yaklaşık 20 Hz ile 20 000 Hz arasını duyar.'],
+      recap: 'Bir oktav arayla iki notanın frekansları 2’ye 1’dir. Dalgaları düzenli örtüştüğü için aynı nota gibi duyulur.'
+    })
+
+    step(4)
+    pad.mission('Yarım sesi ölç', 'Do4 ile hemen sağındaki siyah tuş Do♯4’ü, sonra La4 ile La♯4’ü çal. Farkları karşılaştır.', 'Do♯4 klavyede 2, La♯4 klavyede 7.')
+    pad.tasks(['Do4 ve Do♯4’ü çal', 'La4 ve La♯4’ü çal'])
+    meter()
+    heard.piano.clear()
+    await until(() => heard.piano.has(60) && heard.piano.has(61))
+    pad.tick()
+    await until(() => heard.piano.has(69) && heard.piano.has(70))
+    pad.tick()
+    const low = (measured.get(61) ?? noteFrequency(61)) - (measured.get(60) ?? noteFrequency(60)), high = (measured.get(70) ?? noteFrequency(70)) - (measured.get(69) ?? noteFrequency(69))
+    say(`Do4 → Do♯4 farkı ${hertz(low)}, La4 → La♯4 farkı ${hertz(high)}. Aynı değil! Ama ikisi de yaklaşık 1,06 kat.`, 'thinking')
+    await timeline.wait(1.2)
+    panel = null
+    await ask({
+      title: 'Neden?', stem: `Do4 → Do♯4 farkı ${hertz(low)}, La4 → La♯4 farkı ${hertz(high)} çıktı. Bu ne gösterir?`,
+      options: ['Her yarım ses frekansı aynı oranla (yaklaşık 1,06 kat) artırır, aynı sayıda hertz değil', 'Piyano akortsuz', 'Siyah tuşlar beyazlardan farklı çalışır', 'Yukarıda ölçer daha az doğru ölçer'],
+      why: ['Evet. 12 yarım ses art arda 1,06 ile çarpılınca 2 olur: bir oktav. Yüksek notalarda aynı oran daha çok hertz eder.', 'Ölçülen değerler eşit aralıklı akorda tam uyuyor.', 'Siyah tuş da bir yarım ses yukarısıdır; aynı kuralla çalışır.', 'İki ölçüm de beklenen değerlere çok yakın.'],
+      recap: 'Bir oktavda 12 yarım ses vardır. Her yarım ses frekansı yaklaşık 1,06 kat artırır; 12 tanesi 2 kat eder.'
+    })
+
+    step(5)
+    await ask({
+      title: 'Can’ı ikna et', stem: 'Can: “Peki koro La4’ten (440 Hz) bir oktav yukarı çıkacaksa piyanoda kaç hertzlik La’ya basmalıyım?”',
+      options: ['880 Hz: La5, frekansın iki katı', '460 Hz: 20 Hz eklenir', '540 Hz: 100 Hz eklenir', '660 Hz: bir buçuk katı'],
+      why: ['İkna oldum! Bir oktav, sabit hertz eklemek değil frekansı ikiye katlamak.', 'Ölçtün: tuşlar arasında sabit hertz yok, sabit oran var.', 'Bir oktav 440 Hz eklemek kadar, yani iki katı.', 'Bir buçuk katı Mi5’e yakındır; oktav iki kattır.'],
+      recap: 'Bir oktav yukarısı frekansın iki katıdır. La4 440 Hz ise La5 880 Hz.'
+    })
+    sfx('win')
+    confetti()
+    say('İkna oldum! Piyanoda her tuş aynı hertz değil, aynı oranla incelir. Koro hazır!')
+    await timeline.wait(1.4)
+    await stoppable(examSection(pad, ask, PIANO_TEST, say))
+    onKey = null
+    return guess
+  }
+
+  /** The guitar: Can claims a harder pluck makes a higher note. Returns the first guess. */
+  async function guitarLesson() {
     step(1)
     pad.tasks([])
     pad.mission('Görev: okul konseri', 'Okul konseri yarın, ama salondaki gitarın 1. teli akortsuz. Telin sesini neyin belirlediğini bulacak, teli Mi notasına (330 Hz) sen akort edeceksin.')
@@ -467,7 +639,7 @@ export function createMusicScene() {
 
     step(3)
     pad.mission('Perdeye bas', 'Parmağını perdelere koyarak titreşen teli kısalt. Perdesiz, 5. perde ve 12. perdede vur.', '12. perde telin tam ortasıdır.')
-    pad.tasks(['5. perdede vur', '12. perdede vur', 'Piyanoda La4 ve La5’e bas'])
+    pad.tasks(['5. perdede vur', '12. perdede vur'])
     lesson.strength = .6
     meter(slider('fret', 'Perde', 0, 12, 1))
     const frets = new Set()
@@ -481,10 +653,7 @@ export function createMusicScene() {
       onString = () => lessonPluck().then(check)
     }))
     onString = null
-    say(`12. perdede tel ${centimetres(fretLength(12))}, yani yarıya indi. Ses de tam bir oktav inceldi. Şimdi piyanoda iki La’ya bas.`, 'thinking')
-    heard.piano.clear()
-    await until(() => heard.piano.has(69) && heard.piano.has(81))
-    pad.tick()
+    say(`12. perdede tel ${centimetres(fretLength(12))}, yani yarıya indi. Ses de tam bir oktav inceldi!`, 'thinking')
     sfx('take')
     await timeline.wait(1)
     panel = null
@@ -493,12 +662,6 @@ export function createMusicScene() {
       options: ['Kısa tel daha hızlı titreşir; boy yarıya inince frekans iki katına çıkar', 'Parmak teli gerdiği için', 'Kısa tel daha hafif vurulduğu için', 'Tel kısalınca ses yavaşlar'],
       why: ['Evet. f = 1/(2L)·√(T/μ): L yarıya inince f iki katına çıkar. Gitarın perdeleri bu yüzden gövdeye doğru sıklaşır.', 'Gerginlik aynı kaldı; değişen titreşen telin boyu.', 'Vuruş gücü aynıydı; az önce şiddetin notayı değiştirmediğini gördün.', 'Sesin havadaki hızı değişmez; tel daha sık titreşir.'],
       recap: 'Titreşen tel kısaldıkça daha sık titreşir. Boy yarıya inince frekans iki katına çıkar: buna bir oktav denir.'
-    })
-    await ask({
-      title: 'Neden?', stem: 'Piyanoda La4 440 Hz çaldı. Bir üstteki La5 kaç Hz’dir?',
-      options: ['880 Hz: bir oktav yukarısı frekansın iki katıdır', '450 Hz: her La 10 Hz yukarıdadır', '220 Hz: yukarı çıktıkça frekans azalır', '440 Hz: ikisi de La olduğu için aynıdır'],
-      why: ['Evet. Tel yarıya inince olduğu gibi, piyanoda da bir oktav frekansı ikiye katlar. Ölçer de 880 Hz gösterdi.', 'Oktavlar toplamayla değil, katlamayla gider.', 'Sağdaki tuşlar daha ince, yani frekansları daha büyük.', 'Aynı adı taşırlar çünkü kulağa benzer gelirler, ama La5 iki kat sık titreşir.'],
-      recap: 'Bir oktav yukarıdaki notanın frekansı iki katıdır: La4 440 Hz, La5 880 Hz.'
     })
 
     step(4)
@@ -548,35 +711,18 @@ export function createMusicScene() {
     confetti()
     say('İkna oldum! Ses yükselince incelmez. Teli sen akort ettin, konser kurtuldu!')
     await timeline.wait(1.4)
-    // Written by us in the style of YKS, like src/chem/exam.js.
-    await ask({
-      title: 'YKS tarzı soru', stem: 'Boyları ve gerginlikleri eşit K ve L tellerinden K’nin birim uzunluğunun kütlesi L’ninkinin 4 katıdır. Tellerin temel titreşim frekansları f_K ve f_L olduğuna göre f_K / f_L oranı kaçtır?',
-      options: ['1/2', '1/4', '1', '2', '4'],
-      why: ['Doğru! f, 1/√μ ile orantılı: μ 4 katına çıkınca f yarıya iner. Kalın teller bu yüzden pes ses verir.', 'Frekans μ ile değil, √μ ile ters orantılı.', 'Boy ve gerginlik aynı, ama kütle farkı frekansı değiştirir.', 'Ağır tel daha yavaş titreşir; frekansı büyümez, küçülür.', 'Ağır tel daha yavaş titreşir; oran 1’den küçük olmalı.'],
-      recap: 'f = 1/(2L)·√(T/μ). Boy ve gerginlik aynıysa frekans √μ ile ters orantılıdır: μ 4 kat, f yarı.'
-    })
-
-    step(6)
-    const tried = await stoppable(pad.home({
-      title: 'Evde dene: lastik bant gitarı', safe: 'Lastiği yüzüne doğru germe, kopabilir. Kutuyu keserken bir büyüğünden yardım iste.',
-      steps: ['Boş bir ayakkabı kutusunun ya da plastik kabın üstüne kalınlığı farklı üç lastik bant geçir.', 'Aynı lastiğe önce hafif, sonra sert vur: ses inceliyor mu, yalnız güçleniyor mu?', 'Bir kalemi lastiklerin altına sokup kaydır: titreşen kısım kısalınca ses ne oluyor?', 'İstersen telefondaki ücretsiz bir akort uygulamasıyla frekansları oku.'],
-      ask: 'Hangi lastik en ince sesi verdi? Sence neden?'
-    }))
-    step(7)
-    pad.finish()
-    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Vuruş gücü sesi yalnız güçlendirir. Notayı telin boyu, gerginliği ve kalınlığı belirler: f = 1/(2L)·√(T/μ). Tahminin “${['ses yükselir, nota aynı kalır', 'ses incelir', 'ses kalınlaşır', 'hiçbir şey değişmez'][guess]}” idi${guess === 0 ? ', kanıtladın' : '; deney onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
-      ['Yeniden dene', () => { pad.closeSheet(); start() }], ['Serbest çal', () => { pad.closeSheet(); freePlay() }], ['Deneylere dön', () => ctx.bus.emit('scene:goto', { to: 'hub' })]
-    ])
+    await stoppable(examSection(pad, ask, GUITAR_TEST, say))
+    return guess
   }
   /** After the lesson the instruments stay for playing. */
   function freePlay() {
     Object.assign(lesson, { fret: 0, tension: TUNED, on: false })
     draw()
-    pad.mission('Serbest çal', 'Piyano ve gitar senin. Akort ettiğin gitarla bir şarkı dene.')
+    pad.mission('Serbest çal', kind === 'piano' ? 'Piyano senin. Bir şarkı dene: notaların frekansı tablette görünür.' : 'Gitar senin. Akort ettiğin gitarla bir şarkı dene.')
     pad.tasks([])
     meter()
   }
-  let onString = null
+  let onString = null, onKey = null
   function start() {
     stop()
     pad.open()
@@ -589,7 +735,7 @@ export function createMusicScene() {
   }
   function stop() {
     live = false
-    watch = panel = onString = null
+    watch = panel = onString = onKey = null
     timeline.clear()
     for (const reject of stops) reject(STOP)
     stops = []
@@ -641,13 +787,13 @@ export function createMusicScene() {
   function keydown(event) {
     if (!live || event.repeat || event.ctrlKey || event.metaKey || event.altKey || pad.paused || quiz) return
     if (/TEXTAREA|INPUT|SELECT/.test(event.target.tagName) || event.target.isContentEditable) return
-    const letter = event.key.toLocaleLowerCase('tr'), white = WHITE_KEYS.indexOf(letter)
-    if (white >= 0) {
+    const white = WHITE_KEYS.indexOf(event.code)
+    if (kind === 'piano' && white >= 0) {
       const whites = keys.filter(mesh => ![1, 3, 6, 8, 10].includes(mesh.userData.midi % 12))
       whites[white] && pressKey(whites[white].userData.midi)
-    } else if (BLACK_KEYS[letter]) pressKey(BLACK_KEYS[letter])
-    else if (STRING_KEYS.includes(letter)) {
-      const index = 5 - STRING_KEYS.indexOf(letter)
+    } else if (kind === 'piano' && BLACK_KEYS[event.code]) pressKey(BLACK_KEYS[event.code])
+    else if (kind === 'guitar' && STRING_KEYS.includes(event.code)) {
+      const index = 5 - STRING_KEYS.indexOf(event.code)
       if (index === 0 && onString) onString()
       else if (!(index === 0 && lesson.on && !onString)) strum(index)
     }
@@ -685,18 +831,20 @@ export function createMusicScene() {
   }
 
   return {
-    id: 'music-lab',
+    id: `${kind}-lab`,
     async init(context) {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Tel boyu', 'Gerginlik', 'Vuruş', 'Frekans', 'Şiddet'], empty: 'Henüz ölçüm yok. “Vuruş” adımında dolar.',
-        journal: { id: 'music-lab', title: 'Müzik salonu: telin sesi' },
+        stages: STAGES[kind], theory: THEORY[kind],
+        columns: kind === 'piano' ? ['Nota', 'Frekans', 'Do4’e oranı'] : ['Tel boyu', 'Gerginlik', 'Vuruş', 'Frekans', 'Şiddet'],
+        empty: kind === 'piano' ? 'Henüz ölçüm yok. “Ölç” adımında dolar.' : 'Henüz ölçüm yok. “Vuruş” adımında dolar.',
+        journal: { id: `${kind}-lab`, title: TITLES[kind] },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }), onSelect() {}, onStep() {}
       })
       chat = createAsk({
         root: pad.root, command, quiet: hush, say: text => say(text, 'thinking'),
-        context: () => ({ step: `Müzik salonu: 1. tel ${lesson.fret ? lesson.fret + '. perde' : 'perdesiz'}, gerginlik ${newtons(lesson.tension)}, frekans ${hertz(stringFrequency(0))}${last ? `, son vuruş ${STRENGTH(last.strength)}` : ''}`, quiz })
+        context: () => ({ step: kind === 'piano' ? `Piyano: son basılan ${last?.note ?? 'yok'}${last?.frequency ? ', ' + hertz(last.frequency) : ''}` : `Gitar: 1. tel ${lesson.fret ? lesson.fret + '. perde' : 'perdesiz'}, gerginlik ${newtons(lesson.tension)}, frekans ${hertz(stringFrequency(0))}${last ? `, son vuruş ${STRENGTH(last.strength)}` : ''}`, quiz })
       })
     },
     enter() {

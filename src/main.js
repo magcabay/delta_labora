@@ -5,7 +5,7 @@ import { createChemScene } from './chem/index.js'
 import { createFreeScene } from './chem/free.js'
 import { createHubScene } from './hub/index.js'
 import { createPhysicsScene } from './physics/index.js'
-import { createMusicScene } from './physics/music-lab.js'
+import { createGuitarScene, createPianoScene } from './physics/music-lab.js'
 import { createRefractionScene } from './physics/refraction.js'
 import { createPlanetScene } from './planet/index.js'
 import { createShapeScene } from './planet/shape.js'
@@ -25,7 +25,8 @@ createApp({
     'world-lab': createShapeScene,
     'orbit-lab': createOrbitLabScene,
     'optics-lab': createRefractionScene,
-    'music-lab': createMusicScene
+    'piano-lab': createPianoScene,
+    'guitar-lab': createGuitarScene
   },
   overlays: { 'teacher:open': createTeacherOverlay }
 })
