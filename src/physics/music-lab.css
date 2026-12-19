@@ -1,0 +1,12 @@
+.ms-controls { display: grid; gap: .55rem; margin: .6rem 0; }
+.ms-controls label { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; font-size: .86rem; font-weight: 600; }
+.ms-controls input { grid-column: 1 / -1; width: 100%; accent-color: #0070d1; }
+.ms-controls output { font-variant-numeric: tabular-nums; color: #0070d1; }
+.ms-read { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: .2rem .7rem; padding: .55rem .7rem; border-radius: .6rem; background: color-mix(in srgb, #0070d1 10%, transparent); }
+.ms-read b { font-size: 1.5rem; font-variant-numeric: tabular-nums; color: #0b1e3a; }
+.ms-read .ms-note { font-size: .86rem; color: #0b1e3a; }
+.ms-read canvas { grid-column: 1 / -1; width: 100%; height: 60px; border-radius: .4rem; background: #fff; }
+.ms-level { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: rgba(11, 30, 58, .1); overflow: hidden; }
+.ms-level i { display: block; height: 100%; width: 4%; background: #ffc845; transition: width .25s ease; }
+.ms-read small { grid-column: 1 / -1; font-size: .74rem; color: rgba(11, 30, 58, .6); }
+.ms-controls .pd-row:empty { display: none; }
