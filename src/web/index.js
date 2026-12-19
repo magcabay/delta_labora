@@ -290,15 +290,15 @@ export function startSite({ createApp, scenes, overlays }) {
   function drawUser() {
     const { user } = account, name = user?.name || store.name, box = $('.lb-nav-user'), small = $('.lb-menu-user')
     const home = user?.role === 'teacher' ? ['/ogretmen', 'Panelim'] : user?.role === 'parent' ? ['/veli', 'Panelim'] : ['/panel', 'Panelim']
-    // Inside, the side bar has the sections; the menu keeps only the person. Outside it also leads to the panel.
-    const items = `<a class="lb-to-profile" href="${href('/profil')}">Profilim</a><a class="lb-to-panel" href="${href(home[0])}">${home[1]}</a>`
+    // The panel is in the bar or the side bar already; only the small menu of the phone needs its link here.
+    const items = `<a href="${href('/profil')}">Profilim</a><a class="lb-to-panel" href="${href(home[0])}">${home[1]}</a>`
     const out = user ? `<button type="button" class="lb-logout">${icon('logout', 18)}Çıkış yap</button>` : `<a href="${href('/giris')}">Giriş yap</a>`
     if (!user && !name) {
       box.innerHTML = `<a class="lb-nav-link" href="${href('/giris')}">Giriş yap</a><a class="lb-btn small" href="${href('/kayit')}">Kayıt ol</a>`
       small.innerHTML = box.innerHTML
       return
     }
-    box.innerHTML = `<a class="lb-nav-link" href="${href('/profil')}">Profilim</a>
+    box.innerHTML = `<a class="lb-nav-link" href="${href(home[0])}">${home[1]}</a>
       <div class="lb-drop"><button type="button" class="lb-avatar" aria-haspopup="true" aria-expanded="false" aria-label="Kullanıcı menüsü: ${escape(name)}"><b>${escape(name.trim()[0]?.toLocaleUpperCase('tr') ?? 'L')}</b>${icon('down', 16)}</button>
       <div class="lb-drop-menu" hidden><p><strong>${escape(name)}</strong><span>${user ? escape(user.email) : 'Misafir · bu bilgisayarda'}</span></p>${items}${out}</div></div>`
     small.innerHTML = items + out

@@ -124,10 +124,10 @@ try {
   await page.waitForSelector('.sheet .props')
   await click('.lb-crumbs a')
   await page.locator('.side-main h1', { hasText: 'Defterim' }).waitFor()
-  // On the public pages the bar leads to the profile.
+  // On the public pages the bar leads to the panel.
   await page.goto(url + '#/')
-  await page.locator('.lb-nav-link', { hasText: 'Profilim' }).click()
-  await page.waitForSelector('.me dl')
+  await page.locator('.lb-nav-link', { hasText: 'Panelim' }).click()
+  await page.waitForSelector('.folder')
   await click('.side-new')
   await page.waitForSelector('.filters')
   assert.equal(await page.evaluate(() => document.body.dataset.tone), 'light')

@@ -19,6 +19,7 @@ import { GUIDES, fold } from '../teacher/concepts.js'
 import { standard } from './circuit-parts.js'
 import { faradayResult } from './result.js'
 import { TESTS, examSection } from '../chem/exam.js'
+import { save } from '../core/journal.js'
 import { FARADAY_LESSON } from './lessons.js'
 
 const ID = 'faraday' // Akın's questions use this id; Miraç adds it to EXPERIMENTS with the catalog line.
@@ -40,6 +41,8 @@ const VIEWS = {
 }
 const SAFE = 8
 const STAGES = ['Tanıtım', 'Plastik', 'Lastikli kafes', 'Lastiksiz', 'Araba', 'Evde dene'], TASKS = 23
+/** Tasks already ticked when each stage starts: a student who goes on from Defterim sees the right share. */
+const DONE_AT = [0, 3, 5, 8, 11, 14]
 /** The mission on the wall screen at the start. */
 const MISSION = { from: 'Yolda kalan bir aile', title: 'Arabada güvende miyiz?', goal: 'Fırtınada yolda kalan bir aile arabada bekliyor. Biri “Lastikler korur” diyor. Yapay yıldırımla dene: aileye doğru cevabı verebilecek misin?', facts: ['Gerilim: 1.000.000 V', 'Sensör: içerideki alan', 'Kabin: plastik, metal, araba'] }
 /** The cabins, in order. field: what the sensor inside reads, in kV/m. */
@@ -566,6 +569,7 @@ export function createFaradayScene() {
     view = 'bench'
     say('Yıldırımda araba seni lastikleri sayesinde korur! Lastik elektriği geçirmez, bitti gitti.', 'stubborn')
     guess = await ask({ title: 'Önce tahmin et', stem: 'Metal bir kafesi lastiklerinden söküp doğrudan yere koyarsak, içine yıldırım düşünce sensör ne gösterir?', options: GUESSES, open: true })
+    save(ID, { guess }) // Kept for the final sheet if the student goes on later
     step()
     await ask({ title: 'Neden böyle düşündün?', stem: 'Tahmininin gerekçesini seç. Ölçünce ona geri döneceğiz.', options: ['Lastik yoksa elektrik içeri girer', 'Metal elektriği dışından taşır', 'Emin değilim, deneyip göreceğim'], open: true })
     step()
@@ -639,16 +643,37 @@ export function createFaradayScene() {
     // Open on the window, then glide to the mission on the wall screen.
     eye.copy(ROOM_SPOTS[1].eye)
     aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
-    stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
-    await present()
-    stage(1, 'Kolu çek', 'Nedenini söyle')
-    await plasticRound()
-    stage(2, 'Kafesi koy', 'Kolu çek', 'Nedenini söyle')
-    await tyreRound()
-    stage(3, 'Lastikleri sök', 'Kolu çek', 'Nedenini söyle')
-    await cageRound()
-    stage(4, 'Arabayı koy', 'Kolu çek', 'Nedenini söyle')
-    await carRound()
+    // Defterim keeps the step: the student may go on from there, with the points, the time and the table.
+    const saved = pad.saved
+    let from = 0
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES.length) {
+      pad.tasks([])
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[saved.stage]}” adımında kalmıştın. Ölçümlerin, puanın ve süren defterinde duruyor; kabin o adımdaki gibi yerinde olur.`)
+      if (await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0) {
+        from = saved.stage
+        restore(saved)
+      }
+    }
+    if (from < 1) {
+      stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
+      await present()
+    }
+    if (from < 2) {
+      stage(1, 'Kolu çek', 'Nedenini söyle')
+      await plasticRound()
+    }
+    if (from < 3) {
+      stage(2, 'Kafesi koy', 'Kolu çek', 'Nedenini söyle')
+      await tyreRound()
+    }
+    if (from < 4) {
+      stage(3, 'Lastikleri sök', 'Kolu çek', 'Nedenini söyle')
+      await cageRound()
+    }
+    if (from < 5) {
+      stage(4, 'Arabayı koy', 'Kolu çek', 'Nedenini söyle')
+      await carRound()
+    }
     stage(5, 'Sınav', 'Evde dene')
     // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
     await stoppable(examSection(pad, ask, TESTS.faraday, say)) // Miraç's four questions; the result goes into Defterim
@@ -660,6 +685,35 @@ export function createFaradayScene() {
     }))
     step()
     finish()
+  }
+  /**
+   * Brings back the saved page and the cabin that stood under the sphere when the stage began.
+   * The table rows are ['Lastikli metal kafes', '0 kV/m', 'Yeşil'].
+   */
+  function restore(saved) {
+    const from = saved.stage
+    pad.resume({ ...saved, rows: [] })
+    // The table goes back with the cabin keys the lever uses, so a new strike replaces its old row.
+    for (const row of saved.rows ?? []) {
+      const key = Object.keys(ROUNDS).find(one => ROUNDS[one].name === row[0])
+      if (!key) continue
+      fields[key] = ROUNDS[key].field
+      pad.record(key, ...row)
+    }
+    guess = saved.guess ?? 0
+    done = DONE_AT[from]
+    pad.progress(done / TASKS)
+    view = 'bench'
+    room.show(screen)
+    if (from < 3) return // The plastic cabin is already under the sphere.
+    plastic.visible = false
+    plastic.position.copy(AWAY)
+    cage.visible = true
+    // "Lastiksiz" starts with the cage on its tyres; "Araba" with the cage on the plate.
+    lift = from === 3 ? LIFT : 0
+    tyres.visible = from === 3
+    cage.position.set(0, lift, 0)
+    cabin = from === 3 ? 'tyres' : 'cage'
   }
   function finish() {
     const { bus } = ctx, result = faradayResult(fields)

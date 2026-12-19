@@ -66,7 +66,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   const rows = new Map()
   let learned = [], reached = 0, wrong = 0, stuck = null // stuck: the question that took the most tries
   // A page is written only once there is something in it, so opening an experiment never wipes the old one.
-  const keep = (patch = {}) => journal && (reached || rows.size || learned.length || Object.keys(patch).length) && save(journal.id, { title: journal.title, stages, columns, stage: reached, score, possible, seconds, rows: [...rows.values()], learned, wrong, stuck, done: false, ...patch })
+  // keys: the key of each row, so resume() gives a new reading the same row as before.
+  const keep = (patch = {}) => journal && (reached || rows.size || learned.length || Object.keys(patch).length) && save(journal.id, { title: journal.title, stages, columns, stage: reached, score, possible, seconds, rows: [...rows.values()], keys: [...rows.keys()], learned, wrong, stuck, done: false, ...patch })
 
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
@@ -303,8 +304,12 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     resume(page) {
       ({ score = 0, possible = 0, seconds = 0, learned = [], wrong = 0, stuck = null } = page)
       reached = page.stage ?? 0
+      // The first prediction of the saved page stays the hypothesis of the report.
+      guessed = Boolean(page.hypothesis)
       rows.clear()
-      for (const row of page.rows ?? []) rows.set(row[0], row)
+      // Pages saved before keys were kept fall back to the first cell.
+      const keys = Array.isArray(page.keys) && page.keys.length === page.rows?.length ? page.keys : []
+      for (const [i, row] of (page.rows ?? []).entries()) rows.set(keys[i] ?? row[0], row)
       drawData()
       drawStars()
     },

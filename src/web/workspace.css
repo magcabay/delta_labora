@@ -159,4 +159,4 @@
 .me ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px !important } .me li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 8px; background: var(--p-soft); color: var(--p-dark); font-size: 13px; font-weight: 550 }
 .me dl { display: flex; gap: 32px } .me dl div { display: grid } .me dd { font: 650 24px/1.2 Manrope, sans-serif; font-variant-numeric: tabular-nums } .me dt { order: 2; color: var(--dim); font-size: 14px }
 .site .side-main > .facts, .site [data-live] > .facts { margin-block: 20px 0 }
-.site:not(.inside) .lb-drop-menu .lb-to-profile { display: none }
+.lb-drop-menu .lb-to-panel { display: none }

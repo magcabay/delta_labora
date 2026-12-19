@@ -27,9 +27,21 @@
 .site .filters { padding-block: 24px; border-block: 1px solid var(--edge-line) }
 .site .tabs button[aria-pressed=true] { background: var(--sky); border-color: var(--sky); color: var(--sky-ink) }
 .site .found { font-weight: 550; color: var(--dim) }
-.site .auth-side { background: radial-gradient(ellipse at 50% 43%, #0b3a52, transparent 68%), var(--navy) }
-.site .auth-main { background: var(--white) }
-.site .auth-box { padding: 8px 0 }
+/* The night of the scene has no edge: it thins out to the top and the right, through a blue glow, into the page. */
+@media (min-width: 901px) {
+  .site .auth { --glow: #2f8fd6; grid-template-columns: 1.15fr 1fr; background: linear-gradient(var(--white) 80px, transparent 230px) fixed, radial-gradient(ellipse 74vw 96vh at 20vw 62vh, color-mix(in srgb, var(--glow) 82%, transparent) 30%, color-mix(in srgb, var(--glow) 46%, transparent) 55%, color-mix(in srgb, var(--glow) 12%, transparent) 78%, transparent) fixed }
+  [data-tone=dark] .site .auth { --glow: #10507f }
+  .site .auth-side {
+    width: 64vw; pointer-events: none; background: radial-gradient(ellipse at 38% 45%, #0d4663, transparent 62%), var(--navy);
+    mask: linear-gradient(to right, #000 48%, #000000e0 58%, #000000a0 68%, #00000055 79%, #0000001c 90%, transparent), linear-gradient(to bottom, transparent, #00000030 5%, #00000090 12%, #000000dc 19%, #000 27%);
+    mask-composite: intersect
+  }
+  .site .auth-stage { left: -12%; right: 12%; bottom: 84px; mask: linear-gradient(to right, #000 82%, transparent), linear-gradient(to bottom, #000 72%, transparent 98%); mask-composite: intersect }
+  .site .auth-main { position: relative; z-index: 1 }
+  .site .auth-box { width: min(480px, 100%); padding: 28px 32px 32px; border: 1px solid var(--edge-line); border-radius: 28px; background: var(--card); box-shadow: 0 30px 80px -30px #0b2c4a59 }
+}
+.site .auth-side strong { font-size: 34px }
+.site .auth-side p { color: #c9dcec; font-size: 17px }
 .site .auth-tabs a { font-size: 15px }
 .site .facts > div { padding-inline-start: 16px; border-inline-start: 2px solid var(--edge-line) }
 .site .facts dd { letter-spacing: -.04em }
