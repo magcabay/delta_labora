@@ -7,6 +7,7 @@ import { remind, teach } from '../chem/lesson.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { createCan } from '../core/can.js'
+import { save } from '../core/journal.js'
 import { disposeTree } from '../core/room.js'
 import { hush, narrate } from '../core/speech.js'
 import { fold } from '../teacher/concepts.js'
@@ -46,6 +47,20 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     step(n) {
       bench.pad.stage(n)
       bench.pad.progress(n / stages.length)
+      // The points at the door of the step: who comes back answers its questions again, and they must not count twice.
+      const page = n && bench.pad.saved
+      if (page) save(id, { mark: { score: page.score, possible: page.possible } })
+    },
+    /** Keeps an answer that a later step needs. */
+    keep: patch => save(id, patch),
+    /** Asks whether to go on from the saved step. Resolves with the saved page, or null to start from the beginning. */
+    async comeBack() {
+      const { pad } = bench, saved = pad.saved
+      if (!saved || saved.done || !(saved.stage > 0 && saved.stage < stages.length)) return null
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${stages[saved.stage]}” adımında kalmıştın. Puanın, cevapların ve tablon defterinde duruyor.`)
+      if (await bench.stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) !== 0) return null
+      pad.resume({ ...saved, ...saved.mark })
+      return saved
     },
     /** The right option stands first in the list of every question; here it moves. Resolves with the first choice. */
     async ask(question) {

@@ -290,6 +290,7 @@ Son güncelleme: 19 Aralık 2026
 
 **Bitti**
 - Yeni ana sayfa ve koyu site teması, dal `claude/chatgpt-interface-design-af409b` (PR 18'in üstüne kurulu, `main` birleştirildi): Dünya'dan İstanbul'a inen kaydırma sahnesi, su tankında ışık deneyi, büyük deney kapakları. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
+- Hücre bölünmesi ve biyoçeşitlilikte "Kaldığın yerden devam et" (Issue 30): her adımın başından, puan ve tabloyla sürer (`comeBack()` `src/bio/bench.js` içinde). Test: `node src/bio/resume.test.mjs`
 - Demo öğrenci, öğretmen ve veli girişi; klasörlü çalışma alanı (girişte ve üst çubukta Panelim açılır; öğrenci, öğretmen ve velide aynı düzen), dersler ve Maarif becerileri, açık tema (koyu tema üst çubukta seçenek). Öğretmen sınıfa deney verebilir. Seviye testi, plan ve test sonuçları hesaba kaydedilir. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
 - Yeni Kâşif: Gemini çizimlerinden (ön, yan, arka) Blender ile kurulan iskeletli model; duruş, yürüme, koşma, önlüklü hâli ve yeni portre. Araçlar ve tarifler `docs/design/characters-v2/`
 - Can'ı ikna ekranı yeni tasarımla: `labpad` ile aynı adım çubuğu (yüzde, kanıtlanan kavramların payıdır), beyaz kartlar, mavi düğmeler. Sıradaki eksik kavramın rozeti mavi çerçevelidir.

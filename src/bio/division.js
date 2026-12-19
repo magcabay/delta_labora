@@ -10,7 +10,7 @@ import { DIVISION_LESSON } from './lessons.js'
 
 const SCOPE = { x: .3, z: -.16 }, STAGE = new T.Vector3(SCOPE.x, 1.06, SCOPE.z + .03), CLOSE = new T.Vector3(.32, 1.08, -.1)
 const SLIDES = { normal: { name: 'İlaçsız kök', color: 0xd98bbd, x: .55, z: -.2 }, drug: { name: 'Paklitakselli kök', color: 0x8a5fd0, x: .55, z: -.08 } }
-const FINDS = ['profaz', 'metafaz', 'anafaz', 'telofaz'], SPEEDS = ['En hızlısı', 'En uzun süreni', 'Emin değilim']
+const FINDS = ['profaz', 'metafaz', 'anafaz', 'telofaz'], SPEEDS = ['En hızlısı', 'En uzun süreni', 'Emin değilim'], STUCK = ['İnterfazda', 'Metafazda', 'Telofazda', 'Bilmiyorum']
 const THEORY = `<h3>Hücre döngüsü</h3><ul>${ORDER.map(id => `<li><b>${PHASES[id].name}:</b> ${PHASES[id].sign.toLocaleLowerCase('tr')}.</li>`).join('')}</ul>
   <h3>Neden soğan kökü?</h3><p>Kök ucu durmadan uzar. Bu yüzden orada bölünen hücre çoktur.</p>
   <p class="pd-small">Hücreler ve sayılar örnek bir modeldir: döngü 24 saat, her hücrede 2n = 8 kromozom. Gerçek soğanda 2n = 16’dır.</p>`
@@ -187,8 +187,19 @@ export function createDivisionScene() {
       }
       box.innerHTML = bars(counts)
     }, t => t)
-    for (const id of ORDER) pad.record(id, PHASES[id].name, ...['normal', 'drug'].map(kind => kind === 'normal' || key === 'drug' ? `${SAMPLES[kind][id]}` : '–'))
+    for (const id of ORDER) pad.record(PHASES[id].name, PHASES[id].name, ...['normal', 'drug'].map(kind => kind === 'normal' || key === 'drug' ? `${SAMPLES[kind][id]}` : '–'))
     sfx('win')
+  }
+  /** Puts the bench as it is at the start of a later step. */
+  function prepare(bench, stage) {
+    if (stage < 2) return
+    const key = stage < 5 ? 'normal' : 'drug'
+    slides[key].position.copy(STAGE)
+    sheen.intensity = .05
+    eye.load(layout(key))
+    eye.blur(0)
+    eye.show()
+    bench.view = { at: CLOSE, fov: 22 }
   }
   async function watchCycle(bench) {
     const film = { hour: 0 }
@@ -198,116 +209,133 @@ export function createDivisionScene() {
 
   async function run(bench) {
     const { pad, say, ask, step, stoppable, timeline, pick } = bench, name = bench.ctx.store.name || 'Arkadaşım'
-    step(0)
-    pad.mission('Görev: bölünmeyi ne durdurdu?', 'Bir ilaç laboratuvarı, soğan kökünü paklitaksel adlı ilaca batırmış. Kök uzamayı bırakmış. Nedenini mikroskopla sen bulacaksın.')
-    say(`${name}, kök neden büyümeyi bıraktı? Mikroskopla bakıp ilacın neyi bozduğunu bulalım.`)
-    await stoppable(pad.choose('Göreve başla'))
-    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
-    await bench.lesson()
-    say('Bence iş kolay: mikroskopta en çok hangi evreyi görürsem, en hızlısı odur!', 'thinking')
-    const guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “En çok gördüğüm evre, en hızlı evredir!” Sence en çok görülen evre nasıl bir evredir?', options: SPEEDS, open: true })
-
-    step(1)
-    pad.mission('Preparatı yerleştir', 'Önce ilaçsız köke bak: karşılaştırmak için bir başlangıç gerekir. Preparata tıkla.', 'Mikroskobun sağındaki pembe preparat.')
-    pad.tasks(['İlaçsız kökü mikroskoba koy', 'Görüntüyü netleştir'])
-    await pick('normal')
-    await place(bench, 'normal')
-    pad.tick()
-    bench.view = { at: CLOSE, fov: 22 }
-    pad.mission('Görüntüyü netleştir', 'Düğmeyi yavaşça çevir. Hücre duvarları keskin görününce bırak.')
-    await timeline.wait(.7)
-    await focus(bench, 'normal')
-    pad.tick()
-    say('Vay, tuğla duvar gibi! Her kutu bir hücre.')
-
-    step(2)
-    const cells = layout('normal')
-    for (const phase of FINDS) {
-      const { name: title, sign, color } = PHASES[phase]
-      pad.mission(`${title} bul`, `Aradığın: <b>${sign.toLocaleLowerCase('tr')}</b>. O hücreye tıkla.`, 'Görüntüyü sürükleyebilir, tekerlekle büyütebilirsin.')
-      pad.tasks(FINDS.map(id => PHASES[id].name))
-      for (let i = 0; i < FINDS.indexOf(phase); i++) pad.tick()
-      await stoppable(new Promise(resolve => {
-        eye.onCell = index => {
-          const found = cells[index].phase
-          if (found === phase) {
-            eye.mark(index, color)
-            eye.onCell = null
-            return resolve()
-          }
-          sfx('land')
-          say(WRONG[found] + ' Hadi tekrar dene!', 'thinking')
-        }
-      }))
-      sfx('take')
-      pad.tick()
-      await timeline.wait(.5)
-      if (phase === 'metafaz') await ask({
-        title: 'Neden metafaz?', stem: 'Bu hücrenin metafazda olduğunu hangi özellik gösterdi?',
-        options: ['Kromozomlar ortadaki düzlemde dizili', 'Hücrenin duvarı kalın', 'Hücre komşularından büyük', 'Çekirdek bütün duruyor'],
-        why: ['Evet. İplikler her kromozomu iki yandan çeker, hepsi ortada dengelenir.', 'Bütün kök hücrelerinin duvarı var.', 'Büyüklük evreyi söylemez.', 'Metafazda çekirdek zarı çoktan dağıldı.'],
-        recap: 'Evreyi kromozomlar söyler: nerede duruyorlar, bir arada mı, ayrılıyorlar mı? Duvara ve boya değil, onlara bak.'
-      })
-      if (phase === 'anafaz') await ask({
-        title: 'Neden anafaz?', stem: 'Bu hücrede neler birbirinden ayrılıyor?',
-        options: ['Kardeş kromatitler', 'İki ayrı hücre', 'Anne ve babadan gelen kromozomlar', 'Çekirdek zarının iki yarısı'],
-        why: ['Doğru. Kopyalar ayrılır, her kutba tam bir takım gider.', 'Hücre henüz bölünmedi; bölme telofazda oluşur.', 'Bu, mayozun ilk bölünmesinde olur.', 'Zar bu evrede zaten yok.'],
-        recap: 'Her kromozom bölünmeden önce kopyalanmıştı: iki kopya yan yana duruyordu. Şimdi kopyalar iki yana çekiliyor.'
-      })
-    }
-
-    step(3)
-    pad.tasks([])
-    pad.mission('Hepsini say', `${COUNT} hücrenin hepsi evresine göre boyanıyor.`)
-    await count(bench, 'normal')
-    await stoppable(pad.choose('Saydım'))
     const { interfaz, metafaz } = SAMPLES.normal
-    say(`${interfaz} interfaz, yalnız ${metafaz} metafaz! Gördün mü, en hızlısı interfaz!`, 'happy')
-    await ask({
-      title: 'Neden?', stem: `${COUNT} hücrenin ${interfaz}’ü interfazda. Bu tek fotoğraf en çok neyi düşündürür?`,
-      options: ['İnterfaz uzun sürüyor, bu yüzden hücreler orada yakalanıyor', 'İnterfaz çok hızlı geçiyor', 'Kökteki hücreler ölmüş', 'Mikroskop yalnız interfazı gösteriyor'],
-      why: ['Evet. Hücre en uzun kaldığı evrede en çok görülür. Emin olmak için zaman bilgisi gerekir: şimdi döngüyü izle.', 'Hızlı geçen bir şeyi fotoğrafta yakalamak zordur.', 'Ölü hücreler bölünmezdi; sen dört bölünme evresi buldun.', 'Öteki dört evreyi de aynı mikroskopta buldun.'],
-      recap: 'Bir gün içinde rastgele bir anda fotoğrafını çeksek, seni en çok uyurken ya da dersteyken yakalarız; hapşırırken değil.'
-    })
-    pad.mission('Döngüyü baştan sona izle', 'Dış halka 24 saati gösteriyor. Her evre ne kadar sürüyor?')
-    say('Tek bir hücreyi 24 saat izleyelim. Halkaya iyi bak!', 'thinking')
-    await watchCycle(bench)
-    const hour = value => `${(minutes(value) / 60).toLocaleString('tr', { maximumFractionDigits: 1 })} saat`
-    pad.mission('Sayı ile süre aynı şeyi söyledi', `İnterfaz ${hour(interfaz)}, metafaz ${Math.round(minutes(metafaz))} dakika sürdü. Hücrelerin dörtte üçü interfazdaydı, sürenin de dörtte üçü interfaz.`)
-    say('Eyvah… Metafaz göz açıp kapayana kadar geçti. O yüzden az gördük!', 'thinking')
-    for (;;) {
-      if (await stoppable(pad.choose('Devam', 'Bir daha izle')) === 0) break
-      pad.root.querySelector('.pd-row')?.remove()
-      await watchCycle(bench)
+    step(0)
+    const saved = await bench.comeBack(), from = saved?.stage ?? 0
+    // An old page may have no guess: then the end does not mention it.
+    let guess = saved ? saved.guess ?? SPEEDS.indexOf(saved.hypothesis) : -1, drugGuess = saved?.drugGuess ?? -1
+    if (saved) prepare(bench, from)
+    else {
+      pad.mission('Görev: bölünmeyi ne durdurdu?', 'Bir ilaç laboratuvarı, soğan kökünü paklitaksel adlı ilaca batırmış. Kök uzamayı bırakmış. Nedenini mikroskopla sen bulacaksın.')
+      say(`${name}, kök neden büyümeyi bıraktı? Mikroskopla bakıp ilacın neyi bozduğunu bulalım.`)
+      await stoppable(pad.choose('Göreve başla'))
+      pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+      await bench.lesson()
+      say('Bence iş kolay: mikroskopta en çok hangi evreyi görürsem, en hızlısı odur!', 'thinking')
+      guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “En çok gördüğüm evre, en hızlı evredir!” Sence en çok görülen evre nasıl bir evredir?', options: SPEEDS, open: true })
+      bench.keep({ guess })
     }
-    eye.film = null
 
-    step(4)
-    const drugGuess = await ask({ title: 'Önce tahmin et', stem: 'Şimdi ilaçlı köke bakacağız. Kök büyümüyor. Sence hücreler nerede takılmıştır?', options: ['İnterfazda', 'Metafazda', 'Telofazda', 'Bilmiyorum'], open: true })
-    eye.hide()
-    bench.view = null
-    pad.mission('İlaçlı kökü yerleştir', 'Mor etiketli preparata tıkla.')
-    pad.tasks(['Paklitakselli kökü mikroskoba koy', 'Görüntüyü netleştir', 'Hücreleri say'])
-    await putBack(bench, 'normal')
-    await pick('drug')
-    await place(bench, 'drug')
-    pad.tick()
-    bench.view = { at: CLOSE, fov: 22 }
-    pad.mission('Görüntüyü netleştir', 'Bu preparat biraz daha ince. Düğmenin yeri farklı.')
-    await timeline.wait(.7)
-    await focus(bench, 'drug')
-    pad.tick()
-    pad.mission('Hepsini say', 'Öncekiyle aynı sayıda hücre var. Neler değişti?')
-    await count(bench, 'drug')
-    pad.tick()
-    say(`Metafaz ${metafaz} iken ${SAMPLES.drug.metafaz} olmuş. Anafaz hiç yok!`, 'thinking')
-    await stoppable(pad.choose('Farkı gördüm'))
-    await ask({
-      title: 'Neden?', stem: `İlaçlı kökte metafaz ${metafaz}’ten ${SAMPLES.drug.metafaz}’e çıktı, anafaz ve telofaz sıfır. İlaç neyi bozmuş olmalı?`,
-      options: ['Kardeş kromatitlerin ayrılmasını: hücreler ortada bekliyor', 'Kromozomların kopyalanmasını', 'Hücrenin beslenmesini', 'Metafazı hızlandırmış'],
-      why: ['Doğru. Paklitaksel iğ ipliklerini dondurur; iplikler kısalamayınca kromatitler çekilemez.', 'Kopyalanma bozulsaydı hücreler metafaza hiç gelemezdi.', 'Beslenme bozulsaydı her evre birlikte azalırdı.', 'Hızlansaydı metafazda daha az hücre görürdük.'],
-      recap: 'Bir yolda arabalar birikmişse sorun hemen ilerisindedir. Hücreler hangi evrede birikmiş, hangi evreye hiç geçememiş?'
-    })
+    if (from <= 1) {
+      step(1)
+      pad.mission('Preparatı yerleştir', 'Önce ilaçsız köke bak: karşılaştırmak için bir başlangıç gerekir. Preparata tıkla.', 'Mikroskobun sağındaki pembe preparat.')
+      pad.tasks(['İlaçsız kökü mikroskoba koy', 'Görüntüyü netleştir'])
+      await pick('normal')
+      await place(bench, 'normal')
+      pad.tick()
+      bench.view = { at: CLOSE, fov: 22 }
+      pad.mission('Görüntüyü netleştir', 'Düğmeyi yavaşça çevir. Hücre duvarları keskin görününce bırak.')
+      await timeline.wait(.7)
+      await focus(bench, 'normal')
+      pad.tick()
+      say('Vay, tuğla duvar gibi! Her kutu bir hücre.')
+    }
+
+    if (from <= 2) {
+      step(2)
+      const cells = layout('normal')
+      for (const phase of FINDS) {
+        const { name: title, sign, color } = PHASES[phase]
+        pad.mission(`${title} bul`, `Aradığın: <b>${sign.toLocaleLowerCase('tr')}</b>. O hücreye tıkla.`, 'Görüntüyü sürükleyebilir, tekerlekle büyütebilirsin.')
+        pad.tasks(FINDS.map(id => PHASES[id].name))
+        for (let i = 0; i < FINDS.indexOf(phase); i++) pad.tick()
+        await stoppable(new Promise(resolve => {
+          eye.onCell = index => {
+            const found = cells[index].phase
+            if (found === phase) {
+              eye.mark(index, color)
+              eye.onCell = null
+              return resolve()
+            }
+            sfx('land')
+            say(WRONG[found] + ' Hadi tekrar dene!', 'thinking')
+          }
+        }))
+        sfx('take')
+        pad.tick()
+        await timeline.wait(.5)
+        if (phase === 'metafaz') await ask({
+          title: 'Neden metafaz?', stem: 'Bu hücrenin metafazda olduğunu hangi özellik gösterdi?',
+          options: ['Kromozomlar ortadaki düzlemde dizili', 'Hücrenin duvarı kalın', 'Hücre komşularından büyük', 'Çekirdek bütün duruyor'],
+          why: ['Evet. İplikler her kromozomu iki yandan çeker, hepsi ortada dengelenir.', 'Bütün kök hücrelerinin duvarı var.', 'Büyüklük evreyi söylemez.', 'Metafazda çekirdek zarı çoktan dağıldı.'],
+          recap: 'Evreyi kromozomlar söyler: nerede duruyorlar, bir arada mı, ayrılıyorlar mı? Duvara ve boya değil, onlara bak.'
+        })
+        if (phase === 'anafaz') await ask({
+          title: 'Neden anafaz?', stem: 'Bu hücrede neler birbirinden ayrılıyor?',
+          options: ['Kardeş kromatitler', 'İki ayrı hücre', 'Anne ve babadan gelen kromozomlar', 'Çekirdek zarının iki yarısı'],
+          why: ['Doğru. Kopyalar ayrılır, her kutba tam bir takım gider.', 'Hücre henüz bölünmedi; bölme telofazda oluşur.', 'Bu, mayozun ilk bölünmesinde olur.', 'Zar bu evrede zaten yok.'],
+          recap: 'Her kromozom bölünmeden önce kopyalanmıştı: iki kopya yan yana duruyordu. Şimdi kopyalar iki yana çekiliyor.'
+        })
+      }
+    }
+
+    if (from <= 3) {
+      step(3)
+      pad.tasks([])
+      pad.mission('Hepsini say', `${COUNT} hücrenin hepsi evresine göre boyanıyor.`)
+      await count(bench, 'normal')
+      await stoppable(pad.choose('Saydım'))
+      say(`${interfaz} interfaz, yalnız ${metafaz} metafaz! Gördün mü, en hızlısı interfaz!`, 'happy')
+      await ask({
+        title: 'Neden?', stem: `${COUNT} hücrenin ${interfaz}’ü interfazda. Bu tek fotoğraf en çok neyi düşündürür?`,
+        options: ['İnterfaz uzun sürüyor, bu yüzden hücreler orada yakalanıyor', 'İnterfaz çok hızlı geçiyor', 'Kökteki hücreler ölmüş', 'Mikroskop yalnız interfazı gösteriyor'],
+        why: ['Evet. Hücre en uzun kaldığı evrede en çok görülür. Emin olmak için zaman bilgisi gerekir: şimdi döngüyü izle.', 'Hızlı geçen bir şeyi fotoğrafta yakalamak zordur.', 'Ölü hücreler bölünmezdi; sen dört bölünme evresi buldun.', 'Öteki dört evreyi de aynı mikroskopta buldun.'],
+        recap: 'Bir gün içinde rastgele bir anda fotoğrafını çeksek, seni en çok uyurken ya da dersteyken yakalarız; hapşırırken değil.'
+      })
+      pad.mission('Döngüyü baştan sona izle', 'Dış halka 24 saati gösteriyor. Her evre ne kadar sürüyor?')
+      say('Tek bir hücreyi 24 saat izleyelim. Halkaya iyi bak!', 'thinking')
+      await watchCycle(bench)
+      const hour = value => `${(minutes(value) / 60).toLocaleString('tr', { maximumFractionDigits: 1 })} saat`
+      pad.mission('Sayı ile süre aynı şeyi söyledi', `İnterfaz ${hour(interfaz)}, metafaz ${Math.round(minutes(metafaz))} dakika sürdü. Hücrelerin dörtte üçü interfazdaydı, sürenin de dörtte üçü interfaz.`)
+      say('Eyvah… Metafaz göz açıp kapayana kadar geçti. O yüzden az gördük!', 'thinking')
+      for (;;) {
+        if (await stoppable(pad.choose('Devam', 'Bir daha izle')) === 0) break
+        pad.root.querySelector('.pd-row')?.remove()
+        await watchCycle(bench)
+      }
+      eye.film = null
+    }
+
+    if (from <= 4) {
+      step(4)
+      // No “tahmin” in the title: the report keeps the first guess as the hypothesis.
+      drugGuess = await ask({ title: 'Sence ne oldu?', stem: 'Şimdi ilaçlı köke bakacağız. Kök büyümüyor. Sence hücreler nerede takılmıştır?', options: STUCK, open: true })
+      bench.keep({ drugGuess })
+      eye.hide()
+      bench.view = null
+      pad.mission('İlaçlı kökü yerleştir', 'Mor etiketli preparata tıkla.')
+      pad.tasks(['Paklitakselli kökü mikroskoba koy', 'Görüntüyü netleştir', 'Hücreleri say'])
+      await putBack(bench, 'normal')
+      await pick('drug')
+      await place(bench, 'drug')
+      pad.tick()
+      bench.view = { at: CLOSE, fov: 22 }
+      pad.mission('Görüntüyü netleştir', 'Bu preparat biraz daha ince. Düğmenin yeri farklı.')
+      await timeline.wait(.7)
+      await focus(bench, 'drug')
+      pad.tick()
+      pad.mission('Hepsini say', 'Öncekiyle aynı sayıda hücre var. Neler değişti?')
+      await count(bench, 'drug')
+      pad.tick()
+      say(`Metafaz ${metafaz} iken ${SAMPLES.drug.metafaz} olmuş. Anafaz hiç yok!`, 'thinking')
+      await stoppable(pad.choose('Farkı gördüm'))
+      await ask({
+        title: 'Neden?', stem: `İlaçlı kökte metafaz ${metafaz}’ten ${SAMPLES.drug.metafaz}’e çıktı, anafaz ve telofaz sıfır. İlaç neyi bozmuş olmalı?`,
+        options: ['Kardeş kromatitlerin ayrılmasını: hücreler ortada bekliyor', 'Kromozomların kopyalanmasını', 'Hücrenin beslenmesini', 'Metafazı hızlandırmış'],
+        why: ['Doğru. Paklitaksel iğ ipliklerini dondurur; iplikler kısalamayınca kromatitler çekilemez.', 'Kopyalanma bozulsaydı hücreler metafaza hiç gelemezdi.', 'Beslenme bozulsaydı her evre birlikte azalırdı.', 'Hızlansaydı metafazda daha az hücre görürdük.'],
+        recap: 'Bir yolda arabalar birikmişse sorun hemen ilerisindedir. Hücreler hangi evrede birikmiş, hangi evreye hiç geçememiş?'
+      })
+    }
 
     step(5)
     pad.tasks([])
@@ -340,7 +368,7 @@ export function createDivisionScene() {
     pad.finish()
     bench.ctx.bus.emit('experiment:done', result)
     say('Yine de içimde bir şüphe var. Bana kendi cümlenle anlatır mısın?', 'thinking')
-    pad.sheet(`<h2>Kökü durduran evreyi buldun! Puanın %${pad.score}</h2><p>İlaç hücreleri metafazda tuttu. En çok görülen evre için tahminin “${list([SPEEDS[guess]])}” idi${guess === 1 ? ', kanıtladın' : '; sayım onu değiştirdi'}. İlaç için “${list([['İnterfazda', 'Metafazda', 'Telofazda', 'Bilmiyorum'][drugGuess]])}” demiştin. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
+    pad.sheet(`<h2>Kökü durduran evreyi buldun! Puanın %${pad.score}</h2><p>İlaç hücreleri metafazda tuttu. ${guess < 0 ? '' : `En çok görülen evre için tahminin “${list([SPEEDS[guess]])}” idi${guess === 1 ? ', kanıtladın' : '; sayım onu değiştirdi'}. `}${drugGuess < 0 ? '' : `İlaç için “${list([STUCK[drugGuess]])}” demiştin. `}${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
       ['Can’ı ikna et', () => bench.ctx.bus.emit('teacher:open', { experimentId: result.experimentId, result })],
       ['Tekrar yap', bench.restart], ['Deneylere dön', () => bench.ctx.bus.emit('scene:goto', { to: 'hub' })]
     ])
