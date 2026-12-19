@@ -29,6 +29,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- Fare: Esc'ten sonra serbest kalır ve düğmelere basılabilir, sahneye tıklayınca geri döner. El yıkama ve giyinme 3'er saniye, Can konuşurken öğrenci yürüyebilir. El sallarken kol dirsekten bükülür.
 - Karşılama ekranı, isim girişi, Can'ın sesli karşılaması (`src/hub/welcome.js`, `src/core/speech.js`)
 - Portal salonu; portala yürüyünce ışınlanma
 - Güvenlik alanı: önlük, gözlük, eldiven takma sahnesi (`src/hub/safety.js`, `gear.js`)

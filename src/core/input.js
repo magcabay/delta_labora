@@ -6,10 +6,11 @@ const MOVE = {
 const EDGE = .05, EDGE_TURN = 700
 const STICK_RADIUS = 55, TURN = 900 // Arrow keys turn like this many mouse pixels per second.
 
-export function createInput(canvas) {
+export function createInput(canvas, { onFree } = {}) {
   const held = new Set(), pressed = new Set()
   const move = { x: 0, y: 0 }, look = { x: 0, y: 0 }
   let enabled = true, drag = null, stick = null, cursor = null, wantsLock = false, paused = false
+  let free = false, refused = false // free: the student pressed Esc to use the buttons
 
   const typing = target => target instanceof Element && target.closest('input, textarea, select, [contenteditable]')
   // Any open <dialog> (teacher, about, name entry) pauses walking automatically.
@@ -28,7 +29,7 @@ export function createInput(canvas) {
     if (event.code in MOVE && focused instanceof HTMLButtonElement) focused.blur()
     if (event.code.startsWith('Arrow') || (event.code === 'Space' && focused === document.body)) event.preventDefault()
     // Keys held during a teleport keep working on arrival.
-    if (event.code in MOVE && !event.repeat && wantsLock) lock()
+    if (event.code in MOVE && !event.repeat && wantsLock && !free) lock()
     if (!event.repeat && enabled) pressed.add(event.code)
     held.add(event.code)
   }
@@ -42,10 +43,12 @@ export function createInput(canvas) {
   }
   function pointermove(event) {
     if (event.pointerType === 'mouse') {
-      // The view follows the mouse with or without the pointer lock.
-      look.x += event.movementX
-      look.y += event.movementY
-      cursor = document.pointerLockElement ? null : event.clientX / innerWidth
+      // The view follows the mouse with or without the pointer lock. A freed mouse only turns it while dragging.
+      if (!free || drag) {
+        look.x += event.movementX
+        look.y += event.movementY
+      }
+      cursor = free || document.pointerLockElement ? null : event.clientX / innerWidth
       if (drag) drag.travel += Math.hypot(event.movementX, event.movementY)
     } else if (stick?.id === event.pointerId) {
       stick.dx = event.clientX - stick.x
@@ -66,19 +69,31 @@ export function createInput(canvas) {
     drag = null
     // Dragging still works where the browser refuses the pointer lock.
     if (!click || blocked()) return
-    if (document.pointerLockElement === canvas) pressed.add('Click')
-    else lock()
+    if (document.pointerLockElement !== canvas) lock()
+    if (document.pointerLockElement === canvas || refused) pressed.add('Click')
   }
   // Browsers may refuse this. Then the view still follows the mouse and turns at the edges.
-  function lock() {
+  function lock(again = true) {
     wantsLock = true
     if (document.pointerLockElement === canvas || matchMedia('(pointer: coarse)').matches) return
-    Promise.resolve(canvas.requestPointerLock()).catch(() => {})
+    Promise.resolve(canvas.requestPointerLock()).catch(() => {
+      // Chrome refuses for about a second after Esc.
+      if (free && again) setTimeout(() => { if (!blocked()) lock(false) }, 1300)
+      else if (!free) refused = true
+    })
+  }
+  function lockchange() {
+    if (document.pointerLockElement === canvas) return void (free = refused = false)
+    if (dialogOpen()) return // Released for a panel; it comes back when the panel closes.
+    free = true
+    cursor = null
+    onFree?.()
   }
   const leave = () => { cursor = null }
   const keyup = event => held.delete(event.code)
 
   const bindings = [
+    [document, 'pointerlockchange', lockchange],
     [window, 'keydown', keydown], [window, 'keyup', keyup], [window, 'blur', clear],
     [canvas, 'pointerdown', pointerdown], [canvas, 'pointermove', pointermove],
     [canvas, 'pointerleave', leave], [canvas, 'pointerup', pointerup], [canvas, 'pointercancel', pointerup]
@@ -94,7 +109,7 @@ export function createInput(canvas) {
     /** True only in the frame where the key went down. */
     pressed: code => pressed.has(code),
     /** Captures the mouse. Call it from a click or key press, for example when a start screen closes. */
-    lock,
+    lock: () => lock(),
     /** Lets on-screen buttons act like a key. */
     press: code => { if (!blocked()) pressed.add(code) },
     get blocked() { return blocked() },
@@ -108,7 +123,7 @@ export function createInput(canvas) {
       }
       if (paused) {
         paused = false
-        if (wantsLock) lock() // A panel has closed.
+        if (wantsLock && !free) lock() // A panel has closed.
       }
       if (!enabled) {
         pressed.clear()

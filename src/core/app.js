@@ -46,7 +46,7 @@ export async function createApp({ scenes, overlays, start }) {
   // Canvas signs need the font before the scenes are built.
   await document.fonts.load('600 60px Inter', 'Laboratuvarı ğşİ')
 
-  const input = createInput(canvas), bus = createBus(), store = createStore(profileStorage())
+  const input = createInput(canvas, { onFree: () => hud.toast('Fare serbest: düğmelere basabilirsin. Devam etmek için sahneye tıkla.', 4) }), bus = createBus(), store = createStore(profileStorage())
   /** @type {import('./contracts.js').SceneContext} */
   const ctx = { renderer, scene, camera, input, bus, store }
 
