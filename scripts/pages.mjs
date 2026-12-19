@@ -55,7 +55,8 @@ const models = {
 
 function notices() {
   const files = ['LICENSE', 'CREDITS.md', 'node_modules/three/LICENSE',
-    'node_modules/@fontsource-variable/inter/LICENSE']
+    'node_modules/@fontsource-variable/inter/LICENSE', 'node_modules/@fontsource-variable/manrope/LICENSE',
+    'node_modules/lucide/LICENSE']
   return files.map(read).join('\n\n').replaceAll('--', '—')
 }
 

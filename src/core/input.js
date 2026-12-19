@@ -25,6 +25,7 @@ export function createInput(canvas, { onFree } = {}) {
   }
   function keydown(event) {
     if (event.altKey || event.ctrlKey || event.metaKey || dialogOpen() || typing(event.target)) return
+    if (document.body.classList.contains('on-site')) return // The pages scroll with the arrow keys and Space.
     const focused = document.activeElement
     if (event.code in MOVE && focused instanceof HTMLButtonElement) focused.blur()
     if (event.code.startsWith('Arrow') || (event.code === 'Space' && focused === document.body)) event.preventDefault()
