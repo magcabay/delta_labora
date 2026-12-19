@@ -58,10 +58,10 @@ export function createAsk({ root, context, command, say, quiet }) {
     wave.hidden = false
     mic.start()
   }
-  async function fromModel(question, { step, quiz }) {
+  async function fromModel(question, { step, quiz }, known) {
     const response = await fetch('/api/ask', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(TIMEOUT),
-      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, history })
+      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history })
     })
     if (!response.ok) throw Error('No model')
     const answer = await response.json()
@@ -81,7 +81,7 @@ export function createAsk({ root, context, command, say, quiet }) {
     const written = answerFromFacts(text, now.quiz, asked)
     let answer = written
     // A clear answer to Can's own question needs no model.
-    if (written.understood !== 'yes') try { answer = { ...await fromModel(text, now), asked: -1 } } catch { /* Offline or no model: the written answer. */ }
+    if (written.understood !== 'yes') try { answer = { ...await fromModel(text, now, !written.unknown), asked: -1 } } catch { /* Offline or no model: the written answer. */ }
     busy = false
     if (mine !== talk) return thinking.remove()
     asked = answer.asked

@@ -51,7 +51,7 @@ const GREETING = / (merhaba|selam|nasilsin|naber) /
  * @param {string} text
  * @param {{ recap?: string }|null} quiz The open question with options: Can gives the idea, never the option.
  * @param {number} asked Index of the fact whose question is open, or -1
- * @returns {{ reply: string, asked: number, understood: 'yes'|'no'|'none' }}
+ * @returns {{ reply: string, asked: number, understood: 'yes'|'no'|'none', unknown?: boolean }}
  */
 export function answerFromFacts(text, quiz, asked) {
   const words = fold(text).replaceAll(' ', '  '), fact = FACTS[asked]
@@ -61,6 +61,6 @@ export function answerFromFacts(text, quiz, asked) {
   if (fact && !asks) return has(fact.right) ? { reply: fact.yes, asked: -1, understood: 'yes' } : { reply: fact.no + ' Hadi tekrar dene!', asked, understood: 'no' }
   if (has(GREETING)) return { reply: 'Merhaba! Deneyle ilgili her şeyi sorabilirsin: renk, gaz, asit ve baz, alev, elektron.', asked: -1, understood: 'none' }
   const index = FACTS.findIndex(({ when }) => has(when))
-  if (index < 0) return { reply: 'Bunu emin olmadan söylemem. Bana renk, gaz, asit ve baz, alev ya da elektron hakkında sor.', asked: -1, understood: 'none' }
+  if (index < 0) return { reply: 'Bunu emin olmadan söylemem. Bana renk, gaz, asit ve baz, alev ya da elektron hakkında sor.', asked: -1, understood: 'none', unknown: true }
   return { reply: `${FACTS[index].say} ${FACTS[index].back}`, asked: index, understood: 'none' }
 }
