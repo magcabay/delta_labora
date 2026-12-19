@@ -75,6 +75,12 @@ const SOUNDS = {
     rush(180, { length: .25, volume: .6 })
   },
   freeze: () => { tone(1400, { to: 70, length: .7, volume: .22, type: 'triangle' }); rush(4000, { to: 300, length: .6, volume: .15 }) },
+  thunder() {
+    rush(5200, { to: 900, length: .22, volume: .7, sharp: .4 })
+    rush(1800, { to: 120, length: .9, volume: .6, sharp: .5, delay: .03 })
+    rush(110, { to: 45, length: 2.6, volume: .9, sharp: .6, attack: .12, delay: .1 })
+    tone(58, { to: 30, length: 2, volume: .5, delay: .08 })
+  },
   challenge: () => chord([392, 392, 587], .13, { length: .35, volume: .18, type: 'triangle' })
 }
 

@@ -36,7 +36,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 ## Veri
 
 - **Deney sonucu:** `{ experimentId, planet: "earth"|"mars"|"vacuum", g, measurements, graphData: [{ x, y, label? }] }`
-- **Deney kimlikleri:** `gravity`, `feather-ball`
+- **Deney kimlikleri:** `gravity`, `feather-ball`, `circuit`, `orbit`
 - **Soru:** `{ id, experimentId, stem, options, correct, conceptIds }`
 - **Hoca API:** `POST /api/teacher { experimentResult, question?, studentMessage, history }` → `{ reply, covered, missing, persuaded }`
 - **store:** `name`, `look` (karakter kimliği), `completedExperiments`, `cards` okunur; `store.set({ name })` ile yazılır.

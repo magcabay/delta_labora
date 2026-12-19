@@ -1,14 +1,26 @@
-.welcome {
-  width: min(760px, calc(100vw - 32px));
-  padding: 44px 48px;
-  text-align: center;
-  background: #fafdfff2;
-  box-shadow: 0 0 90px #0a74c433;
+dialog.welcome {
+  inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0;
+  padding: 0 24px 7vh; border: 0; border-radius: 0; overflow: hidden;
+  background: #f6e6cf; text-align: center; backdrop-filter: none;
 }
-.welcome::backdrop { background: radial-gradient(#d8ebfb00, #bcd9f299) }
-.welcome h2 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em }
+dialog.welcome[open] { display: flex; flex-direction: column; align-items: center; justify-content: flex-end }
+.welcome > :not(.welcome-scene) { position: relative }
+.welcome-scene {
+  position: absolute; inset: 0; background: center / cover;
+  transform-origin: 50% 80%; animation: drift 16s ease-in-out infinite alternate;
+}
+.welcome-scene::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(#fff6e800, #fff9f0e8 62%) }
+.welcome::after { content: ''; position: absolute !important; inset: 0; background: #fff8ee; opacity: 0; pointer-events: none }
+.welcome.leaving .welcome-scene { animation: dive 1s cubic-bezier(.6, 0, .9, .5) both }
+.welcome.leaving::after { animation: whiten 1s ease-in both }
+.welcome-veil { position: fixed; inset: 0; z-index: 50; background: #fff8ee; pointer-events: none; animation: clear 1.3s ease-out both }
+@keyframes drift { from { scale: 1.02 } to { scale: 1.1 } }
+@keyframes dive { from { scale: 1.08 } to { scale: 4 } }
+@keyframes whiten { 35% { opacity: 0 } to { opacity: 1 } }
+@keyframes clear { to { opacity: 0 } }
+.welcome h2 { margin: 0 0 10px; color: var(--text); text-shadow: 0 1px 18px #fff; font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em }
 .welcome h2 em { font-style: normal; color: var(--blue) }
-.welcome p { color: var(--muted); font-size: 18px; margin-bottom: 28px }
+.welcome p { color: var(--text); font-size: 18px; margin: 0 0 22px; text-shadow: 0 0 12px #fff }
 .welcome form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap }
 .welcome input {
   flex: 1 1 240px;
@@ -27,10 +39,4 @@
 .welcome p { animation-delay: .15s }
 .welcome form { animation-delay: .3s }
 @keyframes rise { from { opacity: 0; translate: 0 24px } }
-.choose {
-  position: fixed; inset: auto 0 22px; margin: 0 auto; z-index: 2;
-  width: min(940px, calc(100vw - 32px)); padding: 20px 26px; text-align: center;
-}
-.choose h2 { font-size: 24px }
-.choose form { display: grid; gap: 16px; justify-items: center }
-@media (prefers-reduced-motion: reduce) { .welcome * { animation: none !important } }
+@media (prefers-reduced-motion: reduce) { .welcome *, .welcome::after { animation: none !important } .welcome-veil { display: none } }

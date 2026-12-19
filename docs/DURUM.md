@@ -26,6 +26,13 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 ## Miraç (hub, ortak kod)
 
+**19 Aralık akşamı**
+- Lobi artık uçan bilim adaları (`src/hub/islands.js`, `plaza.js`, `rock.js`, `wonders.js`): mermer meydan, köprüler, yukarı akan şelale, kristaller, ışıklı ağaç, kalkıp geri inen roket. Giriş ekranı Gemini resminden buluta dalar, kamera adaların üstünden iner.
+- Uydu oyunu (`src/planet/orbit-game.js`, `orbits.js`, `earth.js`): uzay salonunda sarı halka. Yörünge → tam daire → yerçekimini kapatma. `orbit` içeriği `GUIDES` içine gelince bitişte "Can'ı ikna et" düğmesi kendiliğinden çıkar.
+- Üst çubuk küçük cam kapsüllere bölündü (`src/core/topbar.css`). `sfx('thunder')` eklendi.
+- Can, anahtar yokken bilgisayardaki Ollama modeliyle konuşur: `.env` içinde `TEACHER_LOCAL_MODEL=qwen2.5vl:7b`. Ollama kapalıysa yazılı cevaplara döner. Cevap 4-6 s sürüyor.
+- Sıradaki: kimya şovu (`alkali`), Can'ın sesi, prova.
+
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
