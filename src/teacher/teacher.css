@@ -1,11 +1,37 @@
-dialog.teacher { width: min(1120px, calc(100vw - 32px)); height: min(720px, calc(100vh - 32px)); padding: 20px; overflow: hidden }
-dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px }
-.teacher h2 { margin: 0 }
+/* Same look as the laboratory tablet (src/chem/labpad.css): white cards and blue buttons over the bright laboratory. */
+dialog.teacher {
+  --bg: #eaf2fa; --panel: #fff; --panel-solid: #fff; --line: #dfe6ee; --text: #14202e; --muted: #5a6878; --blue: #0070d1; --green: #0d7a45;
+  width: min(1240px, calc(100vw - 32px)); height: min(820px, calc(100vh - 32px)); max-width: none; max-height: none; padding: 4px;
+  border: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--text); overflow: clip; overflow-clip-margin: 40px;
+}
+dialog.teacher::backdrop { background: #dcebf8d9; backdrop-filter: blur(9px) }
+dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 18px }
+.teacher h2 { margin: 0; color: #013d70; letter-spacing: -.015em }
+.teacher .panel { border: 0; border-radius: 20px; box-shadow: 0 10px 34px #0b3a6626 }
+.teacher .btn { border-radius: 13px; padding: 12px 20px }
+.teacher .btn:hover:not(:disabled) { background: #005cae; filter: none }
+.teacher .btn.green { background: var(--blue) }
+.teacher .btn.ghost { border: 1.5px solid #cdd8e4; background: #fff }
+.teacher .btn.ghost:hover:not(:disabled) { border-color: #2f7fe0; background: #f1f7ff }
+.teacher :focus-visible { outline: 3px solid #2f7fe0 }
 .teacher h3 { font-size: 16px; font-weight: 650 }
 .teacher header { display: flex; align-items: center; justify-content: space-between; gap: 16px }
-.teacher .steps { margin: 0; padding: 0; list-style: none }
-.teacher .tools { display: flex; gap: 8px }
-.teacher .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; min-height: 0 }
+.teacher header > :is(h2, .tools) { flex: 1 1 0 }
+.teacher .pd-bar { position: static; flex: none; translate: none }
+.teacher .tools { display: flex; justify-content: flex-end; gap: 8px }
+.teacher .tools .btn { padding: 10px 16px; white-space: nowrap }
+/* Half of the window is Can, the other half is the talk. When the left half is needed he moves above the talk. */
+.teacher .columns { display: grid; grid-template: 176px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; min-height: 0 }
+.teacher .left { grid-area: 1 / 1 / 3 / 2 }
+.teacher .can { grid-area: 1 / 2 }
+.teacher .talk { grid-area: 2 / 2 }
+.teacher:is([data-phase=persuade], [data-phase=own]:not([data-film])) {
+  & .columns { grid-template-rows: minmax(0, 1fr) auto }
+  & .can { grid-area: 1 / 1 / 3 / 2 }
+  & .left { grid-area: 2 / 1; z-index: 1 }
+  & .talk { grid-area: 1 / 2 / 3 / 3 }
+  & .evidence { gap: 6px; padding: 8px 20px 14px; border: 0; background: none; box-shadow: none }
+}
 
 .teacher .left { display: grid; min-height: 0 }
 .teacher .left > * { display: none; min-height: 0; overflow: auto }
@@ -23,32 +49,70 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 :is(.teacher, .notebook) svg .grid { stroke: var(--line) }
 :is(.teacher, .notebook) svg polyline { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
 
-.teacher .talk { display: flex; flex-direction: column; gap: 12px; min-height: 0; border-color: color-mix(in srgb, var(--blue) 40%, transparent) }
-.teacher .can { display: flex; align-items: center; gap: 16px }
-.teacher .robot { flex: none; width: 132px; height: 148px }
-.teacher .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px }
+.teacher .talk { display: flex; flex-direction: column; gap: 12px; min-height: 0 }
+@property --aura { syntax: '<color>'; inherits: true; initial-value: transparent }
+.teacher .can {
+  --aura: var(--blue); position: relative; display: grid; grid-template-rows: subgrid; min-height: 0; overflow: hidden;
+  border-radius: 20px; box-shadow: 0 10px 34px #0b3a6626; transition: --aura .8s;
+  background: radial-gradient(60% 60% at 60% 45%, color-mix(in srgb, var(--aura) 42%, transparent), transparent), linear-gradient(var(--bg), var(--panel-solid));
+}
+.teacher .can:has(.stubborn, .suspicious) { --aura: var(--amber) }
+.teacher .can:has(.convinced, .happy) { --aura: var(--green) }
+.teacher .can::before { content: ''; position: absolute; inset: 0; background: var(--text); opacity: 0; transition: opacity .35s }
+.teacher .robot { position: relative; grid-row: 1; width: 100%; height: 100%; min-height: 0 }
+.teacher .state { position: absolute; top: 14px; left: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px }
+.teacher .state .mood { background: var(--panel-solid) }
+/* The moment when Can is convinced: the lights go down and only he and the badges shine. */
+.teacher[data-moment] .can::before { opacity: .9 }
+.teacher[data-moment] .state h3 { color: #fff }
+.teacher .robot { transition: transform .6s cubic-bezier(.3, .8, .3, 1) }
+.teacher[data-moment][data-phase=persuade] .left { opacity: 0 }
+.teacher[data-moment][data-phase=persuade] .robot { transform: translateY(24%) scale(1.45) }
+@media (prefers-reduced-motion: reduce) { .teacher .robot { transition: none } }
+.teacher :is(.left, .talk) { transition: opacity .35s, filter .35s }
+.teacher[data-moment] :is(.left, .talk) { opacity: .25; filter: saturate(.2) }
+
+.teacher .caption { margin-left: 6px; font-weight: 500 }
+.teacher .key-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.teacher .key-numbers p { display: grid; color: var(--blue); line-height: 1.15 }
+.teacher .key-numbers p + p { color: var(--amber) }
+.teacher .key-numbers span { font-weight: 650 }
+.teacher .key-numbers strong { font-size: 46px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap }
+.teacher .key-numbers p:nth-child(3) { color: var(--purple) }
+.teacher .key-numbers:has(p:nth-child(3)) { grid-template-columns: repeat(3, auto) }
+.teacher .key-numbers:has(p:nth-child(3)) strong { font-size: 28px }
+.teacher .key-numbers small { color: var(--muted); font-size: 14px }
+.teacher .evidence svg { height: 150px }
 .teacher .mood { border-color: currentColor; color: var(--blue) }
 .teacher .mood:is(.stubborn, .suspicious) { color: var(--amber) }
 .teacher .mood:is(.convinced, .happy) { color: var(--green) }
-.teacher .proofs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none }
+.teacher .proofs { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none }
+.teacher .proofs .pill { background: var(--panel-solid) }
+.teacher .proofs .open { border-color: var(--blue); color: var(--blue); font-weight: 650 }
+.teacher .proofs .done { background: var(--green); box-shadow: 0 0 14px color-mix(in srgb, var(--green) 65%, transparent) }
+.teacher .proofs .lit { animation: lit .8s ease-out backwards }
+@keyframes lit { from { scale: .9; background: var(--panel-solid); color: var(--muted); box-shadow: none } 35% { scale: 1.18; background: #fff; color: var(--green); box-shadow: 0 0 46px 14px #ffe08a } }
+@media (prefers-reduced-motion: reduce) { .teacher .proofs .lit { animation: none } }
 .teacher .log { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px }
 .teacher .log > :first-child { margin-top: auto }
-.teacher .log p { max-width: 82%; align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap }
-.teacher .log .student { align-self: flex-end; border-color: var(--blue); background: var(--blue); color: #fff }
+.teacher .log p { max-width: 88%; align-self: flex-start; padding: 12px 16px; border: 0; border-radius: 16px 16px 16px 4px; background: #eaf2fa; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap }
+.teacher .log .student { align-self: flex-end; border-radius: 16px 16px 4px; background: var(--blue); color: #fff }
+.teacher .recap { display: block; margin: 8px 0; padding: 10px 14px; border-radius: 12px; background: #fff3dd; color: #6b4200 }
 .teacher .note { color: var(--muted); font-size: 14px }
 .teacher .say { display: flex; gap: 10px; align-items: stretch }
 .teacher .say.busy { opacity: .6 }
 .teacher .mic {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  min-width: 176px; user-select: none;
+  min-width: 132px; user-select: none; background: #eaf2fa; color: #013d70;
 }
-.teacher .mic.on { background: var(--green) }
+.teacher .mic:hover:not(:disabled, .on) { background: #d8e8f7 }
+.teacher .mic.on, .teacher .mic.on:hover { background: #d3263f; color: #fff }
 .teacher .mic svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
 .teacher .mic:not(.on) .wave, .teacher .mic.on svg { display: none }
 .teacher .film-buttons { display: flex; flex-wrap: wrap; gap: 10px }
 .teacher .wave { width: 72px; height: 28px; pointer-events: none }
 .teacher textarea {
-  flex: 1; min-width: 0; resize: none; padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px;
+  flex: 1; min-width: 0; resize: none; padding: 10px 14px; border: 1.5px solid #b9cfe4; border-radius: 12px;
   background: var(--panel-solid); color: var(--text); font: inherit;
 }
 .teacher textarea::placeholder { color: var(--muted) }
@@ -56,10 +120,10 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 
 .teacher .stem { font-size: 17px; white-space: pre-line }
 .teacher .options { display: flex; flex-direction: column; gap: 8px }
-.teacher .options label { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer }
+.teacher .options label { display: flex; gap: 12px; align-items: center; padding: 10px 14px; border: 1.5px solid #cdd8e4; border-radius: 13px; cursor: pointer }
 .teacher .options label:hover { background: color-mix(in srgb, var(--blue) 6%, transparent) }
 .teacher .options label:has(:checked) { border-color: var(--blue); background: color-mix(in srgb, var(--blue) 12%, transparent) }
-.teacher .options label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px }
+.teacher .options label:has(:focus-visible) { outline: 3px solid #2f7fe0; outline-offset: 2px }
 .teacher .options label:has(:disabled) { cursor: default }
 .teacher .options input { appearance: none; flex: none; width: 18px; height: 18px; margin: 0; border: 2px solid var(--muted); border-radius: 50%; outline: none }
 .teacher .options input:checked { border: 6px solid var(--blue) }
@@ -72,15 +136,37 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher .iron { fill: var(--muted); stroke: var(--text) }
 .teacher .feather { fill: var(--panel-solid); stroke: var(--text) }
 
-.teacher .wire, .teacher .lever, .teacher .coil { fill: none; stroke: var(--text); stroke-width: 4; stroke-linecap: round }
-.teacher .coil { stroke-width: 2 }
-.teacher .dots { fill: var(--amber) }
-.teacher .cell { fill: var(--panel-solid); stroke: var(--text); stroke-width: 2 }
-.teacher .gap { fill: var(--panel-solid) }
-.teacher .meter { fill: var(--panel-solid); stroke: var(--blue); stroke-width: 3 }
-.teacher .bulb { fill: var(--panel-solid); stroke: var(--text); stroke-width: 2 }
-.teacher .bulb.on { fill: #ffe08a }
-.teacher .glow { fill: #ffd25a66; transition: opacity .2s }
+/* Rendered in Blender, bench texture by Gemini. The numbers and the current are drawn on top. */
+.teacher .photo { position: relative; overflow: hidden; border-radius: 12px; background: url(./art/circuit-off.webp) center / cover }
+.teacher .photo svg { position: relative }
+.teacher .lit-photo { position: absolute; inset: 0; background: url(./art/circuit-on.webp) center / cover; transition: opacity .25s }
+.teacher .path { fill: none }
+.teacher .dots { fill: #ffe08a; filter: drop-shadow(0 0 3px #fff) }
+.teacher svg:is(.photo svg) :is(.clock, .volt) { fill: #fff; font-weight: 650 }
+.teacher svg .part { fill: var(--text); font-size: 12px; font-weight: 650 }
+
+.teacher .storm { fill: #16233c }
+.teacher .plastic { fill: #ffffff26; stroke: #ffffff8c; stroke-width: 2; stroke-dasharray: 5 4 }
+.teacher .cage { fill: none; stroke: #c3cfdd; stroke-width: 4 }
+.teacher .tyre { fill: #0b1220; stroke: #8393a8; stroke-width: 4 }
+.teacher .sensor { fill: #5d6f87; stroke: #fff; stroke-width: 2 }
+.teacher .sensor[data-state=safe] { fill: #2fc46b }
+.teacher .sensor[data-state=hit] { fill: #ff5a4d }
+.teacher .bolt { fill: none; stroke: #b9a4ff; stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 5px #8f6bff) }
+.teacher .charge { fill: #ffd25a }
+.teacher svg .verdict { fill: var(--green); font-size: 13px; font-weight: 650 }
+.teacher svg .verdict[data-state=hit] { fill: var(--red) }
+
+.teacher .earth { fill: #2f7fd0; stroke: #9fd0ff; stroke-width: 3 }
+.teacher .track { fill: none; stroke-width: 3; stroke-linecap: round; filter: brightness(1.35) }
+.teacher .probe { stroke: #fff; stroke-width: 2 }
+.teacher svg .sky { fill: #fff; font-size: 15px; font-weight: 650 }
+
+.teacher .water { fill: color-mix(in srgb, var(--blue) 24%, var(--panel-solid)) }
+.teacher .glass { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linejoin: round }
+.teacher .bubbles { fill: var(--panel-solid); stroke: var(--blue) }
+.teacher .flame { fill: #a56bff; stroke: #d9c2ff; stroke-width: 2 }
+.teacher svg .kind { fill: var(--purple); font-size: 13px; font-weight: 650 }
 
 .teacher[data-phase=card] .card { display: grid; position: relative; overflow: hidden auto; perspective: 1400px; padding: 4px }
 .teacher .card.flying-card { overflow: visible; z-index: 2 }
@@ -119,6 +205,28 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .confetti i { position: absolute; top: -14px; width: 8px; height: 13px; background: var(--amber); animation: confetti 2.6s ease-in both }
 .confetti i:nth-child(3n) { background: var(--blue) }
 .confetti i:nth-child(3n+1) { background: var(--green) }
+.proof-card.with-art { position: relative; gap: 6px; padding-top: 0; overflow: hidden }
+.card-body .with-art { box-shadow: 0 2px 6px #1c3d5c3d }
+.proof-art { flex: none; position: relative; height: 128px; margin: 0 -22px 4px; background: center 80% / cover }
+.with-art .proof-kind { position: absolute; top: 12px; left: 16px; padding: .1em .8em; border-radius: 99px; background: var(--panel-solid) }
+.with-art h3 { padding-right: 96px }
+/* 24 frames of half a turn, rendered in Blender. Both faces are the same, so it loops. */
+.medal {
+  position: absolute; right: 8px; bottom: -58px; width: 116px; height: 116px; background: url(./art/medal.webp) 0 0 / 2400% 100%;
+  animation: medal-in .9s .9s cubic-bezier(.3, 1.6, .5, 1) both, medal-turn .5s .9s steps(24, jump-none) 4, medal-rest 5s 2.9s steps(24, jump-none) infinite;
+}
+.card-body .with-art::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; translate: -120%;
+  background: linear-gradient(105deg, #fff0 35%, #ffffffb0 50%, #fff0 65%); animation: sheen 1.1s 1.5s ease-in-out;
+}
+.notebook .proof-card.with-art { gap: 4px; padding: 0 16px 10px }
+.notebook .proof-art { height: 100px; margin-inline: -16px }
+.notebook .medal { animation: medal-rest 5s steps(24, jump-none) infinite }
+@keyframes medal-in { from { opacity: 0; transform: translateY(-190px) scale(2.2) rotate(-40deg) } }
+@keyframes medal-turn { from { background-position-x: 0% } to { background-position-x: 100% } }
+@keyframes medal-rest { from { background-position-x: 0% } 40%, to { background-position-x: 100% } } /* Rests on its face. */
+@keyframes sheen { to { translate: 120% } }
+@media (prefers-reduced-motion: reduce) { .medal, .notebook .medal, .card-body .with-art::after { animation: none } }
 @keyframes card-in { from { opacity: 0; transform: translateY(60px) rotateY(-200deg) scale(.4) } }
 @keyframes light { from { opacity: 0; scale: .3 } 35% { opacity: 1 } to { opacity: .55 } }
 @keyframes rays { to { rotate: 1turn } }
@@ -131,15 +239,26 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
   .teacher h2 { font-size: 18px }
   .teacher .tools { gap: 6px }
   .teacher .tools .btn { padding: .4em .6em; font-size: 14px; white-space: nowrap }
-  .teacher .steps { display: none }
-  .teacher .columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(38%) minmax(0, 1fr); gap: 10px }
-  .teacher[data-phase=card] .columns { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr) }
-  .teacher .evidence svg { display: none }
+  .teacher .pd-bar { display: none }
+  .teacher .columns { grid-template: 104px fit-content(45%) minmax(0, 1fr) / minmax(0, 1fr); gap: 10px }
+  .teacher .can { grid-area: 1 / 1 }
+  .teacher .left { grid-area: 2 / 1 }
+  .teacher .talk { grid-area: 3 / 1 }
+  .teacher:is([data-phase=persuade], [data-phase=own]:not([data-film])) {
+    & .columns { grid-template-rows: 170px auto minmax(0, 1fr); row-gap: 0 }
+    & .can { grid-area: 1 / 1 / 3 / 2 }
+    & .talk { grid-area: 3 / 1; margin-top: 10px }
+  }
+  .teacher[data-phase=card] .columns { grid-template-rows: 84px minmax(0, 3fr) minmax(0, 2fr) }
+  .teacher .evidence .graph, .teacher .caption { display: none }
+  .teacher .key-numbers strong { font-size: 38px }
+  .teacher .state { top: 10px; left: 12px; gap: 6px }
+  .teacher .proofs { gap: 4px }
+  .teacher .proofs .pill { padding: 0 .7em; font-size: 13px }
   .teacher .left > .panel { gap: 10px; padding: 12px 16px }
   .teacher .stem { font-size: 16px }
   .teacher .options label { padding: 8px 12px }
   .teacher .talk { padding: 12px 16px }
-  .teacher .robot { width: 64px; height: 72px }
   .teacher .say { flex-wrap: wrap }
-  .teacher .mic { flex-basis: 100%; flex-direction: row }
+  .teacher .mic { order: -1; flex-basis: 100%; flex-direction: row }
 }

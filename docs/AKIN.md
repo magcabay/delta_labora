@@ -2,6 +2,15 @@
 
 Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölçütü burada.
 
+## Yeni görevler (19 Aralık akşamı, Miraç)
+
+Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
+
+1. İki biyoloji deneyi katalogda; kapaklar laboratuvarın içinden çekildi. Daha iyi kapağın varsa `src/assets/choose-division.webp` ve `choose-biodiversity.webp` olarak gönder.
+2. İki biyoloji deneyine sonda YKS tarzı birer soru ekle (`src/chem/exam.js` örneği) ve gezegen deneyindeki gibi "Kaldığın yerden devam et" (`pad.saved`, `pad.resume`).
+3. Can'ı ikna ekranında konuşurken parlayan mikrofon gibi küçük cilalar istenirse Miraç'ın yedeğinde örnek var; sor.
+4. Ahmet'in yeni fizik deneyleri için Can tarafını (iddia, kavramlar, kart) hazırla.
+
 ## Başlangıç (bir kez)
 
 Gerekenler: Node.js 22+, Chrome, Git. Repo özel olduğu için önce GitHub davetini kabul et.
@@ -65,7 +74,7 @@ Bu dosyaları değiştirmen gerekirse önce Miraç'a sor. Yeni deneyi kataloğa 
 
 En önemli farkımız görüntü değil: **öğrencinin anladığını yapay zekaya kanıtlaması.** Bu senin bölümün.
 
-- [ ] **1. Can'ı ikna ekranı, yeni tasarımla** (`src/teacher`): renkler, düğmeler ve kartlar `labpad` ile aynı olsun. Öğrenci yazarak ya da sesle anlatır → Can eksik nedeni bulur → özetler → "Hadi tekrar dene" → farklı bir örnekle yeniden sorar. Önce kimya deneyinde (`alkali`) çalışsın.
+- [x] **1. Can'ı ikna ekranı, yeni tasarımla** (`src/teacher`): renkler, düğmeler ve kartlar `labpad` ile aynı olsun. Öğrenci yazarak ya da sesle anlatır → Can eksik nedeni bulur → özetler → "Hadi tekrar dene" → farklı bir örnekle yeniden sorar. Önce kimya deneyinde (`alkali`) çalışsın.
 - [ ] **2. Kişisel ilerleme** (`src/teacher/progress.js`, `createProgress(ctx)` bir `<dialog>` döndürür; düğmeyi Miraç bağlar)
   - Bitirilen deneyler, kanıtlanan ve zorlanılan kavramlar, "ilk cevabım → şimdiki açıklamam", sıradaki öneri.
   - Her sayı gerçek veriden gelir (`experiment:done`, `teacher:persuaded`, `covered` / `missing`). Veri yoksa "Henüz deney yapmadın" yazar.

@@ -1,5 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
-import { fold } from './concepts.js'
+import { TOPICS, fold } from './concepts.js'
 
 /** Short questions during an experiment. "words" recognise a spoken answer on folded text. */
 export const QUICK = [
@@ -38,6 +38,36 @@ export const QUICK = [
     stem: 'Anahtarı açıp devreyi kesersem sence ampule ne olur?',
     options: ['Söner', 'Yanmaya devam eder'],
     words: [/ (son|yanmaz|kapan)/, / (devam|yanar|yanmaya|sonmez)/]
+  },
+  {
+    id: 'faraday-no-tyres', experimentId: TOPICS.faraday, correct: 0,
+    stem: 'Metal kafesin lastiklerini söksek sence içerisi yine güvenli olur mu?',
+    options: ['Güvenli kalır', 'Yıldırım içeri girer'],
+    words: [/ (guvenli|korur|evet|ayni|yesil)/, / (gir|girer|korumaz|hayir|kirmizi)/]
+  },
+  {
+    id: 'orbit-faster', experimentId: TOPICS.orbit, correct: 1,
+    stem: 'Uyduyu yana doğru çok hızlı fırlatırsak sence ne olur?',
+    options: ['Yine yere düşer', 'Dünya\'nın çevresinde döner'],
+    words: [/ (yere|carpar)/, / (doner|donmeye|cevre|etraf|yorunge)/]
+  },
+  {
+    id: 'alkali-potassium', experimentId: TOPICS.alkali, correct: 1,
+    stem: 'Lityumdan sonra potasyumu suya atacağız. Sence tepkime nasıl olur?',
+    options: ['Aynı olur', 'Daha şiddetli olur'],
+    words: [/ (ayni|degismez|esit)/, / (siddet|hizli|guclu|patla|alev)/]
+  },
+  {
+    id: 'division-drug', experimentId: TOPICS.division, correct: 1,
+    stem: 'İlaç iğ ipliklerini dondurursa sence metafazdaki hücre sayısı nasıl değişir?',
+    options: ['Azalır', 'Artar'],
+    words: [/ (azal|duser|dusuk)/, / (artar|cogal|fazla|birik)/]
+  },
+  {
+    id: 'biodiversity-total', experimentId: TOPICS.biodiversity, correct: 1,
+    stem: 'İki bölgede de 20 canlı saydık. Sence çeşitlilikleri kesin eşit midir?',
+    options: ['Evet, eşittir', 'Hayır, türlere bakmak gerekir'],
+    words: [/ (evet|esittir|aynidir)/, / (hayir|tur|bakmak|degil)/]
   }
 ]
 

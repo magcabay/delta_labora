@@ -29,6 +29,10 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - Her yenilik **yeni tasarımı** (tablet, ortak laboratuvar odası, Labster düzeni) temel alır, eskisini değil.
 - Ana mesaj **eğitimde fırsat eşitliği**: laboratuvarı olmayan okulların öğrencileri de gerçek deney yapabilsin. İlk tanıtım bölümünde öne çıkar.
 - Laboratuvar referans site (Labster) kadar **gerçekçi** olmalı; şu an o seviyede değil, bu açık plana dahil.
+- Her deneyin sonunda **sınav bölümü** olsun: tek YKS sorusu yerine o deneyden kısa bir test (birkaç soru, puan, yanlışta konu kartı).
+- Öğrenci **temel bilimi sevmeli**: deney merak uyandırsın, "Neden?" sorusu ödül gibi hissettirsin, gerçek hayata bağlansın.
+- Öğrenci **kendi deney önerisini** gönderebilsin (ad, merak ettiği soru, nasıl denerdi); öneriler Defterim'de ve veli özetinde görünsün.
+- **Veli bağlantısı:** veli, çocuğunun neleri denediğini ve nerede takıldığını görsün (bkz. 3m).
 
 ## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
 
@@ -67,7 +71,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
    - Gezegen yüzeyi ve bulutlar dgreenheck/threejs-procedural-planets (MIT) kodundan: `src/planet/procedural.js`, lisans CREDITS.md'de. Renk katmanları sıcaklığa göre değişir.
    - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
 2b. [x] **Giriş üç adım** (`src/hub/index.js`): tanıtım ve "Hadi deney yapalım" → "Seninle tanışalım" (ad) → "Merhaba …! Hangi dersi seçiyorsun?" ve kartlar. Deneyden dönünce doğrudan listeye gelir.
-2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). **Akın:** `src/teacher/card.js` kartın arkasında hâlâ "KanıtlaAI" yazıyor, "Labora" yap. `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
+2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). Kanıt kartının arkası da Labora oldu (Akın). `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
 2d. [ ] YKS soruları: `~/Downloads/CS_AYT_SAY_2018_2026.pdf` ve `CS_TYT_2018_2026.pdf` (MEB derlemesi). Uydu için AYT sayfa 143–145: soru 81 (2021), 82 (2024). ÖSYM hakkı: GitHub'a koymadan önce Miraç karar verecek.
 3. [x] **Uydu yeni düzende** (`src/planet/orbit-lab.js`, sahne `orbit-lab`): hikaye → tahmin → masadaki Dünya hologramına dalış → eski büyük Dünya (`orbit-game.js`, `host` kipi) → her atıştan sonra "Neden?" → yerçekimini kapat → Can'ı ikna → Evde dene (ipe bağlı top). Tam dairede altın halka ve konfeti, Dünya'nın arkasında güneş. Eski uzay salonu (`planet-lab`) duruyor ama katalogda yok.
 3b. [x] **Hikayeler:** her deneyin `story` alanı (`experiments.js`), deney sayfasında "Görevin" kutusu, Can başta söyler.
@@ -77,6 +81,10 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 3f. [x] **Ses hızı:** üst çubukta "Ses 1×" düğmesi (1 / 1,25 / 1,5 / 2), tarayıcıda saklanır. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
 3h. [x] **Defterim ve kaldığın yerden devam (19 Ara):** `src/core/journal.js`; üst çubukta “Defterim”. Hazır deneylerin tableti (`createLabPad({ journal })`) her adımı, veri satırını, kanıtlanan cevabı, puanı, süreyi ve evde gözlemi bu bilgisayara yazar; evde gözlem notu artık her deneyde ayrı. Gezegen deneyi açılınca “Kaldığın yerden devam et / Baştan başla” sorar. Gezegende sıradaki sürgü ve gezegen parlar, üstünde ne yapılacağı yazar. Uydu ve alkali için devam etme henüz yok (kayıt var).
 3i. [x] **Sunucu kontrolü (19 Ara):** bozuk JSON, boş, yanlış tipli ve çok büyük istekler 400/413 ile dönüyor; model yoksa ya da 12 sn'de cevap vermezse sayfa yazılı cevaba geçiyor. Yerel modelin (Ollama) cevapları zayıf; gerçek anahtar kararı Miraç'ta.
+3j. [x] **Gerçekçi laboratuvar ve sıvılar (19 Ara):** ortak odada karo zemin, panelli duvar, tavanda ızgara ve lamba panelleri, köşe gölgeleri, pencere ışığı ve camı. Damla damlalığın ucunda şişip düşüyor, suya değdiği yerde halka yayılıyor; dökmede düzensiz dalga ve köpük.
+3k. [x] **PR 9 birleşti (Akın, biyoloji):** hücre bölünmesi (`bio-lab`) ve biyoçeşitlilik (`field-lab`) katalogda; kapaklar laboratuvarın içinden çekildi (`node scripts/shots.mjs covers`). Akın'ın bildirdiği ortak hatalar düzeldi: konu anlatımı açıkken H çalışıyor, yazı yazarken H deneyi kapatmıyor, adım çubuğu 1280 px'te üst çubuğun altına iniyor.
+3l. [ ] **Sıradaki en önemli iş:** uzay istasyonu (uydu ve gezegen deneylerinin geçtiği uzay laboratuvarı) Labster kadar gerçekçi olsun.
+3m. [ ] **Veli bağlantısı (Miraç istedi):** veli, öğrencinin hangi deneyleri yaptığını, hangi adımda takıldığını, kaç denemede doğruyu bulduğunu, puanını ve evde gözlemini görsün. Veri zaten Defterim'de (`src/core/journal.js`: adım, puan, süre, kanıtlananlar, not); eklenecek: yanlış cevap sayısı ve takılınan soru, veliye özet ekranı (yazdır ya da paylaş). Giriş yap / üye ol ile birlikte yapılır.
 3g. [ ] **En sona:** isimle girişin yerine giriş yap / üye ol ekranı (Miraç istedi, ana işler bitince).
 
 **Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
@@ -198,6 +206,15 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- Can'ı ikna ekranı yeni tasarımla: `labpad` ile aynı adım çubuğu (yüzde, kanıtlanan kavramların payıdır), beyaz kartlar, mavi düğmeler. Sıradaki eksik kavramın rozeti mavi çerçevelidir.
+- Eksik neden akışı: öğrenci konuyla ilgili ama eksik ya da yanlış bir şey söylerse Can özetler, "Hadi tekrar dene!" der ve başka bir örnek sorar (demir çivi, rubidyum, mıknatıs). Örneğe verilen doğru cevap da kavramı kanıtlar. Özet ve örnek `concepts.js` içindeki `recap` ve `example` alanlarıdır; şimdilik yalnız `alkali` için yazıldı, öteki deneyler eski ipuçlarını kullanır.
+- Kimya deneyi katalogdan başlanıp oynandı, sonunda Can ikna edilip soruya geçildi.
+- **Hücre bölünmesi laboratuvarı** (`src/bio/division.js`, sahne `bio-lab`, kimlik `division`): hikaye → konu anlatımı → tahmin → preparatı mikroskoba koy ve netleştir → dört evreyi hücreye tıklayarak bul → 72 hücreyi say → 24 saatlik döngüyü izle → paklitakselli kökle karşılaştır → mitoz ve mayoz → Evde dene → Can'ı ikna.
+- **Biyoçeşitlilik laboratuvarı** (`src/bio/biodiversity.js`, sahne `field-lab`, kimlik `biodiversity`): kurgu gezegenin üç bölgesi masada. Fotokapanları kur → gece canlılar parlar → iki yollu tanı anahtarı → say → çeşitlilik indeksi → sıfır ne demek, ikinci gece → Evde dene → Can'ı ikna.
+- İki laboratuvarın da Can tarafı hazır: yanlış iddia, 3 kavram (özet ve örnekle), 2 soru, 1 kart, 1 kısa soru, tekrar canlandırması. Geçici bir sayfada baştan sona oynandı. Sayılar örnek modeldir, ekranda da böyle yazar. `node src/bio/cells.test.mjs` ve `node src/bio/survey.test.mjs` sayıların formülle uyuştuğunu denetler.
+- İki laboratuvar da "Defterim"e yazılır (`journal`, kimlikler `bio-lab` ve `field-lab`). Yarıda bırakılan deney baştan başlar.
+- Yeni biyoloji deneyi için ortak masa `src/bio/bench.js`: oda, eller, tablet, fare, konu anlatımı ve sorular hazır gelir.
+- Demir çivi örneği "sıralama" kavramını kendisi kanıtlıyordu; sorusu değişti.
 - Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
 - Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
 - Sesli sohbet: tek tıkla (veya boşlukla) başlar, susunca gönderir, Can cevaplayınca yeniden dinler; canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
@@ -211,15 +228,37 @@ Son güncelleme: 19 Aralık 2026
 - Kendi deneyin: öğrenci sorar, Can önce tahmin ister, sonra hesabı anlatır (`whatif.js`)
 - Ahmet'in gerçek sonuçları: tabloda Dünya ve havadaki süreler de var; grafik adları üstteki satırda durur, taşmaz. Yerçekimi deneyi oynanıp "Hocaya Anlat" ile kanıt kartına kadar denendi. Tüy deneyi `result.js` çıktısıyla denendi, sahnede oynanmadı.
 - Jüri notları (`docs/JURI.md`): öğrenci balonu mavi üstüne beyaz, "Yükseklik (m)" y ekseninin yanında, sesli sohbet düğmesinde mikrofon simgesi, Dünya ve Mars (tüy deneyinde hava var ve hava yok) yan yana
+- Can'ın sahnesi: ikna ve kendi deneyin ekranlarında pencerenin sol yarısı Can'dır; soru, tekrar ve kart ekranlarında sohbetin üstüne geçer. Konuşurken öne eğilir (`can-view.js`)
+- İkna anı: yeni kanıtlanan kavramın rozeti parlar. Hepsi tamamlanınca `sfx('freeze')`, ışıklar kısılır, Can turuncudan yeşile aşağıdan yukarı döner, sonra `sfx('win')`. Aynı an sorunun açıklaması kabul edilince de olur; kart oradan sonra gelir.
+- İkna anında kanıtlanan bütün rozetler sırayla, her biri kendi sesiyle yanar; Can yeşile dönünce ekranı konfeti kaplar (`convince`, `showProofs`)
+- Uydu oyununun gerçek ölçüm adları okunur: `speed`, `circleSpeed`, `escapeSpeed`, `period` (PR #9'da yazan `orbitSpeed` artık yok)
+- Sunum metni ([DEMO.md](DEMO.md)) eskidi: kaldırılan istasyon salonunu anlatıyor, katalog girişine göre yeniden yazılacak.
+- Yerel model (`handler.mjs`): yazılı kuralların tanıdığı doğru cevap modeli beklemeden hemen kabul edilir. Model yalnız geri kalanına cevap verir; 11 s içinde bitiremezse, cevabı ele verirse ya da erken ikna olursa hazır cevap kullanılır. "dahaaz", "düşüyo" gibi yazımlar tanınır.
+- Qwen denemesi (15 öğrenci cümlesi, RTX 3050 4 GB): kanıtların hepsi doğru sayıldı. Modele giden 10 cümlede cevap 7-11 s sürdü, 2'si süreyi aştı ve 5'inde daha hazır cevap kullanıldı. Daha güçlü bir bilgisayar ya da gerçek anahtar daha canlı konuşturur. `gemma3:4b` de denendi, sık sık süreyi aştı.
+- Yarım: Can'ın sesi seçilmedi: `src/core/speech.js` ortak kod olduğu için Miraç'ın onayı gerekiyor.
+- Büyük kıyas: iki önemli sayı grafiğin üstünde büyük yazıyla durur (Dünya 1,43 s, Mars 2,33 s)
+- Yeni üç deneyin Can tarafı: `faraday` (yıldırım kafesi), `orbit` (uydu), `alkali` (suda metaller). Her biri için yanlış iddia, 3 kavram, 2 soru, 1 kart, deney sırasında 1 kısa soru ve kısa tekrar canlandırması. Sahneler hazır olmadığı için elle yazılmış örnek sonuçlarla baştan sona denendi. Molekül ve fotosentez kaldırıldı.
+- Can kısa cevabı son sözüyle birlikte okur: g'yi sorduysa "mars düşük dünya yüksek" veya "Mars 3,7 Dünya 9,8" kabul edilir. Aynı ipucu art arda gelmez.
+- Görsel denemeler (Blender ve Gemini): yerçekimi kartının resmi ve dönen madalyası, elektrik devresi tekrarındaki düzenek (`src/teacher/art`)
 - "Laboratuvarda tekrar et": yanlış cevaptan sonra `scene:goto { to: "physics-lab", params: { retry } }` gönderir. "Hocaya Anlat" ile dönünce öğrenci aynı soruya devam eder. Can'ın penceresindeki canlandırma da kalır.
 
+**Miraç için**
+- Ortak kodda iki hata, bütün deneyleri etkiler. Biyolojide `src/bio/bench.js` içinde çözüldü, ortak dosyalara dokunulmadı: (1) konu anlatımı penceresi (`src/chem/lesson.js`) açıkken "Deneyler" düğmesi ve H çalışmıyor, deneyden çıkılamıyor; (2) "Can'a sor" kutusuna ya da "Evde dene" notuna "h" yazınca deney kapanıyor (`src/core/app.js`, H tuşu dinleyicisi).
+- İki biyoloji laboratuvarı henüz katalogda yok. Gerekenler: `main.js` içinde `'bio-lab': createDivisionScene` ve `'field-lab': createBiodiversityScene`; `contracts.js` içinde `field-lab` sahne adı ve `division`, `biodiversity` kimlikleri; `experiments.js` içinde iki satır (ders: Biyoloji); istenirse `/dev/bio` sayfası.
+
 **Ahmet için**
-- Laboratuvarda tekrar, `modul-b` ile birleşik bir kopyada iki deney için de baştan sona denendi. Oyunda çalışması için PR #2'nin `main`'e girmesi gerekir; o zamana kadar düğme öğrenciyi laboratuvara götürür, deneyi öğrenci kendisi yapar.
+- Laboratuvarda tekrar iki deney için de baştan sona denendi.
 - Soru balonu: `const answer = await askQuick(ctx, { experimentId, questionId })`. Cevap `{ questionId, choice, text, correct }`, öğrenci geçerse `null` olur. `questionId` yazılmazsa deneyin ilk sorusu gelir.
 - Soru kimlikleri: `gravity-mars-time`, `gravity-mass`, `feather-air`, `feather-vacuum`, `circuit-after-bulb`, `circuit-open`
 - Devre deneyi `experimentId: 'circuit'` ile açılır. Ölçümler: `voltage`, `resistance`, `current`, `currentAfter`. Grafik: x gerilim, y akım.
+- Yıldırım kafesi `experimentId: 'faraday'` ile açılır. Ölçümler isteğe bağlı: `plasticField`, `tyreField`, `cageField` (kabinin içindeki elektrik alanı, kV/m). Kısa soru: `faraday-no-tyres`.
 
 **Miraç için**
+- Kimya deneyinde Can'ın penceresi kapanınca bitiş sayfası geri gelmiyor; ekranda son sorunun eski kartı kalıyor (`finish`, `src/chem/index.js`). Öğrenci H ile kataloğa dönebiliyor.
+- `orbit` ve `alkali` sahneleri `teacher:open { experimentId, result }` göndersin. Ölçümler isteğe bağlı; yoksa Can öğrencinin gördüklerini kanıt sayar. `planet: 'earth'`, `g: 9.8` yine gerekli.
+  - `orbit`: `speed`, `circleSpeed`, `escapeSpeed` (km/s), `period` (dakika)
+  - `alkali`: `lithiumTime`, `sodiumTime`, `potassiumTime` (saniye). Üç parça eşit büyüklükte olsun.
+- Bu adlar `EXPERIMENTS` içinde yok; şimdilik `src/teacher/concepts.js` içindeki `TOPICS`'te duruyor. Sözleşmeye eklersen oradan alırım.
 - Defter şu an yalnızca Can'ın penceresinden açılır. Üst çubuğa düğme istersen `openNotebook(ctx)` hazır.
 - `SAMPLE_RESULTS` içinde devre örneği yok, bu yüzden `/dev/teacher` sayfasında devre düğmesi de yok.
 - `npm run test:browser` Akın'ın bilgisayarında `/dev/physics` adımında fare kilidini beklerken düşüyor (`test/browser.mjs:177`). `/dev/teacher` adımı tek başına geçiyor.
@@ -227,10 +266,11 @@ Son güncelleme: 19 Aralık 2026
 **Sıradaki**
 1. `.env` içine anahtar yazıp gerçek modelle denemek
 2. Gerçek mikrofonla Türkçe konuşarak denemek
-3. İkinci tur: Kimya ve Biyoloji soruları
+3. Görsel tarz beğenilirse öbür kartlara da resim
+4. Yıldırım kafesi, uydu ve alkali sahneleri gelince gerçek sonuçlarla denemek
 
 **Bilinen eksikler**
-- Devre deneyinin yalnızca Can'ın penceresinde hesaplanmış tekrarı var.
+- Devre, yıldırım, uydu ve alkali deneylerinin yalnızca Can'ın penceresinde tekrarı var.
 - Hazır cevaplar anahtar kelimeyle karar verir; alışılmadık doğru cümleleri kaçırabilir.
 
 Denetim: `node src/teacher/teacher.test.mjs`

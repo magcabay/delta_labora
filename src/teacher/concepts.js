@@ -1,5 +1,8 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 
+/** New experiments. Their scenes are not built yet, so these ids are not in the shared contract. */
+export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali', division: 'division', biodiversity: 'biodiversity' }
+
 /** Lower case, no Turkish accents, no punctuation, one space around every word. */
 export function fold(text) {
   const letters = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }
@@ -7,6 +10,8 @@ export function fold(text) {
     .replace(/[çğıöşüâîû]/g, letter => letters[letter])
     .replace(/['’]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/([iu]yo)(?= |$)/g, '$1r') // "düşüyo"
+    .replace(/(^| )daha(az|cok|kucuk|buyuk|yavas|hizli|gec|uzun|kisa)/g, '$1daha $2') // "dahaaz"
     .trim() + ' '
 }
 
@@ -17,21 +22,57 @@ export function citesMeasurement(text, result) {
   const known = Object.entries(result.measurements ?? {})
     .filter(([key, value]) => typeof value === 'number' && value > 0 && !/height|mass/i.test(key))
     .map(([, value]) => value)
-  if (result.g > 0) known.push(result.g)
+  if (result.g > 0 && !Object.values(TOPICS).includes(result.experimentId)) known.push(result.g)
   return numbersIn(text).some(said => known.some(value => Math.abs(said - value) <= Math.max(.05, value * .03)))
 }
 
 // The "says" rules run on folded text. They only judge answers when the model is unreachable.
+// "asked" is what Can said last, so a short answer does not have to repeat its subject.
 const GRAVITY = / (yer ?cekim|cekim|ivme|g )/
 const SMALL = / (kucu|az |azal|azdir|dusuk|zayif)/
 const BIG = / (buyu|fazla|guclu|yuksek)/
-const ON_MARS = / mars(ta|taki|in)? /
-const ON_EARTH = / dunya(da|daki|nin)? /
+
+/** The text cut before every name; "Mars'a göre" and "Mars'tan" belong to what stands before them. */
+const perName = (text, names) => text.split(new RegExp(`(?= (?:${names})(?!(?:a|ya|dan|tan) )\\S* )`)).map(part => part + ' ')
+
+/** "Mars'ta az", "Dünya'da büyük", "Mars düşük Dünya yüksek", "Mars 3,7 Dünya 9,8". */
+function marsPullsLess(whole) {
+  const text = whole.replace(/ ayni degil/g, ' farkli')
+  if (/ (ayni|esit|degil) /.test(text)) return false
+  const parts = perName(text, 'mars|dunya'), about = name => parts.filter(part => part.startsWith(' ' + name)).join(' ')
+  const mars = about('mars'), earth = about('dunya')
+  if (/ 3 [67]\d* /.test(mars) && / (9 [78]\d*|10) /.test(earth)) return true
+  const verdict = (part, right, wrong) => right.test(part) === wrong.test(part) ? 0 : right.test(part) ? 1 : -1
+  const verdicts = [verdict(mars, SMALL, BIG), verdict(earth, BIG, SMALL)]
+  if (verdicts.includes(-1)) return false
+  if (verdicts.includes(1)) return true
+  // "Küçük olan Mars": the word stands before the only name.
+  return !earth ? Boolean(mars) && SMALL.test(text) && !BIG.test(text) : !mars && BIG.test(text) && !SMALL.test(text)
+}
+
+const STRONG = / (siddet|hizli|guclu|patla|alev|tutus)/
+const WEAK = / (yavas|sakin|zayif|hafif|az )/
+/** Lithium is the calmest, potassium the fiercest. */
+function alkaliOrder(whole) {
+  const text = whole.replace(/ (siddetli|hizli|guclu) degil/g, ' yavas')
+  const down = / potasyumdan lityuma/.test(text) || (/ potasyum.* lityum/.test(text) && !/ lityum.* potasyum/.test(text))
+  if (/ (sirasiyla|sirayla|gittikce|giderek|dogru|indikce|inildikce|lityumdan potasyuma)/.test(text)) {
+    const rises = / (art(ar|iyor|ti)|siddetlen|hizlan)/.test(text), falls = / (azal|yavasla)/.test(text)
+    if (rises !== falls) return rises !== down
+  }
+  const parts = perName(text, 'lityum|sodyum|potasyum'), about = name => parts.filter(part => part.startsWith(' ' + name)).join(' ')
+  const lithium = about('lityum'), potassium = about('potasyum')
+  if ((STRONG.test(lithium) && !WEAK.test(lithium)) || (WEAK.test(potassium) && !STRONG.test(potassium))) return false
+  return (STRONG.test(potassium) && !WEAK.test(potassium)) || (WEAK.test(lithium) && !STRONG.test(lithium))
+}
 
 /**
  * Required concepts per experiment. "topic" is shown to the student, so it must not give the answer away.
  * @type {Record<string, { claim: string, convinced: string, concepts: Array<{ id: string, topic: string,
- *   meaning: string, hints: string[], measured?: boolean, says?: (text: string) => boolean }> }>}
+ *   meaning: string, hints: string[], measured?: boolean, says?: (text: string, asked: string) => boolean,
+ *   recap?: string, example?: { ask: string, says: (text: string) => boolean } }> }>}
+ * "about" matches a message on the subject. "recap" is the idea without the answer; "example" asks for the
+ * same concept in another case, and its "says" only judges the answer to that question.
  */
 export const GUIDES = {
   [EXPERIMENTS.gravity]: {
@@ -43,19 +84,21 @@ export const GUIDES = {
         topic: 'Yerçekimi',
         meaning: 'Mars\'ın yerçekimi ivmesi Dünya\'nınkinden küçüktür.',
         hints: ['İki gezegenin g değerlerini yan yana koy. Ne görüyorsun?', 'Dünya\'da g yaklaşık 9,8. Senin ölçtüğün g bununla aynı mı?'],
-        says: text => GRAVITY.test(text) && !/ (ayni|degil) /.test(text) &&
-          ((ON_MARS.test(text) && SMALL.test(text) && !BIG.test(text) && !/ (dunya(da|daki|nin)) .* (kucu|az |dusuk|zayif)/.test(text)) ||
-          (ON_EARTH.test(text) && BIG.test(text) && !SMALL.test(text) && !/ mars(ta|taki|in) .* (buyu|fazla|guclu|yuksek)/.test(text)))
+        says: (text, asked) => marsPullsLess(text) && (GRAVITY.test(text) ||
+          (GRAVITY.test(asked) && !/ sure/.test(asked) && !/ (sure|zaman|saniye|yavas|hizli|gec |erken|kutle|yukseklik)/.test(text)))
       },
       {
         id: 'sure_g_ile_ilgili',
         topic: 'Düşme süresi',
         meaning: 'Düşme süresi yerçekimi ivmesine bağlıdır: g küçülünce aynı yükseklikten düşme süresi uzar (veya g büyüyünce kısalır).',
         hints: ['Peki yerçekimi değişince düşme süresine ne oluyor? Nedenini de söyle.', 'Aynı yükseklikten bıraktın. Süreyi değiştiren şey ne olabilir?'],
-        says: text => {
-          if (!GRAVITY.test(text) || / (ayni sure|etkilemez|bagli degil)/.test(text)) return false
-          const slow = / (yavas|gec |uzun|uza|artar|artiyor)/.test(text), fast = / (hizli|cabuk|erken|kisa|azalir)/.test(text)
-          return (slow && !fast && SMALL.test(text) && !BIG.test(text)) || (fast && !slow && BIG.test(text) && !SMALL.test(text))
+        says: (text, asked) => {
+          if (!GRAVITY.test(text + asked) || / (ayni sure|etkilemez|bagli degil)/.test(text)) return false
+          const slow = / (yavas|gec |uzun|uza|uzu|artar|artiyor)/.test(text), fast = / (hizli|cabuk|erken|kisa|azalir|azaliyor)/.test(text)
+          const big = BIG.test(text) || / art(inca|arsa|tikca) /.test(text)
+          // "Yerçekimi artınca süre azalır": here "azalır" is about the time.
+          const small = SMALL.test(big ? text.replace(/ (azalir|azaliyor) /, ' ') : text)
+          return (slow && !fast && small && !big) || (fast && !slow && big && !small)
         }
       },
       {
@@ -133,6 +176,228 @@ export const GUIDES = {
         hints: ['Akım azalmıyorsa pil neden bitiyor? Ampul neyi neye çeviriyor?', 'Ampul ışık veriyor ve ısınıyor. Bu nereden geliyor?'],
         says: text => / enerji/.test(text) && / (isi|isig|isik)/.test(text) && / (donus|cevir|cevr|olur|oluyor|verir|veriyor|harca)/.test(text) &&
           !/ (donusmez|donusmuyor|donusturmez|cevirmez)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.faraday]: {
+    claim: 'Yıldırımda araba seni lastikleri sayesinde korur! Lastik elektriği geçirmez, bitti gitti. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Koruyan lastik değil, metal kafesmiş. Yük metalin dış yüzeyinde kalıp toprağa akıyor, içeri girmiyor.',
+    concepts: [
+      {
+        id: 'metal_korur',
+        topic: 'Koruyan şey',
+        meaning: 'İçeridekini koruyan metal kafestir; plastik kabin korumaz.',
+        hints: ['Plastik kabinde ve metal kafeste sensör ne gösterdi?', 'İki kabin arasında değişen tek şey neydi? Sonuç nasıl değişti?'],
+        says: text => {
+          if (/ (metal|kafes)\S* (degil|koruma[zd]|korumuyor)/.test(text)) return false
+          const bad = / (koruma[zd]|korumuyor|kirmizi|gecti|girdi|guvenli degil)/.test(text)
+          const good = / (koru(?!ma[zd]|muyor)|guvenli(?! degil)|yesil|gecme[zd]|gecirme[zd]|gireme[zd]|girme[zd]|girmiyor|ulasma[zd])/.test(text)
+          return (/ (metal|kafes)/.test(text) && good) || (/ plastik/.test(text) && bad)
+        }
+      },
+      {
+        id: 'lastik_onemsiz',
+        topic: 'Lastiklerin rolü',
+        meaning: 'Lastikler çıkarılınca da metal kafes korur; koruyan lastik değildir.',
+        hints: ['Lastikleri söktüğünde sensör kırmızı yandı mı?', 'Lastikli ve lastiksiz kafesi karşılaştır. Fark var mı?'],
+        says: text => {
+          if (!/ lastik/.test(text)) return false
+          if (/ lastik(siz|ler olmadan|ler olmasa|ler olmayinca|leri? (sok|cikar)\S*)/.test(text)) {
+            return / (yine|hala|koru|guvenli|yesil|ayni|fark yok|degisme[zd])/.test(text) && !/ (koruma[zd]|korumuyor|kirmizi|guvenli degil)/.test(text)
+          }
+          return / lastik\S* (\S+ )?(degil|onemsiz|etkilemez|etkisi yok|ilgisi yok|rolu yok|gerek yok|koruma[zd]|korumuyor|(hic )?(fark ?etme|onemli degil|bir sey degistirme))/.test(text)
+        }
+      },
+      {
+        id: 'yuk_dis_yuzeyde',
+        topic: 'Yükün yolu',
+        meaning: 'Elektrik yükü metalin dış yüzeyinde kalır ve oradan toprağa akar; içeri girmez.',
+        hints: ['Yıldırım kafese çarptı ama içeri girmedi. Peki nereye gitti?', 'Elektrik yükü metalin neresinde dolaşıyor olabilir?'],
+        says: (text, asked) => / (yuk(u|un|ler|leri)? |elektri|akim|yildirim|elektron)/.test(text + asked) &&
+          / (dis (yuzey|taraf|kis)|dista|disin|disar|yuzey|etraf|cevre|topra)/.test(text) &&
+          !/ (icinden gec|icine gir|iceri gir|ic yuzey)(?!me|miyor)/.test(text) && !/ (kalma[zd]|akma[zd]|gitme[zd]|degil) /.test(text)
+      }
+    ]
+  },
+  [TOPICS.orbit]: {
+    claim: 'Uydular düşmez, çünkü orada yerçekimi yok! Uzayda her şey havada asılı kalır. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Orada da yerçekimi varmış. Uydu durmadan düşüyor ama yana doğru çok hızlı gittiği için yere varamıyor.',
+    concepts: [
+      {
+        id: 'yercekimi_var',
+        topic: 'Uzayda yerçekimi',
+        meaning: 'Uydunun bulunduğu yükseklikte de yerçekimi vardır; yörüngede tutan odur.',
+        hints: ['Yerçekimi olmasaydı fırlattığın uydu nereye giderdi?', 'Uydunun yolu neden düz değil de eğri? Onu ne büküyor?'],
+        says: (text, asked) => {
+          const free = / (duz|ucup|uzaklas|kacar|uzaya|savrul)/.test(text)
+          if (/ (olmasaydi|olmasa|olmazsa|yok olsa\S*)/.test(text)) return GRAVITY.test(text) && free
+          if (/ olmasaydi/.test(asked) && GRAVITY.test(asked) && free) return true
+          if (/ (yok|yoktur|sifir|olmadig\S*)(?! degil) /.test(text)) return false
+          return (GRAVITY.test(text) && / (var|vardir|varmis|cek|buk|tut|etki|yok degil|sifir degil)/.test(text.replace(/ (yer ?)?cekim\S*/g, ' '))) ||
+            / (dunya|yer)\S* .*(cekiyor|ceker|cektigi|cekmesi)/.test(text)
+        }
+      },
+      {
+        id: 'surekli_duser',
+        topic: 'Uydunun hareketi',
+        meaning: 'Yörüngedeki uydu da sürekli Dünya\'ya doğru düşer.',
+        hints: ['Yavaş attığın uydu yere indi. Hızlı olan hiç mi düşmüyor?', 'Uydunun yolu sürekli Dünya\'ya doğru kıvrılıyor. Buna ne denir?'],
+        says: text => / (dus(er|uyor|mekte|me halinde|tug)|serbest dusus)/.test(text) &&
+          !/ (dusmez|dusmuyor|dusmedi) (cunku|zaten)/.test(text) && !/ (yavas|dur(ursa|unca|sa)|hizi (azal|yetme|az ))/.test(text) && !/ (duser|dusuyor) (degil|diyemey)/.test(text)
+      },
+      {
+        id: 'yatay_hiz',
+        topic: 'Hızın rolü',
+        meaning: 'Uydu yatay hızı çok büyük olduğu için düşerken yere varamaz, Dünya\'nın çevresinde dolanır.',
+        hints: ['Aynı yerden attın, biri yere çarptı, biri döndü. Neyi değiştirdin?', 'Madem düşüyor, neden yere varamıyor?'],
+        says: text => / (hiz|km)/.test(text) && !/ (hiz\S* (yok|onemsiz|etkileme|ilgisi)|yavas)/.test(text) &&
+          / (yatay|yana|yan |ileri|yere (\S+ )?(var|carp|dusme|ulas|deg)|iskala|kavis|yuvarlak|don(er|uyor|dug)|dolan|etraf|cevre|yorunge)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.alkali]: {
+    about: / (metal|lityum|sodyum|potasyum|su(da|ya|yla)? |tepki|tepkime|alev|kabarcik|elektron|atom|cekirdek|siddet|hizli|yavas|farkli|ayni )/,
+    claim: 'Bütün metaller suda aynı davranır! Metal metaldir, suya atarsın, dibe batar. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Lityum, sodyum, potasyum sırasıyla tepkime şiddetleniyor. Son elektron uzaklaştıkça daha kolay kopuyormuş.',
+    concepts: [
+      {
+        id: 'ayni_degil',
+        topic: 'Metallerin tepkisi',
+        meaning: 'Metaller suda aynı davranmaz; tepkimelerin şiddeti farklıdır.',
+        hints: ['Üç metali suya attın. Üçünde de aynı şeyi mi gördün?', 'Lityumla potasyumu karşılaştır. Suda ne yaptılar?'],
+        recap: 'Kardeşlerin soyadı birdir, huyları değil. Bir maddenin huyu da ancak denenerek anlaşılır.',
+        example: {
+          ask: 'Demir çivi de metal. Onu suya atsan alev alır mıydı, ne olurdu?',
+          says: text => / (almaz|almiyor|yanmaz|yanmiyor|olmaz|vermez|paslan|batar|sakin)/.test(text) && !/ (evet|ayni sekilde|ayni sey)/.test(text)
+        },
+        says: text => !/ farkli (degil|davranma)/.test(text) &&
+          (/ (farkli|degisik)/.test(text) || / ayni .*(degil|davranma[zd]|davranmiyor|verme[zd]|vermiyor|olma[zd])/.test(text) || alkaliOrder(text))
+      },
+      {
+        id: 'siralama',
+        topic: 'Tepkimenin sırası',
+        meaning: 'Suyla tepkime lityum, sodyum, potasyum sırasıyla şiddetlenir.',
+        hints: ['Üçünü sakinden şiddetliye doğru sıralayabilir misin?', 'Hangisi yavaşça köpürdü, hangisi alev aldı?'],
+        recap: 'Bir tepkimenin gücü ısısından, alevinden ve ne kadar çabuk bittiğinden anlaşılır. Üçünü de sen gördün.',
+        example: {
+          ask: 'Rubidyum, aynı grupta potasyumun hemen altında durur. Suda potasyumdan daha mı sakin olurdu, daha mı şiddetli? Nedenini de söyle.',
+          says: text => / (siddetli|hizli|guclu|patla|tehlikeli)/.test(text) && !/ (sakin|yavas|degil|siddetsiz)/.test(text) &&
+            / (cunku|icin|sira|alt(ta|inda)|asagi|indikce|buyu|elektron|grup|art(ar|iyor|tigi|tikca))/.test(text)
+        },
+        says: (text, asked) => alkaliOrder(text) ||
+          (/ siralayabilir/.test(asked) && / (lityum|li) .*(sodyum|na) .*(potasyum|k) /.test(text))
+      },
+      {
+        id: 'elektron_uzak',
+        topic: 'Şiddetin nedeni',
+        meaning: 'Grupta aşağı indikçe atom büyür; son elektron çekirdekten uzaklaşır ve daha kolay kopar.',
+        hints: ['Üçünün de son katmanında bir elektron var. Öyleyse farkı ne yaratıyor?', 'Hangi atom daha büyük? Bu, son elektronu nasıl etkiler?'],
+        recap: 'Çekirdek artı, elektron eksi yüklüdür; birbirlerini çekerler. Bu çekimin gücü mesafeye bağlıdır.',
+        example: {
+          ask: 'Bir mıknatıs düşün: çivi yakınken mi rahat ayrılır, uzakken mi? Peki bu, potasyumun son elektronu için ne demek?',
+          says: text => / uza[kg]/.test(text) && / (kolay|rahat|zayif|az |kop)/.test(text) && / (potasyum|elektron|atom)/.test(text) &&
+            !/ uza[kg]\S*( \S+)? (zor|guclu)/.test(text) && !/ yakin\S*( \S+)? (kolay|rahat|zayif)/.test(text)
+        },
+        says: text => {
+          if (!/ (elektron|atom|yaricap|cekirde|katman)/.test(text)) return false
+          const far = / (uzak|uzag|kolay|buyu|artar|artiyor|fazla)/.test(text), near = / (zor|yakin|kucuk|kucul)/.test(text)
+          const lithium = / lityum(un|da|unki)? /.test(text), potassium = / potasyum(un|da|unki)? /.test(text)
+          if (far && near) return lithium && potassium && / (lityum((?! potasyum).)* (zor|yakin|kucuk)|potasyum((?! lityum).)* (uzak|kolay|buyuk))/.test(text)
+          return near ? lithium && !potassium : far && (!lithium || potassium)
+        }
+      }
+    ]
+  },
+  [TOPICS.division]: {
+    about: / (hucre\S*|evre\S*|metafaz\S*|anafaz\S*|interfaz\S*|profaz\S*|telofaz\S*|kromozom\S*|kromatit\S*|mitoz\S*|mayoz\S*|ilac\S*|kok\S*|uzun|kisa|hizli|yavas|sure\S*|iplik\S*|yari\S*|cekirdek\S*) /,
+    claim: 'Mikroskopta en çok interfaz gördüm, demek ki en hızlı evre o! İlaç da bütün hücreleri öldürmüş olmalı. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Çok görülen evre uzun sürüyormuş. İlaç hücreleri metafazda tutmuş, mayoz da kromozomu yarıya indiriyormuş.',
+    concepts: [
+      {
+        id: 'cok_uzun',
+        topic: 'Evrelerin süresi',
+        meaning: 'Bir evrede çok hücre görülmesi o evrenin hızlı değil, uzun sürdüğünü düşündürür.',
+        hints: ['Sayımına bak: hangi evrede en çok hücre vardı? 24 saatlik halkada o evre ne kadar yer tuttu?', 'Metafazda az hücre bulduk. Döngüyü izlerken metafaz nasıl geçti?'],
+        recap: 'Bir fotoğraf tek bir anı gösterir. O anda kimi yakalayacağın, kimin orada ne kadar kaldığına bağlıdır.',
+        example: {
+          ask: 'Trafik ışığına rastgele 20 kez baktın, 14’ünde kırmızıydı. Kırmızı için ne söylersin, neden?',
+          says: text => / (uzun|daha cok yan|fazla yan|cok kal)/.test(text) && !/ (hizli|kisa)/.test(text)
+        },
+        says: text => !/ (uzun|yavas) (degil|surme[zd])/.test(text) && (
+          (/ (uzun|yavas|cok kal|fazla kal)/.test(text) && / (interfaz|cok|fazla|evre)/.test(text) && !/ (metafaz|anafaz)\S*( \S+){0,2} (uzun|yavas)/.test(text)) ||
+          / (az|nadir)\S* .*(kisa|hizli|cabuk)/.test(text) || / (metafaz|anafaz)\S*( \S+){0,3} (kisa|hizli|cabuk)/.test(text))
+      },
+      {
+        id: 'metafazda_kalir',
+        topic: 'İlacın etkisi',
+        meaning: 'Paklitaksel kardeş kromatitlerin ayrılmasını engeller; hücreler metafazda birikir.',
+        hints: ['İlaçlı kökte hangi evrenin sayısı arttı, hangileri sıfıra indi?', 'Hücreler anafaza geçemedi. Anafazda ne olması gerekirdi?'],
+        recap: 'İğ iplikleri çalışan halatlar gibidir: kısalmaları gerekir. İlaç bu halatları dondurur.',
+        example: {
+          ask: 'Bir asansör hep 3. katta bekliyor ve 4. katta hiç kimse yok. Sorun nerede olabilir? Bunu ilaçlı hücrelere uygula.',
+          says: text => / (metafaz\S*|anafaz\S*|kromatit\S*|ayril\S*|ortada)/.test(text) && / (takil|kal|bekl|birik|gecem|gecme|ayrilam|ayrilma|cikam|dur)/.test(text)
+        },
+        says: text => (/ metafaz\S*/.test(text) && / (kal|takil|birik|bekl|dur|art|cogal|ilerleyem|gecem)/.test(text) && !/ (kalma[zd]|takilma[zd]|birikme[zd]|azal)/.test(text)) ||
+          / (kromatit|kromozom|kopya)\S* .*(ayrilam|ayrilma[zd]|ayrilmiyor|ayrilmasi\S* (engel|onle|dur)|cekilem)/.test(text) || / anafaz\S* .*(gecem|gecilem|gecme[zd])/.test(text)
+      },
+      {
+        id: 'yariya_iner',
+        topic: 'Mitoz ve mayoz',
+        meaning: 'Mitozda kromozom sayısı korunur, mayozda yarıya iner.',
+        hints: ['8 kromozomlu hücre mitoz geçirirse yeni hücrede kaç kromozom olur? Mayoz geçirirse?', 'Yan yana çizimi düşün: iki hücre mi dört hücre mi, içlerinde kaçar kromozom vardı?'],
+        recap: 'Kök uzarken yeni hücre eskisinin işini yapar. Yumurta ve sperm ise birleşince tam takım olur.',
+        example: {
+          ask: 'İnsanda vücut hücresi 46 kromozomludur. Derin yenilenirken ve yumurta hücresi oluşurken yeni hücrede kaçar kromozom olur?',
+          says: text => / 46 /.test(text) && / 23 /.test(text) && !/ (deri\S*|mitoz\S*)( (?!yumurta|mayoz|46)\S+){0,2} 23 /.test(text) && !/ (yumurta\S*|mayoz\S*)( (?!deri|mitoz|23)\S+){0,2} 46 /.test(text)
+        },
+        says: text => !/ mitoz\S*( (?!mayoz)\S+){0,3} (yari\S*|4|23) /.test(text) && !/ mayoz\S*( (?!mitoz)\S+){0,3} (ayni|8|46|degisme\S*|korun\S*) /.test(text) &&
+          / mayoz\S* .*(yari|4 |23 )/.test(text) && / mitoz\S* .*(ayni|8 |46 |degisme|korun|sabit)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.biodiversity]: {
+    about: / (tur\S*|canli\S*|hayvan\S*|cesit\S*|denge\S*|esit\S*|dagil\S*|ova\S*|yamac\S*|orman\S*|tombik\S*|pulkanat\S*|uzunbaca\S*|kapan\S*|sayi\S*|gece\S*|zengin\S*) /,
+    claim: 'Üç bölgede de 20 canlı saydık, demek ki üçü de eşit çeşitli! Orman’da ilk gece Uzunbacak görmedik, orada hiç yok. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Toplam sayı yetmiyormuş: kaç tür olduğu ve canlıların nasıl dağıldığı önemli. Görmemek de yok demek değil.',
+    concepts: [
+      {
+        id: 'tur_sayisi',
+        topic: 'Toplam sayı yeter mi?',
+        meaning: 'Çeşitlilik canlıların toplam sayısıyla değil, önce kaç farklı tür olduğuyla ilgilidir.',
+        hints: ['Üç bölgede de 20 canlı var. Peki Orman’da Yamaç’taki her şeyi gördün mü?', 'Tabloda satırları karşılaştır. Toplam aynı, ne farklı?'],
+        recap: 'Bir kutuda 20 kalem olabilir. Kutunun kaç renk taşıdığını kalem sayısı söylemez.',
+        example: {
+          ask: 'Bir bahçede 100 papatya var. Ötekinde 10 papatya, 10 lale, 10 gül. Hangisi daha çeşitli, neden?',
+          says: text => / (ikinci|oteki|obur|diger|lale|gul)\S* /.test(text) && / (tur|cesit|farkli|3|uc)\S* /.test(text) && !/ (ilk|birinci|100)\S* .*daha cesitli/.test(text)
+        },
+        says: text => !/ tur sayi\S* (ayni|esit|onemsiz)/.test(text) &&
+          (/ (farkli|iki|2|uc|3) tur/.test(text) || / tur sayi\S* .*(farkli|onemli|bak\S*|az|fazla|cok) /.test(text) || / (toplam|sayi|20)\S* .*(yetme[zd]|yetmiyor|onemli degil|gostermez)/.test(text))
+      },
+      {
+        id: 'denge',
+        topic: 'Ova ile Yamaç',
+        meaning: 'Tür sayısı aynıyken canlılar türlere daha dengeli dağılmışsa çeşitlilik daha yüksektir.',
+        hints: ['Ova’da da Yamaç’ta da üç tür var. İndeksleri neden %19 ve %67 çıktı?', 'Ova’daki 20 canlının kaçı aynı türdendi? Yamaç’ta durum nasıldı?'],
+        recap: 'İndeks şunu sorar: rastgele iki canlı seçsen ne kadar sık farklı çıkarlar?',
+        example: {
+          ask: 'A sınıfında 18 kişi futbol, 1 kişi satranç, 1 kişi resim seçti. B sınıfında 7, 7 ve 6 kişi. Hangi sınıfın ilgisi daha çeşitli, neden?',
+          says: text => / (b|ikinci|7)\S* /.test(text) && / (denge|esit|yakin|dagil|18|cogu|tek)\S* /.test(text) && !/ a (sinifi )?daha cesitli/.test(text)
+        },
+        says: text => !/ yamac\S* dengesiz| ova\S* (daha )?(dengeli|esit dagil)/.test(text) &&
+          (/ (dengeli|dengesiz|esit dagil\S*) /.test(text) || / (18|cogu|neredeyse hepsi)\S* .*(ayni|tek|tombik)/.test(text) || / ova\S* .*(tek|ayni) tur/.test(text))
+      },
+      {
+        id: 'algilama_siniri',
+        topic: 'Orman’daki sıfır',
+        meaning: 'Bir canlının görülmemesi onun orada olmadığını kanıtlamaz; yöntemin algılama sınırı vardır.',
+        hints: ['Orman’da ilk gece Uzunbacak sıfırdı. İkinci gece ne oldu?', 'Tek kapan ve tek gece bütün ormanı görebilir mi?'],
+        recap: 'Bir kapan yalnız önünden geçeni çeker, o da çalıştığı süre boyunca.',
+        example: {
+          ask: 'Bir gölde bir saat balık tuttun, hiç sazan gelmedi. Gölde sazan var mı, yok mu? Nasıl emin olursun?',
+          says: text => / (bilinmez|bilemeyiz|bilemem|emin olama\S*|olabilir|kesin degil|soylenemez|soyleyeme\S*|daha (cok|uzun|fazla)|tekrar|yeniden|bir daha)/.test(text) && !/ (kesinlikle|kesin) yok/.test(text)
+        },
+        says: text => / (gorme|gorulme|gorunme|cekme|sifir)\S* .*(yok .*(degil|gelmez)|olabilir|kanitlama|kanit degil)/.test(text) || / (ikinci|2|ertesi|sonraki) (gece|gun)\S* .*(gor[du]|cik|geldi)/.test(text) ||
+          / (kapan|yontem|kamera)\S* .*(goreme|kacir|sinir)/.test(text) || / (daha (cok|uzun|fazla)|tek) gece\S* .*(bekle|gerek|yetme)/.test(text)
       }
     ]
   }

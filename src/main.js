@@ -1,5 +1,6 @@
 import { createApp } from './core/app.js'
-import { createPlaceholderScene } from './core/placeholder-scene.js'
+import { createBiodiversityScene } from './bio/biodiversity.js'
+import { createDivisionScene } from './bio/division.js'
 import { createChemScene } from './chem/index.js'
 import { createFreeScene } from './chem/free.js'
 import { createHubScene } from './hub/index.js'
@@ -17,7 +18,8 @@ createApp({
     'physics-lab': createPhysicsScene,
     'chem-lab': createChemScene,
     'free-lab': createFreeScene,
-    'bio-lab': () => createPlaceholderScene('bio-lab'),
+    'bio-lab': createDivisionScene,
+    'field-lab': createBiodiversityScene,
     'planet-lab': createPlanetScene,
     'world-lab': createShapeScene,
     'orbit-lab': createOrbitLabScene,

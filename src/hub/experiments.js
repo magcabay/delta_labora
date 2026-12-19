@@ -1,6 +1,8 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 import orbit from '../assets/choose-orbit.webp'
 import alkali from '../assets/choose-alkali.webp'
+import division from '../assets/choose-division.webp'
+import biodiversity from '../assets/choose-biodiversity.webp'
 import free from '../assets/choose-free.webp'
 import world from '../assets/choose-world.webp'
 import refraction from '../assets/choose-refraction.webp'
@@ -34,6 +36,12 @@ export const CHOICES = [
   { id: EXPERIMENTS.refraction, to: 'optics-lab', subject: 'Fizik', minutes: 7, tease: 'Işık suda 1,33 kat yavaş', story: 'Bir havuz kurtarma ekibi, dipteki anahtarı lazerle işaretlemek istiyor ama lazer hep ıskalıyor. Işığın suya girince ne yaptığını bulup nişanı sen ayarlayacaksın.', title: 'Işığın kırılması', text: 'Lazeri suya tut, açıları ölç, ışığı suyun içine hapset ve dipteki parayı vur.', claim: 'Işık her zaman dümdüz gider!', image: refraction,
     about: 'Suya giren kalem neden kırık görünür? Burada bir lazeri su tankına tutar, açıölçerle kırılma açısını ölçer, Snell yasasını kendin bulursun. Sonra ışığı suyun içine hapseder, son olarak dipteki parayı vurursun.',
     goals: ['Işığın neden kırıldığını açıklarsın', 'Kırılma indisini kendi ölçümünden bulursun', 'Tam yansımanın ne zaman olduğunu görürsün', 'Evde kaybolan parayı geri getirirsin'], level: 'Ortaokul ve lise' },
+  { id: EXPERIMENTS.division, to: 'bio-lab', subject: 'Biyoloji', minutes: 8, tease: 'Metafaz yalnız 80 dakika', story: 'Bir ilaç laboratuvarı soğan kökünü paklitaksele batırdı ve kök uzamayı bıraktı. Nedenini mikroskopla sen bulacaksın.', title: 'Hücre bölünmesini yakala', text: 'Soğan kökünü mikroskoba koy, evreleri bul ve ilacın neyi durdurduğunu gör.', claim: 'En çok gördüğüm evre, en hızlı evredir!', image: division,
+    about: 'Mikroskoptaki görüntü tek bir anı gösterir. Evreleri kromozomlardan tanır, 72 hücreyi sayar, sonra bir hücrenin 24 saatini izlersin. İlaçlı kökle karşılaştırınca hücrelerin nerede takıldığını bulursun.',
+    goals: ['Bölünme evrelerini kromozomlardan tanırsın', 'Bir evrede neden çok hücre göründüğünü açıklarsın', 'İlacın bölünmeyi nasıl durdurduğunu kanıtlarsın', 'Mitoz ile mayozu karşılaştırırsın'], level: 'Lise 9–12' },
+  { id: EXPERIMENTS.biodiversity, to: 'field-lab', subject: 'Biyoloji', minutes: 8, tease: '20 canlı, ama eşit değil', story: 'Uzak gezegen Astakos IV’te bir üs kurulacak. Canlı çeşitliliği en yüksek bölgeye dokunulmayacak. O bölgeyi sen bulacaksın.', title: 'Gizli canlıları say', text: 'Üç bölgeye fotokapan kur, gece çıkan canlıları tanı ve çeşitliliği karşılaştır.', claim: 'Hayvanı çok olan yer daha çeşitlidir!', image: biodiversity,
+    about: 'Üç bölgede de 20 canlı var, ama çeşitlilikleri aynı değil. Canlıları tanı anahtarıyla bulur, türleri sayar ve çeşitlilik indeksini karşılaştırırsın. Sonra hiç görünmeyen bir canlının gerçekten yok olup olmadığını sorgularsın.',
+    goals: ['Tanı anahtarıyla bir canlının adını bulursun', 'Tür zenginliği ile dengeyi ayırırsın', 'Görmemenin yokluk kanıtı olmadığını açıklarsın', 'Evinin çevresinde kendi sayımını yaparsın'], level: 'Ortaokul ve lise' },
   { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, tease: 'On keşif seni bekliyor', story: 'Evde temizlik günü. Hangi maddeleri karıştırmak güvenli, hangileri asla? Mutfağın kimyagerisin.', title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
     about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
     goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }

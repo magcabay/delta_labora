@@ -44,6 +44,17 @@ try {
       await page.close()
     }
     console.log('saved opening')
+  } else if (process.argv[2] === 'covers') {
+    // Catalog covers from inside the labs: node scripts/shots.mjs covers
+    for (const scene of ['bio-lab', 'field-lab']) {
+      const page = await open('/dev/hub', scene)
+      await page.waitForTimeout(9000)
+      await page.addStyleTag({ content: 'dialog.lab, .hud, .ask-open, .hud-say { visibility: hidden !important }' })
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: root + `artifacts/cover-${scene}.png` })
+      await page.close()
+    }
+    console.log('saved covers')
   } else if (process.argv[2] === 'lesson') {
     const page = await open('/dev/hub', 'orbit-lab')
     await page.locator('dialog.lab[open]').getByRole('button', { name: 'Göreve başla' }).click()

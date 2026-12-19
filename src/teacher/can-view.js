@@ -5,6 +5,30 @@ import { disposeTree } from '../core/room.js'
 /** Our own moods on top of the shared robot: the shared mood to start from. */
 const EXTRA = { suspicious: 'stubborn', shy: 'thinking' }
 const CONFETTI = 36, PARTY = 2.6, SPIN = 1
+const FREEZE = .55, RISE = 1.3, FADE = .7 // Seconds of the moment when Can is convinced.
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/** Paints Can orange and lets green rise through him. Works on top of the shared materials. */
+function createWave(root) {
+  const level = { value: -1 }, tint = { value: 0 }, seen = new Set()
+  root.traverse(({ material }) => {
+    if (!material || seen.has(material)) return
+    seen.add(material)
+    // Lights change colour completely, the white shell partly, dark parts only show the bright edge.
+    const share = { value: material.isMeshBasicMaterial ? 1 : material.color.getHex() === 0xd5dde7 ? .8 : 0 }
+    material.onBeforeCompile = shader => {
+      Object.assign(shader.uniforms, { waveLevel: level, waveTint: tint, waveShare: share })
+      shader.vertexShader = 'varying float vWaveY;\n' + shader.vertexShader.replace('#include <project_vertex>',
+        '#include <project_vertex>\nvWaveY = (modelMatrix * vec4(transformed, 1.)).y;')
+      shader.fragmentShader = 'varying float vWaveY; uniform float waveLevel, waveTint, waveShare;\n' + shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float waveEdge = smoothstep(waveLevel - .1, waveLevel + .1, vWaveY), waveBand = (vWaveY - waveLevel) / .07;
+        vec3 waveColor = mix(vec3(.1, 1., .35), vec3(1., .36, .03), waveEdge);
+        outgoingLight = mix(outgoingLight, waveColor * 1.3, waveTint * waveShare) + waveTint * exp(-waveBand * waveBand) * vec3(.5, 1.4, .8);
+        #include <opaque_fragment>`)
+    }
+  })
+  return { level, tint }
+}
 
 /** Adds eyelids, red cheeks and a folding antenna to Can's head. */
 function dressHead(can) {
@@ -54,7 +78,7 @@ function createConfetti() {
   }
 }
 
-/** Can in a small canvas of his own, because a dialog covers the main scene. */
+/** Can on a stage of his own, because a dialog covers the main scene. */
 export function createCanView(canvas) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   renderer.toneMapping = T.ACESFilmicToneMapping
@@ -63,11 +87,11 @@ export function createCanView(canvas) {
   camera.position.set(0, .05, 3.3)
   const key = new T.DirectionalLight(0xfff4e2, 2.6)
   key.position.set(1.5, 2, 3)
-  const can = createCan(), { head, lids, cheeks, antenna } = dressHead(can), confetti = createConfetti()
+  const can = createCan(), wave = createWave(can.root), { head, lids, cheeks, antenna } = dressHead(can), confetti = createConfetti()
   scene.add(new T.HemisphereLight(0xdcebff, 0x5d7490, 1.8), key, can.root, confetti.group)
-  let width = 0, height = 0, mood = 'happy', party = PARTY
+  let width = 0, height = 0, mood = 'happy', party = PARTY, talking = false, moment = null
   return {
-    set talking(value) { can.talking = value },
+    set talking(value) { can.talking = talking = value },
     /** Can's shared moods, and also suspicious (narrow eyes) and shy (red cheeks, antenna down). */
     setMood(next) {
       mood = next
@@ -76,7 +100,16 @@ export function createCanView(canvas) {
       for (const mesh of cheeks) mesh.visible = next === 'shy'
     },
     /** One turn around and confetti. */
-    celebrate() { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) party = 0 },
+    celebrate() { if (!calm()) party = 0 },
+    /** Time stops, then Can turns from orange to green, from bottom to top. */
+    convince(done) {
+      if (calm()) return done()
+      moment = { time: 0, done }
+    },
+    cancel() {
+      moment = null
+      wave.tint.value = 0
+    },
     update(dt) {
       if (canvas.clientWidth !== width || canvas.clientHeight !== height) {
         width = canvas.clientWidth
@@ -84,15 +117,29 @@ export function createCanView(canvas) {
         if (!width || !height) return
         renderer.setSize(width, height, false)
         camera.aspect = width / height
+        camera.setViewOffset(width, height, width * -.1, 0, width, height) // Room for the badges on the left.
         camera.updateProjectionMatrix()
       }
       head.rotation.x = T.MathUtils.damp(head.rotation.x, mood === 'shy' ? .3 : 0, 6, dt)
       antenna.rotation.z = T.MathUtils.damp(antenna.rotation.z, mood === 'shy' ? 1.9 : 0, 5, dt)
+      // He leans towards the student while he talks.
+      can.root.rotation.x = T.MathUtils.damp(can.root.rotation.x, talking ? .15 : 0, 4, dt)
+      can.root.position.z = T.MathUtils.damp(can.root.position.z, talking ? .32 : 0, 4, dt)
       party = Math.min(PARTY, party + dt)
       can.root.rotation.y = T.MathUtils.smootherstep(party, 0, SPIN) * Math.PI * 2
       confetti.group.visible = party < PARTY
       if (confetti.group.visible) confetti.draw(party)
-      can.update(dt)
+      let frozen = false
+      if (moment) {
+        const { done } = moment, time = moment.time += dt, green = FREEZE + RISE
+        frozen = time < FREEZE
+        wave.level.value = T.MathUtils.lerp(-.85, .9, T.MathUtils.smootherstep(time, FREEZE, green))
+        wave.tint.value = Math.min(1, time / .2, Math.max(0, 1 - (time - green) / FADE))
+        if (time >= green + FADE) moment = null
+        else if (time >= green) moment.done = null
+        if (time >= green) done?.()
+      }
+      can.update(frozen ? 0 : dt)
       renderer.render(scene, camera)
     },
     dispose() {

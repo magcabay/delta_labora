@@ -1,4 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
+import { TOPICS } from './concepts.js'
 
 /**
  * Our own questions. "hints" replace the concept hints where those do not fit the question.
@@ -134,6 +135,108 @@ export const QUESTIONS = [
     conceptIds: ['kapali_devre'],
     convinced: 'İkna oldum! Yol bir yerden kopunca akım hiçbir yerde dolaşamıyor.',
     doubt: 'Hmm, anahtar açılınca ampule ne olduğunu hatırla. Devreyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+
+  // Chemistry and biology.
+  {
+    id: 'faraday-tyres',
+    experimentId: TOPICS.faraday,
+    stem: 'Yüksek gerilim laboratuvarında üç kabine yapay yıldırım düşürülüyor: plastik kabin, lastikli metal kafes ve lastiksiz metal kafes. İçerideki sensör yalnızca plastik kabinde elektrik alanı algılıyor. Buna göre,\nI. Korumayı sağlayan lastiklerdir.\nII. Korumayı sağlayan metal kafestir.\nIII. Lastikler sökülünce de koruma sürer.\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız II', 'I ve II', 'II ve III', 'I, II ve III'],
+    correct: 3,
+    conceptIds: ['metal_korur', 'lastik_onemsiz'],
+    convinced: 'Tamam, ikna oldum! Lastik gitti, koruma kaldı. Demek ki işi yapan metal kafes.',
+    doubt: 'Hmm, lastiksiz kafesteki sensör ne gösterdi? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'faraday-charge',
+    experimentId: TOPICS.faraday,
+    stem: 'Metal gövdeli bir uçağa havada yıldırım düşüyor ama içerideki yolcular bunu hissetmiyor. Yıldırımın taşıdığı elektrik yükü hangi yolu izler?',
+    options: ['Kabinin içinden geçer.', 'Gövdenin dış yüzeyinden akar.', 'Koltuklarda birikir.', 'Camlardan içeri girer.', 'Gövdeye hiç dokunmaz.'],
+    correct: 1,
+    conceptIds: ['yuk_dis_yuzeyde'],
+    convinced: 'İkna oldum! Yük metalin dışında kaldığı için içeridekilere bir şey olmuyor.',
+    doubt: 'Hmm, yıldırım kafese çarpınca yük nerede dolaşmıştı? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'orbit-station',
+    experimentId: TOPICS.orbit,
+    stem: 'Uluslararası Uzay İstasyonu yaklaşık 400 km yükseklikte, saniyede yaklaşık 7,7 km hızla dolanır. Bu yükseklikte yerçekimi ivmesi yaklaşık 8,7 m/s²\'dir. Buna göre,\nI. İstasyona yerçekimi etki etmez.\nII. İstasyon sürekli Dünya\'ya doğru düşer.\nIII. Yatay hızı olmasaydı istasyon yere inerdi.\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız II', 'I ve III', 'II ve III', 'I, II ve III'],
+    correct: 3,
+    conceptIds: ['surekli_duser', 'yatay_hiz'],
+    convinced: 'Tamam, ikna oldum! İstasyon hem düşüyor hem yana kaçıyor. O yüzden hep dönüyor.',
+    doubt: 'Hmm, yavaş ve hızlı atışı karşılaştır. Atışı bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'orbit-weightless',
+    experimentId: TOPICS.orbit,
+    stem: 'Yörüngedeki bir uzay istasyonunda astronotlar havada süzülür. Bunun nedeni hangisidir?',
+    options: ['Orada yerçekiminin olmaması', 'İstasyonda hava bulunmaması', 'İstasyonla birlikte sürekli düşmeleri', 'Kütlelerinin sıfır olması', 'Ay\'ın onları yukarı çekmesi'],
+    correct: 2,
+    conceptIds: ['yercekimi_var', 'surekli_duser'],
+    convinced: 'İkna oldum! Yerçekimi var ama hep birlikte düştükleri için onu hissetmiyorlar.',
+    doubt: 'Hmm, yerçekimi olmasa istasyon Dünya\'nın çevresinde döner miydi? Atışı bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'alkali-order',
+    experimentId: TOPICS.alkali,
+    stem: 'Eşit büyüklükte lityum (₃Li), sodyum (₁₁Na) ve potasyum (₁₉K) parçaları ayrı kaplardaki suya atılıyor. Bu metallerin suyla tepkime şiddeti hangisinde doğru sıralanmıştır?',
+    options: ['Li > Na > K', 'Na > K > Li', 'K > Li > Na', 'K > Na > Li', 'Li = Na = K'],
+    correct: 3,
+    conceptIds: ['siralama'],
+    convinced: 'Tamam, ikna oldum! Lityum sakin, potasyum en şiddetli. Sodyum da ortada.',
+    doubt: 'Hmm, hangisi yavaşça köpürdü, hangisi alev aldı? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'alkali-reason',
+    experimentId: TOPICS.alkali,
+    stem: 'Lityum, sodyum ve potasyum periyodik tablonun aynı grubunda yukarıdan aşağıya sıralanır. Bu sırada,\nI. atom yarıçapı artar,\nII. son katmandaki elektron daha kolay kopar,\nIII. suyla tepkime yavaşlar\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız III', 'I ve II', 'II ve III', 'I, II ve III'],
+    correct: 2,
+    conceptIds: ['elektron_uzak'],
+    convinced: 'İkna oldum! Atom büyüdükçe son elektron uzaklaşıyor, kopması da kolaylaşıyor.',
+    doubt: 'Hmm, elektron çekirdekten uzaklaşınca daha mı sıkı tutulur? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'division-time',
+    experimentId: TOPICS.division,
+    stem: 'Aynı kökten alınan 200 hücrenin 150’si interfazda, 10’u metafazda sayılıyor. Yalnız bu sayıma dayanarak hangisi söylenebilir?',
+    options: ['İnterfaz en hızlı evredir.', 'Metafaz interfazdan uzun sürer.', 'İnterfaz döngünün büyük bölümünü kaplıyor olabilir.', 'Metafazdaki hücreler ölmüştür.', 'Bütün evreler eşit sürer.'],
+    correct: 2,
+    conceptIds: ['cok_uzun'],
+    convinced: 'Tamam, ikna oldum! Uzun süren evrede daha çok hücre yakalanıyor. Kesin süre için de saat tutmak gerekiyor.',
+    doubt: 'Hmm, kısa süren bir şeyi fotoğrafta yakalamak kolay mı? Döngüyü bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'division-count',
+    experimentId: TOPICS.division,
+    stem: '2n = 8 kromozomlu bir hücre mitoz, aynı canlının başka bir hücresi mayoz geçiriyor. Oluşan her bir hücredeki kromozom sayısı sırasıyla kaçtır?',
+    options: ['4 ve 8', '8 ve 4', '8 ve 8', '4 ve 4', '16 ve 8'],
+    correct: 1,
+    conceptIds: ['yariya_iner'],
+    convinced: 'İkna oldum! Mitoz kopyalıyor, mayoz ise yarıya indiriyor.',
+    doubt: 'Hmm, kök hücresi kromozomlarının yarısını kaybederse ne olurdu? Deneye bir daha bakalım, sonra yeniden çöz.'
+  },
+  {
+    id: 'biodiversity-even',
+    experimentId: TOPICS.biodiversity,
+    stem: 'K ve L alanlarında üçer tür ve toplam 30’ar canlı sayılıyor. K’de sayılar 28, 1, 1; L’de 10, 10, 10. Hangisi doğrudur?',
+    options: ['K daha çeşitlidir.', 'L daha çeşitlidir.', 'İkisinin çeşitliliği eşittir.', 'L’nin tür zenginliği daha fazladır.'],
+    correct: 1,
+    conceptIds: ['denge'],
+    convinced: 'Tamam, ikna oldum! Tür sayısı aynı olsa da dağılım dengeliyse çeşitlilik yüksek.',
+    doubt: 'Hmm, K’de rastgele iki canlı seçsen farklı türden çıkar mı? Sayımı bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'biodiversity-zero',
+    experimentId: TOPICS.biodiversity,
+    stem: 'Bir vadiye bir gece için tek bir fotokapan kuruluyor ve fotoğraflarda hiç vaşak görülmüyor. Buna göre hangisi söylenebilir?',
+    options: ['Vadide vaşak yaşamaz.', 'Vaşakların soyu tükenmiştir.', 'Fotokapan bozuktur.', 'Vaşak bu yöntemle o gece görülmemiştir.'],
+    correct: 3,
+    conceptIds: ['algilama_siniri'],
+    convinced: 'İkna oldum! Tek kapan her şeyi göremez. Emin olmak için daha çok gece ve daha çok kapan gerekir.',
+    doubt: 'Hmm, Orman’da ikinci gece ne görmüştük? Sayımı bir daha izleyelim, sonra yeniden çöz.'
   }
 ]
 
@@ -162,6 +265,46 @@ export const CARDS = {
     myth: 'Akım ampulde harcanır.',
     truth: 'Tek kollu devrede akım her yerde aynıdır. Ampul, enerjiyi ışığa ve ısıya dönüştürür.',
     life: 'El fenerinin düğmesi devreyi açıp kapatır. Deneylerde yalnızca küçük piller kullanılır; prizle asla deney yapılmaz.'
+  },
+  [TOPICS.faraday]: {
+    id: 'card-faraday',
+    title: 'Yıldırım ve Faraday Kafesi',
+    formula: 'Kafesin içinde E ≈ 0',
+    myth: 'Yıldırımda arabayı lastikleri korur.',
+    truth: 'Yük metalin dış yüzeyinde kalır ve oradan toprağa akar. Koruyan metal kafestir.',
+    life: 'Fırtınada metal gövdeli, kapalı bir araba güvenli bir sığınaktır; ağaç altı değildir.'
+  },
+  [TOPICS.orbit]: {
+    id: 'card-orbit',
+    title: 'Yörünge: Durmadan Düşmek',
+    formula: 'v = √(g · R) ≈ 7,9 km/s',
+    myth: 'Uydular düşmez, çünkü orada yerçekimi yoktur.',
+    truth: 'Uydu da düşer. Yatay hızı çok büyük olduğu için yere varamaz, Dünya\'yı dolanır.',
+    life: 'Telefonun konumunu yörüngedeki uydularla bulur. Ay da böyle döner.'
+  },
+  [TOPICS.alkali]: {
+    id: 'card-alkali',
+    title: 'Alkali Metaller ve Su',
+    formula: '2K + 2H₂O → 2KOH + H₂',
+    myth: 'Bütün metaller suda aynı davranır.',
+    truth: 'Lityum, sodyum, potasyum sırasıyla tepkime şiddetlenir; son elektron giderek kolay kopar.',
+    life: 'Bu metaller suya değmesin diye yağda saklanır. Evde asla denenmez.'
+  },
+  [TOPICS.division]: {
+    id: 'card-division',
+    title: 'Hücre Bölünmesi',
+    formula: 'Mitoz: 2n → 2n · Mayoz: 2n → n',
+    myth: 'Mikroskopta en çok görülen evre en hızlı evredir.',
+    truth: 'Uzun süren evrede daha çok hücre görülür. İplikler çalışmazsa hücre metafazda takılır.',
+    life: 'Paklitaksel bazı kanserlerin tedavisinde kullanılır: hızla bölünen hücreleri durdurur.'
+  },
+  [TOPICS.biodiversity]: {
+    id: 'card-biodiversity',
+    title: 'Biyoçeşitlilik',
+    formula: 'D = 1 − Σp²',
+    myth: 'Çok canlı olan yer daha çeşitlidir.',
+    truth: 'Çeşitlilik, tür sayısına ve canlıların türlere ne kadar dengeli dağıldığına bağlıdır.',
+    life: 'Korunacak alanlar seçilirken çeşitlilik de ölçülür. Fotokapanlar, insandan kaçan canlıları rahatsız etmeden sayar.'
   }
 }
 

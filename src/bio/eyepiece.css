@@ -1,0 +1,23 @@
+.eye { position: absolute; left: calc(50% + 190px); top: calc(50% + 26px); translate: -50% -50%; width: min(calc(100vh - 150px), calc(100vw - 560px), 820px); aspect-ratio: 1; pointer-events: auto; animation: eye-in .7s cubic-bezier(.2, .8, .2, 1) }
+.eye[hidden] { display: none }
+.eye::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #f0d9e6; box-shadow: 0 0 0 14px #10161d, 0 0 0 17px #3b4754, 0 30px 80px 20px #0a1420a6 }
+.eye::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 60px 8px #10161d66; pointer-events: none }
+.eye canvas { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; clip-path: circle(50%); cursor: grab; touch-action: none }
+.eye canvas:active { cursor: grabbing }
+.eye canvas.pick { cursor: crosshair }
+@keyframes eye-in { from { opacity: 0; scale: .3 } }
+@media (prefers-reduced-motion: reduce) { .eye { animation: none } }
+/* Below the step bar, which is one line lower here (bench.css). */
+@media (max-width: 1500px) { .eye { top: calc(50% + 58px); width: min(calc(100vh - 190px), calc(100vw - 560px)) } }
+@media (max-width: 900px) { .eye { left: 50%; top: 144px; translate: -50% 0; width: min(88vw, calc(100vh - 500px)) } }
+
+.eye-focus { display: grid; gap: 8px; margin: 14px 0 4px; font-weight: 600 }
+.eye-focus input { width: 100%; accent-color: #0070d1 }
+.eye-bars { display: grid; gap: 8px; margin: 6px 0 14px }
+.eye-bars div { display: grid; grid-template-columns: 84px 1fr 34px; align-items: center; gap: 10px; font-size: 15px }
+.eye-bars i { height: 14px; border-radius: 5px; background: var(--tint); width: calc(var(--share) * 100%); min-width: 2px; transition: width .4s }
+.eye-bars b { text-align: right; font-variant-numeric: tabular-nums }
+
+/* What Can says stays readable in front of the eyepiece. */
+body:has(.eye:not([hidden])) .hud { z-index: 3 }
+body:has(.eye:not([hidden])) .hud-say { bottom: 18px; left: calc(50% + 190px); max-width: min(620px, calc(100vw - 440px)); font-size: 17px }

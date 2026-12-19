@@ -35,11 +35,48 @@ function halo() {
   return new T.CanvasTexture(canvas)
 }
 
+/** A small canvas texture, drawn here so it works offline. */
+function drawn(width, height, paint) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height })
+  paint(canvas.getContext('2d'), width, height)
+  const texture = new T.CanvasTexture(canvas)
+  texture.colorSpace = T.SRGBColorSpace
+  return texture
+}
+/** Crinkled gold foil, as on real satellites. */
+const foil = () => drawn(256, 256, (g, w, h) => {
+  g.fillStyle = '#c8902e'
+  g.fillRect(0, 0, w, h)
+  let seed = 3
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  for (let i = 0; i < 260; i++) {
+    g.fillStyle = ['#f3c867', '#8a5a14', '#e0a940', '#ffe39a'][i % 4]
+    g.globalAlpha = .35
+    g.beginPath()
+    const x = random() * w, y = random() * h
+    g.moveTo(x, y)
+    for (let k = 0; k < 4; k++) g.lineTo(x + (random() - .5) * 60, y + (random() - .5) * 60)
+    g.fill()
+  }
+})
+/** Solar cells: dark blue squares in a thin silver grid. */
+const solar = () => drawn(256, 128, (g, w, h) => {
+  g.fillStyle = '#9aa6b4'
+  g.fillRect(0, 0, w, h)
+  for (let x = 0; x < 8; x++) for (let y = 0; y < 4; y++) {
+    const shade = g.createLinearGradient(0, y * 32, 0, y * 32 + 30)
+    shade.addColorStop(0, '#1c3f86')
+    shade.addColorStop(1, '#0b1f4a')
+    g.fillStyle = shade
+    g.fillRect(x * 32 + 2, y * 32 + 2, 28, 28)
+  }
+})
+
 function createSatellite() {
   const root = new T.Group()
-  const gold = new T.MeshPhysicalMaterial({ color: 0xe0a640, metalness: .8, roughness: .3, emissive: 0x6b4308, emissiveIntensity: .5 })
+  const gold = new T.MeshPhysicalMaterial({ map: foil(), metalness: .9, roughness: .38, clearcoat: .4, emissive: 0x3a2405, emissiveIntensity: .35 })
   const white = new T.MeshPhysicalMaterial({ color: 0xe6edf5, roughness: .35, clearcoat: .6 })
-  const cells = new T.MeshPhysicalMaterial({ color: 0x1d4fb0, metalness: .4, roughness: .25, emissive: 0x12409c, emissiveIntensity: .7 })
+  const cells = new T.MeshPhysicalMaterial({ map: solar(), metalness: .55, roughness: .18, clearcoat: 1, emissive: 0x0a2a6a, emissiveIntensity: .25 })
   const add = (geometry, material, x, y, z) => {
     const mesh = new T.Mesh(geometry, material)
     mesh.position.set(x, y, z)
@@ -49,6 +86,9 @@ function createSatellite() {
   add(new T.BoxGeometry(.5, .34, .34), gold, 0, 0, 0)
   add(new T.CylinderGeometry(.1, .14, .16, 24).rotateZ(Math.PI / 2), white, -.32, 0, 0)
   add(new T.SphereGeometry(.19, 28, 12, 0, Math.PI * 2, 0, 1.1), white, .1, -.28, 0).rotation.x = Math.PI
+  // A second dish and the thruster nozzles.
+  add(new T.SphereGeometry(.12, 24, 10, 0, Math.PI * 2, 0, 1.1), white, -.12, .26, 0)
+  for (const z of [-.1, .1]) add(new T.ConeGeometry(.035, .08, 16, 1, true).rotateZ(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x9aa3ad, metalness: .9, roughness: .3, side: T.DoubleSide }), -.29, -.12, z)
   for (const side of [-1, 1]) {
     add(new T.BoxGeometry(.04, .04, .24), white, 0, 0, side * .28)
     for (let i = 0; i < 3; i++) add(new T.BoxGeometry(.42, .02, .28), cells, 0, 0, side * (.54 + i * .3))

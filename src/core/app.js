@@ -65,7 +65,7 @@ export async function createApp({ scenes, overlays, start }) {
   const goHome = () => { if (document.body.dataset.scene !== 'hub' && !document.querySelector('.hud-fade.on')) bus.emit('scene:goto', { to: 'hub' }) }
   hud.onHome(goHome)
   // A game has its own window, which holds back the normal keys.
-  window.addEventListener('keydown', ({ code }) => { if (code === 'KeyH' && document.querySelector('dialog.target[open], dialog.lab[open]') && !document.querySelector('dialog:modal')) goHome() })
+  window.addEventListener('keydown', ({ code, target }) => { if (code === 'KeyH' && !target.closest?.('input, textarea, [contenteditable]') && document.querySelector('dialog.target[open], dialog.lab[open]') && !document.querySelector('dialog:modal:not(.ls)')) goHome() })
   const profile = () => openProfile(ctx)
   hud.onProfile(profile)
   // Defterim: the page of each ready experiment; its button opens that experiment again.
