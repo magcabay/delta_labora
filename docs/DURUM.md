@@ -13,7 +13,7 @@ Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edil
 - [x] **1–2. "Aa" sekmesi ve ana sayfa videoları:** PR `kolay-erisim-duzeltme`.
 - [ ] **3. Kalan 60 ses:** `cd ~/labora-ses && LISTE=kalan.json .venv/bin/python kalan.py kalan-sesler >> kalan.txt` (bitenleri atlar). Puanı 0,25'ten kötü olanı kullanma (`grep -a SONUC kalan.txt`). Sonra: metinleri `kalan.json`'dan `src/assets/voice/lines.json`'a aynı kimlikle ekle, mp3'leri `src/assets/voice/` içine kopyala, build, test, push.
 - [ ] **4. Yayın:** Miraç Neon ve Render hesabını açar (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
-- [ ] **5. Ahmet PR 23** hazır bekliyor: incele, Miraç'a sor, birleştir. PR 19 ve 21 taslak.
+- [x] **5. Ahmet PR 23** birleşti. Bulduğu iki rapor grafiği hatası `rapor-grafikleri` dalında düzeltildi. PR 19 ve 21 taslak.
 - [ ] **6. Prova:** 3 kez kronometreyle (`docs/DEMO.md`), yedek video, gerçek mikrofon.
 - [ ] **7. 3–5 öğrenci ve 1 öğretmenle 10 dakikalık deneme** (08:00–10:00). 08:00'den sonra yeni özellik yok, teslim 12:00.
 - [ ] **8. Temizlik:** `git worktree remove` ile scratchpad'deki `pr24`; 4190 önizlemesini kapat.

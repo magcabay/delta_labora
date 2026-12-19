@@ -4,13 +4,13 @@ export const REPORTS = {
   'world-lab': { subject: 'Fizik · Astronomi', aim: 'Bir gezegenin sıcaklığını yıldıza uzaklığının ve sera etkisinin nasıl değiştirdiğini bulmak.', tools: 'Gezegen modeli, uzaklık, sera ve su ayarları', graph: { x: 1, y: 3, name: 0 } },
   'chem-lab': { subject: 'Kimya', aim: 'Lityum, sodyum ve potasyumun suyla tepkimelerini karşılaştırmak ve farkın nedenini atomun yapısıyla açıklamak.', tools: 'Su, fenolftalein, üç metal, maşa, gözlük, eldiven, önlük', graph: { x: null, y: 1, name: 0, rows: row => /kJ/.test(row[1]), title: 'Elektronu koparma enerjisi' }, controlled: 'Su miktarı, parça büyüklüğü' },
   'optics-lab': { subject: 'Fizik', aim: 'Işığın sudan ve havadan geçerken nasıl kırıldığını ölçmek ve suyun kırılma indisini bulmak.', tools: 'Lazer, su tankı, açıölçer', graph: { x: 1, y: 2, name: 0 } },
-  circuit: { subject: 'Fizik', aim: 'Akımı ampulden önce ve sonra ölçmek, gerilim ile akımın ilişkisini bulmak.', tools: 'Pil, anahtar, ampul, iki ampermetre, kablo', graph: { x: 0, y: 1 }, controlled: 'Ampul' },
+  circuit: { subject: 'Fizik', aim: 'Akımı ampulden önce ve sonra ölçmek, gerilim ile akımın ilişkisini bulmak.', tools: 'Pil, anahtar, ampul, iki ampermetre, kablo', graph: { x: 0, y: 2 }, controlled: 'Ampul' },
   spring: { subject: 'Fizik', aim: 'Yaya asılan kütlenin uzamayı ve salınım periyodunu nasıl değiştirdiğini bulmak.', tools: 'Yay, 100, 200 ve 400 g kütle, cetvel, kronometre', graph: { x: 0, y: 3 }, controlled: 'Yay (k = 20 N/m)' },
   faraday: { subject: 'Fizik', aim: 'Yıldırımda içeridekini neyin koruduğunu, tek bir şeyi değiştirerek sınamak.', tools: 'Yüksek gerilim üreteci, plastik ve metal kabin, alan sensörü', graph: { x: null, y: 1, name: 0 }, controlled: 'Gerilim (1 000 000 V)' },
   'bio-lab': { subject: 'Biyoloji', aim: 'Soğan kökünde hücre bölünmesinin evrelerini saymak ve ilacın hangi evreyi durdurduğunu bulmak.', tools: 'Mikroskop, soğan kökü preparatı, ilaçlı preparat', graph: { x: null, y: 1, name: 0 } },
   'field-lab': { subject: 'Biyoloji', aim: 'Üç bölgenin canlı çeşitliliğini fotokapan sayımıyla karşılaştırmak.', tools: 'Fotokapan, tanı anahtarı', controlled: 'Kapan sayısı ve süresi' },
   'piano-lab': { subject: 'Fizik · Müzik', aim: 'Notaların frekanslarını ölçüp bir oktavın ve yarım sesin oranını bulmak.', tools: 'Piyano, frekans ölçer', graph: { x: null, y: 1, name: 0 } },
-  'guitar-lab': { subject: 'Fizik · Müzik', aim: 'Bir telin sesinin inceliğini neyin belirlediğini bulmak.', tools: 'Gitar, frekans ölçer', graph: { x: 0, y: 3 } }
+  'guitar-lab': { subject: 'Fizik · Müzik', aim: 'Bir telin sesinin inceliğini neyin belirlediğini bulmak.', tools: 'Gitar, frekans ölçer', graph: { x: 0, y: 3, rows: row => row[1] === '60,0 N' } }
 }
 
 /** "−58 °C" → -58, "1.000,5 m" → 1000.5. null without a number. */
