@@ -7,6 +7,7 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { quiet } from '../../scripts/quiet.mjs'
+import { TESTS } from '../chem/exam.js'
 
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(path => path && existsSync(path))
@@ -80,6 +81,15 @@ try {
         await press(page, lab.answers[0])
         await press(page, 'Devam ·')
         await press(page, id === 'bio-lab' ? /^Devam$/ : 'Gördüm')
+        // The past ÖSYM question of the experiment comes before the home test.
+        await title(page, 'Sınav zamanı')
+        await press(page, 'Sınava başla')
+        for (const question of TESTS[id === 'bio-lab' ? 'division' : 'biodiversity']) {
+          await page.locator('.pd-options button:not(:disabled)', { hasText: question.options[0] }).first().click()
+          await page.locator('.pd-page > .pd-main').click()
+        }
+        await title(page, 'Sınav bitti')
+        await page.getByRole('button', { name: 'Devam', exact: true }).click()
         await page.locator('.pd-sheet button', { hasText: 'Sonra deneyeceğim' }).click()
         await page.locator('.pd-sheet h2', { hasText: 'Puanın' }).waitFor()
         assert.match(await page.locator('.pd-sheet').innerText(), new RegExp(lab.said))
