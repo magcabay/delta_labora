@@ -10,12 +10,18 @@ Eski görevlerin bitti: devre, yay, yıldırım kafesi, piyano ve gitar `main`'d
 
 - [ ] **1. Üç deneyi baştan sona oyna:** devre, yay, yıldırım kafesi. Ana sayfadan gir, yanlış cevap da ver, H tuşuyla çık, yeniden gir. Takılan ya da üst üste binen her şeyi düzelt. Ekranı 1280×720 yapıp da bak.
 - [ ] **2. Sınavı bağla:** `pad.home(...)` bittikten sonra, `finish()` çağrısından önce `await stoppable(examSection(pad, ask, TESTS.circuit, say))` ekle (`TESTS.spring`, `TESTS.faraday`). Örnek: `src/physics/music-lab.js`. `ask` doğru seçeneği 0 sayar ve ilk seçilenin asıl sırasını döndürür; senin dosyandaki `ask` böyle değilse `music-lab.js`'tekini kullan.
-- [ ] **3. Gitar:** akort adımını ve sonrasını sona kadar oyna. Ölçer, "%NaN" ve karışan piyano notaları düzeltildi (`docs/DURUM.md`); bozulan bir şey var mı bak.
-- [ ] **4. Deney raporu:** her deneyin sonunda "Deney raporu (PDF)" düğmesine bas, tablo ve grafik doğru mu bak. Yanlışsa `src/chem/report-data.js` içindeki satırı Miraç'a yaz.
-- [ ] **5. `/dev/physics` testi:** `ONLY=/dev/physics node test/browser.mjs` "Mars'a Işınlan" adımında takılıyordu; düzelt.
-- [ ] **6. PR 10:** yerini PR 13 aldı, kapat.
+- [ ] **3. Hikaye filmi:** devre, yay, yıldırım kafesi, piyano ve gitar da "görev çağrısı" filmiyle açılsın. Örnek: `src/planet/orbit-lab.js` içindeki `CALL` ve `await stoppable(film(CALL))` (`src/chem/film.js`).
+  - Film dersin en başında oynar: 3 sahne, her biri 1–2 kısa cümle, toplam 15–20 saniye; "Geç" ile kapanır.
+  - Birisi yardım ister, sorun gerçek hayattan olur, son cümle öğrenciye görevi verir. Konu `src/hub/experiments.js` içindeki `story` ile aynı olsun.
+  - Arayan kişi görünmez, yalnız adı yazar ("Köy Okulu · Müdür" gibi). Şiddet, korku ve yaralanma yok.
+  - Görseller bilgisayardaki dosyalardan gelir (`src/assets/choose-*.webp` ya da kendi deneyinin ekran görüntüsü), uzak bağlantı yok.
+  - Ses kaydı yapma, yalnız metni yaz; sesi Miraç ekler.
+- [ ] **4. Gitar:** akort adımını ve sonrasını sona kadar oyna. Ölçer, "%NaN" ve karışan piyano notaları düzeltildi (`docs/DURUM.md`); bozulan bir şey var mı bak.
+- [ ] **5. Deney raporu:** her deneyin sonunda "Deney raporu (PDF)" düğmesine bas, tablo ve grafik doğru mu bak. Yanlışsa `src/chem/report-data.js` içindeki satırı Miraç'a yaz.
+- [ ] **6. `/dev/physics` testi:** `ONLY=/dev/physics node test/browser.mjs` "Mars'a Işınlan" adımında takılıyordu; düzelt.
+- [ ] **7. PR 10:** yerini PR 13 aldı, kapat.
 
-Sıra önemli: yetişmezse 1 ve 2 yeter. Bitince `main`'e PR aç ve Miraç'a yaz.
+Sıra önemli: yetişmezse 1, 2 ve 3 yeter. Bitince `main`'e PR aç ve Miraç'a yaz.
 
 ## Başlangıç (bir kez)
 
