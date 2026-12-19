@@ -4,6 +4,15 @@ Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölç�
 
 ## Yeni görevler (19 Aralık akşamı, Miraç)
 
+### En önemli: giriş, öğrenci paneli, veli paneli (Miraç bu işi sana verdi)
+
+1. **Giriş yap / üye ol ekranı** ("adını yaz" adımının yerine), tasarımı da senin. Şimdilik "Demo öğrenci" ve "Demo veli" düğmeleri: basınca doğrudan giriş, şifre ve gerçek hesap yok. Google ile giriş sonraya; ekranda pasif bir yer bırak.
+2. **Öğrenci paneli** (girişten sonra, Labster ya da kurs sitesi gibi): "Deneylerim / Kurslarım", yapılan ve yarım kalan deneyler, puan, süre, "Kaldığın yerden devam et", katalog, öğrencinin **kendi deney önerisi** formu.
+3. **Veli paneli:** çocuğun hangi deneyleri yaptığı, hangi adımda takıldığı, kaç denemede doğruyu bulduğu, puanı, evde gözlemi, deney önerileri; yazdırılabilir özet.
+4. **Gezinme:** deneyin içinden panele dön ("⌂ Deneyler" ve H şimdi kataloğa gidiyor) ve panelden deneye geri gir.
+
+Veri hazır: `src/core/journal.js` (Defterim) her hazır deneyin adımını, tablo satırlarını, kanıtlanan cevaplarını, puanını, süresini ve evde notunu tutuyor; tabletin `journal: { id, title }` seçeneği yazıyor. Eksik: yanlış cevap sayısı ve takılınan soru; `src/chem/labpad.js` içindeki `ask()` ile `keep()`'e eklenebilir. Bu dosyalar ortak kod; `src/hub`, `src/core/hud.js`, `src/core/app.js` değişikliği için PR açman yeterli, Miraç onaylı.
+
 Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
 
 1. İki biyoloji deneyi katalogda; kapaklar laboratuvarın içinden çekildi. Daha iyi kapağın varsa `src/assets/choose-division.webp` ve `choose-biodiversity.webp` olarak gönder.
