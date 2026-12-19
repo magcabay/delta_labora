@@ -39,7 +39,7 @@ export function createInput(canvas, { onFree } = {}) {
     const point = { id: event.pointerId, x: event.clientX, y: event.clientY, travel: 0 }
     if (event.pointerType === 'touch' && event.clientX < innerWidth / 2) stick ??= { ...point, dx: 0, dy: 0 }
     else drag ??= point
-    canvas.setPointerCapture(event.pointerId)
+    if (!document.pointerLockElement) canvas.setPointerCapture(event.pointerId)
   }
   function pointermove(event) {
     if (event.pointerType === 'mouse') {
@@ -123,7 +123,7 @@ export function createInput(canvas, { onFree } = {}) {
       }
       if (paused) {
         paused = false
-        if (wantsLock && !free) lock() // A panel has closed.
+        if (wantsLock && !free && enabled) lock() // A panel has closed.
       }
       if (!enabled) {
         pressed.clear()

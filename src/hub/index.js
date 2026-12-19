@@ -1,186 +1,175 @@
 import * as T from 'three'
-import { Reflector } from 'three/addons/objects/Reflector.js'
-import biologyView from '../assets/portal-biology.jpg'
-import chemistryView from '../assets/portal-chemistry.jpg'
-import physicsView from '../assets/portal-physics.jpg'
+import { loadKit } from '../chem/kit.js'
+import { createLabRoom } from '../chem/lab-room.js'
+import { createWater } from '../chem/water.js'
 import { createCan } from '../core/can.js'
-import { createInteractions } from '../core/interactions.js'
-import { getPlayer } from '../core/player.js'
-import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
-import { createSky } from '../core/sky.js'
-import { hush, narrate } from '../core/speech.js'
-import { createGuide } from './guide.js'
-import { createHologram } from './hologram.js'
-import { createSafetyArea } from './safety.js'
-import { askName } from './welcome.js'
+import { hush } from '../core/speech.js'
+import { CHOICES, STEPS, SUBJECTS } from './experiments.js'
+import './catalog.css'
 
-const RADIUS = 11
-const PORTALS = [
-  { to: 'physics-lab', label: 'FİZİK — İmkânsız Evrenler', use: 'Fizik laboratuvarına ışınlan', color: 0x2f9dff, image: physicsView, x: -4.9, z: -5.3, turn: .5 },
-  { to: 'chem-lab', label: 'KİMYA — Molekül Odası', use: 'Kimya laboratuvarına ışınlan', color: 0xa04dff, image: chemistryView, x: 0, z: -7, turn: 0 },
-  { to: 'bio-lab', label: 'BİYOLOJİ — Canlı Sera', use: 'Biyoloji laboratuvarına ışınlan', color: 0x2fe070, image: biologyView, x: 4.9, z: -5.3, turn: -.5 },
-  { to: 'planet-lab', label: 'GEZEGENLER — Güneş Sistemi', use: 'Gezegen laboratuvarına ışınlan', color: 0xff8438, x: 8, z: .5, turn: -1.5 }
-]
-
-/** Glass dome on a polished floor. */
-function createDome() {
-  const group = new T.Group()
-  const frame = new T.MeshStandardMaterial({ color: 0xd9e3ee, metalness: .2, roughness: .35 })
-  const light = new T.MeshBasicMaterial({ color: new T.Color(0x2fa8f0).multiplyScalar(1.5) })
-  const mirror = new Reflector(new T.CircleGeometry(RADIUS, 64), { textureWidth: 640, textureHeight: 360, color: 0xb9c6d4 })
-  const tint = new T.Mesh(new T.CircleGeometry(RADIUS, 64),
-    new T.MeshStandardMaterial({ color: 0x8fa6bf, transparent: true, opacity: .68, roughness: .5 }))
-  mirror.rotation.x = tint.rotation.x = -Math.PI / 2
-  tint.position.y = .004
-  tint.receiveShadow = true
-  group.add(mirror, tint)
-  for (let i = 0; i < 6; i++) {
-    const rib = new T.Mesh(new T.TorusGeometry(RADIUS, .13, 8, 64, Math.PI), frame)
-    rib.rotation.y = i * Math.PI / 6 + Math.PI / 12
-    group.add(rib)
-  }
-  for (const height of [4.2, 8]) {
-    const ring = new T.Mesh(new T.TorusGeometry(Math.sqrt(RADIUS ** 2 - height ** 2), .08, 8, 96), frame)
-    ring.position.y = height
-    ring.rotation.x = Math.PI / 2
-    group.add(ring)
-  }
-  const wall = new T.Mesh(new T.CylinderGeometry(RADIUS, RADIUS, .9, 64, 1, true),
-    new T.MeshStandardMaterial({ color: 0xb3c4d6, side: T.BackSide, roughness: .5 }))
-  wall.position.y = .45
-  const strip = new T.Mesh(new T.TorusGeometry(RADIUS - .05, .025, 8, 128), light)
-  strip.position.y = .92
-  strip.rotation.x = Math.PI / 2
-  group.add(wall, strip)
-  return { group, mirror }
-}
+const FOV = 46, EYE = [-.5, 1.62, 1.45], LOOK = [-.5, 1.06, -.3]
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'
 
 /**
- * Module A. Portal hall.
+ * Entrance: catalog of the experiments in front of the living laboratory.
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createHubScene() {
-  const bounds = { minX: -6.8, maxX: 7, minZ: -6.9, maxZ: 7.5, height: 6 }
-  const guide = createGuide(), hologram = createHologram()
-  const group = new T.Group(), portals = [], orbit = new T.PerspectiveCamera()
-  let ctx, player, spots, can, dome, sky, safety, intro = null, welcomed = false
+  const group = new T.Group(), mouse = { x: 0, y: 0 }, at = new T.Vector3(), page = document.createElement('main')
+  let ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false
+  page.className = 'catalog'
+  page.innerHTML = `
+    <div class="cat-top">
+    <section class="cat-hero">
+      <h1>Sana cevabı vermiyoruz.<br>Kanıtlamanı sağlıyoruz.</h1>
+      <p>Deneyi kendi ellerinle yap, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
+      <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Adın"><button>Deneye başla</button></form>
+    </section>
+    <p class="cat-say"><b>Can</b> “${CHOICES[0].claim}”</p>
+    <div class="cat-bottom">
+    <nav class="cat-subjects" aria-label="Ders seç">${SUBJECTS.map((name, i) => `<button type="button" aria-pressed="${!i}">${name}</button>`).join('')}</nav>
+    <p class="cat-soon" hidden>Bu dersin deneyi hazırlanıyor. Şimdilik başka bir ders seç.</p>
+    <section class="cat-list" aria-label="Deneyler">${CHOICES.map(({ subject, minutes, title, text, image }) => `
+      <button type="button" class="cat-card"><img src="${image}" alt=""><span class="cat-body"><strong>${title}</strong><span>${text}</span>
+        <span class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i class="cat-done" hidden>Tamamlandı</i></span></span></button>`).join('')}
+    </section>
+    </div>
+    </div>
+    <section class="cat-how">
+      <h2>Bir deney nasıl ilerler?</h2>
+      <ol>${STEPS.map(({ title, text, image }, i) => `<li><img src="${image}" alt="" loading="lazy"><h3><b>${i + 1}</b>${title}</h3><p>${text}</p></li>`).join('')}</ol>
+    </section>
+    <section class="cat-detail" hidden></section>`
+  const field = page.querySelector('input'), bubble = page.querySelector('.cat-say'), cards = [...page.querySelectorAll('.cat-card')], detail = page.querySelector('.cat-detail')
 
-  async function welcome() {
-    welcomed = true
-    const name = await askName(ctx.store.name)
-    player.character.root.rotation.y = 0
-    ctx.input.lock()
+  /** The page of one experiment: what it is about, what the student learns, how it runs. */
+  function open(choice) {
+    const { subject, minutes, level, title, about, goals, claim, image } = choice
+    detail.innerHTML = `
+      <button type="button" class="cat-back">← Deneyler</button>
+      <div class="cat-sheet">
+        <div><img class="cat-cover" src="${image}" alt=""><p class="cat-claim"><b>Can’ın iddiası</b>“${claim}”<span>Deneyi yap ve onu ikna et.</span></p></div>
+        <div>
+          <h1>${title}</h1>
+          <p class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i>${level}</i></p>
+          <p class="cat-about">${about}</p>
+          <h2>Bu deneyin sonunda</h2>
+          <ul>${goals.map(goal => `<li>${goal}</li>`).join('')}</ul>
+          <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Öğrenci adı"><button class="cat-go">Deneye gir</button></form>
+        </div>
+      </div>`
+    const name = detail.querySelector('input')
+    name.value = field.value
+    name.oninput = () => { field.value = name.value }
+    detail.querySelector('.cat-back').onclick = () => {
+      detail.hidden = true
+      page.classList.remove('opened')
+    }
+    detail.querySelector('form').onsubmit = event => {
+      event.preventDefault()
+      launch(choice)
+    }
+    detail.hidden = false
+    page.classList.add('opened')
+    page.scrollTop = 0
+    ;(name.value ? detail.querySelector('.cat-go') : name).focus()
+  }
+  function launch({ to, id }) {
+    const name = field.value.trim()
+    if (!name) return
+    if (leaving) return
+    leaving = true
     // Another name means another student: start with an empty profile.
     if (name !== ctx.store.name) ctx.store.reset()
     ctx.store.set({ name })
-    can.wave(5)
-    intro = { time: 0 }
-    await narrate(can, [
-      { id: 'welcome-1', text: `Hoş geldin ${name}! Ben Can, bilim arkadaşın.` },
-      { id: 'welcome-2', mood: 'stubborn' },
-      { id: 'welcome-3', mood: 'thinking' },
-      { id: 'welcome-4' }
-    ])
+    ctx.bus.emit('scene:goto', { to, params: { play: id } })
   }
-  /** Laboratories open only for students who are washed and dressed. The planets are free. */
-  function leaveFor(to) {
-    if (to === 'planet-lab' || safety.ready) return ctx.bus.emit('scene:goto', { to })
-    narrate(can, [{ id: safety.washed ? 'gate-gear' : 'gate-wash', mood: 'stubborn' }])
+  page.querySelector('form').onsubmit = event => {
+    event.preventDefault()
+    open(CHOICES.find(({ id }) => !ctx.store.completedExperiments.includes(id)) ?? CHOICES[0])
+  }
+  cards.forEach((card, i) => {
+    card.onclick = () => open(CHOICES[i])
+    card.onpointerenter = card.onfocus = () => { bubble.lastChild.textContent = ` “${CHOICES[i].claim}”` }
+  })
+  const subjects = [...page.querySelectorAll('.cat-subjects button')]
+  subjects.forEach((button, i) => {
+    button.onclick = () => {
+      for (const other of subjects) other.setAttribute('aria-pressed', other === button)
+      cards.forEach((card, k) => { card.hidden = i > 0 && CHOICES[k].subject !== SUBJECTS[i] })
+      page.querySelector('.cat-soon').hidden = cards.some(card => !card.hidden)
+    }
+  })
+  const pointermove = ({ clientX, clientY }) => {
+    mouse.x = clientX / innerWidth - .5
+    mouse.y = clientY / innerHeight - .5
+  }
+  const show = ({ name, completedExperiments }) => {
+    field.value = name
+    cards.forEach((card, i) => { card.querySelector('.cat-done').hidden = !completedExperiments.includes(CHOICES[i].id) })
   }
 
-  /** Circles from the student's face to the normal camera behind the back. */
-  function present(dt) {
-    const { camera, input } = ctx
-    intro.time += dt
-    const leave = T.MathUtils.smoothstep(intro.time, 3.6, 5)
-    if (leave === 1 || input.move.x || input.move.y) {
-      intro = null
-      return
-    }
-    const angle = player.character.root.rotation.y + Math.PI - .5 + T.MathUtils.smoothstep(intro.time, 0, 4.6) * 2.6
-    orbit.position.set(player.position.x + Math.sin(angle) * 2.3, 1.45, player.position.z + Math.cos(angle) * 2.3)
-    orbit.lookAt(player.position.x, 1.05, player.position.z)
-    camera.position.lerpVectors(orbit.position, camera.position, leave)
-    camera.quaternion.slerpQuaternions(orbit.quaternion, camera.quaternion, leave)
-  }
   return {
     id: 'hub',
-    init(context) {
+    async init(context) {
       ctx = context
-      player = getPlayer(ctx)
-      spots = createInteractions(ctx, player.position)
-      dome = createDome()
-      sky = createSky()
-      hologram.root.position.set(0, 5, -8.6)
-      group.add(sky.mesh, dome.group, guide.mesh, hologram.root)
-
-      const sun = new T.DirectionalLight(0xfff0d8, 2)
-      sun.position.set(3, 9, 7)
-      sun.castShadow = true
-      sun.shadow.mapSize.set(1024, 1024)
-      sun.shadow.normalBias = .03
-      Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 30 })
-      group.add(sun, new T.HemisphereLight(0xd5e8ff, 0x5f7188, 1.05))
-      for (const { to, label, use, color, image, x, z, turn } of PORTALS) {
-        const portal = createPortal({ label, color, image })
-        portal.root.position.set(x, 0, z)
-        portal.root.rotation.y = turn
-        const light = new T.PointLight(color, 8, 5)
-        light.position.set(0, 1.5, 1)
-        portal.root.add(light)
-        group.add(portal.root)
-        portals.push(portal)
-        const travel = () => leaveFor(to)
-        const at = distance => ({ x: x + Math.sin(turn) * distance, z: z + Math.cos(turn) * distance })
-        spots.add({ ...at(2.4), radius: 1.7, auto: false, label: use, use: travel })
-        spots.add({ ...at(.3), touch: true, label: use, use: travel })
-      }
-
+      room = createLabRoom(await loadKit())
+      water = createWater()
+      water.level = 1
       can = createCan()
-      can.root.position.set(-1.25, 1.2, -1)
-      group.add(can.root)
-      safety = createSafetyArea(player, can)
-      group.add(safety.group)
-      const wash = { ...safety.sink, auto: false, label: 'Ellerini yıka', enabled: () => !safety.washed, use: () => safety.wash() }
-      const dress = {
-        ...safety.stage, auto: false, label: 'Önlük, gözlük ve eldiveni tak', enabled: () => !safety.dressed,
-        use: () => safety.washed ? safety.dress() : narrate(can, [{ id: 'gate-wash', mood: 'stubborn' }])
-      }
-      for (const spot of [wash, dress]) {
-        spots.add(spot)
-        spots.add({ ...spot, radius: .65, touch: true })
-      }
+      can.root.scale.setScalar(.6)
+      group.add(room.group, water.group, can.root)
+      ctx.store.subscribe(show)
     },
     enter() {
+      leaving = false
       ctx.scene.add(group)
-      player.enter({ bounds, colliders: [safety.collider], spawn: { x: 0, z: 5 } })
-      if (!welcomed) welcome()
+      ctx.scene.background = new T.Color(0xc9ced3)
+      fov = ctx.camera.fov
+      ctx.camera.fov = FOV
+      ctx.camera.updateProjectionMatrix()
+      document.exitPointerLock?.()
+      document.body.append(page)
+      detail.hidden = true
+      page.classList.remove('opened')
+      page.scrollTop = 0
+      show(ctx.store)
+      window.addEventListener('pointermove', pointermove)
+      can.wave(5)
     },
     update(dt) {
-      if (!safety.active) {
-        player.update(dt)
-        spots.update()
-      } else spots.clear()
-      if (intro) present(dt)
-      safety.update(dt, ctx.camera)
-      portals[0].calling = safety.ready && !ctx.store.completedExperiments.includes('gravity')
-      for (const portal of portals) portal.update(dt)
-      sky.update(dt)
-      hologram.update(dt)
-      const next = !safety.washed ? safety.sink : !safety.dressed ? safety.stage : PORTALS[0]
-      guide.update(dt, player.position, safety.active || intro ? null : next)
-      can.update(dt, ctx.camera.position)
+      ctx.input.enabled = false // The page has its own keys and does not need the mouse look.
+      time += dt
+      // Potassium burns again and again behind the headline.
+      if (!water.busy && (pause -= dt) < 0) {
+        pause = 4.5
+        const piece = water.createPiece('potassium')
+        piece.scale.setScalar(.0165)
+        water.group.add(piece)
+        water.react('potassium', piece, () => {}).then(() => setTimeout(() => water.clean(), 1400))
+      }
+      water.update(dt)
+      const { camera } = ctx
+      camera.up.set(0, 1, 0)
+      camera.position.set(EYE[0] + Math.sin(time * .25) * .05 + mouse.x * .12, EYE[1] - mouse.y * .06, EYE[2])
+      camera.lookAt(at.set(...LOOK))
+      can.root.position.set(.92, 1.1 + Math.sin(time * 1.2) * .015, -1)
+      can.update(dt, camera.position)
+      camera.updateMatrixWorld()
+      at.set(.66, 1.4, -1).project(camera)
+      bubble.style.translate = `calc(${((at.x + 1) / 2 * innerWidth).toFixed(1)}px - 100%) calc(${((1 - at.y) / 2 * innerHeight).toFixed(1)}px - 100%)`
     },
     exit() {
       hush()
-      spots.clear()
-      player.exit()
+      ctx.input.enabled = true
+      window.removeEventListener('pointermove', pointermove)
+      page.remove()
+      water.stop()
+      ctx.camera.fov = fov
+      ctx.camera.updateProjectionMatrix()
       group.removeFromParent()
     },
-    dispose() {
-      dome.mirror.dispose()
-      disposeTree(group)
-    }
+    dispose: () => disposeTree(group)
   }
 }

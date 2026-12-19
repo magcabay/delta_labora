@@ -1,0 +1,10 @@
+.og-aim label { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: 4px 14px; width: min(470px, 60vw) }
+.tg-aim.og-aim strong { min-width: 5.4ch; font-size: 34px }
+.og-aim small { justify-self: end; color: var(--muted); font-size: 14px }
+.og-aim input { grid-column: 1 / -1; width: 100%; height: 28px; margin: 0; accent-color: var(--blue); cursor: pointer }
+dialog.target .og-live { bottom: 22px; display: flex; align-items: baseline; gap: 16px; margin: 0; padding: 10px 22px; border-radius: 99px; white-space: nowrap; font-variant-numeric: tabular-nums }
+.og-live strong { min-width: 5.2ch; font-size: 26px; color: var(--blue) }
+dialog.target .og-off { bottom: 90px; padding: 10px }
+dialog.target .tg-card .og-guess { display: grid; gap: 8px; margin-bottom: 12px }
+dialog.target .tg-card .og-guess[hidden] { display: none }
+.og-guess .choice { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left }

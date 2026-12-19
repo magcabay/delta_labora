@@ -3,7 +3,7 @@ import { hud } from './hud.js'
 import { getOutfit } from './outfit.js'
 import { getPlayer } from './player.js'
 
-const LABS = ['physics-lab', 'chem-lab', 'bio-lab']
+const LABS = ['physics-lab', 'bio-lab']
 
 /**
  * Switches scenes on scene:goto and opens overlays on their own event.

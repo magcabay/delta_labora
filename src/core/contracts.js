@@ -1,6 +1,6 @@
 // Shared contract from PROJE_BRIEF.md section 5. Ask the team before changing it.
 
-/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"planet-lab"} SceneId */
+/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"planet-lab"|"free-lab"} SceneId */
 
 /**
  * @typedef {object} ExperimentResult
@@ -67,11 +67,12 @@
 
 /** @type {Record<SceneId, string>} */
 export const SCENE_TITLES = {
-  hub: 'Ana Laboratuvar',
+  hub: 'Deneyler',
   'physics-lab': 'Fizik Laboratuvarı',
   'chem-lab': 'Kimya Laboratuvarı',
   'bio-lab': 'Biyoloji Laboratuvarı',
-  'planet-lab': 'Gezegen Laboratuvarı'
+  'planet-lab': 'Gezegen Laboratuvarı',
+  'free-lab': 'Serbest Laboratuvar'
 }
 
 /** Every bus event. The bus warns about names that are not listed here. */
@@ -79,4 +80,4 @@ export const EVENTS = [
   'scene:goto', 'experiment:done', 'teacher:open', 'teacher:persuaded', 'card:unlocked'
 ]
 
-export const EXPERIMENTS = { gravity: 'gravity', featherBall: 'feather-ball', circuit: 'circuit' }
+export const EXPERIMENTS = { gravity: 'gravity', featherBall: 'feather-ball', circuit: 'circuit', orbit: 'orbit', alkali: 'alkali' }

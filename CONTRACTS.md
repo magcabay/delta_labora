@@ -36,7 +36,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 ## Veri
 
 - **Deney sonucu:** `{ experimentId, planet: "earth"|"mars"|"vacuum", g, measurements, graphData: [{ x, y, label? }] }`
-- **Deney kimlikleri:** `gravity`, `feather-ball`
+- **Deney kimlikleri:** `gravity`, `feather-ball`, `circuit`, `orbit`, `alkali`
 - **Soru:** `{ id, experimentId, stem, options, correct, conceptIds }`
 - **Hoca API:** `POST /api/teacher { experimentResult, question?, studentMessage, history }` → `{ reply, covered, missing, persuaded }`
 - **store:** `name`, `look` (karakter kimliği), `completedExperiments`, `cards` okunur; `store.set({ name })` ile yazılır.
@@ -59,6 +59,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 
 ## Ekibin karar vereceği konular
 
+- Ana salondaki ekran deneyi doğrudan başlatır: `scene:goto { to, params: { play: experimentId } }`.
 - 30 saniyelik tekrar deneyini C nasıl başlatacak? Öneri: `scene:goto { to: "physics-lab", params: { retry: experimentId } }`.
 - `measurements` alan adları. İskelette `height`, `fallTime`, `ballTime`, `featherTime` var.
 - Hoca yanıtında streaming istenirse API sözleşmesi genişletilmeli.

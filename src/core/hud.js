@@ -1,4 +1,5 @@
 import './style.css'
+import './topbar.css'
 import { sfx } from './sfx.js'
 import { createWarp } from './warp.js'
 
@@ -8,12 +9,11 @@ const STEPS = ['Tahmin', 'Deney', "Can'ı İkna Et", 'Soru']
 
 const markup = `
   <header class="hud-top panel">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(120 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
-    <strong class="hud-brand">Kanıtla<span>AI</span></strong>
-    <span class="hud-title pill"></span>
+    <div class="hud-logo"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(120 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
+    <div><strong class="hud-brand">Kanıtla<span>AI</span></strong><span class="hud-title pill"></span></div></div>
     <ol class="hud-steps steps" hidden></ol>
     <button type="button" class="hud-name btn ghost" title="Profilim"></button>
-    <button type="button" class="hud-home btn">⌂ Ana salon (H)</button>
+    <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>

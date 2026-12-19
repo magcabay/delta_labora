@@ -4,9 +4,11 @@ import { createServer } from 'node:http'
 import { existsSync } from 'node:fs'
 import { createPage, pages, root } from './pages.mjs'
 import { synthesize, voiceReady } from './voice.mjs'
-import { handleTeacher } from '../src/teacher/server/handler.mjs'
+import { handleTeacher, warmUp } from '../src/teacher/server/handler.mjs'
+import { handleAsk } from '../src/teacher/server/ask.mjs'
 
 if (existsSync(root + '.env')) process.loadEnvFile(root + '.env')
+warmUp()
 const port = Number(process.env.PORT) || 4173
 const maxBody = 256 * 1024
 const renderers = new Map()
@@ -51,6 +53,7 @@ async function speech({ text }, res) {
 
 const api = {
   '/api/teacher': async (body, res) => sendJson(res, 200, await handleTeacher(body)),
+  '/api/ask': async (body, res) => sendJson(res, 200, await handleAsk(body)),
   '/api/speech': speech
 }
 

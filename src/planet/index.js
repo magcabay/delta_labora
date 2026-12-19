@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { EXPERIMENTS } from '../core/contracts.js'
 import { createCan } from '../core/can.js'
 import { hud } from '../core/hud.js'
 import { noiseShader } from '../core/noise.js'
@@ -8,9 +9,13 @@ import { disposeTree } from '../core/room.js'
 import { createSign } from '../core/sign.js'
 import { createSpace } from '../core/space.js'
 import { hush, narrate } from '../core/speech.js'
+import { createInteractions } from '../core/interactions.js'
+import { createOrbitGame } from './orbit-game.js'
 import { PLANETS } from './planets.js'
 
 const SUN = new T.Vector3(0, 7, -4), SUN_RADIUS = 3
+
+const GAME = new T.Vector3(-3.4, 4.1, 24.5) // The beacon of "Can'a karşı"
 
 function planetMaterial({ colors, ocean, bands, air }) {
   return new T.ShaderMaterial({
@@ -52,31 +57,39 @@ function planetMaterial({ colors, ocean, bands, air }) {
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createPlanetScene() {
-  const group = new T.Group(), spheres = [], billboards = []
+  const group = new T.Group(), sights = new T.Group(), spheres = [], billboards = []
   const bounds = { minX: -26, maxX: 26, minZ: -24, maxZ: 34, height: 18 }
   const goal = new T.Vector3()
-  let ctx, player, portal, can
+  let ctx, player, portal, can, game, spots, beacon
 
   function label(text, x, y, z, height) {
     const sign = createSign(text, { height })
     sign.position.set(x, y, z)
-    group.add(sign)
+    sights.add(sign)
     billboards.push({ sign, y, height: sign.geometry.parameters.height })
+  }
+  const float = spawn => player.enter({ bounds, spawn, gravity: 0, spheres })
+  function startGame() {
+    hush()
+    sights.visible = false
+    game.start()
   }
   return {
     id: 'planet-lab',
     init(context) {
       ctx = context
       player = getPlayer(ctx)
-      group.add(createSpace(), new T.HemisphereLight(0x9cc4ff, 0x1a2033, 1.4))
+      spots = createInteractions(ctx, player.position)
+      group.add(createSpace(), sights)
+      sights.add(new T.HemisphereLight(0x9cc4ff, 0x1a2033, 1.4))
       const lamp = new T.DirectionalLight(0xffe2b8, 1.6)
       lamp.position.copy(SUN)
-      group.add(lamp)
+      sights.add(lamp)
 
       const sun = new T.Mesh(new T.SphereGeometry(SUN_RADIUS, 48, 32),
         new T.MeshBasicMaterial({ color: new T.Color(0xffa63d).multiplyScalar(2.2) }))
       sun.position.copy(SUN)
-      group.add(sun)
+      sights.add(sun)
       spheres.push({ center: SUN, radius: SUN_RADIUS, mesh: sun })
       label('Güneş', SUN.x, SUN.y + SUN_RADIUS + .7, SUN.z, .5)
 
@@ -84,7 +97,7 @@ export function createPlanetScene() {
         const mesh = new T.Mesh(new T.SphereGeometry(planet.radius, 56, 36), planetMaterial(planet))
         mesh.position.set(...planet.at)
         mesh.rotation.z = .3
-        group.add(mesh)
+        sights.add(mesh)
         if (planet.ring) {
           for (const [inner, outer, opacity] of [[1.35, 1.75, .75], [1.82, 2.15, .5]]) {
             const ring = new T.Mesh(new T.RingGeometry(planet.radius * inner, planet.radius * outer, 96),
@@ -102,20 +115,47 @@ export function createPlanetScene() {
       portal = createPortal({ label: 'Ana Laboratuvar', color: 0x2f9dff })
       portal.root.position.set(4.2, 3.2, 24)
       portal.root.rotation.y = -.35
-      group.add(portal.root)
+      sights.add(portal.root)
       can = createCan()
-      group.add(can.root)
+      sights.add(can.root)
+
+      beacon = new T.Group()
+      beacon.position.copy(GAME)
+      for (const turn of [0, Math.PI / 2]) {
+        const ring = new T.Mesh(new T.TorusGeometry(.85, .03, 10, 80), new T.MeshBasicMaterial({ color: new T.Color(0xffa63d).multiplyScalar(1.8) }))
+        ring.rotation.y = turn
+        beacon.add(ring)
+      }
+      beacon.add(new T.Mesh(new T.SphereGeometry(.5, 40, 28), planetMaterial(PLANETS.find(planet => planet.ocean))))
+      sights.add(beacon)
+      label("CAN'A KARŞI\nUyduyu yörüngeye oturt", GAME.x, GAME.y + 1.35, GAME.z, .24)
+      game = createOrbitGame(ctx, player, {
+        leave() {
+          sights.visible = true
+          float({ x: GAME.x + 1.6, y: 3.2, z: GAME.z + 4 })
+        }
+      })
+      group.add(game.group)
+      spots.add({
+        x: GAME.x, z: GAME.z, radius: 4.4, auto: false, label: "Can'a karşı oyna: uydu fırlat",
+        use: startGame
+      })
     },
-    enter() {
+    /** @param {{play?: string}} [params] play: start this experiment at once */
+    enter(params = {}) {
       ctx.scene.add(group)
-      player.enter({ bounds, spawn: { x: 0, y: 3.5, z: 30 }, gravity: 0, spheres })
+      float({ x: 0, y: 3.5, z: 30 })
       can.root.position.set(-1.5, 5, 26.5)
+      if (params.play === EXPERIMENTS.orbit) return startGame()
       can.wave(4)
       hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır, X frenler, H ana salona döndürür.', 7)
       narrate(can, [{ id: 'planets-1', mood: 'surprised' }, { id: 'planets-2' }, { id: 'planets-3', mood: 'thinking' }])
     },
     update(dt) {
+      if (game.active) return game.update(dt)
       player.update(dt)
+      spots.update()
+      beacon.rotation.y += dt * .5
       // Flying through the ring leads home.
       if (!ctx.input.blocked && goal.copy(portal.root.position).setY(4).distanceTo(player.position) < 1.3) ctx.bus.emit('scene:goto', { to: 'hub' })
       portal.update(dt)
@@ -133,10 +173,15 @@ export function createPlanetScene() {
       can.update(dt, ctx.camera.position)
     },
     exit() {
+      game.end()
+      spots.clear()
       hush()
       player.exit()
       group.removeFromParent()
     },
-    dispose: () => disposeTree(group)
+    dispose() {
+      game.dispose()
+      disposeTree(group)
+    }
   }
 }

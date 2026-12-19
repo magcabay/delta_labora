@@ -5,7 +5,7 @@
 2. Kullanıcının kim olduğunu öğren: adını yazmadıysa dal adına bak, o da belirsizse sor. Yalnızca onun klasörüne dokun:
    - Miraç (A): `modul-a`, `src/hub`, `src/planet` ve ortak kod
    - Ahmet (B): `modul-b`, `src/physics`, talimat `docs/AHMET.md`
-   - Akın (C): `modul-c`, `src/teacher`, talimat `docs/AKIN.md`
+   - Akın (C): `modul-c`, `src/teacher`, `src/bio`, talimat `docs/AKIN.md`
 3. Sözleşme veya ortak kod (`src/core`, `scripts`, `test`) değişecekse önce Miraç'a sor.
 4. Kendi dalında çalış (`modul-a`, `modul-b`, `modul-c`), küçük commit at, `main`'e PR aç.
 5. Arayüz metni ve hoca konuşması Türkçe; kod ve dosya adları İngilizce.

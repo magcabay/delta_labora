@@ -68,6 +68,9 @@ const SOUNDS = {
   // For the experiments: release() as the clamp opens, fall(seconds) at the same moment, gate() and impact() below.
   release: () => { tone(1500, { to: 500, length: .05, volume: .2, type: 'square' }); rush(3200, { length: .05, volume: .25 }) },
   fall: (seconds = 1.4) => rush(240, { to: 2200, length: seconds, volume: .32, attack: seconds * .85, sharp: 1.6 }),
+  pour: () => { rush(900, { to: 1700, length: 2.4, volume: .2, attack: .15, sharp: 2 }); rush(2600, { length: 2.3, volume: .07, attack: .2 }) },
+  fizz: (seconds = 6) => { rush(5200, { to: 3400, length: seconds, volume: .12, attack: .25, sharp: .5 }); rush(1500, { length: seconds, volume: .05, attack: .4, sharp: 1.5 }) },
+  pop: () => { rush(700, { to: 160, length: .28, volume: .5 }); rush(3800, { to: 1200, length: .5, volume: .2 }) },
   gate: () => tone(1760, { length: .12, volume: .16 }),
   impact() {
     tone(120, { to: 42, length: .5, volume: .6 })
@@ -75,6 +78,12 @@ const SOUNDS = {
     rush(180, { length: .25, volume: .6 })
   },
   freeze: () => { tone(1400, { to: 70, length: .7, volume: .22, type: 'triangle' }); rush(4000, { to: 300, length: .6, volume: .15 }) },
+  thunder() {
+    rush(5200, { to: 900, length: .22, volume: .7, sharp: .4 })
+    rush(1800, { to: 120, length: .9, volume: .6, sharp: .5, delay: .03 })
+    rush(110, { to: 45, length: 2.6, volume: .9, sharp: .6, attack: .12, delay: .1 })
+    tone(58, { to: 30, length: 2, volume: .5, delay: .08 })
+  },
   challenge: () => chord([392, 392, 587], .13, { length: .35, volume: .18, type: 'triangle' })
 }
 
