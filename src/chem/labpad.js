@@ -1,5 +1,6 @@
 import { sfx } from '../core/sfx.js'
 import './labpad.css'
+import { listenButton } from '../core/ease.js'
 import { entry, save } from '../core/journal.js'
 import { openReport } from './report.js'
 import { openStudy } from './study.js'
@@ -37,6 +38,11 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   let guessed = false, ended = false // The first prediction is the hypothesis of the lab report.
   const $ = selector => root.querySelector(selector), page = name => $(`[data-page="${name}"]`)
   const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
+  $('.labpad').prepend(listenButton(() => {
+    if (!sheet.hidden) return sheet
+    root.classList.remove('down')
+    return root.querySelector('.pd-page:not([hidden])')
+  }))
   let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
   const rows = new Map()
   let learned = [], reached = 0, wrong = 0, stuck = null // stuck: the question that took the most tries

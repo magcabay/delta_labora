@@ -1,5 +1,5 @@
 // Accounts on the server of the school: no outside service is needed. Everything is in one file (data/accounts.json,
-// never in git). Passwords are only kept as scrypt hashes, sessions and reset codes only as SHA-256 hashes.
+// never in git), or in the database of store.mjs when the site is public. Passwords are only kept as scrypt hashes, sessions and reset codes only as SHA-256 hashes.
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -44,12 +44,14 @@ const clean = {
 /**
  * @param {object} options
  * @param {string} options.file Where the accounts are kept
+ * @param {{ db: object, save: () => Promise<void> }} [options.store] A database instead of the file (store.mjs)
+ * @param {(req: import('node:http').IncomingMessage) => string} [options.addressOf] Who is asking, for the limits
  * @param {Record<string, string|undefined>} [options.env]
  * @param {(mail: { to: string, link: string }) => void} [options.log] Called with the reset link when no mail service is set
  */
-export function createAccounts({ file, env = {}, log = () => {}, now = Date.now, request = fetch }) {
-  let db
-  try {
+export function createAccounts({ file, store, addressOf = req => req.socket?.remoteAddress ?? '', env = {}, log = () => {}, now = Date.now, request = fetch }) {
+  let db = store?.db, saved = null
+  if (!db) try {
     db = JSON.parse(readFileSync(file, 'utf8'))
   } catch (error) {
     // A damaged file must never be overwritten with an empty one.
@@ -61,6 +63,11 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
   const tries = new Map()
 
   function save() {
+    if (store) {
+      saved = store.save()
+      saved.catch(() => { saved = null }) // handle() waits for it and answers with an error.
+      return
+    }
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file + '.new', JSON.stringify(db), { mode: 0o600 })
     renameSync(file + '.new', file)
@@ -294,7 +301,8 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
         body = await readJson(req)
         if (!isObject(body)) throw fail(400, 'Use a JSON object')
       }
-      const result = await route(req, body, req.socket?.remoteAddress ?? '')
+      const result = await route(req, body, addressOf(req))
+      await saved // Nobody hears "saved" before it is.
       const headers = result.cookies ? { 'Set-Cookie': result.cookies } : {}
       if (result.redirect) {
         res.writeHead(302, { Location: result.redirect, 'Cache-Control': 'no-store', ...headers })

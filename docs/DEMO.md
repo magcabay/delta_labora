@@ -27,6 +27,7 @@ Sonra tamamlayanı:
 ## Süre kayarsa
 - **1:50'de ikna bölümüne gelinmediyse** kalan “Neden?” sorularını konuşmadan geçin. Doruk nokta ikna anıdır, o kesilmez.
 - **Atış tutmazsa** sürgüyü 7,7'ye getirip yeniden fırlatın; düşen uydu da iyi bir "Neden?" sorusudur.
+- **Engelsiz erişim (15 saniye):** deneyde üstteki "Aa" → "Hepsini aç", sonra `L`. "Okuma güçlüğü çeken öğrenci için yazı açılır, ekran sakinleşir, metin ve şıklar okunur."
 - **Yedek deney:** Gezegenini şekillendir. Sayfa yenilense de kaldığı adımdan devam eder.
 
 ## İnternet kesilirse

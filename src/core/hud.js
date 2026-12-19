@@ -1,5 +1,6 @@
 import './style.css'
 import './topbar.css'
+import { easeButton } from './ease.js'
 import { sfx } from './sfx.js'
 import { nextVoiceRate } from './speech.js'
 import { createWarp } from './warp.js'
@@ -40,6 +41,7 @@ function createHud() {
   const toast = $('.hud-toast'), fade = $('.hud-fade')
   const warp = createWarp(fade.querySelector('canvas'))
   let toastTimer
+  $('.hud-rate').after(easeButton('hud-ease btn ghost'))
   $('.hud-about').onclick = () => $('.about').showModal()
   // speech.js imports this file, so its functions are only called after both have loaded.
   const rate = $('.hud-rate'), drawRate = value => { rate.textContent = `Ses ${String(value).replace('.', ',')}×` }

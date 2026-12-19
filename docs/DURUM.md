@@ -24,6 +24,12 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
+## Kolay erişim, veritabanı, yayın (20 Ara gece, Miraç)
+
+- **Akın'ın arayüzü (PR 24, PR 18 dahil) `main`'de.** Yeni işler güncel `main`'den açılır.
+- **Kolay erişim** (`src/core/ease.js`): kolay okunan yazı, sesli okuma (`L`, "Dinle"), sakin ekran, yavaş konuşma. Sitede sol altta, deneyde üstteki "Aa" düğmesinde. Bir okuma yardımıdır; "tedavi" demeyin.
+- **Veritabanı:** `DATABASE_URL` varsa hesaplar Postgres'te (`src/web/server/store.mjs`), yoksa `data/accounts.json` içinde. Yayın adımları: [YAYIN.md](YAYIN.md)
+
 ## Ses ve maskot (19 Ara gece, Miraç)
 
 - Can'ın 19 ana cümlesi kayıtlı sesle çalar (`src/assets/voice/<id>.mp3`, internetsiz). Metin `lines.json` ile aynı kalmalı: cümle değişirse eski kayıt çalmaz, tarayıcının sesi okur.

@@ -1,3 +1,4 @@
+import { eased } from '../core/ease.js'
 import { createMic, drawWave } from '../teacher/mic.js'
 import { answerFromFacts, answerFromTheory } from './ask-facts.js'
 import face from '../assets/can-wave.webp'
@@ -67,7 +68,7 @@ export function createAsk({ root, context, command, say, quiet }) {
   async function fromModel(question, { step, quiz }, known) {
     const response = await fetch('/api/ask', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(TIMEOUT),
-      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history, theory: metals() ? '' : theory() })
+      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history, theory: metals() ? '' : theory(), simple: eased('text') })
     })
     if (!response.ok) throw Error('No model')
     const answer = await response.json()

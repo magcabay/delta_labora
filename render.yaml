@@ -1,0 +1,27 @@
+# Render (render.com) > New > Blueprint. Secrets are typed in its panel, never here.
+services:
+  - type: web
+    name: labora
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node scripts/serve.mjs
+    healthCheckPath: /saglik
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: LIVE
+        value: "1"
+      - key: TEACHER_MODEL
+        value: gemini-3.5-flash-lite
+      - key: AI_PER_DAY
+        value: "450"
+      - key: TEACHER_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: PUBLIC_URL
+        sync: false

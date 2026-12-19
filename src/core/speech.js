@@ -12,6 +12,8 @@ let live = location.protocol !== 'file:'
 const RATES = [1, 1.25, 1.5, 2]
 let rate = +localStorage.getItem('labora-rate') || 1
 
+/** "Yavaş konuşma" of core/ease.js makes every speed slower. */
+const pace = () => rate * (document.documentElement.classList.contains('ease-slow') ? .78 : 1)
 /** How fast Can talks: 1, 1.25, 1.5 or 2. Kept between visits. */
 export const voiceRate = () => rate
 /** Moves to the next speed and returns it. */
@@ -36,7 +38,7 @@ async function turkishVoice() {
 function play(url) {
   return new Promise(resolve => {
     const audio = new Audio(url)
-    audio.playbackRate = rate
+    audio.playbackRate = pace()
     const finish = played => {
       stopAudio = null
       resolve(played)
@@ -67,13 +69,13 @@ async function download(text) {
 
 async function speakLocally(text, mine, pitch) {
   const voice = await turkishVoice()
-  const reading = (1200 + text.length * 62) / rate
+  const reading = (1200 + text.length * 62) / pace()
   if (mine !== turn) return
   return new Promise(resolve => {
     let timer = setTimeout(resolve, reading), heard = false
     if (!voice) return
     const speech = new SpeechSynthesisUtterance(text)
-    Object.assign(speech, { voice, lang: voice.lang, rate: 1.06 * rate, pitch })
+    Object.assign(speech, { voice, lang: voice.lang, rate: 1.06 * pace(), pitch })
     speech.onstart = () => {
       heard = true
       clearTimeout(timer)
@@ -111,6 +113,13 @@ export async function speak(text, id, pitch = 1.2) {
     if (played) return
   }
   if (mine === turn) await speakLocally(text, mine, pitch)
+}
+
+/** Reads a text of the page aloud, on every page. Resolves false when something else stopped it. */
+export async function readAloud(text) {
+  const mine = turn, id = clipOf(text)
+  if (!(id && await play(clips[id])) && mine === turn) await speakLocally(text, mine, 1)
+  return mine === turn
 }
 
 /** Stops the voice and hides the caption. */

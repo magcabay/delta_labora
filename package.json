@@ -25,6 +25,7 @@
     "@fontsource-variable/manrope": "^5.3.2",
     "gsap": "^3.15.1",
     "lucide": "^1.94.0",
+    "pg": "^8.23.1",
     "three": "0.186.1"
   },
   "devDependencies": {

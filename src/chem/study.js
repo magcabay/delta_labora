@@ -1,4 +1,5 @@
 // "Formüller ve test" of one experiment, and "Çalışma planım": a level test that leads to one experiment a day.
+import { listenButton } from '../core/ease.js'
 import bank from '../assets/magenta.json'
 import { entry } from '../core/journal.js'
 import { STUDY, TRY } from './study-data.js'
@@ -40,6 +41,7 @@ function open(title, close = 'Kapat') {
     document.body.append(dialog)
   }
   dialog.innerHTML = `<header><h2>${escape(title)}</h2><form method="dialog"><button>${close}</button></form></header><div class="st-body"></div>`
+  dialog.querySelector('header form').before(listenButton(() => dialog.querySelector('.st-body')))
   if (!dialog.open) dialog.showModal()
   return dialog.querySelector('.st-body')
 }

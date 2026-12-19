@@ -303,6 +303,17 @@ try {
 await page.locator('dialog.lab[open]', { hasText: empty }).waitFor()
         await shot(page, 'physics-' + id)
       }
+      // Kolay erişim: every help on, the tablet is read aloud with a mark, and the choice is kept.
+      await page.locator('.hud-ease').click()
+      await page.locator('dialog.ease[open] .ease-all').click()
+      await page.keyboard.press('Escape')
+      await page.locator('dialog.lab[open] .ease-listen').waitFor()
+      await page.keyboard.press('KeyL')
+      await page.locator('dialog.lab[open] .ease-now').waitFor()
+      await shot(page, 'ease')
+      await page.keyboard.press('KeyL')
+      await page.locator('dialog.lab[open] .ease-now').waitFor({ state: 'detached' })
+      assert.deepEqual(await page.evaluate(() => [JSON.parse(localStorage.getItem('labora-ease')), getComputedStyle(document.querySelector('dialog.lab[open] .pd-stars')).display]), [{ text: true, read: true, calm: true, slow: true }, 'none'])
     }
     if (path === '/dev/teacher') {
       await page.getByText('Hocayı aç: gravity').click()

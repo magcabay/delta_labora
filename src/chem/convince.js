@@ -1,5 +1,6 @@
 // "Can'ı ikna et": the student explains the reason in their own words, written or spoken. Can names what is
 // missing, sums it up and asks again. A model judges when there is one; else the written rules do.
+import { eased } from '../core/ease.js'
 import { createMic } from '../teacher/mic.js'
 import { judge } from './convince-rules.js'
 import './convince.css'
@@ -34,7 +35,7 @@ export function convince({ pad, say, quiet, stem, ideas, convinced }) {
     try {
       const response = await fetch('/api/ask', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(TIMEOUT),
-        body: JSON.stringify({ question: text, history, prove: { stem, ideas: ideas.map(idea => idea.text), covered } })
+        body: JSON.stringify({ question: text, history, prove: { stem, ideas: ideas.map(idea => idea.text), covered }, simple: eased('text') })
       })
       const model = response.ok ? await response.json() : null
       if (!model?.reply || !Array.isArray(model.covered)) return written

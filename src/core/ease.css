@@ -1,0 +1,53 @@
+/* Kolay erişim. The spacing follows WCAG 2.2, 1.4.12 (letters .12em, words .16em, lines 1.5). */
+.ease-open { cursor: pointer }
+.ease-open b { font-weight: 800; letter-spacing: -.02em }
+.ease-site { position: fixed; z-index: 40; left: 20px; bottom: 20px; display: none; align-items: center; gap: 9px; padding: 12px 18px; border: 2px solid #fff; border-radius: 99px; background: #0b4f94; color: #fff; font: 600 15px Inter, sans-serif; box-shadow: 0 8px 26px #04102a40 }
+body.on-site .ease-site { display: flex }
+.ease-site:hover { background: #083d73 }
+.ease-site.on { background: #0d7a45 }
+.ease-open:focus-visible, .ease-listen:focus-visible { outline: 3px solid #ffb020; outline-offset: 2px }
+.hud .hud-top .hud-ease.on { background: #0d7a45 }
+.hud .hud-top .hud-ease span { display: none }
+@media print { .ease-site { display: none !important } }
+
+.ease { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; margin: auto; padding: 26px 28px; border: 0; border-radius: 24px; background: #fff; color: #14202e; font: 500 17px/1.5 Inter, sans-serif; box-shadow: 0 24px 80px #04102a59 }
+.ease::backdrop { background: #04102a80 }
+.ease header { display: flex; justify-content: space-between; align-items: center }
+.ease h2 { margin: 0; color: #013d70; font-size: 27px; line-height: 1.2 }
+.ease p { margin: 8px 0 14px }
+.ease button { border: 0; border-radius: 13px; font: 650 17px Inter, sans-serif; cursor: pointer }
+.ease header button { width: 40px; height: 40px; border-radius: 50%; background: #eaf2fa; color: #013d70; font-size: 24px; line-height: 1 }
+.ease label { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 14px 0; border-top: 1px solid #e1e9f1; cursor: pointer }
+.ease small { display: block; margin-top: 2px; color: #4c5b6b; font-size: 15px }
+.ease input { appearance: none; flex: none; position: relative; width: 54px; height: 32px; margin: 0; border-radius: 99px; background: #8494a5; cursor: pointer; transition: background .2s }
+.ease input::after { content: ''; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: translate .2s }
+.ease input:checked { background: #0d7a45 }
+.ease input:checked::after { translate: 22px 0 }
+.ease :focus-visible { outline: 3px solid #ffb020; outline-offset: 2px }
+.ease-all { width: 100%; margin-top: 8px; padding: 14px; background: #0070d1; color: #fff }
+.ease details { margin-top: 16px; font-size: 16px }
+.ease summary { cursor: pointer; font-weight: 650; color: #013d70 }
+.ease ul { margin: 8px 0 0; padding-left: 20px }
+.ease kbd { display: inline-block; min-width: 26px; padding: 3px 6px; border: 1px solid #b9cfe4; border-radius: 6px; background: #f1f6fb; font: 650 13px Inter, sans-serif; text-align: center }
+
+/* Dinle */
+dialog .ease-listen { display: none; align-items: center; justify-content: center; gap: 7px; padding: 9px 14px; border: 0; border-radius: 99px; background: #eaf2fa; color: #013d70; font: 650 15px Inter, sans-serif; cursor: pointer; pointer-events: auto }
+.ease-read dialog .ease-listen { display: inline-flex }
+.ease-listen svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+dialog .ease-listen[aria-pressed="true"] { background: #0070d1; color: #fff }
+.ease-now { background: #ffe58a !important; color: #14202e !important; border-radius: 6px; box-shadow: 0 0 0 4px #ffe58a }
+.labpad .ease-listen { position: absolute; right: 12px; top: -44px; background: #fff; box-shadow: 0 8px 26px #0b3a6633 }
+
+/* Kolay okunan yazı: more room, warm paper, no justified or tight lines. */
+.ease-text :is(.labpad .pd-page, .pd-sheet, .study, .ask-log, .hud-say, .journal, .lb-main, main, .ease) :is(p, li, button, span, label, td, th, h1, h2, h3, h4, small, strong, dd, dt) { letter-spacing: .06em; word-spacing: .16em; line-height: 1.6 }
+.ease-text :is(.labpad .pd-page, .pd-sheet, .study, .ask-log) { background-color: #fffbef; text-align: left; hyphens: none }
+.ease-text .labpad { width: 432px }
+.ease-text .labpad .pd-page { font-size: 19px; line-height: 1.6 }
+.ease-text .pd-page .pd-tasks { font-size: 18px }
+.ease-text .ask-log { font-size: 18px }
+.ease-text .hud-say { font-size: 21px }
+.ease-text .pd-sheet { width: min(680px, calc(100vw - 40px)); font-size: 19px }
+
+/* Sakin ekran */
+.ease-calm :is(.pd-stars, .pd-share) { display: none !important }
+.ease-calm *, .ease-calm *::before, .ease-calm *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }

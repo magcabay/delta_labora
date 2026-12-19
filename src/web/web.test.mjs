@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { badges, merge, pageId, stateOf } from './progress.js'
 import { href, match, parse } from './router.js'
 import { createAccounts } from './server/accounts.mjs'
+import { openStore } from './server/store.mjs'
 
 // ——— Addresses ———
 assert.deepEqual(match('/deney/:id', '/deney/orbit'), { id: 'orbit' })
@@ -113,5 +114,29 @@ try {
 } finally {
   server.close()
   rmSync(folder, { recursive: true, force: true })
+}
+
+// ——— The database store: only changed rows are written, and a new server finds everything again ———
+{
+  const table = new Map(), sent = []
+  let broken = false
+  const pool = { async query(text, [keys, values] = []) {
+    if (broken) throw Error('offline')
+    if (text.startsWith('INSERT')) { sent.push(keys); keys.forEach((key, i) => table.set(key, values[i])) }
+    if (text.startsWith('DELETE')) for (const key of keys) table.delete(key)
+    return { rows: text.startsWith('SELECT') ? [...table].map(([key, value]) => ({ key, value })) : [] }
+  } }
+  const store = await openStore(pool)
+  store.db.users.push({ id: '1', name: 'Elif\u0000' }, { id: '2', name: 'Can' })
+  store.db.sessions.abc = { user: '1', expires: 5 }
+  await store.save()
+  store.db.users[1].name = 'Deniz'
+  delete store.db.sessions.abc
+  broken = true
+  await assert.rejects(store.save())
+  broken = false
+  await store.save()
+  assert.deepEqual(sent.at(-1), ['user:2'])
+  assert.deepEqual((await openStore(pool)).db, { users: [{ id: '1', name: 'Elif\u0000' }, { id: '2', name: 'Deniz' }], sessions: {}, resets: {} })
 }
 console.log('web: ok')

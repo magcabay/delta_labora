@@ -9,6 +9,7 @@ import { createRefractionScene } from './physics/refraction.js'
 import { createShapeScene } from './planet/shape.js'
 import { createOrbitLabScene } from './planet/orbit-lab.js'
 import { createTeacherOverlay } from './teacher/index.js'
+import { mountEase } from './core/ease.js'
 import { startSite } from './web/index.js'
 
 // The site opens first; the laboratory (createApp) starts with the first experiment.
@@ -28,3 +29,4 @@ startSite({
   },
   overlays: { 'teacher:open': createTeacherOverlay }
 })
+mountEase()
