@@ -170,6 +170,8 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
 - Öğrencinin tahmini sonuçla gönderilmiyor; istenirse alan adına ekip karar versin.
 
+**Işığın kırılması** (`refraction`, sahne `optics-lab`, `src/physics/refraction.js`, fizik `optics.js`, denetim `node src/physics/optics.test.mjs`): Ahmet'in isteğiyle Claude'un açtığı ayrı dal `modul-b-isik-kirilmasi`. Kırılma ve Fresnel hesabı Ray Optics Simulation'dan (Apache-2.0, CREDITS.md). Akış: hikâye (havuz kurtarma ekibi) → tahmin → lazeri aç, süt damlat, açıyı değiştir, dik tut → iki "Neden?" → 3 açıda ölç, zeytinyağına geç (oran 1,33 / 1,47) → iki "Neden?" → su altı lamba, tam yansıma (48,8°) → "Neden?" → dipteki parayı vur → Can'ı ikna → Evde dene (kaybolan bozuk para). Katalogda Fizik altında; `main.js`, `contracts.js`, `hub/experiments.js` içine birer satır eklendi. Tarayıcıda henüz oynanmadı.
+
 ## Akın (Can ile sohbet)
 
 Son güncelleme: 19 Aralık 2026
