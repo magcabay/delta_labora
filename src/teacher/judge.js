@@ -1,11 +1,27 @@
 import { GUIDES, citesMeasurement, fold } from './concepts.js'
+import { questionsFor } from './questions.js'
+
+/** The concepts to prove: all of the experiment, or only those of the question. */
+export function required({ experimentId }, question) {
+  const { concepts } = GUIDES[experimentId]
+  return question ? concepts.filter(concept => question.conceptIds.includes(concept.id)) : concepts
+}
+
+/** Only the id comes from the request. The question itself comes from our own list. */
+export function knownQuestion({ experimentResult, question }) {
+  return question && questionsFor(experimentResult.experimentId).find(({ id }) => id === question.id)
+}
 
 /** The code decides "persuaded": every required concept has to be covered. */
-export function score(experimentId, covered) {
-  const ids = GUIDES[experimentId].concepts.map(concept => concept.id)
+export function score(concepts, covered) {
+  const ids = concepts.map(concept => concept.id)
   const done = ids.filter(id => covered.includes(id)), missing = ids.filter(id => !covered.includes(id))
   return { covered: done, missing, persuaded: missing.length === 0 }
 }
+
+/** Reading an option aloud is not an explanation. */
+export const repeatsOption = (message, question) =>
+  Boolean(question?.options.some(option => (' ' + fold(option)).includes(fold(message).replace(/^ [a-d] /, ' '))))
 
 /** Progress so far. Each of Can's turns in the history carries the covered list of that moment. */
 export function coveredSoFar(history) {
@@ -14,9 +30,9 @@ export function coveredSoFar(history) {
 }
 
 /** Keeps only the claims that the student's own words support. */
-export function proven(experimentId, claims, message, result) {
+export function proven(concepts, claims, message, result) {
   const said = fold(message)
-  return GUIDES[experimentId].concepts.filter(({ id, measured }) => {
+  return concepts.filter(({ id, measured }) => {
     const enoughWords = said.trim().split(' ').length >= 3
     if (measured && /\d/.test(message)) return enoughWords && citesMeasurement(message, result)
     return claims.some(claim => {
@@ -27,8 +43,8 @@ export function proven(experimentId, claims, message, result) {
 }
 
 /** Can's next objection, about the first concept that is still missing. */
-export function objection(experimentId, missing, turn) {
-  const { hints } = GUIDES[experimentId].concepts.find(concept => concept.id === missing[0])
+export function objection(concepts, missing, turn, question) {
+  const hints = question?.hints?.[missing[0]] ?? concepts.find(concept => concept.id === missing[0]).hints
   return hints[turn % hints.length]
 }
 
@@ -38,20 +54,23 @@ export function objection(experimentId, missing, turn) {
  * @param {import('../core/contracts.js').TeacherRequest} request
  * @returns {import('../core/contracts.js').TeacherResponse}
  */
-export function answerLocally({ experimentResult, studentMessage, history }) {
-  const { experimentId } = experimentResult, guide = GUIDES[experimentId]
-  const before = score(experimentId, coveredSoFar(history))
-  const said = fold(studentMessage)
-  const found = guide.concepts.filter(concept => concept.says?.(said)).map(concept => concept.id)
-  const now = score(experimentId, [...before.covered, ...found, ...proven(experimentId, [], studentMessage, experimentResult)])
-  if (now.persuaded) return { reply: guide.convinced, ...now }
+export function answerLocally(request) {
+  const { experimentResult, studentMessage, history } = request
+  const question = knownQuestion(request), concepts = required(experimentResult, question)
+  const before = score(concepts, coveredSoFar(history)), turn = history.filter(item => item?.role === 'can').length
+  if (repeatsOption(studentMessage, question)) {
+    return { reply: 'Bu şıkkın kendisi, {ad}. Nedenini kendi sözlerinle anlat.', ...before }
+  }
+  // A rule may hold for the whole message or for one part: "Süre kısaysa çekim büyük, uzunsa küçük."
+  const parts = [studentMessage, ...studentMessage.split(/[.;!?]|,(?!\d)| ama | fakat /)].map(fold)
+  const found = concepts.filter(({ says }) => says && parts.some(part => says(part))).map(concept => concept.id)
+  const now = score(concepts, [...before.covered, ...found, ...proven(concepts, [], studentMessage, experimentResult)])
+  if (now.persuaded) return { reply: (question ?? GUIDES[experimentResult.experimentId]).convinced, ...now }
 
-  const turn = history.filter(item => item?.role === 'can').length
-  const hint = objection(experimentId, now.missing, turn)
   let start = 'Hmm, henüz ikna olmadım.'
   if (now.covered.length > before.covered.length) start = 'Bak bunu kabul ediyorum, {ad}.'
-  else if (/ ikna ol/.test(said)) start = 'Ricayla ikna olmam, {ad}. Kanıt isterim!'
-  return { reply: start + ' ' + hint, ...now }
+  else if (/ ikna ol/.test(fold(studentMessage))) start = 'Ricayla ikna olmam, {ad}. Kanıt isterim!'
+  return { reply: start + ' ' + objection(concepts, now.missing, turn, question), ...now }
 }
 
 /** The name never leaves the browser: Can writes {ad} and the page fills it in. */
