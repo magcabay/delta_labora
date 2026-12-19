@@ -2,6 +2,8 @@ import * as T from 'three'
 import { getOutfit } from '../core/outfit.js'
 import { createSign } from '../core/sign.js'
 import { narrate } from '../core/speech.js'
+import { createArrival } from '../core/arrival.js'
+import { sfx } from '../core/sfx.js'
 import { createWasher } from './washer.js'
 
 const ITEMS = [{ id: 'coat', label: 'Önlük' }, { id: 'goggles', label: 'Gözlük' }, { id: 'gloves', label: 'Eldiven' }]
@@ -16,7 +18,10 @@ export function createSafetyArea(player, can) {
   const focus = new T.Vector3()
   const cases = [], washer = createWasher(SINK.x, SINK.z)
   group.add(washer.group)
-  let time = 0, progress = 0, shot = null
+  const arrival = createArrival()
+  arrival.root.position.set(STAGE.x, .05, STAGE.z)
+  group.add(arrival.root)
+  let wet = 0, time = 0, progress = 0, shot = null
 
   function add(geometry, material, x, y, z) {
     const mesh = new T.Mesh(geometry, material)
@@ -62,6 +67,7 @@ export function createSafetyArea(player, can) {
   function wear(id) {
     if (outfit.worn.has(id)) return
     outfit.worn.add(id)
+    sfx('wear')
     for (const { anchor, mesh } of outfit.gear[id]) {
       player.character.anchors[anchor].attach(mesh)
       flying.push({ mesh, t: 0, position: mesh.position.clone(), turn: mesh.quaternion.clone(), scale: mesh.scale.x })
@@ -106,13 +112,18 @@ export function createSafetyArea(player, can) {
       }
       // If the voice was interrupted, the rest still goes on.
       for (const { id } of ITEMS) wear(id)
-      await new Promise(resolve => setTimeout(resolve, 700))
+      await new Promise(resolve => setTimeout(resolve, 900))
+      arrival.play()
+      sfx('arrive')
+      player.character.dress()
+      await new Promise(resolve => setTimeout(resolve, 900))
       player.position.y = 0
       shot = null
       narrate(can, [{ id: 'gear-done', mood: 'convinced' }, { id: 'gear-next' }])
     },
     update(dt, camera) {
       time += dt
+      arrival.update(dt)
       for (const [i, holder] of cases.entries()) holder.rotation.y += dt * .6 * (i % 2 ? -1 : 1)
       for (let i = flying.length - 1; i >= 0; i--) {
         const item = flying[i]
@@ -127,6 +138,12 @@ export function createSafetyArea(player, can) {
       light.color.setRGB(.1, .55, .95).multiplyScalar(flying.length ? 3 : 1.5 + Math.sin(time * 2) * .3)
       if (shot?.kind === 'wash') {
         progress = Math.min(1, progress + dt / 7)
+        wet -= dt
+        if (wet < 0 && progress < 1) {
+          wet = .22
+          sfx('water')
+          sfx('bubble')
+        }
         if (progress === 1) shot.finished?.()
       }
       washer.update(dt, progress)

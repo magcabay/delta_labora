@@ -1,0 +1,80 @@
+// Sound effects made in code: no files, works offline. Browsers allow sound after the first click or key.
+let audio = null, out = null, noiseBuffer = null
+
+function start() {
+  if (audio) return audio.state === 'suspended' && audio.resume()
+  try { audio = new AudioContext() } catch { return }
+  out = audio.createGain()
+  out.gain.value = .35
+  out.connect(audio.destination)
+  noiseBuffer = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate)
+  const data = noiseBuffer.getChannelData(0)
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+}
+function envelope(volume, attack, length, at) {
+  const gain = audio.createGain()
+  gain.gain.setValueAtTime(.0001, at)
+  gain.gain.exponentialRampToValueAtTime(volume, at + attack)
+  gain.gain.exponentialRampToValueAtTime(.0001, at + length)
+  gain.connect(out)
+  return gain
+}
+/** One note; `to` slides the pitch. */
+function tone(frequency, { to = frequency, length = .25, volume = .3, type = 'sine', delay = 0, attack = .008 } = {}) {
+  const at = audio.currentTime + delay, wave = audio.createOscillator()
+  wave.type = type
+  wave.frequency.setValueAtTime(frequency, at)
+  wave.frequency.exponentialRampToValueAtTime(to, at + length)
+  wave.connect(envelope(volume, attack, length, at))
+  wave.start(at)
+  wave.stop(at + length)
+}
+/** Filtered noise: steps, air and water. */
+function rush(frequency, { to = frequency, length = .2, volume = .3, sharp = 1, attack = .008, delay = 0 } = {}) {
+  const at = audio.currentTime + delay, source = audio.createBufferSource(), filter = audio.createBiquadFilter()
+  source.buffer = noiseBuffer
+  source.loop = true
+  filter.type = 'bandpass'
+  filter.Q.value = sharp
+  filter.frequency.setValueAtTime(frequency, at)
+  filter.frequency.exponentialRampToValueAtTime(to, at + length)
+  source.connect(filter).connect(envelope(volume, attack, length, at))
+  source.start(at, Math.random())
+  source.stop(at + length)
+}
+const chord = (notes, gap, options) => notes.forEach((note, i) => tone(note, { ...options, delay: i * gap }))
+
+const SOUNDS = {
+  step: () => rush(260 + Math.random() * 120, { length: .07, volume: .22 }),
+  jump: () => tone(240, { to: 420, length: .14, volume: .12 }),
+  land: () => rush(170, { length: .14, volume: .5 }),
+  click: () => tone(880, { to: 1180, length: .07, volume: .12 }),
+  take: () => chord([660, 990], .06, { length: .16, volume: .16 }),
+  wear: () => { rush(900, { to: 3200, length: .35, volume: .14 }); chord([784, 1175], .12, { length: .3, volume: .12 }) },
+  teleport() {
+    rush(220, { to: 3800, length: 1.3, volume: .4, attack: .5, sharp: 2 })
+    tone(90, { to: 720, length: 1.2, volume: .16, type: 'triangle', attack: .4 })
+  },
+  arrive() {
+    rush(2600, { to: 260, length: .7, volume: .22 })
+    chord([523, 784, 1047], .07, { length: .7, volume: .12 })
+  },
+  bubble: () => tone(380 + Math.random() * 500, { to: 1100, length: .08, volume: .07 }),
+  water: () => rush(2400, { length: .5, volume: .1, attack: .12, sharp: .5 }),
+  win() {
+    chord([523, 659, 784, 1047, 1319], .09, { length: .9, volume: .17, type: 'triangle' })
+    rush(5000, { to: 9000, length: 1.1, volume: .06, attack: .3, delay: .3 })
+  },
+  challenge: () => chord([392, 392, 587], .13, { length: .35, volume: .18, type: 'triangle' })
+}
+
+/** @param {keyof typeof SOUNDS} name */
+export function sfx(name) {
+  if (audio?.state === 'running') SOUNDS[name]()
+}
+
+/** Called once by createApp(). */
+export function startSfx() {
+  for (const event of ['pointerdown', 'keydown']) window.addEventListener(event, start, true)
+  document.addEventListener('click', event => { if (event.target.closest?.('button')) sfx('click') }, true)
+}

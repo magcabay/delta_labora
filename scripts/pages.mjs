@@ -1,7 +1,7 @@
 // Bundles each page into one self-contained HTML file (code, styles, fonts,
 // textures). Adapted from the AEGIS single-file build.
 import { context } from 'esbuild'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
@@ -36,6 +36,21 @@ const voiceClips = {
   }
 }
 
+// import files from 'models' gives { name: url } for every .glb in src/assets/models/.
+const models = {
+  name: 'models',
+  setup(build) {
+    const folder = root + 'src/assets/models/'
+    build.onResolve({ filter: /^models$/ }, () => ({ path: 'models', namespace: 'models' }))
+    build.onLoad({ filter: /.*/, namespace: 'models' }, () => {
+      mkdirSync(folder, { recursive: true })
+      const list = readdirSync(folder).filter(file => file.endsWith('.glb'))
+        .map(file => [file.slice(0, -4), 'data:model/gltf-binary;base64,' + readFileSync(folder + file, 'base64')])
+      return { contents: JSON.stringify(Object.fromEntries(list)), loader: 'json' }
+    })
+  }
+}
+
 function notices() {
   const files = ['LICENSE', 'CREDITS.md', 'node_modules/three/LICENSE',
     'node_modules/@fontsource-variable/inter/LICENSE']
@@ -47,7 +62,7 @@ export async function createPage({ entry, title }, { minify = false } = {}) {
   const bundle = await context({
     absWorkingDir: root, entryPoints: [entry], outdir: 'dist', write: false,
     bundle: true, format: 'iife', platform: 'browser', target: 'es2022',
-    legalComments: 'inline', logLevel: 'silent', minify, loader, plugins: [voiceClips]
+    legalComments: 'inline', logLevel: 'silent', minify, loader, plugins: [voiceClips, models]
   })
   async function html() {
     const { outputFiles } = await bundle.rebuild()

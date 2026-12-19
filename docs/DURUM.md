@@ -19,7 +19,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Birleştirme notları (19 Aralık)
 
 `main` artık üç modülü de içeriyor; tarayıcı testi Dünya ve Mars ölçümünü de yapıyor. Herkes: `git pull origin main`
-- **Ahmet, önce bu:** fizik henüz `experiment:done` ve `teacher:open` göndermiyor. Can'ı ikna etme bölümü bu yüzden oyunda açılmıyor (madde 4).
+- Fizikten Can'a geçiş bağlandı (`experiment:done`, "Hocaya Anlat").
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
@@ -39,6 +39,10 @@ Son güncelleme: 19 Aralık 2026
 - El yıkama makinesi; yıkanıp giyinmeden laboratuvara girilmiyor (`src/hub/washer.js`, `safety.js`)
 - Aydınlık tema; kart kazanınca Can'ın meydan okuması (`src/core/challenge.js`)
 - H tuşu veya üstteki düğmeyle her yerden ana salona dönüş
+- Dört karakter (ikisi kız): girişte seçilir, üstteki ada tıklayınca veya P ile değişir (`src/core/looks.js`, `profile.js`). Sözleşmeye `look` alanı eklendi
+- Kart, avatar ve pencere manzaraları Gemini çizimi. Portreler: `scripts/portraits.sh`
+- Kodla üretilen ses efektleri (`src/core/sfx.js`), vinç kamera girişi, varış ışığı, yol okları, atom hologramı, konfeti
+- GLB yükleyici (`src/core/student-model.js`); gerçek modelle henüz denenmedi
 - Kayıtlı ses ve ElevenLabs desteği ([SES.md](SES.md)); gerçek anahtarla henüz denenmedi
 
 **Sıradaki**
@@ -46,11 +50,10 @@ Son güncelleme: 19 Aralık 2026
 1. Can'ın seslerini kaydetmek: `npm run voice`
 1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
 2. Zayıf bir dizüstünde akıcılık testi
-3. Ses efektleri: portal, adım, giyinme
-4. İkinci tur: Biyoloji
+3. İkinci tur: Biyoloji
 
 **Bilinen eksikler**
-- Karakter ve aletler şu an kodla çizili, hazır model değil.
+- Yürüyen karakterin gövdesi hâlâ kodla çizili; seçim kartındaki Gemini çizimi kadar güzel değil. GLB gelince değişir.
 - Can'ın sesi bilgisayardaki Türkçe sese bağlı. Türkçe ses yoksa yalnız altyazı çıkar.
 
 ## Ahmet (fizik)

@@ -39,7 +39,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 - **Deney kimlikleri:** `gravity`, `feather-ball`
 - **Soru:** `{ id, experimentId, stem, options, correct, conceptIds }`
 - **Hoca API:** `POST /api/teacher { experimentResult, question?, studentMessage, history }` → `{ reply, covered, missing, persuaded }`
-- **store:** `name`, `completedExperiments`, `cards` okunur; `store.set({ name })` ile yazılır.
+- **store:** `name`, `look` (karakter kimliği), `completedExperiments`, `cards` okunur; `store.set({ name })` ile yazılır.
   Biten deneyleri ve kartları çekirdek, olaylardan kendisi kaydeder. `store.reset()` yeni ziyaretçi içindir.
 
 ## Hazır yardımcılar (`src/core`)

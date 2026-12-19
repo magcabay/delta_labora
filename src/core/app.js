@@ -4,8 +4,12 @@ import { setBakeRenderer } from './bake.js'
 import { createBus } from './bus.js'
 import { watchChallenges } from './challenge.js'
 import { hud } from './hud.js'
+import { lookOf } from './looks.js'
 import { createInput } from './input.js'
+import { openProfile } from './profile.js'
 import { createSceneManager } from './scene-manager.js'
+import { confetti } from './confetti.js'
+import { sfx, startSfx } from './sfx.js'
 import { createStore } from './store.js'
 import { createView } from './view.js'
 
@@ -20,6 +24,7 @@ function profileStorage() {
  */
 export async function createApp({ scenes, overlays, start }) {
   hud.mount()
+  startSfx()
   const canvas = document.getElementById('view')
   let renderer
   try {
@@ -48,11 +53,18 @@ export async function createApp({ scenes, overlays, start }) {
   // The core is the only writer of progress. Modules just emit the events.
   bus.on('experiment:done', ({ experimentId }) => store.set({ completedExperiments: [...store.completedExperiments, experimentId] }))
   bus.on('card:unlocked', ({ cardId }) => store.set({ cards: [...store.cards, cardId] }))
-  store.subscribe(profile => hud.name(profile.name))
-  hud.name(store.name)
+  bus.on('card:unlocked', () => {
+    confetti()
+    sfx('win')
+  })
+  const showName = ({ name, look }) => hud.name(name, lookOf(look).portrait)
+  store.subscribe(showName)
+  showName(store)
   // The way back is always there: the button in the top bar or the H key.
   const goHome = () => { if (document.body.dataset.scene !== 'hub' && !document.querySelector('.hud-fade.on')) bus.emit('scene:goto', { to: 'hub' }) }
   hud.onHome(goHome)
+  const profile = () => openProfile(ctx)
+  hud.onProfile(profile)
 
   watchChallenges(ctx)
   const manager = createSceneManager(ctx, { scenes, overlays })
@@ -62,6 +74,7 @@ export async function createApp({ scenes, overlays, start }) {
     last = now
     input.beginFrame(dt)
     if (input.pressed('KeyH')) goHome()
+    if (input.pressed('KeyP')) profile()
     manager.update(dt)
     view.render(dt)
     input.endFrame()
