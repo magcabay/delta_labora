@@ -115,3 +115,4 @@ dialog.lab-panel {
 .fall-badge strong { font: 700 clamp(20px, 3.4vh, 34px)/1 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums }
 .fall-badge span { position: absolute; left: calc(50% + 120px); padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .2s }
 .fall-badge.slow span { opacity: 1 }
+.lab-panel:focus { outline: none } /* The circuit panel takes the focus so Space reaches the switch */

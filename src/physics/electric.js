@@ -246,12 +246,13 @@ export function createCircuitExperiment(ctx, { at, top, stage, report, can, ask 
     return part
   }
   const TRAY = -.42
-  VOLTS.forEach((volts, i) => addPart('cell', makeCell(volts), { x: -.86 + i * .22, z: TRAY }, { volts }))
-  const switchPart = addPart('switch', makeSwitch(), { x: -.16, z: TRAY }, { on: false })
-  const lamp = addPart('lamp', makeLamp(), { x: .06, z: TRAY })
-  addPart('wire', makeWire(), { x: .28, z: TRAY })
-  addPart('wire', makeWire(), { x: .48, z: TRAY })
-  const meter = addPart('meter', makeMeter(), { x: .74, z: TRAY })
+  // Left to right, so nothing hides behind the panel on narrow screens.
+  const meter = addPart('meter', makeMeter(), { x: -.84, z: TRAY })
+  VOLTS.forEach((volts, i) => addPart('cell', makeCell(volts), { x: -.6 + i * .21, z: TRAY }, { volts }))
+  const switchPart = addPart('switch', makeSwitch(), { x: .05, z: TRAY }, { on: false })
+  const lamp = addPart('lamp', makeLamp(), { x: .24, z: TRAY })
+  addPart('wire', makeWire(), { x: .42, z: TRAY })
+  addPart('wire', makeWire(), { x: .6, z: TRAY })
   const tray = new T.Mesh(new T.BoxGeometry(1.9, .012, .2), standard(0x3a4a60, { roughness: .8 }))
   tray.position.set(0, .006, TRAY)
   group.add(tray)
@@ -259,6 +260,7 @@ export function createCircuitExperiment(ctx, { at, top, stage, report, can, ask 
   // The panel on the right.
   const panel = document.createElement('dialog')
   panel.className = 'lab-panel'
+  panel.tabIndex = -1
   panel.setAttribute('aria-labelledby', 'circuit-title')
   panel.innerHTML = `
     <header>
@@ -520,6 +522,8 @@ export function createCircuitExperiment(ctx, { at, top, stage, report, can, ask 
       camera: [.62, 1.8, 1.25], look: [.62, -.05, -.02], y: top
     })
     panel.show()
+    // Otherwise the focus lands on "Deneyden Çık" (the switch button is still disabled) and Space closes the experiment.
+    panel.focus()
     hud.steps(1)
     render()
     if (!said.has('start')) say('start')

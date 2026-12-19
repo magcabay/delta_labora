@@ -86,7 +86,9 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Elektrik devresi (`circuit`, `src/physics/electric.js`) TASLAK hazır, bitirilecek: üçüncü masa kapıya yakın sağda; pil (1,5/3/4,5 V), anahtar, ampul (10 Ω), kablo fareyle yuvalara sürüklenir, akım noktaları ve sıcak ampul ışığı, ampermetre ampulden önce/sonra (aynı akım), Akın'ın hızlı sorusu `circuit-after-bulb`, kısa devrede sigorta atar ve Can uyarır, sonuç `{voltage, resistance, current, currentAfter}` + I–V grafiği. Tarayıcıda sürükleme, ölçüm, kısa devre ve onarım denendi. AÇIK HATA: gerçek döngüde ilk sürüklemeden sonra panel bir kez kendiliğinden kapandı (stage.close izi yok, yeniden üretilemedi); `npm run test:browser` ve Hocaya Anlat düğmesi bu dalda henüz denenmedi. Sonra tüpte Ay ve Jüpiter
+1. Tüpte Ay ve Jüpiter seçimi
+
+**Elektrik devresi bitti** (`circuit`, `src/physics/electric.js`): üçüncü masa kapının sağında. Pil (1,5/3/4,5 V), anahtar, ampul (10 Ω) ve kablo fareyle yuvalara sürüklenir; anahtar tıkla ya da Boşluk ile kapanır. Akım noktaları dolaşır, ampul sıcak ışıkla masayı aydınlatır, Can "akım ampulde harcanır" der. Ampermetre ampulden önce ve sonra takılır, ikisi de aynıdır; önceki ölçümde Akın'ın `circuit-after-bulb` hızlı sorusu açılır. Ampul yuvasına kablo takılınca kısa devre olur, sigorta atar, Can uyarır; ampul geri takılınca sigorta değiştirilir. Sonuç `{voltage, resistance, current, currentAfter}` ve I–V grafiği; her yeni pil ölçümünde `experiment:done` güncellenir, Hocaya Anlat `teacher:open` gönderir. Önceki taslaktaki "panel kendiliğinden kapanıyor" hatası bulundu: odak Deneyden Çık düğmesine düşüyor, Boşluk onu basıyordu; panel artık odağı kendisi alıyor.
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
