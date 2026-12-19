@@ -42,6 +42,7 @@ export function createPhysicsScene() {
     },
     update(dt) {
       player.update(dt)
+      room.update(dt)
       spots.update()
     },
     exit() {

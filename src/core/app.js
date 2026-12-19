@@ -1,10 +1,11 @@
 import * as T from 'three'
-import cloudsUrl from '../assets/clouds.jpg'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createBus } from './bus.js'
 import { hud } from './hud.js'
 import { createInput } from './input.js'
 import { createSceneManager } from './scene-manager.js'
 import { createStore } from './store.js'
+import { createView } from './view.js'
 
 function profileStorage() {
   try { return window.localStorage } catch { return null }
@@ -20,7 +21,7 @@ export async function createApp({ scenes, overlays, start }) {
   const canvas = document.getElementById('view')
   let renderer
   try {
-    renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+    renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
   } catch (error) {
     hud.toast('3B görüntü açılamadı. Tarayıcıda WebGL 2 desteğini kontrol edin.', 3600)
     throw error
@@ -29,24 +30,13 @@ export async function createApp({ scenes, overlays, start }) {
   renderer.shadowMap.enabled = true
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(62, 1, .05, 1000)
-  function resize() {
-    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio))
-    renderer.setSize(innerWidth, innerHeight, false)
-    camera.aspect = innerWidth / innerHeight
-    camera.updateProjectionMatrix()
-  }
-  resize()
-  window.addEventListener('resize', resize)
-
-  const [sky] = await Promise.all([
-    new T.TextureLoader().loadAsync(cloudsUrl),
-    // Canvas signs need the font before the scenes are built.
-    document.fonts.load('600 72px Inter', 'Laboratuvarı ğşİ')
-  ])
-  sky.mapping = T.EquirectangularReflectionMapping
-  sky.colorSpace = T.SRGBColorSpace
-  scene.environment = sky
+  const view = createView(renderer, scene, camera)
+  const studio = new T.PMREMGenerator(renderer)
+  scene.environment = studio.fromScene(new RoomEnvironment(), .04).texture
   scene.environmentIntensity = .35
+  studio.dispose()
+  // Canvas signs need the font before the scenes are built.
+  await document.fonts.load('600 60px Inter', 'Laboratuvarı ğşİ')
 
   const input = createInput(canvas), bus = createBus(), store = createStore(profileStorage())
   /** @type {import('./contracts.js').SceneContext} */
@@ -65,7 +55,7 @@ export async function createApp({ scenes, overlays, start }) {
     last = now
     input.beginFrame()
     manager.update(dt)
-    renderer.render(scene, camera)
+    view.render(dt)
     input.endFrame()
   })
   await manager.goto({ to: start })

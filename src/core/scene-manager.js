@@ -46,12 +46,15 @@ export function createSceneManager(ctx, { scenes, overlays = {} }) {
     }
     busy = true
     ctx.input.enabled = false
-    await hud.fade(true)
+    const teleport = hud.teleport(SCENE_TITLES[to], current !== null)
+    await teleport.covered
     leave()
     let failed = false
     try {
       const scene = await load(to, scenes[to])
       await scene.enter(params)
+      // Prepare shaders behind the teleport screen to avoid a stutter on arrival.
+      ctx.renderer.compile(ctx.scene, ctx.camera)
       current = scene
       hud.title(SCENE_TITLES[to])
       document.body.dataset.scene = to
@@ -60,7 +63,7 @@ export function createSceneManager(ctx, { scenes, overlays = {} }) {
       console.error('[scenes] Could not enter ' + to, error)
       hud.toast('Bu laboratuvar açılamadı.')
     }
-    await hud.fade(false)
+    await teleport.finish()
     ctx.input.enabled = true
     busy = false
     const next = queued ?? (failed && to !== 'hub' ? { to: 'hub' } : null)

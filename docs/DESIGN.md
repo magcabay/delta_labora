@@ -6,10 +6,10 @@ Görseller Gemini ile üretilmiş hedef örneklerdir. Düzen ve hava onlardan al
 
 | Görsel | Ekran | Sahibi |
 |---|---|---|
-| [02](design/02-hub-portallar.jpg), [04](design/04-isinlanma.jpg) | Portal salonu, ışınlanma | A |
-| [03](design/03-ana-sayfa.jpg) | Açılış ve ders seçimi | A |
-| [01](design/01-ay-tupleri.jpg), [05](design/05-hizli-anlatim.jpg), [06](design/06-kontrollu-deney.jpg) | Tahmin ve tüp deneyi | B |
-| [07](design/07-capraz-sorgu.jpg), [09](design/09-tekrar-anlat.jpg), [10](design/10-kanit-karti.jpg), [11](design/11-can-duygular.jpg) | Can'ı ikna etme, soru, kanıt kartı | C |
+| [02](design/02-hub-portallar.jpg), [04](design/04-isinlanma.jpg) | Portal salonu, ışınlanma | Miraç |
+| [03](design/03-ana-sayfa.jpg) | Açılış ve ders seçimi | Miraç |
+| [01](design/01-ay-tupleri.jpg), [05](design/05-hizli-anlatim.jpg), [06](design/06-kontrollu-deney.jpg) | Tahmin ve tüp deneyi | Ahmet |
+| [07](design/07-capraz-sorgu.jpg), [09](design/09-tekrar-anlat.jpg), [10](design/10-kanit-karti.jpg), [11](design/11-can-duygular.jpg) | Can'ı ikna etme, soru, kanıt kartı | Akın |
 | [08](design/08-kimya-soru.jpg) | Kimya (sonraya) | - |
 
 ## Ortak dil

@@ -48,7 +48,7 @@ function createPlayer({ scene, camera, input }) {
   const character = createCharacter()
   const position = new T.Vector3(), velocity = new T.Vector3()
   const pivot = new T.Vector3(), back = new T.Vector3()
-  let area = null, yaw = 0, pitch = 0, distance = DISTANCE, firstPerson = false
+  let area = null, yaw = 0, pitch = 0, distance = DISTANCE, firstPerson = true
 
   /**
    * Call from scene.enter().
@@ -63,7 +63,7 @@ function createPlayer({ scene, camera, input }) {
     position.set(spawn.x, 0, spawn.z)
     velocity.set(0, 0, 0)
     yaw = spawn.yaw ?? 0
-    pitch = -.12
+    pitch = -.02
     distance = DISTANCE
     character.root.rotation.y = yaw
     scene.add(character.root)

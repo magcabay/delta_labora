@@ -10,7 +10,7 @@ https://x.com/mnilax
 
 Bu proje AEGIS'ten uyarlanmıştır; yazarı tarafından onaylandığı anlamına gelmez.
 AEGIS'ten alınanlar: tek dosya offline derleme, yerel sunucu, font gömme ve dokunmatik
-kontrol yaklaşımı ile gökyüzü dokusu. Değişikliklerimiz: oyun içeriği, modeller ve uçuş
+kontrol yaklaşımı. Değişikliklerimiz: oyun içeriği, modeller ve uçuş
 kontrolleri tamamen çıkarıldı; yürüyen karakter, laboratuvar sahneleri, sahne yöneticisi,
 olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 
@@ -18,4 +18,4 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 |---|---|
 | 3B motor | [Three.js](https://github.com/mrdoob/three.js) · MIT |
 | Yazı tipi | [Inter](https://rsms.me/inter/) · SIL Open Font License |
-| Gökyüzü | Poly Haven, [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) · CC0 |
+| Portal ve tasarım görselleri | Ekip tarafından Gemini ile üretildi |

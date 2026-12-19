@@ -1,6 +1,43 @@
-# Görev B: Fizik laboratuvarı
+# Ahmet: Fizik laboratuvarı (B modülü)
 
-Dal: `modul-b` · Klasör: `src/physics` · Test sayfası: http://localhost:4173/dev/physics
+Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölçütü burada.
+
+## Başlangıç (bir kez)
+
+Gerekenler: Node.js 22+, Chrome, Git. Repo özel olduğu için önce GitHub davetini kabul et.
+
+```sh
+git clone https://github.com/magcabay/sanal-laboratuvar.git
+cd sanal-laboratuvar
+npm run setup
+git switch -c modul-b
+npm start
+```
+
+Sayfan: http://localhost:4173/dev/physics
+
+## Yapay zeka aracına ilk komut (kopyala-yapıştır)
+
+> Ben Ahmet. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md ve docs/AHMET.md dosyalarını oku; docs/design içindeki 01, 05 ve 06 numaralı görselleri aç. Yalnızca src/physics klasörüne dokun ve modul-b dalında çalış. docs/AHMET.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/physics sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor.
+
+Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AHMET.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
+
+## İşi gönderme
+
+Her madde bitince:
+
+```sh
+npm run build && npm test
+git add src/physics
+git commit -m "Ne yaptığını kısaca yaz"
+git push -u origin modul-b
+```
+
+Ardından GitHub'da `main` için PR aç. Güncellemeleri almak için: `git pull origin main`.
+
+| Dokunabilirsin | Dokunma, önce Miraç'a sor |
+|---|---|
+| `src/physics` | `src/core`, `scripts`, `test`, diğer modüller |
 
 ## Görünüm
 
@@ -20,7 +57,7 @@ Solda büyük 3B deney, sağda değişkenler ve grafik. İki cam tüp: Oda A hav
 2. **Tüy ve gülle:** Vakumda ikisi aynı anda bırakılır ve aynı anda yere düşer. Önce havada, sonra vakumda göstermek farkı netleştirir.
 3. **Grafik:** Ölçümlerden yükseklik-zaman grafiği; Dünya ve Mars aynı eksende.
 4. **Sonuç:** `SAMPLE_RESULTS` yerine gerçek ölçümü `experiment:done` ile gönder. Öğrenci "Hocaya anlat" deyince `teacher:open` gönder.
-5. **30 saniyelik tekrar:** Deneyin kısa sürümü (başlatma yöntemini C ile kararlaştır).
+5. **30 saniyelik tekrar:** Deneyin kısa sürümü (başlatma yöntemini Akın ile kararlaştır).
 
 Hareketi `h = h0 - g·t²/2` ile zamandan hesapla; kare hızına bağlı olmasın.
 
@@ -29,7 +66,3 @@ Hareketi `h = h0 - g·t²/2` ile zamandan hesapla; kare hızına bağlı olması
 - İki deney de baştan sona yapılabiliyor ve tekrarlanabiliyor.
 - Ölçülen g değerleri 9,8 ve 3,7'ye uyuyor.
 - `/dev/physics` olay listesinde iki olay da gerçek ölçümlerle görünüyor.
-
-## Yapay zeka aracına verilecek komut
-
-> PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/GOREV-B-FIZIK.md ve docs/DESIGN.md dosyalarını oku, docs/design içindeki 01, 05 ve 06 numaralı görselleri aç. B modülünün sahibisin, yalnızca src/physics klasörüne dokun. Yapılacaklar listesini sırayla uygula, her maddeden sonra /dev/physics sayfasında dene ve commit at.

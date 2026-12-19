@@ -1,21 +1,27 @@
 import './style.css'
+import { createWarp } from './warp.js'
+
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 const markup = `
-  <div class="hud-top">
-    <div class="hud-place"><span class="hud-name"></span><strong class="hud-title"></strong></div>
-    <button type="button" class="hud-about">Hakkında</button>
-  </div>
-  <button type="button" class="hud-prompt" hidden><kbd>E</kbd><span></span></button>
-  <p class="hud-toast" role="status"></p>
-  <p class="hud-help"><span class="for-mouse">WASD yürü · Fare bak (sahneye tıkla) · Shift koş · Boşluk zıpla · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
-  <div class="hud-fade"></div>
+  <header class="hud-top panel">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="16" cy="16" rx="14" ry="5.5"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="14" ry="5.5" transform="rotate(120 16 16)"/></g><circle cx="16" cy="16" r="2.6" fill="currentColor"/></svg>
+    <strong class="hud-brand">Kanıtla<span>AI</span></strong>
+    <span class="hud-title pill"></span>
+    <span class="hud-name"></span>
+    <button type="button" class="hud-about btn ghost">Hakkında</button>
+  </header>
+  <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
+  <p class="hud-toast bubble" role="status"></p>
+  <p class="hud-help pill"><span class="for-mouse">WASD yürü · Fare bak (sahneye tıkla) · Shift koş · Boşluk zıpla · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
+  <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
-    <p><b>Sanal Laboratuvar</b>, laboratuvarı olmayan okulların öğrencileri için BİLTAG Hackathon 2026'da geliştirildi.</p>
+    <p><b>KanıtlaAI</b>, laboratuvarı olmayan okulların öğrencileri için BİLTAG Hackathon 2026'da geliştirildi.</p>
     <p>Altyapı <a href="https://github.com/Mnilax/aegis" target="_blank" rel="noopener">AEGIS</a> by <a href="https://x.com/mnilax" target="_blank" rel="noopener">Mnilax</a> projesinden uyarlandı ve değiştirildi. Oyun içeriği çıkarıldı; yürüyen karakter, laboratuvarlar ve yapay zeka hoca eklendi.</p>
     <p class="links">https://github.com/Mnilax/aegis<br>https://x.com/mnilax</p>
-    <p>3B motor: <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">Three.js</a> (MIT). Yazı tipleri: Oxanium ve Barlow Condensed (OFL). Gökyüzü: <a href="https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky" target="_blank" rel="noopener">Poly Haven</a> (CC0).</p>
-    <form method="dialog"><button>Kapat</button></form>
+    <p>3B motor: <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">Three.js</a> (MIT). Yazı tipi: Inter (OFL).</p>
+    <form method="dialog"><button class="btn">Kapat</button></form>
   </dialog>`
 
 function createHud() {
@@ -24,6 +30,7 @@ function createHud() {
   root.innerHTML = markup
   const $ = selector => root.querySelector(selector)
   const prompt = $('.hud-prompt'), toast = $('.hud-toast'), fade = $('.hud-fade')
+  const warp = createWarp(fade.querySelector('canvas'))
   let onPrompt = null, toastTimer
   prompt.onclick = () => onPrompt?.()
   $('.hud-about').onclick = () => $('.about').showModal()
@@ -44,10 +51,22 @@ function createHud() {
       toast.classList.add('visible')
       toastTimer = setTimeout(() => toast.classList.remove('visible'), seconds * 1000)
     },
-    /** Teleport flash. Resolves when the transition has finished. */
-    async fade(on) {
-      fade.classList.toggle('on', on)
-      await new Promise(resolve => setTimeout(resolve, 320))
+    /** Covers the screen while scenes change. The journey is only drawn when travel is true. */
+    teleport(title, travel) {
+      fade.lastElementChild.hidden = !travel
+      fade.querySelector('strong').textContent = title
+      fade.classList.add('on')
+      if (travel) warp.start()
+      const shown = travel ? wait(1500) : wait(0)
+      return {
+        covered: wait(320),
+        async finish() {
+          await shown
+          fade.classList.remove('on')
+          await wait(320)
+          warp.stop()
+        }
+      }
     }
   }
 }

@@ -26,7 +26,7 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 | `/` | Uygulamanın tamamı |
 | `/dev/hub` | Yalnız hub (A) |
 | `/dev/physics` | Yalnız fizik laboratuvarı (B) |
-| `/dev/teacher` | Yalnız yapay zeka hoca (C) |
+| `/dev/teacher` | Yalnız Can, yapay zeka arkadaş (C) |
 
 `npm run build` sonrasında `dist/index.html` internet olmadan, çift tıklayarak açılır.
 `npm test` birim testlerini, `npm run test:browser` Chrome testini çalıştırır.
@@ -38,9 +38,13 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 Şu an **iskelet** hazır: yürüyen karakter, sahne geçişleri, olay yolu, offline build.
 Deneyler örnek veri gönderir, hoca henüz modele bağlı değildir.
 
-- [ ] A · İsim girişi, önlük, gözlük, eldiven
-- [ ] B · Yerçekimi ve tüy-gülle deneyleri, grafik ([görev](docs/GOREV-B-FIZIK.md))
-- [ ] C · Sesli hoca, ikna, soru, bilgi kartı ([görev](docs/GOREV-C-HOCA.md))
+### Kim ne yapıyor?
+
+| Kişi | İş | Dal | Klasör | Talimat |
+|---|---|---|---|---|
+| **Miraç** (A) | Portal salonu, isim, önlük/gözlük/eldiven, ortak kod | `modul-a` | `src/hub`, `src/core` | [PROJE_BRIEF.md](PROJE_BRIEF.md) |
+| **Ahmet** (B) | Fizik laboratuvarı, yerçekimi, tüy-gülle, grafik | `modul-b` | `src/physics` | **[docs/AHMET.md](docs/AHMET.md)** |
+| **Akın** (C) | Can ile sesli sohbet, ikna, soru, kanıt kartı | `modul-c` | `src/teacher` | **[docs/AKIN.md](docs/AKIN.md)** |
 
 Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
 

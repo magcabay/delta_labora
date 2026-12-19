@@ -6,9 +6,9 @@ Kaynak: PROJE_BRIEF.md bölüm 5. Tipler: `src/core/contracts.js`. **Değiştirm
 
 | Klasör | Sahibi |
 |---|---|
-| `src/hub` | A |
-| `src/physics` | B |
-| `src/teacher` (sunucu kodu `server/` içinde) | C |
+| `src/hub` | A · Miraç |
+| `src/physics` | B · Ahmet |
+| `src/teacher` (sunucu kodu `server/` içinde) | C · Akın |
 | `src/core`, `src/dev`, `src/main.js`, `scripts`, `test` | Ortak; değişiklik ekibe sorulur |
 
 ## Sahne
@@ -44,7 +44,9 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 
 - `getPlayer(ctx)`: `enter({ bounds, colliders, spawn, gravity })`, `update(dt)`, `exit()`.
   Eşya `player.character.anchors` noktalarına takılır ve sahne değişince üstte kalır.
-- `createRoom()`: ışıklı oda, `addBench`, `addDoor`, `addSign`.
+- `createRoom()`: ışıklı oda, `addBench`, `addDoor`, `addSign`, `update(dt)`.
+- `createCan()`: robot Can. `setMood`, `wave(sn)`, `talking = true`, `update(dt, bakılacakNokta)`.
+- `createPortal()`, `createSign()`, `createSpace()`: ışınlanma halkası, cam etiket, uzay arka planı.
 - `createInteractions(ctx, player.position)`: "E" ile kullanılan noktalar.
 - `hud.toast(metin)`: kısa bildirim.
 - Açık bir `<dialog>` yürümeyi kendiliğinden durdurur.

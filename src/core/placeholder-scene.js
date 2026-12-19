@@ -30,6 +30,7 @@ export function createPlaceholderScene(id) {
     },
     update(dt) {
       player.update(dt)
+      room.update(dt)
       spots.update()
     },
     exit() {

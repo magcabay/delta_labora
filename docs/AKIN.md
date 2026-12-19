@@ -1,0 +1,68 @@
+# Akın: Yapay zeka arkadaş Can (C modülü)
+
+Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölçütü burada.
+
+## Başlangıç (bir kez)
+
+Gerekenler: Node.js 22+, Chrome, Git. Repo özel olduğu için önce GitHub davetini kabul et.
+
+```sh
+git clone https://github.com/magcabay/sanal-laboratuvar.git
+cd sanal-laboratuvar
+npm run setup
+git switch -c modul-c
+npm start
+```
+
+Sayfan: http://localhost:4173/dev/teacher
+
+API anahtarı için `.env.example` dosyasını `.env` adıyla kopyala ve anahtarı oraya yaz. `.env` hiçbir zaman commit edilmez.
+
+## Yapay zeka aracına ilk komut (kopyala-yapıştır)
+
+> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md ve docs/AKIN.md dosyalarını oku; docs/design içindeki 07, 09, 10 ve 11 numaralı görselleri aç. Yalnızca src/teacher klasörüne dokun ve modul-c dalında çalış. docs/AKIN.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
+
+Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AKIN.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
+
+## İşi gönderme
+
+Her madde bitince:
+
+```sh
+npm run build && npm test
+git add src/teacher
+git commit -m "Ne yaptığını kısaca yaz"
+git push -u origin modul-c
+```
+
+Ardından GitHub'da `main` için PR aç. Güncellemeleri almak için: `git pull origin main`.
+
+| Dokunabilirsin | Dokunma, önce Miraç'a sor |
+|---|---|
+| `src/teacher` | `src/core`, `scripts`, `test`, diğer modüller |
+
+## Görünüm
+
+Kurallar: [DESIGN.md](DESIGN.md). Hedef ekranlar: [çapraz sorgu](design/07-capraz-sorgu.jpg), [soru ve tekrar anlatma](design/09-tekrar-anlat.jpg), [kanıt kartı](design/10-kanit-karti.jpg), [Can'ın duyguları](design/11-can-duygular.jpg).
+Hoca artık **Can** adlı robot arkadaş. Yanlış bir iddiada inat eder ("Ağır cisim daha hızlı düşer!"), öğrenci onu kanıtla ikna eder.
+Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `thinking`, `surprised`, `convinced`.
+
+**Karttaki puanlar gerçek olmalı.** Yüzdeleri kapsanan kavramlardan hesapla; hesaplanmayan puanı gösterme.
+
+## Yapılacaklar (sırayla)
+
+1. **Yazılı sohbet:** `server/handler.mjs` içinde modeli bağla. `.env.example` dosyasını `.env` olarak kopyalayıp anahtarı oraya yaz. Her istekte ölçümleri modele ver. Kişilik: PROJE_BRIEF.md bölüm 6, ama adı Can.
+2. **İkna puanı:** Zorunlu kavramlar deney başına sabit liste. `covered` ve `missing` sohbet boyunca birikir, `persuaded` kararını kod verir.
+3. **Yedek cevap:** API hata verir veya gecikirse hazır cevap gösterilir, akış durmaz.
+4. **Ses:** Web Speech API (`tr-TR`), bas-konuş, canlı yazı, hoca konuşurken mikrofon kapalı. Yazılı mod hep açık.
+5. **Soru akışı:** Şık seç → hocaya anlat → ikna et → `teacher:persuaded` → bilgi kartı → `card:unlocked`. Yanlışta 30 saniyelik tekrar (Ahmet ile kararlaştır).
+6. **İçerik:** Deney başına en az 2 özgün soru ve 1 bilgi kartı.
+
+Öğrencinin adı `ctx.store.name` içindedir; boş olabilir. API sözleşmesinde ad alanı yok, gerekirse ekibe sor.
+Chrome'un ses tanıması genelde internet ister; salonda yazılı mod yedektir.
+
+## Bitti sayılır
+
+- `/dev/teacher` sayfasında sohbetten bilgi kartına kadar tüm akış çalışıyor.
+- Sadece "doğru" şıkkı seçmek yetmiyor, anlatmak gerekiyor.
+- Ağ kapalıyken ekran takılmıyor. Anahtar `dist/` içinde yok (`npm test` denetler).

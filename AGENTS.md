@@ -1,8 +1,11 @@
 # Ajan kuralları
 
 1. Önce PROJE_BRIEF.md, CONTRACTS.md ve docs/DESIGN.md dosyalarını oku, kendi ekranlarının görsellerini aç.
-2. Yalnızca kendi modülünün klasörüne dokun: A `src/hub`, B `src/physics`, C `src/teacher`.
-3. Sözleşme veya ortak kod (`src/core`, `scripts`, `test`) değişecekse önce ekibe sor.
+2. Kullanıcının kim olduğunu öğren: adını yazmadıysa dal adına bak, o da belirsizse sor. Yalnızca onun klasörüne dokun:
+   - Miraç (A): `modul-a`, `src/hub` ve ortak kod
+   - Ahmet (B): `modul-b`, `src/physics`, talimat `docs/AHMET.md`
+   - Akın (C): `modul-c`, `src/teacher`, talimat `docs/AKIN.md`
+3. Sözleşme veya ortak kod (`src/core`, `scripts`, `test`) değişecekse önce Miraç'a sor.
 4. Kendi dalında çalış (`modul-a`, `modul-b`, `modul-c`), küçük commit at, `main`'e PR aç.
 5. Arayüz metni ve hoca konuşması Türkçe; kod ve dosya adları İngilizce.
 6. API anahtarı yalnızca `.env` içinde durur ve yalnızca `src/teacher/server` okur.

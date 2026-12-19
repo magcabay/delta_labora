@@ -30,11 +30,11 @@ export function createTeacherOverlay() {
       dialog.className = 'teacher'
       dialog.setAttribute('aria-labelledby', 'teacher-title')
       dialog.innerHTML = `
-        <h2 id="teacher-title">Yapay Zeka Hoca</h2>
+        <h2 id="teacher-title">Can ile Çapraz Sorgu</h2>
         <p class="summary"></p>
-        <p class="reply" role="status"></p>
-        <button type="button" class="check">Bağlantıyı dene</button>
-        <form method="dialog"><button>Kapat</button></form>`
+        <p class="reply" style="min-height: 2.5em" role="status"></p>
+        <button type="button" class="check btn">Bağlantıyı dene</button>
+        <form method="dialog"><button class="btn ghost">Kapat</button></form>`
       $('.check').onclick = checkApi
       document.body.append(dialog)
       // TODO(C): chat, push-to-talk, concepts, question, persuasion and card.
