@@ -4,6 +4,7 @@ import { setBakeRenderer } from './bake.js'
 import { createBus } from './bus.js'
 import { watchChallenges } from './challenge.js'
 import { hud } from './hud.js'
+import { lookOf } from './looks.js'
 import { createInput } from './input.js'
 import { openProfile } from './profile.js'
 import { createSceneManager } from './scene-manager.js'
@@ -56,8 +57,9 @@ export async function createApp({ scenes, overlays, start }) {
     confetti()
     sfx('win')
   })
-  store.subscribe(profile => hud.name(profile.name))
-  hud.name(store.name)
+  const showName = ({ name, look }) => hud.name(name, lookOf(look).portrait)
+  store.subscribe(showName)
+  showName(store)
   // The way back is always there: the button in the top bar or the H key.
   const goHome = () => { if (document.body.dataset.scene !== 'hub' && !document.querySelector('.hud-fade.on')) bus.emit('scene:goto', { to: 'hub' }) }
   hud.onHome(goHome)

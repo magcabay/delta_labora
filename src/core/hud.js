@@ -45,7 +45,9 @@ function createHud() {
     onProfile(listener) { $('.hud-name').onclick = listener },
     onHome(listener) { $('.hud-home').onclick = listener },
     mount: () => document.body.append(root),
-    name(text) { $('.hud-name').textContent = text || 'Öğrenci' },
+    name(text, portrait) {
+      $('.hud-name').replaceChildren(Object.assign(document.createElement('img'), { src: portrait, alt: '' }), text || 'Öğrenci')
+    },
     title(text) { $('.hud-title').textContent = text },
     /**
      * Shows the learning steps. Cleared on every scene change.

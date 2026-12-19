@@ -65,7 +65,6 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
 .hud-title { margin-left: 8px }
 .hud-steps { list-style: none; margin: 0 auto; padding: 0 }
 .hud-name { margin-left: auto }
-.hud-name::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--green) }
 .hud-prompt { position: absolute; left: 50%; bottom: 150px; background: linear-gradient(90deg, #0b5797 var(--progress, 0%), var(--blue) 0); transform: translateX(-50%); display: flex; gap: .7em; font-size: 18px }
 .hud-toast {
   position: absolute;
@@ -92,6 +91,10 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
   border-color: #0a74c466;
 }
 .hud-say b { color: var(--blue) }
+@media (min-width: 900px) { /* Keep captions clear of an experiment panel on the right. */
+  body:has(dialog.lab-panel[open]) :is(.hud-say, .hud-toast) { left: calc(50vw - 200px); max-width: calc(100vw - 460px) }
+  body:has(dialog.lab-panel[open]) .hud-help { visibility: hidden }
+}
 .hud-help { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: var(--edge); background: var(--panel); color: var(--muted) }
 .for-touch, .fly, .flying .walk { display: none }
 .flying .fly { display: inline }
@@ -161,6 +164,7 @@ body:not([data-scene='hub']) .hud-help { animation: help-lab .8s 15s forwards }
 }
 @keyframes dialog-in { from { opacity: 0; translate: 0 26px; scale: .95 } }
 @keyframes say-in { from { opacity: 0; translate: 0 18px } }
+body:has(.choose[open]) .hud-help { visibility: hidden }
 .looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100% }
 .looks label {
   position: relative; display: grid; gap: 2px; padding: 14px 12px 12px; cursor: pointer; overflow: hidden;
@@ -171,6 +175,12 @@ body:not([data-scene='hub']) .hud-help { animation: help-lab .8s 15s forwards }
 .looks label:has(:checked) { border-color: var(--look); box-shadow: 0 8px 24px color-mix(in srgb, var(--look) 35%, transparent); transform: translateY(-6px) }
 .looks label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px }
 .looks input { position: absolute; opacity: 0 }
+.looks img { width: 100%; aspect-ratio: 1.25; object-fit: cover; object-position: 50% 15%; border-radius: 9px; background: color-mix(in srgb, var(--look) 14%, #fff); transition: scale .3s }
+.looks label { text-align: center }
+.looks label:has(:checked) img { scale: 1.05 }
+.profile .looks img { aspect-ratio: 1.7 }
+.hud-name { display: inline-flex; align-items: center; gap: 8px }
+.hud-name img { width: 28px; height: 28px; margin: -4px 0; border-radius: 50%; object-fit: cover; background: #fff }
 .looks strong { font-size: 18px }
 .looks span { font-size: 13px; color: var(--muted) }
 @media (max-width: 640px) { .looks { grid-template-columns: repeat(2, 1fr) } }
