@@ -14,6 +14,7 @@
     "dev": "node --watch scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "voice": "node scripts/record-voice.mjs",
+    "images": "node scripts/images.mjs",
     "test": "node test/unit.mjs",
     "test:browser": "npm run build && node test/browser.mjs"
   },

@@ -3,17 +3,17 @@
 
 /* KanıtlaAI theme. See docs/DESIGN.md and use these names in every module. */
 :root {
-  --bg: #0a111f;
-  --panel: #16202fe0;
-  --panel-solid: #16202f;
-  --line: #8fb4d93d;
-  --text: #f2f7fc;
-  --muted: #a3b4c8;
-  --blue: #45bdf7;    /* physics, main action */
-  --purple: #a45cf5;  /* chemistry */
-  --green: #27c08a;   /* biology, proven */
-  --amber: #f5a83c;   /* Can is stubborn */
-  --red: #f0616d;     /* wrong */
+  --bg: #e6eff8;
+  --panel: #fafdffeb;
+  --panel-solid: #fafdff;
+  --line: #2b5c8a3d;
+  --text: #10233a;
+  --muted: #4b6077;
+  --blue: #0a74c4;    /* physics, main action */
+  --purple: #7a3fd6;  /* chemistry */
+  --green: #0f8059;   /* biology, proven */
+  --amber: #a85b00;   /* Can is stubborn */
+  --red: #c42f3f;     /* wrong */
   --edge: max(24px, env(safe-area-inset-left));
 }
 * { box-sizing: border-box }
@@ -34,17 +34,18 @@ button:disabled { opacity: .45; cursor: default }
 :focus-visible { outline: 2px solid var(--text); outline-offset: 2px }
 kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font: inherit }
 
+.panel, dialog { box-shadow: 0 8px 30px #1c3d5c24 }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px }
-.btn { border: 0; border-radius: 10px; padding: .65em 1.2em; background: var(--blue); color: #06182a; font-weight: 650 }
+.btn { border: 0; border-radius: 10px; padding: .65em 1.2em; background: var(--blue); color: #fff; font-weight: 650 }
 .btn:hover:not(:disabled) { filter: brightness(1.12) }
-.btn.green { background: var(--green); color: #04150e }
-.btn.purple { background: var(--purple); color: #fff }
-.btn.ghost { background: #ffffff0f; border: 1px solid var(--line); color: var(--text) }
-.pill { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: .2em .85em; background: #ffffff0d; font-size: 14px }
-.pill.active { background: var(--blue); border-color: var(--blue); color: #06182a }
-.pill.done { background: var(--green); border-color: var(--green); color: #04150e }
+.btn.green { background: var(--green) }
+.btn.purple { background: var(--purple) }
+.btn.ghost { background: #0a74c414; border: 1px solid var(--line); color: var(--text) }
+.pill { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: .2em .85em; background: #0a74c40f; font-size: 14px }
+.pill.active { background: var(--blue); border-color: var(--blue); color: #fff }
+.pill.done { background: var(--green); border-color: var(--green); color: #fff }
 .steps { display: flex; align-items: center; gap: 10px }
-.bubble { background: #22384fe6; border: 1px solid #45bdf766; border-radius: 12px; padding: 12px 16px }
+.bubble { background: #e4f2fdf2; border: 1px solid #0a74c455; border-radius: 12px; padding: 12px 16px }
 
 .hud { position: fixed; inset: 0; z-index: 1; pointer-events: none }
 .hud button { pointer-events: auto }
@@ -64,7 +65,7 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
 .hud-title { margin-left: 8px }
 .hud-steps { list-style: none; margin: 0 auto; padding: 0 }
 .hud-name { margin-left: auto; color: var(--muted) }
-.hud-prompt { position: absolute; left: 50%; bottom: 150px; background: linear-gradient(90deg, #a8e4ff var(--progress, 0%), var(--blue) 0); transform: translateX(-50%); display: flex; gap: .7em; font-size: 18px }
+.hud-prompt { position: absolute; left: 50%; bottom: 150px; background: linear-gradient(90deg, #0b5797 var(--progress, 0%), var(--blue) 0); transform: translateX(-50%); display: flex; gap: .7em; font-size: 18px }
 .hud-toast {
   position: absolute;
   top: 16%;
@@ -87,7 +88,7 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
   width: max-content;
   max-width: min(720px, 90vw);
   font-size: 19px;
-  border-color: #45bdf788;
+  border-color: #0a74c466;
 }
 .hud-say b { color: var(--blue) }
 .hud-help { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: var(--edge); background: var(--panel); color: var(--muted) }
@@ -98,7 +99,7 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
   .for-touch { display: inline }
 }
 @media (max-width: 640px) { .hud-brand, .hud-name { display: none } .hud-about { margin-left: auto } }
-.hud-fade { position: absolute; inset: 0; display: grid; place-items: end center; background: #060a18; opacity: 0; transition: opacity .3s }
+.hud-fade { position: absolute; inset: 0; display: grid; place-items: end center; background: #e9f4fd; opacity: 0; transition: opacity .3s }
 .hud-fade.on { opacity: 1 }
 .hud-fade canvas { position: absolute; inset: 0; width: 100%; height: 100% }
 .hud-fade .panel { position: relative; margin-bottom: 9vh; text-align: center; min-width: 320px }
@@ -116,7 +117,7 @@ dialog {
   color: var(--text);
   pointer-events: auto;
 }
-dialog::backdrop { background: #04081299 }
+dialog::backdrop { background: #1c3d5c73 }
 dialog h2, .hud dialog p { margin-bottom: .8em }
 dialog .links { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
 
@@ -130,8 +131,22 @@ dialog .links { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
   overflow: auto;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #04081ad9;
+  background: #fafdfff0; border: 1px solid var(--line);
   font: 12px/1.5 ui-monospace, monospace;
 }
 .dev-log ol { margin: 6px 0 0; padding: 0; list-style: none }
-.dev-log li { border-top: 1px solid #ffffff26; padding: 3px 0; overflow-wrap: anywhere }
+.dev-log li { border-top: 1px solid #10233a22; padding: 3px 0; overflow-wrap: anywhere }
+
+.challenge { text-align: center }
+.challenge > p { margin-bottom: 14px }
+.challenge h2 { font-size: 32px }
+.choices { display: grid; gap: 10px; margin: 20px 0 }
+.choice { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: #0a74c40f; color: var(--text); text-align: left }
+.choice:hover { border-color: var(--blue); background: #0a74c421 }
+.choice span { color: var(--blue); font-size: 14px }
+body[data-scene='hub'] .hud-home { display: none }
+/* The key list leaves after a while. Changing the scene shows it again. */
+.hud-help { animation: help-hub .8s 45s forwards }
+body:not([data-scene='hub']) .hud-help { animation: help-lab .8s 15s forwards }
+@keyframes help-hub { to { opacity: 0 } }
+@keyframes help-lab { to { opacity: 0 } }

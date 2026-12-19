@@ -77,6 +77,21 @@ Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `think
 Öğrencinin adı `ctx.store.name` içindedir; boş olabilir. API sözleşmesinde ad alanı yok, gerekirse ekibe sor.
 Chrome'un ses tanıması genelde internet ister; salonda yazılı mod yedektir.
 
+## İkinci tur: görsel şov (asıl liste bitince, sırayla)
+
+7. **Deney sırasında soru:** Küçük bir soru balonu (`src/teacher/quick-question.js`): Can deneyin ortasında tek soru sorar, 2 şık veya konuşma ile cevaplanır. `askQuick(ctx, { experimentId, questionId })` cevabı döndürsün; Ahmet çağırır.
+8. **Elektrik devresi soruları:** Kimlik `circuit`. Yanlış iddia: "Akım ampulde harcanır." Zorunlu kavramlar: kapalı devre, akımın her yerde aynı olması, enerji dönüşümü. 2 soru ve 1 kart.
+9. **Can'ın duyguları:** Şüphelenince gözlerini kısar, ikna olunca döner ve konfeti saçar, yanılınca utanıp antenini indirir.
+10. **Kart kazanma sahnesi:** 3B kart ışıkla açılır, öğrenci fareyle çevirebilir, sonra koleksiyona uçar.
+11. **Laboratuvar defteri:** Kazanılan kartlar ve ölçüm grafikleri sayfaları çevrilen bir defterde görünür.
+12. **Kendi deneyim:** Öğrenci sesle "Can, Ay'da denesek ne olur?" diye sorar; Can önce tahminini ister, sonra açıklar.
+
+Kart kazanılınca "Meydan okuyorum!" penceresi kendiliğinden çıkar (`src/core/challenge.js`). Kendi penceren kapanana kadar bekler; ayrıca yazma.
+
+## Aydınlık tema
+
+Tema artık aydınlık. `teacher.css` içindeki sabit koyu renkleri (`#1d4a68`, `#0a111f`, `#17352f`, `#04150e`, `#ffffff0f`) değişkenlerle değiştir: `--panel-solid`, `--text`, `--line`, `--blue`, `--green`.
+
 ## Bitti sayılır
 
 - `/dev/teacher` sayfasında sohbetten bilgi kartına kadar tüm akış çalışıyor.

@@ -1,10 +1,11 @@
 import * as T from 'three'
+import { bakeSky } from './bake.js'
 import { noiseShader } from './noise.js'
 
 /** Deep space backdrop with stars and a soft galaxy band. Add it to a scene group. */
 export function createSpace() {
   const group = new T.Group()
-  const sky = new T.Mesh(new T.SphereGeometry(400, 32, 20), new T.ShaderMaterial({
+  const sky = bakeSky(new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 ray; void main() { ray = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `
@@ -19,7 +20,6 @@ export function createSpace() {
         gl_FragColor = vec4(color, 1.);
       }`
   }))
-  sky.renderOrder = -2
   const count = 1500, positions = new Float32Array(count * 3), colors = new Float32Array(count * 3)
   const point = new T.Vector3(), tint = new T.Color()
   for (let i = 0; i < count; i++) {

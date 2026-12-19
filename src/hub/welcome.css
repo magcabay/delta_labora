@@ -2,10 +2,10 @@
   width: min(760px, calc(100vw - 32px));
   padding: 44px 48px;
   text-align: center;
-  background: #0e1828e0;
-  box-shadow: 0 0 90px #45bdf733;
+  background: #fafdfff2;
+  box-shadow: 0 0 90px #0a74c433;
 }
-.welcome::backdrop { background: radial-gradient(#0a111f66, #060a18f2) }
+.welcome::backdrop { background: radial-gradient(#d8ebfb40, #bcd9f2d9) }
 .welcome h2 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em }
 .welcome h2 em { font-style: normal; color: var(--blue) }
 .welcome p { color: var(--muted); font-size: 18px; margin-bottom: 28px }
@@ -16,7 +16,7 @@
   padding: .75em 1em;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #ffffff12;
+  background: #fff;
   color: var(--text);
   font: inherit;
   font-size: 18px;

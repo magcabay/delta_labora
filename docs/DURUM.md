@@ -16,6 +16,13 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 | 20 Ara 09:00 | **Yeni özellik yok.** Demo bilgisayarında prova, yedek video | Prova | Prova |
 | 20 Ara 12:00 | Teslim | Teslim | Teslim |
 
+## Birleştirme notları (19 Aralık)
+
+`main` artık üç modülü de içeriyor; tarayıcı testi Dünya ve Mars ölçümünü de yapıyor. Herkes: `git pull origin main`
+- **Ahmet, önce bu:** fizik henüz `experiment:done` ve `teacher:open` göndermiyor. Can'ı ikna etme bölümü bu yüzden oyunda açılmıyor (madde 4).
+- **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
+- **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
+
 ## Miraç (hub, ortak kod)
 
 Son güncelleme: 19 Aralık 2026
@@ -29,9 +36,13 @@ Son güncelleme: 19 Aralık 2026
 - Can ile birlikte deney altyapısı (`src/core/lesson.js`, örnek `/dev/lesson`)
 - Derse göre farklı, dolaplı laboratuvarlar (`src/core/room.js`, `decor.js`)
 - Tıklamadan fare bakışı; kapı ve malzemeler E'siz çalışıyor
+- El yıkama makinesi; yıkanıp giyinmeden laboratuvara girilmiyor (`src/hub/washer.js`, `safety.js`)
+- Aydınlık tema; kart kazanınca Can'ın meydan okuması (`src/core/challenge.js`)
+- H tuşu veya üstteki düğmeyle her yerden ana salona dönüş
 - Kayıtlı ses ve ElevenLabs desteği ([SES.md](SES.md)); gerçek anahtarla henüz denenmedi
 
 **Sıradaki**
+1. Öğrencinin masada görünen elleri (`src/core/hands.js`; Ahmet elektrik deneyinde kullanacak)
 1. Can'ın seslerini kaydetmek: `npm run voice`
 1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
 2. Zayıf bir dizüstünde akıcılık testi
@@ -65,4 +76,23 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 
 ## Akın (Can ile sohbet)
 
-**Bitti:** henüz yok · **Sıradaki:** [AKIN.md](AKIN.md) listesinin ilk maddesi
+Son güncelleme: 19 Aralık 2026
+
+**Bitti**
+- Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
+- Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
+- Sesli sohbet: tek tıkla (veya boşlukla) başlar, susunca gönderir, Can cevaplayınca yeniden dinler; canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
+- Soru, cevabı anlatma, yanlışta kısa tekrar, kanıt kartı (`questions.js`, `replay.js`, `card.js`)
+- Deney başına 2 soru ve 1 kart
+
+**Sıradaki**
+1. `.env` içine anahtar yazıp gerçek modelle denemek
+2. Gerçek mikrofonla Türkçe konuşarak denemek
+3. Ahmet'in gerçek ölçümleriyle uçtan uca denemek
+4. İkinci tur: Kimya ve Biyoloji soruları
+
+**Bilinen eksikler**
+- Tekrar, Ahmet'in sahnesinde değil, Can'ın penceresinde hesaplanmış bir canlandırmadır.
+- Hazır cevaplar anahtar kelimeyle karar verir; alışılmadık doğru cümleleri kaçırabilir.
+
+Denetim: `node src/teacher/teacher.test.mjs`

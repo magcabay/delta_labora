@@ -78,4 +78,4 @@ export const EVENTS = [
   'scene:goto', 'experiment:done', 'teacher:open', 'teacher:persuaded', 'card:unlocked'
 ]
 
-export const EXPERIMENTS = { gravity: 'gravity', featherBall: 'feather-ball' }
+export const EXPERIMENTS = { gravity: 'gravity', featherBall: 'feather-ball', circuit: 'circuit' }

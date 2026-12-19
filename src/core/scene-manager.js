@@ -1,5 +1,9 @@
 import { SCENE_TITLES } from './contracts.js'
 import { hud } from './hud.js'
+import { getOutfit } from './outfit.js'
+import { getPlayer } from './player.js'
+
+const LABS = ['physics-lab', 'chem-lab', 'bio-lab']
 
 /**
  * Switches scenes on scene:goto and opens overlays on their own event.
@@ -53,6 +57,8 @@ export function createSceneManager(ctx, { scenes, overlays = {} }) {
     let failed = false
     try {
       const scene = await load(to, scenes[to])
+      // Nobody works in a laboratory without safety gear, also on the dev pages.
+      if (LABS.includes(to)) getOutfit(getPlayer(ctx)).wearAll()
       await scene.enter(params)
       // Prepare shaders behind the teleport screen to avoid a stutter on arrival.
       ctx.renderer.compile(ctx.scene, ctx.camera)

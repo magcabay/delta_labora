@@ -2,7 +2,7 @@ import * as T from 'three'
 import { createCharacter } from './character.js'
 import { hud } from './hud.js'
 
-const THRUST = 5, DRIFT = .35
+const THRUST = 9, DRIFT = .45, FLY_SPEED = 7
 const RADIUS = .35, WALK = 4, RUN = 7, JUMP = 3.2
 const SENSITIVITY = .0024, PIVOT_HEIGHT = 1.5, EYE_HEIGHT = 1.6, DISTANCE = 3
 const { clamp, damp } = T.MathUtils
@@ -48,6 +48,7 @@ export function getPlayer(ctx) {
 
 function createPlayer({ scene, camera, input }) {
   const character = createCharacter()
+  character.root.rotation.order = 'YXZ'
   const position = new T.Vector3(), velocity = new T.Vector3()
   const push = new T.Vector3(), pivot = new T.Vector3(), back = new T.Vector3()
   let area = null, stride = 0, yaw = 0, pitch = 0, distance = DISTANCE, firstPerson = false
@@ -56,18 +57,19 @@ function createPlayer({ scene, camera, input }) {
    * Call from scene.enter().
    * @param {object} options
    * @param {{minX:number,maxX:number,minZ:number,maxZ:number,height:number}} options.bounds Walkable room
-   * @param {Array<{minX:number,maxX:number,minZ:number,maxZ:number,height:number}>} [options.colliders]
+   * @param {Array<{minX:number,maxX:number,minZ:number,maxZ:number,height:number,camera?:boolean}>} [options.colliders] camera false: the view passes through
    * @param {{x:number,y?:number,z:number,yaw?:number}} [options.spawn] yaw 0 looks toward -Z
+   * @param {Array<{center:T.Vector3, radius:number}>} [options.spheres] Solid balls for weightless flight
    * @param {number} [options.gravity] m/s². 0 turns walking into weightless flight
    */
-  function enter({ bounds, colliders = [], spawn = { x: 0, z: 0 }, gravity = 9.8 }) {
-    area = { bounds, colliders, gravity }
+  function enter({ bounds, colliders = [], spawn = { x: 0, z: 0 }, gravity = 9.8, spheres = [] }) {
+    area = { bounds, colliders, gravity, spheres }
     position.set(spawn.x, spawn.y ?? 0, spawn.z)
     velocity.set(0, 0, 0)
     yaw = spawn.yaw ?? 0
     pitch = -.1
     distance = DISTANCE
-    character.root.rotation.y = yaw
+    character.root.rotation.set(0, yaw, 0)
     scene.add(character.root)
     hud.flying(gravity === 0)
     update(0)
@@ -96,12 +98,22 @@ function createPlayer({ scene, camera, input }) {
     const boost = input.down('ShiftLeft') || input.down('ShiftRight') ? 2 : 1
     push.set(input.move.x, 0, -input.move.y).applyEuler(camera.rotation)
     push.y += Number(input.down('Space')) - Number(input.down('KeyC'))
-    velocity.addScaledVector(push, THRUST * boost * dt).multiplyScalar(Math.exp(-DRIFT * dt)).clampLength(0, 5 * boost)
+    velocity.addScaledVector(push, THRUST * boost * dt).multiplyScalar(Math.exp(-DRIFT * dt)).clampLength(0, FLY_SPEED * boost)
     position.addScaledVector(velocity, dt)
     for (const [axis, min, max] of [['x', bounds.minX + RADIUS, bounds.maxX - RADIUS], ['y', 0, bounds.height - 2], ['z', bounds.minZ + RADIUS, bounds.maxZ - RADIUS]]) {
       const inside = clamp(position[axis], min, max)
       if (inside !== position[axis]) velocity[axis] *= -.3
       position[axis] = inside
+    }
+    for (const { center, radius } of area.spheres) {
+      push.copy(position).sub(center)
+      push.y += 1.2 // Body centre
+      const distance = push.length(), reach = radius + 1
+      if (distance >= reach) continue
+      push.divideScalar(Math.max(distance, .01))
+      position.addScaledVector(push, reach - distance)
+      const inward = velocity.dot(push)
+      if (inward < 0) velocity.addScaledVector(push, -inward) // Glide along the surface.
     }
   }
 
@@ -126,7 +138,7 @@ function createPlayer({ scene, camera, input }) {
       const limit = back[axis] > 0 ? max - .2 : min + .2
       room = Math.min(room, Math.max(0, (limit - pivot[axis]) / back[axis]))
     }
-    for (const box of colliders) room = Math.min(room, Math.max(0, hit(pivot, back, box) - .2))
+    for (const box of colliders) if (box.camera !== false) room = Math.min(room, Math.max(0, hit(pivot, back, box) - .2))
     distance = room < distance ? room : damp(distance, room, 6, dt)
     camera.position.copy(pivot).addScaledVector(back, distance)
     character.root.visible = distance > .75
@@ -145,6 +157,9 @@ function createPlayer({ scene, camera, input }) {
       character.root.rotation.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-12 * dt))
     }
     character.root.position.copy(position)
+    // Lean into the flight like a swimmer.
+    const lean = area.gravity === 0 ? -Math.min(1, speed / FLY_SPEED) * .95 : 0
+    character.root.rotation.x = damp(character.root.rotation.x, lean, 5, dt)
     character.update(dt, speed, position.y > 0)
     aim(dt)
   }

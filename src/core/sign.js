@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 /** Glass label with Turkish text, drawn with the embedded UI font. Use \n for lines. */
-export function createSign(text, { height = .34, color = '#f2f7fc', background = '#1a2a40e0', border = '#9cc8ee88' } = {}) {
+export function createSign(text, { height = .34, color = '#10233a', background = '#f7fbffee', border = '#2f8fd0aa' } = {}) {
   const canvas = document.createElement('canvas')
   const pen = canvas.getContext('2d')
   const font = '600 60px Inter, sans-serif', lines = text.split('\n')

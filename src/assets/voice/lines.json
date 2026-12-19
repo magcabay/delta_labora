@@ -2,7 +2,13 @@
   "welcome-1": "Hoş geldin! Ben Can, bilim arkadaşın.",
   "welcome-2": "Baştan söyleyeyim: bence ağır cisimler her zaman daha hızlı düşer!",
   "welcome-3": "Yanıldığımı düşünüyorsan deneyle kanıtla.",
-  "welcome-4": "Ama önce solundaki güvenlik alanına gel, ekipmanlarını takalım.",
+  "welcome-4": "Ama önce solundaki güvenlik alanına gel. Ellerini yıkayıp hazırlanalım.",
+  "wash-1": "Önce ellerimizi yıkayalım. Ellerini makineye uzat.",
+  "wash-2": "Gerçekte en az yirmi saniye sürmeli. Biz biraz hızlandırdık!",
+  "wash-done": "Tertemiz! Şimdi platforma çık, ekipmanını takalım.",
+  "wash-after": "Deney bitti. Eldivenini çıkarınca ellerini yine yıkamayı unutma.",
+  "gate-wash": "Dur bakalım! Laboratuvara girmeden önce ellerini yıkaman gerek.",
+  "gate-gear": "Az kaldı! Önlük, gözlük ve eldivensiz laboratuvara giremeyiz.",
   "gear-coat": "Önlük! Dökülen maddeler giysine ve tenine ulaşmaz.",
   "gear-goggles": "Gözlük! Sıçrayan damlalardan gözlerini korur.",
   "gear-gloves": "Ve eldiven! Ellerin artık güvende.",
@@ -38,5 +44,7 @@
   "can-explain-choice": "Şıkkını seçtin. Peki neden o? Bana kendi cümlelerinle anlat.",
   "can-repeat": "Hadi deneye kısaca tekrar bakalım.",
   "can-card": "Tebrikler! Kanıt kartını kazandın.",
+  "challenge-next": "Meydan okuyorum! Bu sefer beni yendin. Ama sıradaki iddiamı çürütebilir misin?",
+  "challenge-end": "Pes ediyorum! Bütün iddialarımı çürüttün. Artık gerçek bir bilim insanı gibi düşünüyorsun.",
   "can-offline": "Bağlantımız koptu ama sorun değil. Yazarak devam edebiliriz."
 }

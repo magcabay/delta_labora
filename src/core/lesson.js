@@ -18,6 +18,11 @@ export function createLesson({ player, spots, can, group }) {
   beacon.rotation.x = Math.PI
   beacon.visible = false
   group.add(beacon)
+  const beam = new T.Mesh(new T.CylinderGeometry(.012, .03, 1, 12, 1, true).translate(0, -.5, 0).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({ color: 0x39b9ff, transparent: true, opacity: .45, depthWrite: false }))
+  beam.visible = false
+  group.add(beam)
+  const side = new T.Vector3(), home = can.root.position.clone(), next = new T.Vector3(), hand = new T.Vector3()
   let task = null, time = 0, run = 0
 
   function point(position) {
@@ -112,6 +117,16 @@ export function createLesson({ player, spots, can, group }) {
       beacon.position.set(goal.x, goal.y + .55 + Math.sin(time * 4) * .06, goal.z)
       beacon.rotation.y += dt * 2
       const ease = 1 - Math.exp(-9 * dt)
+      // Can works along: it floats next to the target and points a light at it.
+      if (task) next.set(goal.x * .82, home.y + .25, goal.z * .82 + .2).addScaledVector(side.set(-goal.z, 0, goal.x).normalize(), .9)
+      else next.copy(home)
+      can.root.position.lerp(next, 1 - Math.exp(-2.2 * dt))
+      beam.visible = Boolean(task) && can.root.position.distanceTo(next) < .8
+      if (beam.visible) {
+        beam.position.copy(can.root.position).y -= .15
+        beam.lookAt(group.localToWorld(hand.copy(goal).setY(goal.y + .1)))
+        beam.scale.z = beam.position.distanceTo(hand)
+      }
       if (task?.held) {
         task.held.mesh.position.lerp(HELD, ease)
         task.held.mesh.quaternion.slerp(UPRIGHT, ease)

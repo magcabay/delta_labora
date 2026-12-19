@@ -8,7 +8,7 @@ import { createInteractions } from '../core/interactions.js'
 import { getPlayer } from '../core/player.js'
 import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
-import { createSpace } from '../core/space.js'
+import { createSky } from '../core/sky.js'
 import { hush, narrate } from '../core/speech.js'
 import { createSafetyArea } from './safety.js'
 import { askName } from './welcome.js'
@@ -21,14 +21,14 @@ const PORTALS = [
   { to: 'planet-lab', label: 'GEZEGENLER — Güneş Sistemi', use: 'Gezegen laboratuvarına ışınlan', color: 0xff8438, x: 8, z: .5, turn: -1.5 }
 ]
 
-/** Glass dome on a dark mirror floor. */
+/** Glass dome on a polished floor. */
 function createDome() {
   const group = new T.Group()
-  const frame = new T.MeshStandardMaterial({ color: 0x4d6078, metalness: .6, roughness: .4 })
-  const light = new T.MeshBasicMaterial({ color: new T.Color(0x52c8ff).multiplyScalar(2) })
-  const mirror = new Reflector(new T.CircleGeometry(RADIUS, 64), { textureWidth: 640, textureHeight: 360, color: 0x8f9bb0 })
+  const frame = new T.MeshStandardMaterial({ color: 0xd9e3ee, metalness: .2, roughness: .35 })
+  const light = new T.MeshBasicMaterial({ color: new T.Color(0x2fa8f0).multiplyScalar(1.5) })
+  const mirror = new Reflector(new T.CircleGeometry(RADIUS, 64), { textureWidth: 640, textureHeight: 360, color: 0xb9c6d4 })
   const tint = new T.Mesh(new T.CircleGeometry(RADIUS, 64),
-    new T.MeshStandardMaterial({ color: 0x0c1626, transparent: true, opacity: .62, roughness: .5, metalness: .2 }))
+    new T.MeshStandardMaterial({ color: 0x8fa6bf, transparent: true, opacity: .68, roughness: .5 }))
   mirror.rotation.x = tint.rotation.x = -Math.PI / 2
   tint.position.y = .004
   tint.receiveShadow = true
@@ -44,11 +44,11 @@ function createDome() {
     ring.rotation.x = Math.PI / 2
     group.add(ring)
   }
-  const wall = new T.Mesh(new T.CylinderGeometry(RADIUS, RADIUS, .7, 64, 1, true),
-    new T.MeshStandardMaterial({ color: 0x223149, side: T.BackSide, roughness: .5 }))
-  wall.position.y = .35
+  const wall = new T.Mesh(new T.CylinderGeometry(RADIUS, RADIUS, .9, 64, 1, true),
+    new T.MeshStandardMaterial({ color: 0xb3c4d6, side: T.BackSide, roughness: .5 }))
+  wall.position.y = .45
   const strip = new T.Mesh(new T.TorusGeometry(RADIUS - .05, .025, 8, 128), light)
-  strip.position.y = .72
+  strip.position.y = .92
   strip.rotation.x = Math.PI / 2
   group.add(wall, strip)
   return { group, mirror }
@@ -61,12 +61,14 @@ function createDome() {
 export function createHubScene() {
   const bounds = { minX: -6.8, maxX: 7, minZ: -6.9, maxZ: 7.5, height: 6 }
   const group = new T.Group(), portals = [], orbit = new T.PerspectiveCamera()
-  let ctx, player, spots, can, dome, safety, dressSpots, intro = null, welcomed = false
+  let ctx, player, spots, can, dome, sky, safety, intro = null, welcomed = false
 
   async function welcome() {
     welcomed = true
     const name = await askName(ctx.store.name)
     ctx.input.lock()
+    // Another name means another student: start with an empty profile.
+    if (name !== ctx.store.name) ctx.store.reset()
     ctx.store.set({ name })
     can.wave(5)
     intro = { time: 0 }
@@ -77,6 +79,12 @@ export function createHubScene() {
       { id: 'welcome-4' }
     ])
   }
+  /** Laboratories open only for students who are washed and dressed. The planets are free. */
+  function leaveFor(to) {
+    if (to === 'planet-lab' || safety.ready) return ctx.bus.emit('scene:goto', { to })
+    narrate(can, [{ id: safety.washed ? 'gate-gear' : 'gate-wash', mood: 'stubborn' }])
+  }
+
   /** Circles from the student's face to the normal camera behind the back. */
   function present(dt) {
     const { camera, input } = ctx
@@ -99,21 +107,26 @@ export function createHubScene() {
       player = getPlayer(ctx)
       spots = createInteractions(ctx, player.position)
       dome = createDome()
-      group.add(createSpace(), dome.group)
+      sky = createSky()
+      group.add(sky.mesh, dome.group)
 
-      const sun = new T.DirectionalLight(0xcfe3ff, 2)
+      const sun = new T.DirectionalLight(0xfff0d8, 2)
       sun.position.set(3, 9, 7)
-      group.add(sun, new T.HemisphereLight(0x8fb8ff, 0x182338, 1.1))
+      sun.castShadow = true
+      sun.shadow.mapSize.set(1024, 1024)
+      sun.shadow.normalBias = .03
+      Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 30 })
+      group.add(sun, new T.HemisphereLight(0xd5e8ff, 0x5f7188, 1.05))
       for (const { to, label, use, color, image, x, z, turn } of PORTALS) {
         const portal = createPortal({ label, color, image })
         portal.root.position.set(x, 0, z)
         portal.root.rotation.y = turn
-        const light = new T.PointLight(color, 14, 7)
+        const light = new T.PointLight(color, 8, 5)
         light.position.set(0, 1.5, 1)
         portal.root.add(light)
         group.add(portal.root)
         portals.push(portal)
-        const travel = () => ctx.bus.emit('scene:goto', { to })
+        const travel = () => leaveFor(to)
         const at = distance => ({ x: x + Math.sin(turn) * distance, z: z + Math.cos(turn) * distance })
         spots.add({ ...at(2.4), radius: 1.7, auto: false, label: use, use: travel })
         spots.add({ ...at(.3), touch: true, label: use, use: travel })
@@ -124,24 +137,30 @@ export function createHubScene() {
       group.add(can.root)
       safety = createSafetyArea(player, can)
       group.add(safety.group)
-      const dress = { ...safety.spot, auto: false, label: 'Önlük, gözlük ve eldiveni tak', use: () => safety.dress() }
-      dressSpots = [dress, { ...dress, radius: .6, touch: true }]
-      dressSpots.forEach(spots.add)
+      const wash = { ...safety.sink, auto: false, label: 'Ellerini yıka', enabled: () => !safety.washed, use: () => safety.wash() }
+      const dress = {
+        ...safety.stage, auto: false, label: 'Önlük, gözlük ve eldiveni tak', enabled: () => !safety.dressed,
+        use: () => safety.washed ? safety.dress() : narrate(can, [{ id: 'gate-wash', mood: 'stubborn' }])
+      }
+      for (const spot of [wash, dress]) {
+        spots.add(spot)
+        spots.add({ ...spot, radius: .65, touch: true })
+      }
     },
     enter() {
       ctx.scene.add(group)
-      player.enter({ bounds, spawn: { x: 0, z: 5 } })
+      player.enter({ bounds, colliders: [safety.collider], spawn: { x: 0, z: 5 } })
       if (!welcomed) welcome()
     },
     update(dt) {
       if (!safety.active) {
         player.update(dt)
-        if (safety.dressed) for (const spot of dressSpots) spot.radius = 0
         spots.update()
       } else spots.clear()
       if (intro) present(dt)
       safety.update(dt, ctx.camera)
       for (const portal of portals) portal.update(dt)
+      sky.update(dt)
       can.update(dt, ctx.camera.position)
     },
     exit() {

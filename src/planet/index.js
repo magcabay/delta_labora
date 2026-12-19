@@ -1,7 +1,6 @@
 import * as T from 'three'
 import { createCan } from '../core/can.js'
 import { hud } from '../core/hud.js'
-import { createInteractions } from '../core/interactions.js'
 import { noiseShader } from '../core/noise.js'
 import { getPlayer } from '../core/player.js'
 import { createPortal } from '../core/portal.js'
@@ -55,8 +54,8 @@ function planetMaterial({ colors, ocean, bands, air }) {
 export function createPlanetScene() {
   const group = new T.Group(), spheres = [], billboards = []
   const bounds = { minX: -26, maxX: 26, minZ: -24, maxZ: 34, height: 18 }
-  const goal = new T.Vector3(), offset = new T.Vector3()
-  let ctx, player, spots, portal, can
+  const goal = new T.Vector3()
+  let ctx, player, portal, can
 
   function label(text, x, y, z, height) {
     const sign = createSign(text, { height })
@@ -69,7 +68,6 @@ export function createPlanetScene() {
     init(context) {
       ctx = context
       player = getPlayer(ctx)
-      spots = createInteractions(ctx, player.position)
       group.add(createSpace(), new T.HemisphereLight(0x9cc4ff, 0x1a2033, 1.4))
       const lamp = new T.DirectionalLight(0xffe2b8, 1.6)
       lamp.position.copy(SUN)
@@ -102,42 +100,34 @@ export function createPlanetScene() {
       label('Boyutlar ve uzaklıklar ölçekli değildir', 0, 1.2, 22, .22)
 
       portal = createPortal({ label: 'Ana Laboratuvar', color: 0x2f9dff })
-      portal.root.position.set(5, 3, 30)
-      portal.root.rotation.y = -Math.PI / 2
+      portal.root.position.set(4.2, 3.2, 24)
+      portal.root.rotation.y = -.35
       group.add(portal.root)
-      spots.add({ x: 4, z: 30, radius: 2.5, label: 'Ana laboratuvara dön', use: () => ctx.bus.emit('scene:goto', { to: 'hub' }) })
       can = createCan()
       group.add(can.root)
     },
     enter() {
       ctx.scene.add(group)
-      player.enter({ bounds, spawn: { x: 0, y: 3.5, z: 30 }, gravity: 0 })
+      player.enter({ bounds, spawn: { x: 0, y: 3.5, z: 30 }, gravity: 0, spheres })
       can.root.position.set(-1.5, 5, 26.5)
       can.wave(4)
-      hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır.', 7)
+      hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır, H ana salona döndürür.', 7)
       narrate(can, [{ id: 'planets-1', mood: 'surprised' }, { id: 'planets-2' }, { id: 'planets-3', mood: 'thinking' }])
     },
     update(dt) {
       player.update(dt)
-      spots.update()
+      // Flying through the ring leads home.
+      if (!ctx.input.blocked && goal.copy(portal.root.position).setY(4).distanceTo(player.position) < 1.3) ctx.bus.emit('scene:goto', { to: 'hub' })
       portal.update(dt)
-      for (const { center, radius, mesh } of spheres) {
-        mesh.rotation.y += dt * .08
-        offset.copy(player.position).sub(center)
-        offset.y += 1.2 // Body centre, so that nobody flies through a planet.
-        const reach = radius + 1
-        const distance = offset.length()
-        if (distance < reach) player.position.addScaledVector(offset, reach / Math.max(distance, .01) - 1)
-      }
+      for (const { mesh } of spheres) mesh.rotation.y += dt * .08
       for (const sign of billboards) sign.lookAt(ctx.camera.position)
       // Can drifts along, a little ahead and to the left of the student.
       goal.set(-1.6, -.2, -3.4).applyEuler(ctx.camera.rotation).add(ctx.camera.position)
-      can.root.position.lerp(goal, 1 - Math.exp(-1.2 * dt))
+      can.root.position.lerp(goal, 1 - Math.exp(-3 * dt))
       can.update(dt, ctx.camera.position)
     },
     exit() {
       hush()
-      spots.clear()
       player.exit()
       group.removeFromParent()
     },
