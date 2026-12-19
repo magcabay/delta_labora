@@ -2,6 +2,7 @@
 import * as T from 'three'
 import { createCan } from '../core/can.js'
 import { createEarth } from '../planet/earth.js'
+import { createStage } from './stage.js'
 import { still } from './dom.js'
 
 const TURN = Math.PI * 2 / 60 // The Earth needs 60 seconds for one turn.
@@ -401,4 +402,75 @@ export const canScene = ({ onCan = () => {}, place = () => {} } = {}) => async s
       follow()
     }
   }
+}
+
+// A single live globe. The orbital plane is fixed while the user turns the surface.
+export function mountEarth(host) {
+  let yaw = -2.12, tilt = .25, held = null, speed = 0
+  const stage = createStage(host, async ({ scene, camera }) => {
+    const earth = createEarth(1, new T.Vector3(-.8, .5, .68))
+    toScreen(earth.group)
+    const [surface, air] = earth.group.children
+    surface.material.fragmentShader = surface.material.fragmentShader.replace('vec4(result, 1.)', 'vec4(result / (1. + .42 * result), 1.)')
+    air.material.blending = T.NormalBlending
+    air.material.fragmentShader = air.material.fragmentShader.replace('vec3(.2, .5, 1.) * glow * .95, 1.', 'vec3(.18, .53, 1.), glow * .7')
+    const axis = new T.Group()
+    axis.rotation.z = -.35
+    axis.add(earth.group)
+    const path = new T.Group(), radius = 1.52
+    path.rotation.set(-1.19, -.26, 0)
+    const track = new T.Mesh(new T.TorusGeometry(radius, .0038, 8, 220),
+      new T.MeshBasicMaterial({ color: 0x678399, transparent: true, opacity: .68 }))
+    const satellite = createSatellite()
+    satellite.scale.setScalar(1.53)
+    path.add(track, satellite)
+    const sunlight = new T.DirectionalLight(0xfff9ed, 3.2)
+    sunlight.position.set(-3, 5, 4)
+    scene.add(axis, path, sunlight)
+    let angle = Math.PI + .37
+    return {
+      resize(aspect) {
+        camera.position.z = Math.max(4.42, 6.95 / aspect)
+      },
+      update(dt) {
+        if (!held) {
+          yaw += dt * (TURN + speed)
+          speed *= Math.exp(-4 * dt)
+        }
+        earth.update(dt)
+        surface.rotation.y = yaw
+        earth.group.rotation.x = tilt
+        angle += dt * .34
+        satellite.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0)
+        satellite.rotation.z = angle
+      }
+    }
+  })
+  if (!stage) return () => {}
+  host.onpointerdown = event => {
+    if (event.button || held) return
+    host.setPointerCapture(event.pointerId)
+    speed = 0
+    held = { id: event.pointerId, x: event.clientX, y: event.clientY, t: event.timeStamp }
+  }
+  host.onpointermove = event => {
+    if (held?.id !== event.pointerId) return
+    const dx = (event.clientX - held.x) * 4 / host.clientHeight
+    yaw += dx
+    tilt = T.MathUtils.clamp(tilt + (event.clientY - held.y) * 4 / host.clientHeight, -1.35, 1.35)
+    speed = still() ? 0 : T.MathUtils.clamp(dx * 1000 / Math.max(8, event.timeStamp - held.t), -3, 3)
+    held.x = event.clientX
+    held.y = event.clientY
+    held.t = event.timeStamp
+    stage.poke()
+  }
+  host.onlostpointercapture = () => { held = null }
+  host.onkeydown = event => {
+    if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
+    event.preventDefault()
+    yaw += event.key === 'ArrowLeft' ? -.2 : event.key === 'ArrowRight' ? .2 : 0
+    tilt = T.MathUtils.clamp(tilt + (event.key === 'ArrowUp' ? -.14 : event.key === 'ArrowDown' ? .14 : 0), -1.35, 1.35)
+    stage.poke()
+  }
+  return () => stage.dispose()
 }

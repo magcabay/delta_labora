@@ -2,6 +2,7 @@
 import './site.css'
 import './pages.css'
 import './interface.css'
+import './discovery.css'
 import { createBus } from '../core/bus.js'
 import { SCENE_TITLES } from '../core/contracts.js'
 import { hush } from '../core/speech.js'

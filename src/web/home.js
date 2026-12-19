@@ -1,31 +1,43 @@
-import { sky } from './sky.js'
+import { mountStudies } from './studies.js'
 import orbitCover from '../assets/choose-orbit.webp'
 import { GUESSES, MIXES, mixOf } from '../chem/mixes.js'
 import { card, liveCards } from './cards.js'
 import { createCarousel } from './carousel.js'
-import { EXPERIMENTS, find, withState } from './catalog-data.js'
+import { find, withState } from './catalog-data.js'
 import { EASE, escape, icon, modal, motionOff, setMotion, still } from './dom.js'
 import { FILM, STEPS, TALK, WHY, art } from './home-data.js'
 import { miniLab, mountMiniLab } from './refraction.js'
 import { href } from './router.js'
-import { benchScene, canScene } from './scenes.js'
+import { mountEarth, canScene } from './scenes.js'
 import { createStage } from './stage.js'
 
 export function home(app) {
-  const list = withState(), minutes = EXPERIMENTS.map(choice => choice.minutes), known = app.account.user || app.store.name
+  const list = withState(), known = app.account.user || app.store.name
   return {
     html: `
-    <section class="hero">
-      ${sky()}
-      <div class="hero-stage" data-layout="wide"><img class="lb-still" src="${orbitCover}" alt=""><button type="button" class="can-spot" aria-label="Can’a merhaba de"></button><p class="can-bubble" role="status" hidden></p></div>
-      <div class="lb-wrap hero-copy">
-        <p class="lb-kicker">İnteraktif sanal laboratuvar</p>
-        <h1><span>Deneyi sen yap.</span> <span>Nedenini sen <em>kanıtla.</em></span></h1>
-        <p class="hero-text">Sanal laboratuvarda deney yap, gözlemlerini topla ve yapay zekâ arkadaşın Can’ı ikna et.</p>
-        <div class="lb-row"><a class="lb-btn big" href="${href(known ? '/panel' : location.protocol === 'file:' ? '/deneyler' : '/kayit')}">${known ? 'Devam et' : 'Ücretsiz başla'}${icon('right')}</a><button type="button" class="lb-btn big glass" data-film>${icon('play')}Tanıtımı izle</button></div>
-        <ul class="hero-facts"><li>${icon('flask',18)}${EXPERIMENTS.length} deney</li><li>${icon('clock',18)}${Math.min(...minutes)}–${Math.max(...minutes)} dk</li><li>${icon('offline',18)}Çevrimdışı erişim</li></ul>
+    <section class="discovery">
+      <div class="lb-wrap discovery-copy">
+        <h1>Deneyi sen yap. <span>Nedenini sen kanıtla.</span></h1>
+        <p>Labora’da deney yap, gözlemlerini topla ve yapay zekâ arkadaşın Can’ı bilimsel kanıtlarla ikna et.</p>
+        <div class="lb-row">
+          <a class="lb-btn big" href="${href(known ? '/panel' : '/deneyler')}">${known ? 'Devam et' : 'Deneyleri keşfet'} ${icon('right',19)}</a>
+          <button type="button" class="lb-btn big ghost" data-film>${icon('play',17)}Tanıtımı izle</button>
+        </div>
       </div>
-      <button class="scene-toggle" type="button" hidden></button>
+      <div class="showcase">
+        <div class="hero-stage" role="group" tabindex="0" aria-label="Üç boyutlu Dünya. Sürükleyerek veya yön tuşlarıyla döndür.">
+          <img class="lb-still" src="${orbitCover}" alt="Dünya ve yörüngedeki uydu">
+        </div>
+        ${[['division','Hücre bölünmesi'],['refraction','Işığın kırılması'],['spring','Yay ve kütle'],['music','Telin sesi'],['free','Serbest laboratuvar']].map(([id,title],i)=>`
+          <a class="study study-${i}" href="${href('/deney/'+id)}" aria-label="${title} deneyini incele">
+            <figure><canvas data-study="${id}" width="360" height="360" aria-hidden="true"></canvas>
+            <figcaption>${title} ${icon('right',15)}</figcaption></figure>
+          </a>`).join('')}
+      </div>
+      <div class="globe-actions">
+        <a href="${href('/deney/orbit')}" class="orbit-link">${icon('orbit',19)} Uyduyu yörüngeye oturt ${icon('right',16)}</a>
+        <button class="scene-toggle" type="button" hidden></button>
+      </div>
     </section>
 
     <section class="lb-section how" id="nasil"><div class="lb-wrap">
@@ -87,58 +99,26 @@ function timers() {
 }
 
 function mountHero(root, app) {
-  const $ = selector => root.querySelector(selector), { later, stop } = timers()
-  const spot = $('.can-spot'), bubble = $('.can-bubble'), host = $('.hero-stage'), narrow = matchMedia('(max-width: 1000px)')
-  const layout = () => { host.dataset.layout = narrow.matches ? 'narrow' : 'wide' }
-  layout()
-  narrow.addEventListener('change', layout)
-  let actor = null, hello = 0, hide
-  const stage = createStage(host, benchScene({
-    onCan: made => { actor = made },
-    place(x, y, size) {
-      spot.style.transform = `translate(${x - size / 2}px, ${y - size / 2}px)`
-      spot.style.width = spot.style.height = size + 'px'
-      const left = Math.max(150, Math.min(host.clientWidth - 150, x - size * .3))
-      bubble.style.transform = `translate(${left}px, ${Math.max(150, y - size * .62)}px) translate(-50%, -100%)`
-    }
-  }))
-  const toggle = $('.scene-toggle')
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const $ = selector => root.querySelector(selector)
+  const globe = mountEarth($('.hero-stage'))
+  const studies = mountStudies($('.showcase'))
+  const toggle = $('.scene-toggle'), reduced = matchMedia('(prefers-reduced-motion: reduce)')
   function controls() {
-    toggle.hidden = !stage || reduced.matches || host.classList.contains('no-gl')
-    toggle.innerHTML = icon(motionOff() ? 'play' : 'pause', 18)
+    toggle.hidden = reduced.matches
+    toggle.innerHTML = icon(motionOff() ? 'play' : 'pause', 16)
     toggle.title = motionOff() ? 'Animasyonları başlat' : 'Animasyonları durdur'
     toggle.setAttribute('aria-label', toggle.title)
-    stage?.poke()
   }
   toggle.onclick = () => setMotion(motionOff())
   window.addEventListener('labora:motion', controls)
   reduced.addEventListener('change', controls)
   controls()
-  if (!stage) spot.hidden = true
-  else stage.ready.then(() => {
-    spot.hidden = host.classList.contains('no-gl')
-    controls()
-  })
-  spot.onpointerenter = spot.onfocus = () => { actor?.mood('surprised', 1); stage?.poke() }
-  spot.onclick = () => {
-    const name = app.store.name
-    const lines = [`Merhaba${name ? ' ' + name : ''}! Ben Can. Bence uzayda yer çekimi yok. Aksini kanıtlayabilir misin?`, 'Sana bir sır vereyim: Çoğu iddiam yanlış. Bulmak sana kalmış!', 'Deneyler sayfasında seni bekliyorum.']
-    bubble.textContent = lines[hello++ % lines.length]
-    bubble.hidden = false
-    actor?.wave(2.5)
-    actor?.talk(true)
-    stage?.poke()
-    clearTimeout(hide)
-    hide = later(1800, () => { actor?.talk(false); stage?.poke(); hide = later(4200, () => { bubble.hidden = true }) })
-  }
   $('[data-film]').onclick = () => openFilm(app)
   return () => {
-    stop()
-    stage?.dispose()
+    globe()
+    studies()
     window.removeEventListener('labora:motion', controls)
     reduced.removeEventListener('change', controls)
-    narrow.removeEventListener('change', layout)
   }
 }
 

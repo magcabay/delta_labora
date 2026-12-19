@@ -8,6 +8,12 @@ kutuları işaretle ve aynı commit'e ekle.
 - Teslim: 20 Aralık 2026, 12.00
 - Önce oku: [AGENTS.md](../AGENTS.md), [DURUM.md](DURUM.md), [AKIN.md](AKIN.md)
 
+## Güncel ana sayfa
+
+- [x] Ana görsel artık scenes.js içindeki mountEarth. Dünya sürüklemeyle ve yön tuşlarıyla döner. Can sohbet bölümünde yer alır.
+- [x] studies.js beş deney kartını Dünya’nın arkasından geçen eliptik bir yörüngede hareket ettirir. Fareyle üzerine gelmek veya klavyeyle odaklanmak yörüngeyi durdurur. Kartlar ilgili deneyi açar.
+- [x] discovery.css dar ekranda kartları gizler. Hareketi azaltma tercihi ve duraklatma düğmesi desteklenir. npm run test:interface çevrimdışı kart etkileşimini sınar.
+
 ## 1. Amaç
 
 Laboratuvarı olduğu gibi koruyup çevresine gerçek, çalışan bir site kurmak: ana sayfa, katalog, üyelik,
