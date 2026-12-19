@@ -7,6 +7,7 @@ Kaynak: PROJE_BRIEF.md bölüm 5. Tipler: `src/core/contracts.js`. **Değiştirm
 | Klasör | Sahibi |
 |---|---|
 | `src/hub` | A · Miraç |
+| `src/planet` (yerçekimsiz uzay) | A · Miraç |
 | `src/physics` | B · Ahmet |
 | `src/teacher` (sunucu kodu `server/` içinde) | C · Akın |
 | `src/core`, `src/dev`, `src/main.js`, `scripts`, `test` | Ortak; değişiklik ekibe sorulur |
@@ -44,6 +45,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 
 - `getPlayer(ctx)`: `enter({ bounds, colliders, spawn, gravity })`, `update(dt)`, `exit()`.
   Eşya `player.character.anchors` noktalarına takılır ve sahne değişince üstte kalır.
+- **Yerçekimsiz uçuş:** `player.enter({ ..., gravity: 0 })`. WASD bakılan yöne iter, Boşluk yükseltir, C alçaltır, Shift hızlandırır. İtki kesilince öğrenci süzülmeye devam eder.
 - `createRoom()`: ışıklı oda, `addBench`, `addDoor`, `addSign`, `update(dt)`.
 - `createCan()`: robot Can. `setMood`, `wave(sn)`, `talking = true`, `update(dt, bakılacakNokta)`.
 - `createPortal()`, `createSign()`, `createSpace()`: ışınlanma halkası, cam etiket, uzay arka planı.

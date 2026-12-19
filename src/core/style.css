@@ -77,9 +77,10 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
 }
 .hud-toast.visible { opacity: 1 }
 .hud-help { position: absolute; bottom: max(18px, env(safe-area-inset-bottom)); left: var(--edge); background: var(--panel); color: var(--muted) }
-.for-touch { display: none }
+.for-touch, .fly, .flying .walk { display: none }
+.flying .fly { display: inline }
 @media (pointer: coarse) {
-  .for-mouse, .hud-prompt kbd { display: none }
+  .hud .for-mouse, .hud-prompt kbd { display: none }
   .for-touch { display: inline }
 }
 @media (max-width: 640px) { .hud-brand, .hud-name { display: none } .hud-about { margin-left: auto } }

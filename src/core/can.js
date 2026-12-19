@@ -40,7 +40,7 @@ function drawFace(pen, mood, color, blink, talk) {
  * Moods: happy, stubborn, thinking, surprised, convinced.
  */
 export function createCan() {
-  const white = new T.MeshPhysicalMaterial({ color: 0xf1f5f9, roughness: .28, clearcoat: .8, clearcoatRoughness: .15 })
+  const white = new T.MeshPhysicalMaterial({ color: 0xcfd8e3, roughness: .28, clearcoat: .8, clearcoatRoughness: .15 })
   const dark = new T.MeshStandardMaterial({ color: 0x2a3342, roughness: .4, metalness: .4 })
   const glass = new T.MeshPhysicalMaterial({ color: 0x04070d, roughness: .08, clearcoat: 1 })
   const glow = new T.MeshBasicMaterial()

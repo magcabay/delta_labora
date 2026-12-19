@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { createCharacter } from './character.js'
+import { hud } from './hud.js'
 
+const THRUST = 5, DRIFT = .35
 const RADIUS = .35, WALK = 3.2, RUN = 5.2, JUMP = 3.2
 const SENSITIVITY = .0024, PIVOT_HEIGHT = 1.5, EYE_HEIGHT = 1.6, DISTANCE = 3
 const { clamp, damp } = T.MathUtils
@@ -47,7 +49,7 @@ export function getPlayer(ctx) {
 function createPlayer({ scene, camera, input }) {
   const character = createCharacter()
   const position = new T.Vector3(), velocity = new T.Vector3()
-  const pivot = new T.Vector3(), back = new T.Vector3()
+  const push = new T.Vector3(), pivot = new T.Vector3(), back = new T.Vector3()
   let area = null, yaw = 0, pitch = 0, distance = DISTANCE, firstPerson = true
 
   /**
@@ -55,18 +57,19 @@ function createPlayer({ scene, camera, input }) {
    * @param {object} options
    * @param {{minX:number,maxX:number,minZ:number,maxZ:number,height:number}} options.bounds Walkable room
    * @param {Array<{minX:number,maxX:number,minZ:number,maxZ:number,height:number}>} [options.colliders]
-   * @param {{x:number,z:number,yaw?:number}} [options.spawn] yaw 0 looks toward -Z
-   * @param {number} [options.gravity] m/s², used for the jump
+   * @param {{x:number,y?:number,z:number,yaw?:number}} [options.spawn] yaw 0 looks toward -Z
+   * @param {number} [options.gravity] m/s². 0 turns walking into weightless flight
    */
   function enter({ bounds, colliders = [], spawn = { x: 0, z: 0 }, gravity = 9.8 }) {
     area = { bounds, colliders, gravity }
-    position.set(spawn.x, 0, spawn.z)
+    position.set(spawn.x, spawn.y ?? 0, spawn.z)
     velocity.set(0, 0, 0)
     yaw = spawn.yaw ?? 0
     pitch = -.02
     distance = DISTANCE
     character.root.rotation.y = yaw
     scene.add(character.root)
+    hud.flying(gravity === 0)
     update(0)
   }
 
@@ -85,6 +88,21 @@ function createPlayer({ scene, camera, input }) {
     velocity.y -= gravity * dt
     position.y += velocity.y * dt
     if (position.y <= 0) position.y = velocity.y = 0
+  }
+
+  /** No weight: thrust changes the speed, and without thrust the student keeps drifting. */
+  function fly(dt) {
+    const { bounds } = area
+    const boost = input.down('ShiftLeft') || input.down('ShiftRight') ? 2 : 1
+    push.set(input.move.x, 0, -input.move.y).applyEuler(camera.rotation)
+    push.y += Number(input.down('Space')) - Number(input.down('KeyC'))
+    velocity.addScaledVector(push, THRUST * boost * dt).multiplyScalar(Math.exp(-DRIFT * dt)).clampLength(0, 5 * boost)
+    position.addScaledVector(velocity, dt)
+    for (const [axis, min, max] of [['x', bounds.minX + RADIUS, bounds.maxX - RADIUS], ['y', 0, bounds.height - 2], ['z', bounds.minZ + RADIUS, bounds.maxZ - RADIUS]]) {
+      const inside = clamp(position[axis], min, max)
+      if (inside !== position[axis]) velocity[axis] *= -.3
+      position[axis] = inside
+    }
   }
 
   function aim(dt) {
@@ -115,7 +133,8 @@ function createPlayer({ scene, camera, input }) {
     yaw -= input.look.x * SENSITIVITY
     pitch = clamp(pitch - input.look.y * SENSITIVITY, -1.2, 1.1)
     if (input.pressed('KeyV')) firstPerson = !firstPerson
-    walk(dt)
+    if (area.gravity === 0) fly(dt)
+    else walk(dt)
     const speed = Math.hypot(velocity.x, velocity.z)
     if (speed > .2) {
       const turn = Math.atan2(-velocity.x, -velocity.z) - character.root.rotation.y
@@ -131,6 +150,7 @@ function createPlayer({ scene, camera, input }) {
     /** Call from scene.exit(). */
     exit() {
       area = null
+      hud.flying(false)
       character.root.removeFromParent()
     }
   }

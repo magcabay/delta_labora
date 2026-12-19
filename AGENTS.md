@@ -2,7 +2,7 @@
 
 1. Önce PROJE_BRIEF.md, CONTRACTS.md ve docs/DESIGN.md dosyalarını oku, kendi ekranlarının görsellerini aç.
 2. Kullanıcının kim olduğunu öğren: adını yazmadıysa dal adına bak, o da belirsizse sor. Yalnızca onun klasörüne dokun:
-   - Miraç (A): `modul-a`, `src/hub` ve ortak kod
+   - Miraç (A): `modul-a`, `src/hub`, `src/planet` ve ortak kod
    - Ahmet (B): `modul-b`, `src/physics`, talimat `docs/AHMET.md`
    - Akın (C): `modul-c`, `src/teacher`, talimat `docs/AKIN.md`
 3. Sözleşme veya ortak kod (`src/core`, `scripts`, `test`) değişecekse önce Miraç'a sor.

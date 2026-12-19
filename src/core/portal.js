@@ -20,8 +20,8 @@ const surface = `
     float n = noise(swirl + r * 4.) * .6 + noise(swirl * 2.3 - time * .3) * .4;
     vec2 uv = p / 2.04 * (1. + .03 * sin(time + r * 9.)) + .5;
     vec3 inside = hasView > .5 ? texture2D(view, uv).rgb * 1.15 : mix(color * .06, color * .4, n * n);
-    float rim = smoothstep(.55, 1., r + (n - .5) * .3);
-    gl_FragColor = vec4(mix(inside, color * (.35 + 2.2 * n * n), rim), 1.);
+    float rim = smoothstep(.66, 1.02, r + (n - .5) * .3);
+    gl_FragColor = vec4(mix(inside, color * (.3 + 1.5 * n * n), rim), 1.);
   }`
 const aura = `
   varying vec2 p;
@@ -44,7 +44,7 @@ export function createPortal({ label, color, image }) {
   ring.position.y = 1.5
   root.add(ring)
   const metal = new T.MeshStandardMaterial({ color: 0x57677d, metalness: .75, roughness: .32 })
-  const light = new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(2.6) })
+  const light = new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(2) })
   const uniforms = {
     time: { value: Math.random() * 20 }, color: { value: new T.Color(color) },
     view: { value: null }, hasView: { value: image ? 1 : 0 }

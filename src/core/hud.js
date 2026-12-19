@@ -13,7 +13,7 @@ const markup = `
   </header>
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
   <p class="hud-toast bubble" role="status"></p>
-  <p class="hud-help pill"><span class="for-mouse">WASD yürü · Fare bak (sahneye tıkla) · Shift koş · Boşluk zıpla · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
+  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fare bak (sahneye tıkla) · Shift koş · Boşluk zıpla · V kamera</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
@@ -39,6 +39,8 @@ function createHud() {
     mount: () => document.body.append(root),
     name(text) { $('.hud-name').textContent = text || 'Öğrenci' },
     title(text) { $('.hud-title').textContent = text },
+    /** Switches the help line between walking and weightless flight. */
+    flying(on) { root.classList.toggle('flying', on) },
     /** Shows "E <label>"; an empty label hides it. */
     prompt(label, onPress) {
       onPrompt = onPress

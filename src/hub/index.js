@@ -88,9 +88,9 @@ export function createHubScene() {
       }
 
       can = createCan()
-      can.root.position.set(-1.5, 1.35, .9)
-      greeting = createSign('Hoş geldin! Bugün\nnereye ışınlanıyoruz?', { height: .17, background: '#1d3a52ee' })
-      greeting.position.set(.95, .42, .1)
+      can.root.position.set(-1.25, 1.2, -1)
+      greeting = createSign('Hoş geldin! Bugün\nnereye ışınlanıyoruz?', { height: .2, background: '#1d3a52ee' })
+      greeting.position.set(0, .98, .1)
       can.root.add(greeting)
       group.add(can.root)
       // TODO(A): name entry, and the safety area with coat, goggles and gloves.

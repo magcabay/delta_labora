@@ -33,16 +33,18 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 
 **Kontroller:** WASD yürü · fare bak · E kullan · Shift koş · Boşluk zıpla · V kamera
 
+**Yerçekimsiz ortamda** (gezegen portalı): WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan
+
 ## Durum
 
-Şu an **iskelet** hazır: yürüyen karakter, sahne geçişleri, olay yolu, offline build.
+Hazır: portal salonu, robot Can, ışınlanma, yerçekimsiz gezegen turu, offline build.
 Deneyler örnek veri gönderir, hoca henüz modele bağlı değildir.
 
 ### Kim ne yapıyor?
 
 | Kişi | İş | Dal | Klasör | Talimat |
 |---|---|---|---|---|
-| **Miraç** (A) | Portal salonu, isim, önlük/gözlük/eldiven, ortak kod | `modul-a` | `src/hub`, `src/core` | [PROJE_BRIEF.md](PROJE_BRIEF.md) |
+| **Miraç** (A) | Portal salonu, isim, önlük/gözlük/eldiven, ortak kod | `modul-a` | `src/hub`, `src/planet`, `src/core` | [PROJE_BRIEF.md](PROJE_BRIEF.md) |
 | **Ahmet** (B) | Fizik laboratuvarı, yerçekimi, tüy-gülle, grafik | `modul-b` | `src/physics` | **[docs/AHMET.md](docs/AHMET.md)** |
 | **Akın** (C) | Can ile sesli sohbet, ikna, soru, kanıt kartı | `modul-c` | `src/teacher` | **[docs/AKIN.md](docs/AKIN.md)** |
 

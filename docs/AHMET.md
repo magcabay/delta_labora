@@ -57,7 +57,8 @@ Solda büyük 3B deney, sağda değişkenler ve grafik. İki cam tüp: Oda A hav
 2. **Tüy ve gülle:** Vakumda ikisi aynı anda bırakılır ve aynı anda yere düşer. Önce havada, sonra vakumda göstermek farkı netleştirir.
 3. **Grafik:** Ölçümlerden yükseklik-zaman grafiği; Dünya ve Mars aynı eksende.
 4. **Sonuç:** `SAMPLE_RESULTS` yerine gerçek ölçümü `experiment:done` ile gönder. Öğrenci "Hocaya anlat" deyince `teacher:open` gönder.
-5. **30 saniyelik tekrar:** Deneyin kısa sürümü (başlatma yöntemini Akın ile kararlaştır).
+5. **Yerçekimsiz gösterim (önceki maddeler bitince):** Oyuncuya `gravity: 0` ver, öğrenci deneyin içinde süzülsün. Bırakılan top ve tüy de g = 0 iken düşmez, oldukları yerde kalır.
+6. **30 saniyelik tekrar:** Deneyin kısa sürümü (başlatma yöntemini Akın ile kararlaştır).
 
 Hareketi `h = h0 - g·t²/2` ile zamandan hesapla; kare hızına bağlı olmasın.
 

@@ -72,6 +72,16 @@ try {
   for (const [path, scene] of [['/', 'hub'], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/teacher', 'hub']]) {
     const { page, errors } = await open(url + path)
     await inScene(page, scene)
+    if (path === '/dev/hub') {
+      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'planet-lab' }))
+      await inScene(page, 'planet-lab')
+      const height = () => page.evaluate(() => window.lab.camera.position.y)
+      const before = await height()
+      await page.keyboard.press('Space', { delay: 900 })
+      await page.waitForTimeout(600)
+      assert(await height() > before + 1, 'Thrust should lift the weightless student')
+      await shot(page, 'planets')
+    }
     if (path === '/dev/teacher') {
       await page.getByText('Hocayı aç: gravity').click()
       await page.getByText('Bağlantıyı dene').click()
