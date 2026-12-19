@@ -1,12 +1,12 @@
 import * as T from 'three'
 import { createCan } from '../core/can.js'
 import { confetti } from '../core/confetti.js'
-import { noiseShader } from '../core/noise.js'
 import { disposeTree } from '../core/room.js'
 import { sfx } from '../core/sfx.js'
 import { hush, narrate } from '../core/speech.js'
 import { fold } from '../teacher/concepts.js'
 import { createAsk } from '../chem/ask.js'
+import { createAtmosphere, createPlanetMesh } from './procedural.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
@@ -32,47 +32,14 @@ const THEORY = `<h3>Sıcaklığı ne belirler?</h3><ul><li><b>Uzaklık:</b> yıl
   <p class="pd-small">T = 278,6 K · (1 − A)<sup>¼</sup> / √d + sera</p><h3>Su ne zaman sıvıdır?</h3><p>0 °C (273 K) ile 100 °C (373 K) arasında.</p>`
 const { damp, clamp, smoothstep } = T.MathUtils
 
-function planetMaterial() {
-  return new T.ShaderMaterial({
-    uniforms: { sea: { value: .5 }, ice: { value: 0 }, lava: { value: 0 }, dry: { value: 0 }, haze: { value: 0 }, sun: { value: new T.Vector3(-1, 0, 0) }, light: { value: 1 }, time: { value: 0 } },
-    vertexShader: `
-      varying vec3 local, normalW, world;
-      ${noiseShader}
-      void main() {
-        local = normalize(position);
-        float h = fbm(local * 2.6 + 3.);
-        vec3 moved = position * (1. + max(h - .5, 0.) * .06);
-        normalW = normalize(mat3(modelMatrix) * normal);
-        world = (modelMatrix * vec4(moved, 1.)).xyz;
-        gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.);
-      }`,
-    fragmentShader: `
-      varying vec3 local, normalW, world;
-      uniform float sea, ice, lava, dry, haze, light, time; uniform vec3 sun;
-      ${noiseShader}
-      void main() {
-        float h = fbm(local * 2.6 + 3.), fine = fbm(local * 11. + 7.);
-        vec3 deep = vec3(.03, .17, .42), shore = vec3(.1, .42, .62), green = vec3(.2, .45, .17), sand = vec3(.78, .58, .34), rock = vec3(.45, .38, .33);
-        vec3 land = mix(mix(green, rock, smoothstep(.62, .75, h)), mix(sand, rock, fine * .8), dry);
-        vec3 color = h < sea ? mix(deep, shore, smoothstep(sea - .12, sea, h)) : land;
-        // Ice: frozen seas and white poles.
-        float frost = max(ice, smoothstep(.72, .92, abs(local.y)) * (1. - dry) * .9);
-        color = mix(color, mix(vec3(.62, .76, .9), vec3(1.), smoothstep(.3, .7, fine)) * (.85 + h * .3), frost);
-        // Molten: dark crust, glowing cracks.
-        float crack = 1. - smoothstep(.0, .05, abs(fbm(local * 5. + time * .05) - .5));
-        color = mix(color, mix(vec3(.12, .07, .06), vec3(1.6, .45, .08), crack), lava);
-        vec3 n = normalize(normalW), view = normalize(cameraPosition - world);
-        float lit = max(dot(n, sun), 0.) * light + .14;
-        vec3 shade = color * lit + vec3(1.2, .35, .05) * crack * lava;
-        // Air: a thick greenhouse turns the planet yellow and hazy.
-        vec3 air = mix(vec3(.45, .7, 1.), vec3(1., .85, .5), smoothstep(.3, 1., haze));
-        shade = mix(shade, air * (lit + .1), haze * .75);
-        shade += air * pow(1. - max(dot(n, view), 0.), 3.) * (.25 + haze * .9) * (lit + .2);
-        gl_FragColor = vec4(shade, 1.);
-        #include <colorspace_fragment>
-      }`
-  })
+/** Five height layers of the planet (sea floor to peaks) for each kind of world. */
+const PALETTES = {
+  earth: [[.014, .117, .279], [.08, .527, .351], [.62, .516, .372], [.149, .254, .084], [.15, .15, .15]],
+  ice: [[.55, .7, .88], [.82, .9, .98], [.93, .96, 1], [.78, .84, .9], [1, 1, 1]],
+  desert: [[.5, .3, .17], [.72, .48, .27], [.84, .64, .4], [.58, .36, .21], [.4, .3, .25]],
+  molten: [[3, .75, .1], [.16, .08, .06], [.1, .08, .08], [.2, .15, .13], [.12, .1, .1]]
 }
+const mixPalette = (out, from, to, t) => out.forEach((color, i) => color.forEach((_, j) => { color[j] = from[i][j] + (to[i][j] - from[i][j]) * t }))
 
 /**
  * Shape your planet: the student moves the planet away from its star, thickens the air and adds water.
@@ -82,7 +49,7 @@ function planetMaterial() {
 export function createShapeScene() {
   const group = new T.Group(), timeline = createTimeline(), spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3()
   const world = { d: 1, a: .3, sera: 33, water: .6 }
-  let ctx, room, can, hand, left, pad, chat, planet, star, glow, sliders = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = { x: 0 }
+  let air, ctx, room, can, hand, left, pad, chat, planet, star, glow, sliders = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = { x: 0 }
   let stops = [], watch = null, seen = new Set(), live = false
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
@@ -95,8 +62,12 @@ export function createShapeScene() {
     ring.position.set(CENTER.x, BENCH + .041, CENTER.z)
     const beam = new T.Mesh(new T.CylinderGeometry(.095, .095, CENTER.y - BENCH - RADIUS, 48, 1, true), new T.MeshBasicMaterial({ color: 0x2f9dff, transparent: true, opacity: .08, side: T.DoubleSide, depthWrite: false }))
     beam.position.set(CENTER.x, (CENTER.y - RADIUS + BENCH) / 2, CENTER.z)
-    planet = new T.Mesh(new T.SphereGeometry(RADIUS, 96, 64), planetMaterial())
+    planet = createPlanetMesh()
     planet.position.copy(CENTER)
+    planet.scale.setScalar(RADIUS / 21)
+    Object.assign(planet.material.uniforms, { ambientIntensity: { value: .12 }, specularIntensity: { value: .6 } })
+    air = createAtmosphere({ particles: 1800, minSize: 10, maxSize: 22, lightDirection: { value: new T.Vector3() } })
+    planet.add(air)
     star = new T.Mesh(new T.SphereGeometry(.035, 32, 16), new T.MeshBasicMaterial({ color: 0xffb020, toneMapped: false }))
     glow = new T.Sprite(new T.SpriteMaterial({ map: halo(), color: 0xff8a1c, transparent: true, opacity: .85, depthWrite: false, toneMapped: false }))
     glow.scale.setScalar(.3)
@@ -376,18 +347,27 @@ export function createShapeScene() {
       left.update(dt, camera)
 
       // The star sits to the left; farther means a smaller, dimmer light.
-      const k = temperature(), u = planet.material.uniforms
+      const k = temperature(), u = planet.material.uniforms, a = air.material.uniforms
       star.position.set(CENTER.x - .14 - world.d * .2, CENTER.y + .06, CENTER.z - .05)
       glow.scale.setScalar(.26 / Math.sqrt(world.d))
-      u.sun.value.subVectors(star.position, CENTER).normalize()
-      u.light.value = clamp(1.15 / world.d, .6, 1.6)
-      const wet = world.water * (1 - smoothstep(k, 360, 420))
-      u.sea.value = damp(u.sea.value, .28 + wet * .42, 4, dt)
-      u.dry.value = damp(u.dry.value, 1 - smoothstep(wet, .02, .25), 4, dt)
-      u.ice.value = damp(u.ice.value, 1 - smoothstep(k, 235, 275), 4, dt)
-      u.lava.value = damp(u.lava.value, smoothstep(k, 620, 760), 4, dt)
-      u.haze.value = damp(u.haze.value, clamp(world.sera / 450, 0, 1), 4, dt)
-      u.time.value = time
+      // The shader wants the direction the light travels, in the planet's own space.
+      u.lightDirection.value.subVectors(CENTER, star.position).normalize().applyQuaternion(spin.copy(planet.quaternion).invert())
+      a.lightDirection.value.copy(u.lightDirection.value).negate()
+      u.diffuseIntensity.value = clamp(1.15 / world.d, .6, 1.6)
+      const wet = world.water * (1 - smoothstep(k, 360, 420)), dry = 1 - smoothstep(wet, .02, .25)
+      const ice = (1 - smoothstep(k, 235, 275)) * clamp(world.water * 4, .3, 1), lava = smoothstep(k, 620, 760), haze = clamp(world.sera / 450, 0, 1)
+      mixPalette(look5, PALETTES.earth, PALETTES.desert, dry)
+      mixPalette(look5, look5, PALETTES.ice, ice)
+      mixPalette(look5, look5, PALETTES.molten, lava)
+      look5.forEach((rgb, i) => u['color' + (i + 1)].value.lerp(tint.setRGB(...rgb), 1 - Math.exp(-4 * dt)))
+      const sea = .02 + wet * .3
+      u.transition2.value = damp(u.transition2.value, sea, 4, dt)
+      u.transition3.value = damp(u.transition3.value, sea + .14, 4, dt)
+      u.transition4.value = damp(u.transition4.value, sea + .3, 4, dt)
+      a.opacity.value = damp(a.opacity.value, .2 + haze * .65, 4, dt)
+      a.density.value = damp(a.density.value, -.2 + haze * 1.2, 4, dt)
+      a.color.value.lerp(tint.set(haze > .5 ? 0xf2d79a : 0xffffff), 1 - Math.exp(-3 * dt))
+      a.time.value = time
       planet.rotation.y += dt * .15
       can.root.position.y = 1.42 + Math.sin(time) * .01
       can.update(dt, camera.position)
@@ -406,3 +386,4 @@ export function createShapeScene() {
     }
   }
 }
+const look5 = PALETTES.earth.map(rgb => [...rgb]), tint = new T.Color(), spin = new T.Quaternion()

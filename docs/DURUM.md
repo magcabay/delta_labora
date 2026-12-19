@@ -58,7 +58,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 2. [x] **Gezegenini şekillendir** (`src/planet/shape.js`, sahne `world-lab`, deneme sayfası `/dev/world`, katalogda Uzay):
    - Tahmin → Şekillendir (üç sürgü: uzaklık, sera, su; görev "Su sıvı kalsın") → iki "Neden?" → Karşılaştır (Merkür, Venüs, Dünya, Mars gerçek değerlerle, "Veri" tablosu) → "Venüs neden Merkür'den sıcak?" → Can'ı ikna (Mars'ı ısıtma sorusu) → Evde dene (bardakta sera etkisi).
    - Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera` (`kelvin`, `WORLDS`). Gezegen donmuş, okyanuslu, çöl ya da erimiş görünür; Venüs sarı ve puslu.
-   - Görüntü için dgreenheck kodu alınmadı, var olan `src/core/noise.js` yetti; CREDITS'e ekleme gerekmedi.
+   - Gezegen yüzeyi ve bulutlar dgreenheck/threejs-procedural-planets (MIT) kodundan: `src/planet/procedural.js`, lisans CREDITS.md'de. Renk katmanları sıcaklığa göre değişir.
    - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
 3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
 
