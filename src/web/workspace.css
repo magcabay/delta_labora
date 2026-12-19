@@ -126,10 +126,14 @@
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px }
 .site .tile { padding: 22px; border-radius: 14px } .site .tile h2 { margin-bottom: 16px; font-size: 17px } .tile > .lb-btn { margin-top: 20px }
 .admin { display: grid; grid-template-columns: minmax(0, 1fr) 290px; align-items: start; gap: 32px; margin-top: 32px } .admin:not(:has(aside)) { grid-template-columns: minmax(0, 1fr) }
-[data-live] .help small { display: block } .site .side-main .report header h2 { font-size: 24px } .side-main:has(.chosen) > .page-head { display: none }
+[data-live] .help small { display: block } .site .side-main .report header h2 { font-size: 24px } 
 .help small { color: var(--dim); font-size: 13px } .site .help li p { font-size: 14px; line-height: 1.45 }
 .shelf + .shelf { margin-top: 40px } .shelf h2 { display: flex; align-items: center; gap: 8px }
-.site .back { margin-bottom: 8px }
+.admin section + section { margin-top: 32px }
+.tile .notes strong { font-weight: 600 } .site .tile .ticks { margin: 0 }
+.site [data-live] > .now { margin-top: 0 } [data-live] > section:has(> h2) { margin-top: 36px } [data-live] > .me + .tiles { margin-top: 20px }
+.site [data-live] h2 { margin-bottom: 12px } .site [data-live] :is(.tile h2) { margin-bottom: 16px } .site [data-live] .now h2 { margin: 0 }
+.invite-code .code { margin-top: 16px; justify-content: space-between } .side button.side-new { width: 100% }
 [data-live] > section + section { margin-top: 32px }
 
 @media (max-width: 1180px) { .folders { grid-template-columns: repeat(3, minmax(0, 1fr)) } .admin { grid-template-columns: minmax(0, 1fr) } }
@@ -155,6 +159,4 @@
 .me ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px !important } .me li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 8px; background: var(--p-soft); color: var(--p-dark); font-size: 13px; font-weight: 550 }
 .me dl { display: flex; gap: 32px } .me dl div { display: grid } .me dd { font: 650 24px/1.2 Manrope, sans-serif; font-variant-numeric: tabular-nums } .me dt { order: 2; color: var(--dim); font-size: 14px }
 .site .side-main > .facts, .site [data-live] > .facts { margin-block: 20px 0 }
-/* Room for the "Kolay erişim" button (src/core/ease.js) below the last links. */
-@media (min-width: 1001px) { .site .side { padding-bottom: 80px } }
 .site:not(.inside) .lb-drop-menu .lb-to-profile { display: none }
