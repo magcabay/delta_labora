@@ -6,9 +6,13 @@ import * as T from 'three'
  * @param {import('../core/contracts.js').SceneContext} ctx
  * @param {{position: T.Vector3, character: object}} player
  */
+const FOV = 62, CLOSE_FOV = 45
+
 export function createStage({ camera }, player) {
   const look = new T.Vector3(), camGoal = new T.Vector3(), lookGoal = new T.Vector3()
   let focus = null, snap = false
+  let frame = null // {low, high}: world heights the camera keeps in view during a fall
+  let jolt = 0
 
   /** @param {{x:number, z:number}} stand */
   function standAt(stand) {
@@ -30,7 +34,18 @@ export function createStage({ camera }, player) {
       focus = { x: centre.x, z: centre.z }
       standAt(stand)
     },
-    close() { focus = null },
+    close() {
+      focus = frame = null
+      jolt = 0
+    },
+    /**
+     * Follow a fall: keep the heights from low to high in view, closer and narrower.
+     * null goes back to the experiment view.
+     * @param {{low:number, high:number}|null} span World heights in metres
+     */
+    follow(span) { frame = span },
+    /** A short kick of the camera, for an impact. */
+    shake() { jolt = 1 },
     /** Jump to the framing at once, e.g. after a teleport. */
     snap(stand) {
       snap = true
@@ -38,13 +53,33 @@ export function createStage({ camera }, player) {
     },
     update(dt) {
       if (!focus) return
-      camGoal.set(focus.x + 2.7, 5.7, focus.z + 11.6)
-      lookGoal.set(focus.x + 2.5, 5.5, focus.z)
-      const k = snap ? 1 : 1 - Math.exp(-4 * dt)
+      let fov = FOV, rate = 4
+      if (frame) {
+        // Fit the span into the narrow lens, seen a little from the side.
+        const size = Math.max(frame.high - frame.low + 1.4, 2.6), middle = (frame.low + frame.high) / 2
+        const distance = size / 2 / Math.tan(CLOSE_FOV * Math.PI / 360)
+        camGoal.set(focus.x + distance * .2, middle + .35, focus.z + distance)
+        lookGoal.set(focus.x, middle, focus.z)
+        fov = CLOSE_FOV
+        rate = 6
+      } else {
+        camGoal.set(focus.x + 2.7, 5.7, focus.z + 11.6)
+        lookGoal.set(focus.x + 2.5, 5.5, focus.z)
+      }
+      const k = snap ? 1 : 1 - Math.exp(-rate * dt)
       snap = false
       camera.position.lerp(camGoal, k)
       look.lerp(lookGoal, k)
       camera.lookAt(look)
+      if (jolt > 0) {
+        jolt = Math.max(0, jolt - dt / .35)
+        camera.position.y += (Math.random() - .5) * .12 * jolt
+        camera.position.x += (Math.random() - .5) * .08 * jolt
+      }
+      if (Math.abs(camera.fov - fov) > .01) {
+        camera.fov = T.MathUtils.damp(camera.fov, fov, 4, dt)
+        camera.updateProjectionMatrix()
+      }
       player.character.update(dt, 0, false)
     }
   }

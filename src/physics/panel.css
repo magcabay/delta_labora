@@ -94,3 +94,24 @@ dialog.lab-panel {
 @media (max-width: 760px) {
   dialog.lab-panel { inset: auto 16px 16px 16px; width: auto; max-height: 55vh }
 }
+
+/* Gravity drop in cinema mode: the gates' time in the upper bar, and the slow-motion sign. */
+.fall-badge {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 8vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: #fff;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s
+}
+.fall-badge.on { opacity: 1 }
+.fall-badge strong { font: 700 clamp(20px, 3.4vh, 34px)/1 ui-monospace, Consolas, monospace; font-variant-numeric: tabular-nums }
+.fall-badge span { position: absolute; left: calc(50% + 120px); padding: 2px 10px; border: 1px solid currentColor; border-radius: 999px; font-size: 15px; opacity: 0; transition: opacity .2s }
+.fall-badge.slow span { opacity: 1 }
