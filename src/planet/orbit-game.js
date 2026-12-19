@@ -482,7 +482,6 @@ export function createOrbitGame({ camera, bus }, player, { leave, host }) {
 
   function start() {
     if (phase !== 'idle') return
-    hud.flying(false)
     hud.toast('', 0)
     if (!dialog.isConnected) document.body.append(dialog)
     run++

@@ -11,6 +11,25 @@ if (existsSync(root + '.env')) process.loadEnvFile(root + '.env')
 warmUp()
 const port = Number(process.env.PORT) || 4173
 const maxBody = 256 * 1024
+// LIVE=1 on a public server: no dev pages, reachable from outside, and limits for the model.
+const live = process.env.LIVE === '1'
+const perMinute = 15, perDay = Number(process.env.AI_PER_DAY) || 450
+const asked = new Map()
+let day = '', used = 0
+
+/** One visitor cannot use up the model for everyone. Over the limit the page answers with its written replies. */
+function allow(req) {
+  const now = Date.now(), today = new Date(now).toISOString().slice(0, 10)
+  if (today !== day) { day = today; used = 0 }
+  // Behind the host's proxy the last entry is the address that the proxy saw itself.
+  const address = (live && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress
+  const recent = (asked.get(address) ?? []).filter(time => now - time < 60000)
+  if (asked.size > 5000) asked.clear()
+  if (recent.length >= perMinute || used >= perDay) return false
+  asked.set(address, [...recent, now])
+  used++
+  return true
+}
 const renderers = new Map()
 
 function send(res, status, type, body) {
@@ -65,6 +84,7 @@ async function callApi(req, res, path) {
   if (!req.headers['content-type']?.startsWith('application/json')) {
     return sendJson(res, 415, { error: 'Use application/json' })
   }
+  if (live && !allow(req)) return sendJson(res, 429, { error: 'Too many questions' })
   try {
     await api[path](await readJson(req), res)
   } catch (error) {
@@ -87,8 +107,8 @@ async function page(req, res, route) {
 createServer((req, res) => {
   const path = req.url.split('?')[0].replace(/(?:\/index\.html|\/)$/, '') || '/'
   if (Object.hasOwn(api, path)) return callApi(req, res, path)
-  if (Object.hasOwn(pages, path)) return page(req, res, path)
+  if (Object.hasOwn(pages, path) && !(live && path !== '/')) return page(req, res, path)
   send(res, 404, 'text/plain', 'Not found')
-}).listen(port, '127.0.0.1', () => {
-  for (const route of Object.keys(pages)) console.log('http://localhost:' + port + route)
+}).listen(port, live ? '0.0.0.0' : '127.0.0.1', () => {
+  for (const route of live ? ['/'] : Object.keys(pages)) console.log('http://localhost:' + port + route)
 })

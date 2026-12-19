@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gaze } from '../core/motion.js'
 import { createCan } from '../core/can.js'
 import { confetti } from '../core/confetti.js'
 import { disposeTree } from '../core/room.js'
@@ -655,7 +656,7 @@ export function createSpringScene() {
       eye.z = damp(eye.z, z, 3, dt)
       look.set(lx, ly, lz).sub(eye).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
       look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
-      aim.lerp(look.normalize(), 1 - Math.exp(-(drag ? 16 : 4) * dt)).normalize()
+      aim.lerp(look.normalize(), 1 - Math.exp(-gaze(drag) * dt)).normalize()
       camera.position.set(eye.x + clamp(mouse.x, -1, 1) * .02, eye.y, eye.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))

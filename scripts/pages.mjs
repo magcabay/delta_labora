@@ -14,8 +14,7 @@ export const pages = {
   '/dev/physics': { entry: 'src/dev/physics.js', out: 'dev/physics.html', title: 'Dev • Fizik' },
   '/dev/chem': { entry: 'src/dev/chem.js', out: 'dev/chem.html', title: 'Dev • Kimya' },
   '/dev/world': { entry: 'src/dev/world.js', out: 'dev/world.html', title: 'Dev • Gezegen' },
-  '/dev/teacher': { entry: 'src/dev/teacher.js', out: 'dev/teacher.html', title: 'Dev • Hoca' },
-  '/dev/lesson': { entry: 'src/dev/lesson.js', out: 'dev/lesson.html', title: 'Dev • Birlikte deney örneği' }
+  '/dev/teacher': { entry: 'src/dev/teacher.js', out: 'dev/teacher.html', title: 'Dev • Hoca' }
 }
 
 // Importing any of these from a module embeds the file, so the build stays offline.

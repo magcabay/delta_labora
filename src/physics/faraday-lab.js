@@ -2,7 +2,7 @@ import * as T from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { createCan } from '../core/can.js'
 import { confetti } from '../core/confetti.js'
-import { calm } from '../core/motion.js'
+import { calm, gaze } from '../core/motion.js'
 import { disposeTree } from '../core/room.js'
 import { sfx } from '../core/sfx.js'
 import { createSign } from '../core/sign.js'
@@ -808,7 +808,7 @@ export function createFaradayScene() {
       eye.z = damp(eye.z, z, 3, dt)
       look.set(lx, ly, lz).sub(eye).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
       look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
-      aim.lerp(look.normalize(), 1 - Math.exp(-(drag ? 16 : 4) * dt)).normalize()
+      aim.lerp(look.normalize(), 1 - Math.exp(-gaze(drag) * dt)).normalize()
       shake = Math.max(0, shake - dt * 3)
       camera.position.set(eye.x + clamp(mouse.x, -1, 1) * .02 + (Math.random() - .5) * shake * .012, eye.y + (Math.random() - .5) * shake * .012, eye.z)
       camera.up.set(0, 1, 0)

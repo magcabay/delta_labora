@@ -19,12 +19,9 @@ const markup = `
     <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
-  <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
   <p class="hud-say panel" role="status" hidden><b>Can</b><span></span></p>
   <p class="hud-toast bubble" role="status"></p>
   <p class="hud-headline" role="status"><strong></strong><span></span></p>
-  <p class="hud-speed panel"><strong></strong><span></span></p>
-  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fareyle bak · Shift koş · Boşluk zıpla · V kamera · Esc fareyi serbest bırakır, tıklayınca geri alır</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
@@ -40,10 +37,9 @@ function createHud() {
   root.className = 'hud'
   root.innerHTML = markup
   const $ = selector => root.querySelector(selector)
-  const prompt = $('.hud-prompt'), toast = $('.hud-toast'), fade = $('.hud-fade')
+  const toast = $('.hud-toast'), fade = $('.hud-fade')
   const warp = createWarp(fade.querySelector('canvas'))
-  let onPrompt = null, toastTimer
-  prompt.onclick = () => onPrompt?.()
+  let toastTimer
   $('.hud-about').onclick = () => $('.about').showModal()
   // speech.js imports this file, so its functions are only called after both have loaded.
   const rate = $('.hud-rate'), drawRate = value => { rate.textContent = `Ses ${String(value).replace('.', ',')}×` }
@@ -83,21 +79,6 @@ function createHud() {
         box.children[1].textContent = note
       }
       box.classList.toggle('on', Boolean(title))
-    },
-    /** Switches the help line between walking and weightless flight. */
-    flying(on) { root.classList.toggle('flying', on) },
-    /** Speed gauge of the weightless flight. */
-    speed(value, state) {
-      const [number, note] = $('.hud-speed').children
-      if (number.textContent !== value) number.textContent = value
-      if (note.textContent !== state) note.textContent = state
-    },
-    /** Shows what can be used here; an empty label hides it. progress 0 to 1 fills the button. */
-    prompt(label, onPress, progress = 0) {
-      onPrompt = onPress
-      if (prompt.lastElementChild.textContent !== label) prompt.lastElementChild.textContent = label
-      prompt.hidden = !label
-      prompt.style.setProperty('--progress', progress * 100 + '%')
     },
     /** Caption for Can's voice; empty text hides it. */
     say(text) {

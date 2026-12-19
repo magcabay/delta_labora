@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gaze } from '../core/motion.js'
 import { remind } from './lesson.js'
 import { ALKALI_LESSON } from './lessons.js'
 import { createCan } from '../core/can.js'
@@ -898,7 +899,7 @@ export function createChemScene() {
       else look.set(...to).sub(spot.set(...from))
       look.normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
       look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
-      aim.lerp(look.normalize(), 1 - Math.exp(-(drag ? 16 : 3.6) * dt)).normalize()
+      aim.lerp(look.normalize(), 1 - Math.exp(-gaze(drag, 3.6) * dt)).normalize()
       camera.position.copy(eye)
       camera.position.y += Math.sin(walked / STEP * Math.PI * 2) * .013 * Math.min(1, pace)
       camera.up.set(0, 1, 0)

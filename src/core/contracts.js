@@ -1,6 +1,6 @@
 // Shared contract from PROJE_BRIEF.md section 5. Ask the team before changing it.
 
-/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"planet-lab"|"free-lab"|"world-lab"|"orbit-lab"|"optics-lab"|"field-lab"} SceneId */
+/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"free-lab"|"world-lab"|"orbit-lab"|"optics-lab"|"field-lab"} SceneId */
 
 /**
  * @typedef {object} ExperimentResult
@@ -71,7 +71,6 @@ export const SCENE_TITLES = {
   'physics-lab': 'Fizik Laboratuvarı',
   'chem-lab': 'Kimya Laboratuvarı',
   'bio-lab': 'Biyoloji Laboratuvarı',
-  'planet-lab': 'Gezegen Laboratuvarı',
   'free-lab': 'Serbest Laboratuvar',
   'world-lab': 'Gezegen Atölyesi',
   'field-lab': 'Biyoçeşitlilik Laboratuvarı',

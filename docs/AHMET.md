@@ -18,7 +18,7 @@ Eski görevlerin bitti: devre, yay, yıldırım kafesi, piyano ve gitar `main`'d
   - Ses kaydı yapma, yalnız metni yaz; sesi Miraç ekler.
 - [ ] **4. Gitar:** akort adımını ve sonrasını sona kadar oyna. Ölçer, "%NaN" ve karışan piyano notaları düzeltildi (`docs/DURUM.md`); bozulan bir şey var mı bak.
 - [ ] **5. Deney raporu:** her deneyin sonunda "Deney raporu (PDF)" düğmesine bas, tablo ve grafik doğru mu bak. Yanlışsa `src/chem/report-data.js` içindeki satırı Miraç'a yaz.
-- [ ] **6. `/dev/physics` testi:** `ONLY=/dev/physics node test/browser.mjs` "Mars'a Işınlan" adımında takılıyordu; düzelt.
+- [x] **6. `/dev/physics` testi:** Eski fizik salonu kaldırıldı; test artık üç deneyi doğrudan açıyor (Miraç yaptı).
 - [ ] **7. PR 10:** yerini PR 13 aldı, kapat.
 
 Sıra önemli: yetişmezse 1, 2 ve 3 yeter. Bitince `main`'e PR aç ve Miraç'a yaz.

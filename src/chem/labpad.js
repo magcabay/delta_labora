@@ -2,6 +2,7 @@ import { sfx } from '../core/sfx.js'
 import './labpad.css'
 import { entry, save } from '../core/journal.js'
 import { openReport } from './report.js'
+import { openStudy } from './study.js'
 
 const NOTE = 'sanal-laboratuvar:evde-dene'
 const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
@@ -259,7 +260,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     },
     /** Large sheet in the middle. buttons: [label, action] */
     sheet(html, buttons) {
-      if (ended && journal) buttons = [...buttons.slice(0, 1), ['Deney raporu (PDF)', () => openReport(journal.id, entry(journal.id), studentName())], ...buttons.slice(1)]
+      if (ended && journal) buttons = [...buttons.slice(0, 1), ['Deney raporu (PDF)', () => openReport(journal.id, entry(journal.id), studentName())], ['Formüller ve test', () => openStudy(journal.id)], ...buttons.slice(1)]
       sheet.hidden = false
       sheet.innerHTML = html + '<div class="pd-actions"></div>'
       sheet.lastElementChild.append(...buttons.map(([label, action], i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? '' : 'pd-main', textContent: label, onclick: action })))

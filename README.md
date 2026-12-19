@@ -26,20 +26,20 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 | `/` | Uygulamanın tamamı |
 | `/dev/hub` | Yalnız hub (A) |
 | `/dev/physics` | Yalnız fizik laboratuvarı (B) |
-| `/dev/lesson` | Can ile birlikte deney örneği |
 | `/dev/teacher` | Yalnız Can, yapay zeka arkadaş (C) |
 
 `npm run build` sonrasında `dist/index.html` internet olmadan, çift tıklayarak açılır.
 `npm test` birim testlerini, `npm run test:browser` Chrome testini çalıştırır.
 
-**Kontroller:** WASD yürü · fare bak · yaklaş ya da tıkla: kullan · Shift koş · Boşluk zıpla · V kamera
+**Kontroller:** Sürükle: etrafa bak · tıkla: kullan · 1–5: cevap seç · H: deneylere dön · Esc: duraklat
 
-**Yerçekimsiz ortamda** (gezegen portalı): WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan
+## Öne çıkanlar
 
-## Durum
-
-Hazır: portal salonu, robot Can, ışınlanma, yerçekimsiz gezegen turu, offline build.
-Deneyler örnek veri gönderir, hoca henüz modele bağlı değildir.
+- Deneyi öğrenci kendi yapar, sonunda nedenini yapay zekâ arkadaşı Can'a kanıtlar.
+- Seviye testi ve öğrenciye göre çalışma planı; her deneyin formül kartı, notları ve testi.
+- Milimetrik kâğıtlı deney raporu (PDF).
+- İnternet olmadan da açılır.
+- [Maarif Modeli becerileriyle eşleşme](docs/MAARIF.md)
 
 ### Kim ne yapıyor?
 
