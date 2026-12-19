@@ -129,7 +129,9 @@ Son güncelleme: 19 Aralık 2026
 - İkna anında kanıtlanan bütün rozetler sırayla, her biri kendi sesiyle yanar; Can yeşile dönünce ekranı konfeti kaplar (`convince`, `showProofs`)
 - Uydu oyununun gerçek ölçüm adları okunur: `speed`, `circleSpeed`, `escapeSpeed`, `period` (PR #9'da yazan `orbitSpeed` artık yok)
 - 3 dakikalık sunum metni yeni lobiye göre yazıldı ([DEMO.md](DEMO.md)). Süreler plandır, provada ölçülmedi.
-- Yarım: Qwen 15 öğrenci cümlesiyle henüz değerlendirilmedi. Can'ın sesi seçilmedi: `src/core/speech.js` ortak kod olduğu için Miraç'ın onayı gerekiyor.
+- Yerel model (`handler.mjs`): yazılı kuralların tanıdığı doğru cevap modeli beklemeden hemen kabul edilir. Model yalnız geri kalanına cevap verir; 11 s içinde bitiremezse, cevabı ele verirse ya da erken ikna olursa hazır cevap kullanılır. "dahaaz", "düşüyo" gibi yazımlar tanınır.
+- Qwen denemesi (15 öğrenci cümlesi, RTX 3050 4 GB): kanıtların hepsi doğru sayıldı. Modele giden 10 cümlede cevap 7-11 s sürdü, 2'si süreyi aştı ve 5'inde daha hazır cevap kullanıldı. Daha güçlü bir bilgisayar ya da gerçek anahtar daha canlı konuşturur. `gemma3:4b` de denendi, sık sık süreyi aştı.
+- Yarım: Can'ın sesi seçilmedi: `src/core/speech.js` ortak kod olduğu için Miraç'ın onayı gerekiyor.
 - Büyük kıyas: iki önemli sayı grafiğin üstünde büyük yazıyla durur (Dünya 1,43 s, Mars 2,33 s)
 - Yeni üç deneyin Can tarafı: `faraday` (yıldırım kafesi), `orbit` (uydu), `alkali` (suda metaller). Her biri için yanlış iddia, 3 kavram, 2 soru, 1 kart, deney sırasında 1 kısa soru ve kısa tekrar canlandırması. Sahneler hazır olmadığı için elle yazılmış örnek sonuçlarla baştan sona denendi. Molekül ve fotosentez kaldırıldı.
 - Can kısa cevabı son sözüyle birlikte okur: g'yi sorduysa "mars düşük dünya yüksek" veya "Mars 3,7 Dünya 9,8" kabul edilir. Aynı ipucu art arda gelmez.

@@ -289,4 +289,8 @@ try {
   const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
   assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])
 }
+// Spelling as students type it.
+assert.deepEqual(covers('gravity', 'marsta yer cekimi dahaaz o yuzden gec dustu'), ['g_mars_kucuk', 'sure_g_ile_ilgili'])
+assert.deepEqual(covers('orbit', 'uydu aslinda hep dusuyo ama cok hizli gitdigi icin yere varamıyo'), ['surekli_duser', 'yatay_hiz'])
+
 console.log('Teacher checks passed.')

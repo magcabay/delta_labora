@@ -13,6 +13,16 @@ const MEASUREMENTS = {
 }
 
 export const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
+/** The measurements in plain Turkish, for a small model. */
+export function named({ planet, g, measurements = {}, experimentId }) {
+  const extra = { earthTime: ["Dünya'da düşme süresi", 's'], earthG: ["Dünya'da g", 'm/s²'], marsTime: ["Mars'ta düşme süresi", 's'], marsG: ["Mars'ta g", 'm/s²'],
+    airBallTime: ['Güllenin havada düşme süresi', 's'], airFeatherTime: ['Tüyün havada düşme süresi', 's'] }
+  const labels = { ...MEASUREMENTS, ...extra }
+  const list = Object.entries(measurements).filter(([key, value]) => labels[key] && Number.isFinite(value) && !(key === 'fallTime' && measurements.marsTime))
+    .map(([key, value]) => `${labels[key][0]} ${number(value)} ${labels[key][1]}`)
+  if (!measurements.marsG && isFall({ experimentId }) && g > 0) list.push(`${PLACES[planet] ?? planet}: g ${number(g)} m/s²`)
+  return list.join('; ') || 'sayı yok, yalnız gözlem'
+}
 export const isCircuit = ({ experimentId }) => experimentId === EXPERIMENTS.circuit
 /** Only falls have a place with its own gravity. */
 export const isFall = ({ experimentId }) => experimentId === EXPERIMENTS.gravity || experimentId === EXPERIMENTS.featherBall

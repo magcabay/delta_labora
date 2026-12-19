@@ -10,6 +10,8 @@ export function fold(text) {
     .replace(/[çğıöşüâîû]/g, letter => letters[letter])
     .replace(/['’]/g, '')
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/([iu]yo)(?= |$)/g, '$1r') // "düşüyo"
+    .replace(/(^| )daha(az|cok|kucuk|buyuk|yavas|hizli|gec|uzun|kisa)/g, '$1daha $2') // "dahaaz"
     .trim() + ' '
 }
 
