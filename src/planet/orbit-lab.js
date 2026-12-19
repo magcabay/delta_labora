@@ -9,6 +9,8 @@ import { fold } from '../teacher/concepts.js'
 import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, loadKit } from '../chem/kit.js'
+import { remind, teach } from '../chem/lesson.js'
+import { ORBIT_LESSON } from '../chem/lessons.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -69,6 +71,14 @@ export function createOrbitLabScene() {
   let diving = -1, shots = 0, stops = [], asked = new Set(), guess = 0, onHolo = null, outside = false, live = false
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
+  // While Can teaches the topic, the camera circles the hologram like a film.
+  let touring = false, tourMix = 0, tourTime = 0
+  const tourAt = new T.Vector3(), tourLook = new T.Vector3()
+  async function lesson() {
+    touring = true
+    tourTime = 0
+    try { await stoppable(teach({ slides: ORBIT_LESSON, say })) } finally { touring = false }
+  }
 
   function build(kit) {
     const room = createLabRoom(kit)
@@ -100,7 +110,7 @@ export function createOrbitLabScene() {
       const order = question.open ? question.options.map((_, i) => i) : question.options.map((_, i) => i).sort(() => Math.random() - .5)
       const answer = await stoppable(pad.ask({
         ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
-        onWrong: () => say(question.recap + ' Hadi tekrar dene!', 'thinking')
+        onWrong: () => remind(ORBIT_LESSON, say)(question.recap)
       }))
       return order[answer]
     } finally { quiz = null }
@@ -151,6 +161,8 @@ export function createOrbitLabScene() {
     pad.mission('Görev: haberleşme uydusu', STORY)
     say(`${ctx.store.name || 'Arkadaşım'}, bir uzay ajansı bizden yardım istiyor! Ama baştan söyleyeyim: uzayda yerçekimi yok. Uydu orada öylece durur.`, 'stubborn')
     await stoppable(pad.choose('Göreve başla'))
+    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+    await lesson()
     guess = await ask({ title: 'Önce tahmin et', stem: 'Uydu 400 km yukarıda olacak. Sence orada yerçekimi var mı?', options: ['Yok, uzayda yerçekimi yoktur', 'Var, yerdekine yakın', 'Var ama çok az'], open: true })
     pad.mission('Fırlatma konsolu', 'Masadaki Dünya hologramına tıkla ya da düğmeye bas. Fırlatma görüntüsü açılır.')
     await stoppable(new Promise(resolve => {
@@ -333,6 +345,14 @@ export function createOrbitLabScene() {
       camera.position.set(EYE.x + clamp(mouse.x, -1, 1) * .02, EYE.y, EYE.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
+      tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
+      if (tourMix > .002) {
+        tourTime += dt
+        const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
+        tourAt.set(HOLO.x + Math.sin(angle) * .6, HOLO.y + .1 + Math.sin(tourTime * .5) * .04, HOLO.z + Math.cos(angle) * .6)
+        camera.position.lerp(tourAt, ease)
+        camera.lookAt(tourLook.copy(spot).lerp(HOLO, ease))
+      }
       camera.updateMatrixWorld()
       if (hand.goal.rest) {
         hand.goal.turn = [0, .1, 0]

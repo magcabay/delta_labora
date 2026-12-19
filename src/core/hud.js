@@ -1,6 +1,7 @@
 import './style.css'
 import './topbar.css'
 import { sfx } from './sfx.js'
+import { nextVoiceRate } from './speech.js'
 import { createWarp } from './warp.js'
 
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
@@ -13,6 +14,7 @@ const markup = `
     <div><strong class="hud-brand">Labora</strong><span class="hud-title pill"></span></div></div>
     <ol class="hud-steps steps" hidden></ol>
     <button type="button" class="hud-name btn ghost" title="Profilim"></button>
+    <button type="button" class="hud-rate btn ghost" title="Can'ın konuşma hızı"></button>
     <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
@@ -42,6 +44,10 @@ function createHud() {
   let onPrompt = null, toastTimer
   prompt.onclick = () => onPrompt?.()
   $('.hud-about').onclick = () => $('.about').showModal()
+  // speech.js imports this file, so its functions are only called after both have loaded.
+  const rate = $('.hud-rate'), drawRate = value => { rate.textContent = `Ses ${String(value).replace('.', ',')}×` }
+  rate.onclick = () => drawRate(nextVoiceRate())
+  drawRate(+localStorage.getItem('labora-rate') || 1)
 
   return {
     onProfile(listener) { $('.hud-name').onclick = listener },

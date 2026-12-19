@@ -5,6 +5,17 @@ import { hud } from './hud.js'
 const synth = window.speechSynthesis
 let turn = 0, stopAudio = null
 let live = location.protocol !== 'file:'
+const RATES = [1, 1.25, 1.5, 2]
+let rate = +localStorage.getItem('labora-rate') || 1
+
+/** How fast Can talks: 1, 1.25, 1.5 or 2. Kept between visits. */
+export const voiceRate = () => rate
+/** Moves to the next speed and returns it. */
+export function nextVoiceRate() {
+  rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length]
+  localStorage.setItem('labora-rate', rate)
+  return rate
+}
 
 async function turkishVoice() {
   if (!synth) return null
@@ -21,6 +32,7 @@ async function turkishVoice() {
 function play(url) {
   return new Promise(resolve => {
     const audio = new Audio(url)
+    audio.playbackRate = rate
     const finish = played => {
       stopAudio = null
       resolve(played)
@@ -51,13 +63,13 @@ async function download(text) {
 
 async function speakLocally(text, mine) {
   const voice = await turkishVoice()
-  const reading = 1200 + text.length * 62
+  const reading = (1200 + text.length * 62) / rate
   if (mine !== turn) return
   return new Promise(resolve => {
     let timer = setTimeout(resolve, reading), heard = false
     if (!voice) return
     const speech = new SpeechSynthesisUtterance(text)
-    Object.assign(speech, { voice, lang: voice.lang, rate: 1.06, pitch: 1.2 })
+    Object.assign(speech, { voice, lang: voice.lang, rate: 1.06 * rate, pitch: 1.2 })
     speech.onstart = () => {
       heard = true
       clearTimeout(timer)
@@ -81,6 +93,8 @@ async function speakLocally(text, mine) {
  * @param {string} [id] Line in src/assets/voice/lines.json
  */
 export async function speak(text, id) {
+  // Can talks only inside an experiment; the entrance and the catalog stay silent.
+  if (document.body.dataset.scene === 'hub') return
   const mine = turn
   if (clips[id] && await play(clips[id])) return
   if (!id && mine === turn) {
