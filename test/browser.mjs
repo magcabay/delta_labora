@@ -1,3 +1,4 @@
+import { TESTS } from '../src/chem/exam.js'
 // Plays the offline file and the dev pages in Chrome with real key presses.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -204,6 +205,8 @@ try {
         await page.keyboard.press('Enter')
       }
       const next = page.locator('.pd-page > .pd-main')
+      // Options are shuffled: answer by the words of the right one.
+      const right = text => page.locator('.pd-options button:not(:disabled)', { hasText: text }).first().click()
       await page.mouse.move(5, 5) // A pointed object shows its own name instead of the next step.
       for (const slide of ['Görev: etiketsiz', 'Aynı aile', 'Belirteç', 'Planımız']) {
         await title(slide)
@@ -258,7 +261,7 @@ try {
       await page.keyboard.press('Digit1') // The numbers count the answers that are left.
       await next.click()
       await title('Neden batmadı')
-      await page.keyboard.press('Digit1')
+      await right('Yoğunluğu sudan az')
       await next.click()
       for (const step of ['Sodyum', 'Suya bırak']) await select(step)
       await title('Hangi gaz')
@@ -266,7 +269,7 @@ try {
       await page.keyboard.press('Digit3')
       await next.click()
       await title('Nasıl kaydı')
-      await page.keyboard.press('Digit1')
+      await right('Çıkan gaz onu itti')
       await next.click()
       for (const step of ['Potasyum', 'Suya bırak']) await select(step)
       await page.waitForTimeout(2500)
@@ -282,11 +285,18 @@ try {
         await page.keyboard.up('Enter')
       }
       await title('Neden')
-      await page.keyboard.press('Digit1')
+      await right('Çekirdekten en uzakta')
       await next.click()
-      await title('YKS tarzı') // Our own exam-style question; the first option is right here.
-      await page.keyboard.press('Digit1')
-      await next.click()
+      // The exam: four of our own YKS-style questions, options shuffled.
+      await title('Sınav zamanı')
+      await page.getByRole('button', { name: 'Sınava başla' }).click()
+      for (const question of TESTS.alkali) {
+        await title('Sınav')
+        await right(question.options[0])
+        await next.click()
+      }
+      await title('Sınav bitti')
+      await page.getByRole('button', { name: 'Devam', exact: true }).click()
       await page.locator('.pd-sheet textarea').fill('Karbonatlı bardak yeşil oldu.')
       await shot(page, 'home-test')
       await page.getByText('Gözlemimi kaydet').click()
