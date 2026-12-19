@@ -39,7 +39,7 @@ const BENCH = DISH.y, SAFE = 8, FOV = 50
 /** Each room shows its instrument right of the tablet on the left, a little higher than the sheet music below. */
 const VIEW = {
   piano: { eye: new T.Vector3(.42, 1.3, .44), look: new T.Vector3(.34, .9, -.08) },
-  guitar: { eye: new T.Vector3(.25, 1.52, .62), look: new T.Vector3(.23, .9, -.42) }
+  guitar: { eye: new T.Vector3(.13, 1.72, -.06), look: new T.Vector3(.13, 1, -.42) }
 }
 const PIANO = { x: .215, z: .02, white: .0235, low: 60, high: 83 }
 const NUT = new T.Vector3(-.05, BENCH + .108, -.42), GAP = .0105
@@ -60,6 +60,7 @@ const THEORY = `<h3>Notalar</h3><p>Do, Re, Mi, Fa, Sol, La, Si: yedi nota sıray
 const STORE = 'sanal-laboratuvar:sarkilar'
 const best = () => { try { return JSON.parse(localStorage.getItem(STORE)) ?? {} } catch { return {} } }
 const STAR = '★'
+const GOLD = new T.Color(0xffb020)
 const { clamp } = T.MathUtils
 
 /** Piano room: play freely, or pick an easy song and play it note by note. */
@@ -165,7 +166,7 @@ function createMusicRoom(kind) {
   }
   function key(mesh, midi) {
     mesh.material = mesh.material.clone()
-    mesh.userData = { kind: 'key', midi, rest: mesh.position.y, down: 0, glow: 0 }
+    mesh.userData = { kind: 'key', midi, rest: mesh.position.y, down: 0, glow: 0, color: mesh.material.color.clone() }
     picks.push(mesh)
     return mesh
   }
@@ -393,7 +394,7 @@ function createMusicRoom(kind) {
     demo = false
     pad.stage(2)
     pad.progress(0)
-    pad.mission(item.title, `${item.origin}. Mavi parlayan notayı çal; doğru çalınca sıradakine geçer.`, kind === 'piano' ? 'Sarı parlayan tuş sıradaki nota. Önce “Dinle” ile şarkıyı duyabilirsin.' : 'Mavi nokta basacağın perdeyi gösterir. Önce “Dinle” ile şarkıyı duyabilirsin.')
+    pad.mission(item.title, `${item.origin}. Mavi parlayan notayı çal; doğru çalınca sıradakine geçer.`, kind === 'piano' ? 'Sarı parlayan tuş sıradaki nota. Önce “Dinle” ile şarkıyı duyabilirsin.' : 'Sarı nokta basacağın teli ve perdeyi gösterir. Önce “Dinle” ile şarkıyı duyabilirsin.')
     pad.tasks([])
     const box = view(`<p class="mr-next"><span>Sıradaki</span><b></b><small></small></p><p class="mr-count"></p><div class="pd-row"></div>`)
     box.querySelector('.pd-row').append(button('Dinle', listen), button('Baştan', () => startSong(item), true), button('Şarkılar', freePlay, true))
@@ -546,7 +547,9 @@ function createMusicRoom(kind) {
       data.down = Math.max(0, data.down - dt * 5)
       mesh.position.y = data.rest - data.down * .006
       data.glow = T.MathUtils.damp(data.glow, data.midi === target ? pulse : 0, 12, dt)
-      mesh.material.emissive.setRGB(1, .72, .15).multiplyScalar(data.glow * (BLACK.includes(data.midi % 12) ? .9 : .55))
+      // Light alone turns an ivory key only whiter: the key itself takes the yellow.
+      mesh.material.color.copy(data.color).lerp(GOLD, data.glow * .8)
+      mesh.material.emissive.copy(GOLD).multiplyScalar(data.glow * (BLACK.includes(data.midi % 12) ? .5 : .15))
     }
     if (marker && performance.now() - pressAt > 600) marker.visible = false
     if (hint) hint.scale.setScalar(.85 + pulse * .35)
@@ -574,7 +577,8 @@ function createMusicRoom(kind) {
       ctx = context
       build(await loadKit())
       if (kind === 'guitar') {
-        hint = new T.Mesh(new T.SphereGeometry(.0062, 16, 10), new T.MeshBasicMaterial({ color: new T.Color(1.4, 1.05, .25), toneMapped: false, transparent: true, opacity: .9 }))
+        // Narrower than the gap between two strings and just over the top of the string's click box: a click on it plays that string.
+        hint = new T.Mesh(new T.SphereGeometry(.0045, 16, 10), new T.MeshBasicMaterial({ color: GOLD, toneMapped: false }))
         hint.visible = false
         group.add(hint)
       }
