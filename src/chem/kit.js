@@ -80,3 +80,9 @@ export function createTimeline() {
     }
   }
 }
+
+/** Resolves when the journey to the laboratory has ended and the student sees the room: the opening must not start in the dark. */
+export const inView = () => new Promise(resolve => {
+  const check = () => document.querySelector('.hud-fade.on') ? setTimeout(check, 60) : resolve()
+  check()
+})

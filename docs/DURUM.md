@@ -36,6 +36,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 ## Labster'a göre açıklar: görev listesi (19 Ara gece, Miraç)
 
+- [x] **Açılış filmi yok (Miraç'ın kararı):** kayan resimli film bütün deneylerden çıkarıldı. Deney, Labster'daki gibi doğrudan laboratuvarda açılır: kamera pencereden duvar ekranındaki görev anlatımına süzülür (`drawBriefing`). `film.js` yalnız Git geçmişinde.
 - [x] **Formüller ve test:** her deneyde formül kartı, notlar ve 3–5 Magenta sorusu (`src/chem/study.js`, `study-data.js`). Deney sonunda ve Defterim'de. Soru değişince: `node scripts/magenta.mjs <magenta_tyt klasörü>`.
 - [x] **Seviye testi ve çalışma planı:** Defterim → "Çalışma planım" (`study-plan.js`). Panel için `studentSummary()`; bağlamak Akın'da (`docs/AKIN.md`).
 - [x] **Maarif Modeli:** beceri eşleştirmesi `docs/MAARIF.md`; eşleştirme bizim, onaylı gibi söylenmez.

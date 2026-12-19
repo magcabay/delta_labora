@@ -21,8 +21,6 @@ async function open(path, scene) {
     window.lab.bus.emit('scene:goto', { to: scene })
   }, scene)
   await page.waitForFunction(scene => document.body.dataset.scene === scene, scene)
-  const skip = page.locator('dialog.fm .fm-skip')
-  if (await skip.waitFor({ timeout: 4000 }).then(() => true, () => false)) await skip.click() // The story film.
   return page
 }
 /** Saves a WebP for the entrance next to the other images. */
