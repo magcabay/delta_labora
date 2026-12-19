@@ -9,6 +9,7 @@ import { createBall, createFeather, createPump, createStopwatch } from '../core/
 import { createRoom } from '../core/room.js'
 import { createCircuitScene } from './circuit-lab.js'
 import { createSpringScene } from './spring-lab.js'
+import { createFaradayScene } from './faraday-lab.js'
 import { DROP_HEIGHT, GRAVITY } from './fall.js'
 import { createFeatherExperiment } from './featherball.js'
 import { createGravityExperiment } from './gravity.js'
@@ -397,7 +398,7 @@ export function createPhysicsScene() {
 
   // Experiments in the new design run in the first-person laboratory; the hall above keeps the older ones
   // (and the browser test) until they move too. The catalog sends { play: id }, the teacher { retry: id }.
-  const benches = { [EXPERIMENTS.circuit]: createCircuitScene, spring: createSpringScene }, made = {}
+  const benches = { [EXPERIMENTS.circuit]: createCircuitScene, spring: createSpringScene, faraday: createFaradayScene }, made = {}
   let current = hall
   return {
     id: 'physics-lab',

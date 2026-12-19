@@ -126,3 +126,25 @@ export function springResult(trials) {
     graphData: earth.map(trial => ({ x: trial.mass * 1000, y: round(trial.period), label: 'Ölçüm' }))
   }
 }
+
+/**
+ * Faraday cage result once the sensor read the plastic cabin, the cage on tyres and the cage on the plate.
+ * Names follow Akın's faraday questions (PR #9). Fields are in kV/m.
+ * @param {{plastic?:number, tyres?:number, cage?:number, car?:number}} fields
+ */
+export function faradayResult(fields) {
+  const { plastic, tyres, cage, car } = fields
+  if (![plastic, tyres, cage].every(Number.isFinite)) return null
+  return {
+    experimentId: 'faraday',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: { plasticField: plastic, tyreField: tyres, cageField: cage, ...Number.isFinite(car) && { carField: car } },
+    graphData: [
+      { x: 1, y: plastic, label: 'Plastik kabin' },
+      { x: 2, y: tyres, label: 'Lastikli metal kafes' },
+      { x: 3, y: cage, label: 'Lastiksiz metal kafes' },
+      ...Number.isFinite(car) ? [{ x: 4, y: car, label: 'Metal oyuncak araba' }] : []
+    ]
+  }
+}
