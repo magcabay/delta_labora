@@ -30,7 +30,10 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 1. Görünüm ve oynanış labster.com gibi: aydınlık katalog, birinci şahıs, yalnız eller, üstte numaralı adım çubuğu, sol altta görev kartı, mavi düğmeler. Logosu ve modelleri kopyalanmaz.
 2. Farkımız görsellik değil **sorgulama**: her gözlemden sonra "Neden?" ve "Nasıl?" sorulur, cevabın gerekçesi istenir, sonunda Can ikna edilir.
 3. Her deney **gerçek hayatta test** ile biter: evde güvenle yapılabilen küçük bir deneme ve öğrencinin yazdığı gözlem.
-4. Token tasarrufu; hazır açık kaynak (MIT/CC0) varsa kullan, gereksiz kod yazma. Her adım bitince bu listeyi işaretle ve commit at.
+4. **Anladığını yapay zekaya ispat:** asıl değer budur. Can nedeni anlatır, küçük bir soru sorar, yanlışta özetleyip "Hadi tekrar dene" der. Öğrenci Can'la yazarak ya da **sesle** konuşur, sesli komut verebilir.
+5. Miraç'ın göndereceği **YKS çıkmış sorularından** konuya uyanlar kullanılır; soru ve cevap değiştirilmez, yılı yazılır.
+6. Önce tanıtım sayfası, sonra hazırlık, sonra deney. Doğrudan oyunla başlanmaz.
+7. Token tasarrufu; hazır açık kaynak (MIT/CC0) varsa kullan, gereksiz kod yazma. Her adım bitince bu listeyi işaretle ve commit at.
 
 **Kimya deneyinin yeni akışı** (`src/chem/`): Tanıtım → Hazırlık → Su ve belirteç → Lityum → Sodyum → Potasyum → Atomun içi → Can'ı ikna → Evde dene
 - [x] Katalog girişi, adım çubuğu, görev kartı, üç metal, atomdan elektron koparma
