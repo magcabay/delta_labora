@@ -167,8 +167,8 @@ export function createTargetGame({ camera }, player, { home, travel, measured, e
     return sign
   }
   const ghostTag = tag('Dünya', 1.15), ballTag = tag('Mars', -1.1), oldTag = tag("Dünya'da buradan bıraktın", 0)
-  oldTag.position.set(-1.1, .75, 0)
-  oldTag.scale.setScalar(.62)
+  oldTag.position.set(-1.1, 1.5, 0)
+  oldTag.scale.setScalar(1.15)
   ghost.add(ghostTag)
   ball.add(ballTag)
   old.add(oldTag)
@@ -280,6 +280,7 @@ export function createTargetGame({ camera }, player, { home, travel, measured, e
       if (here().planet === 'earth') earthLead = lead
       ball.position.set(0, RIM - .2, ball.position.z - car.root.position.z)
       car.root.add(ball)
+      player.character.greet(2.4)
       ballTag.visible = false
     } else {
       score[1]++
@@ -288,11 +289,13 @@ export function createTargetGame({ camera }, player, { home, travel, measured, e
       car.driver.wave(3)
     }
     showScore()
+    hud.headline(hit ? 'TAM İSABET!' : 'ISKA!', hit ? 'Sen +1' : 'Can +1')
     rest = 0
     setPhase('after')
   }
 
   function judge() {
+    hud.headline('')
     const { planet } = here(), seconds = decimal(read(), 2), place = { earth: "Dünya'da", mars: "Mars'ta", moon: "Ay'da" }[planet]
     if (!hit) {
       const early = lead > SPEED * time(), by = decimal(Math.abs(lead - SPEED * time()), 1)
@@ -323,7 +326,7 @@ export function createTargetGame({ camera }, player, { home, travel, measured, e
     // The first miss on Mars belongs to the lesson and costs nothing.
     showCard({
       stars: 3 - clamp(misses - 1, 0, 2),
-      title: `Can'ı yendin! ${score[0]} – ${score[1]}`,
+      title: (score[0] > score[1] ? "Can'ı yendin! " : 'Üç gezegeni de bildin! ') + `${score[0]} – ${score[1]}`,
       text: "Üç gezegen, üç farklı düşüş süresi. Can hâlâ nedenini anlamadı. Ona sen anlat.",
       sum: `Dünya 1,43 s · Mars 2,33 s · Ay ${seconds} s`,
       go: "Can'ı ikna et →",
@@ -479,6 +482,7 @@ export function createTargetGame({ camera }, player, { home, travel, measured, e
         car.root.position.z = gap
         if (phase === 'aim') {
           showGap()
+          if (gap > 0 && Math.floor(gap) !== Math.floor(before)) sfx('click') // One tick per metre.
           if (gap <= 1.5 - AFTER) {
             ready()
             hud.toast('Araç geçti, topu bırakmadın. Bir tur daha geliyor.')

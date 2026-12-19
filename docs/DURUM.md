@@ -82,16 +82,17 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
   - Sinema modu: bırakınca `hud.cinema(true)`, inişten 0,9 s sonra kapanır. Panel kapatılırsa hemen kapanır.
   - Sesler: bırakma, üst ve alt kapı, düşüş (ağır çekim dahil gerçek süre kadar), çarpma.
   - Süreler: Dünya'da bırakış ~2,0 s, Mars'ta ~4,7 s (2,5 s donma dahil).
+- Mars ışığı (Issue #4, 5; `mars.js`): ufuktan tepeye koyulaşan gökyüzü kubbesi (sis rengi ufukla aynı, uzak tepeler göğe karışır), deney görünümünde tüpün solunda alçak güneş, çevresinde hafif mavi hale. Güneş alçaktan vurduğu için kayaların gölgeleri kameraya doğru uzanır (gölge haritası 2048). Zemin dokusu kare benekler yerine yumuşak lekeler; geniş ölçekte renk dalgalanması tekrarı kırar.
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Issue #4 madde 5: Mars ışığı (gradyan gökyüzü, alçak güneş, uzun gölge, yumuşak zemin)
-2. Elektrik devresi (`circuit`), sonra tüpte Ay ve Jüpiter
+1. Elektrik devresi (`circuit`), sonra tüpte Ay ve Jüpiter
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
-- PR #2 (madde 3–6, Can'lı yerçekimi) birleşti; imza an yeni PR'da.
+- PR #2 (madde 3–6, Can'lı yerçekimi) birleşti; imza an ve Mars ışığı PR #8'de.
+- Miraç için: `npm run test:browser` şu an temiz `main`'de de (f05072d) `test/browser.mjs:186`'da düşüyor: `/dev/physics`'te tıklama sonrası `pointerLockElement` 30 s'de gelmiyor. Önceki adımlar (Dünya ve Mars ölçümü dahil) geçiyor. "Esc'den sonra fareyi bırak" değişikliğiyle ilgili olabilir.
 - Miraç için: oyuncunun varış ışığı yalnız `player.update` içinde söner. Sahne paneli açıkken `player.update` çağrılmadığından, ışınlandıktan sonraki 1,7 s içinde panel açılırsa ışık donup kalır (Mars'a geçişte tüpün önüne taşınır). Kısa tekrar bu yüzden açılmadan önce 1,9 s bekliyor. Kalıcı çözüm `arrival` yaşının `player.update` dışında da ilerlemesi olabilir.
 - Miraç için: `main`'deki yeni "Profilim" düğmesiyle üst çubuk dar ekranda sıkışıyor (adımlar iki-üç satıra kırılıyor).
 - `test/browser.mjs` bu dalda geçiyor; 4 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
