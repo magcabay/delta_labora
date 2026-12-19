@@ -12,9 +12,11 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
+import { remind, teach } from '../chem/lesson.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
 import { standard } from './circuit-parts.js'
 import { faradayResult } from './result.js'
+import { FARADAY_LESSON } from './lessons.js'
 
 const ID = 'faraday' // Akın's questions use this id; Miraç adds it to EXPERIMENTS with the catalog line.
 const BENCH = .928
@@ -510,7 +512,7 @@ export function createFaradayScene() {
       const answer = await stoppable(pad.ask({
         ...question, options: order.map(i => question.options[i]), why: Array.isArray(question.why) ? order.map(i => question.why[i]) : question.why,
         correct: question.open ? undefined : order.indexOf(question.correct ?? 0),
-        onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking')
+        onWrong: () => question.recap && remind(FARADAY_LESSON, say)(question.recap)
       }))
       return order[answer]
     } finally { quiz = null }
@@ -542,6 +544,9 @@ export function createFaradayScene() {
       say(words)
       if (await stoppable(pad.choose(i < slides.length - 1 ? 'Devam' : 'Anladım', ...i < slides.length - 1 ? ['Tanıtımı geç'] : []))) break
     }
+    // Before the experiment Can teaches the topic like a short video; a wrong answer opens the matching slide again.
+    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+    await stoppable(teach({ slides: FARADAY_LESSON, say }))
     step()
     view = 'bench'
     say('Yıldırımda araba seni lastikleri sayesinde korur! Lastik elektriği geçirmez, bitti gitti.', 'stubborn')

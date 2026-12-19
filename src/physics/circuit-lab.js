@@ -10,10 +10,12 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
+import { remind, teach } from '../chem/lesson.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
 import { VOLTS, label, makeCell, makeLamp, makeMeter, makeSwitch, makeWire, standard } from './circuit-parts.js'
 import { decimal } from './fall.js'
 import { LAMP_OHMS, circuitResult } from './result.js'
+import { CIRCUIT_LESSON } from './lessons.js'
 
 const BENCH = .928 // Top of the mat on the student's bench
 const RIG = new T.Vector3(.16, BENCH, -.3), SIZE = .42 // The board is built in its own units, then made smaller
@@ -339,7 +341,7 @@ export function createCircuitScene() {
       const answer = await stoppable(pad.ask({
         ...question, options: order.map(i => question.options[i]), why: Array.isArray(question.why) ? order.map(i => question.why[i]) : question.why,
         correct: question.open ? undefined : order.indexOf(question.correct ?? 0),
-        onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking')
+        onWrong: () => question.recap && remind(CIRCUIT_LESSON, say)(question.recap)
       }))
       return order[answer]
     } finally { quiz = null }
@@ -362,6 +364,9 @@ export function createCircuitScene() {
       say(words)
       if (await stoppable(pad.choose(i < slides.length - 1 ? 'Devam' : 'Anladım', ...i < slides.length - 1 ? ['Tanıtımı geç'] : []))) break
     }
+    // Before the experiment Can teaches the topic like a short video; a wrong answer opens the matching slide again.
+    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+    await stoppable(teach({ slides: CIRCUIT_LESSON, say }))
     step()
     view = 'bench'
     say(`${ctx.store.name || 'Arkadaşım'}, bence akım ampulde harcanır! Ampule giren akım çoktur, pile dönen akım azdır.`, 'stubborn')
