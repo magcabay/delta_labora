@@ -35,6 +35,8 @@ import guitarE4 from './sounds/guitar-E4.mp3'
 import guitarG4 from './sounds/guitar-G4.mp3'
 import guitarB4 from './sounds/guitar-B4.mp3'
 import guitarD5 from './sounds/guitar-D5.mp3'
+import guitarFigure from '../assets/osym/gitar-2020-tyt.webp'
+import { osym } from '../chem/exam.js'
 
 /** Note number → recording. */
 const RECORDINGS = {
@@ -86,6 +88,10 @@ const PIANO_TEST = [
     'On iki yarım ses frekansı iki katına çıkarır; her biri yaklaşık 1,06 kattır.')
 ]
 const GUITAR_TEST = [
+  osym('2020-TYT', `Merih bir gitar telini ortasından çekip bıraktığında telin detaylı hareketini göremediğini ama telin Şekil 1’de gösterilen dalga biçimli bir bölgeyi taradığını fark eder. Merih bundan sonra Şekil 1’deki tele, gitarın tam ortasındaki perdeye temas edecek şekilde hafifçe bastırır ve bu defa telin Şekil 2’deki gibi bir bölgeyi taradığını gözlemler.<img class="pd-figure" src="${guitarFigure}" alt="Şekil 1: Tel L boyunca titreşiyor. Şekil 2: Ortadaki perdeye basılınca L/2 boyunca titreşiyor."><b>Buna göre teldeki dalgayla ilgili,</b><br>I. Dalga boyu yarıya düşmüştür.<br>II. Frekans 2 katına çıkmıştır.<br>III. Dalga hızı 2 katına çıkmıştır.<br><b>yargılarından hangileri doğrudur?</b>`,
+    ['I ve II', 'Yalnız I', 'Yalnız II', 'Yalnız III', 'II ve III'],
+    ['Doğru! Titreşen boy yarıya inince dalga boyu yarıya iner. Gerginlik ve tel aynı kaldığı için hız değişmez; v = λ·f olduğundan frekans 2 katına çıkar.', 'Frekans da değişir: hız aynı, dalga boyu yarı, frekans 2 kat.', 'Dalga boyu da yarıya iner: titreşen boy yarıya indi.', 'Dalga hızı telin gerginliğine ve kalınlığına bağlıdır; ikisi de değişmedi.', 'Dalga hızı değişmez; dalga boyu ise yarıya iner.'],
+    'Telde dalga hızı yalnız gerginliğe ve telin kalınlığına bağlıdır. Titreşen boy kısalınca dalga boyu kısalır, frekans artar ve ses incelir.'),
   q('Boyları ve gerginlikleri eşit K ve L tellerinden K’nin birim uzunluğunun kütlesi L’ninkinin 4 katıdır. Tellerin temel titreşim frekansları f_K ve f_L olduğuna göre f_K / f_L oranı kaçtır?', ['1/2', '1/4', '1', '2', '4'],
     ['Doğru! f, 1/√μ ile orantılı: μ 4 katına çıkınca f yarıya iner. Kalın teller bu yüzden pes ses verir.', 'Frekans μ ile değil, √μ ile ters orantılı.', 'Boy ve gerginlik aynı, ama kütle farkı frekansı değiştirir.', 'Ağır tel daha yavaş titreşir; frekansı büyümez, küçülür.', 'Ağır tel daha yavaş titreşir; oran 1’den küçük olmalı.'],
     'f = 1/(2L)·√(T/μ). Boy ve gerginlik aynıysa frekans √μ ile ters orantılıdır: μ 4 kat, f yarı.'),

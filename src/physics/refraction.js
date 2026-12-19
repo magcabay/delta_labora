@@ -10,6 +10,7 @@ import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
 import { MEDIA, critical, cross, ratioOf, refract } from './optics.js'
@@ -491,6 +492,7 @@ export function createRefractionScene() {
       say('İkna oldum! Işık bir ortamdan ötekine eğik geçerken kırılır. Kurtarma ekibine söyle: lazeri daha eğik tutsunlar!')
     }
 
+    await stoppable(examSection(pad, ask, TESTS.refraction, say))
     step(5)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: kaybolan bozuk para', safe: 'Plastik ya da kalın bir kupa kullan. Lazerle deneme yapma; lazer gözlere zarar verir.',
