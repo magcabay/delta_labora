@@ -15,7 +15,8 @@ import { MEDIA, critical, cross, ratioOf, refract } from './optics.js'
 import './refraction.css'
 
 const BENCH = DISH.y, SAFE = 8, RAD = Math.PI / 180
-const EYE = new T.Vector3(.3, 1.42, .52), LOOK = new T.Vector3(.3, 1.06, -.3), FOV = 50
+// Back far enough for the laser to stay in frame; looks a little left so the panel does not cover the tank.
+const EYE = new T.Vector3(.3, 1.5, .74), LOOK = new T.Vector3(.17, 1.05, -.3), FOV = 50
 /** Glass tank: centre, inner size, water surface. The laser meets the surface at P. */
 const TANK = { x: .3, z: -.3, w: .6, h: .3, d: .18 }, FLOOR = BENCH + .015, SURFACE = BENCH + .21, P = new T.Vector3(.2, SURFACE, TANK.z)
 const LEFT = TANK.x - TANK.w / 2 + .01, RIGHT = TANK.x + TANK.w / 2 - .01
@@ -83,7 +84,7 @@ export function createRefractionScene() {
     laser.add(body, ring, tip)
     laser.tip = tip
 
-    coin = new T.Mesh(new T.CylinderGeometry(COIN.r, COIN.r, .004, 32), new T.MeshStandardMaterial({ color: 0xd8a83a, roughness: .3, metalness: .9 }))
+    coin = new T.Mesh(new T.CylinderGeometry(COIN.r, COIN.r, .004, 32), new T.MeshStandardMaterial({ color: 0xe8b43a, roughness: .35, metalness: .4, emissive: 0x6a4a08 }))
     coin.position.set(COIN.x, FLOOR + .002, TANK.z)
     coin.visible = false
 
@@ -99,7 +100,7 @@ export function createRefractionScene() {
     group.add(room.group, tank, water, board, stand, laser, coin, ...Object.values(beams), ...dots, hand.group, left.group, can.root)
   }
   function beam() {
-    const mesh = new T.Mesh(new T.CylinderGeometry(.0022, .0022, 1, 10, 1, true).translate(0, .5, 0), new T.MeshBasicMaterial({ color: new T.Color(4, .25, .2), transparent: true, depthWrite: false, toneMapped: false }))
+    const mesh = new T.Mesh(new T.CylinderGeometry(.0034, .0034, 1, 10, 1, true).translate(0, .5, 0), new T.MeshBasicMaterial({ color: new T.Color(4, .06, .04), transparent: true, depthWrite: false, toneMapped: false }))
     mesh.renderOrder = 4
     mesh.visible = false
     return mesh
