@@ -11,6 +11,10 @@ import { createHand } from '../chem/hand.js'
 import { STOP, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
+import { drawBriefing } from '../chem/briefing.js'
+import satellite from '../assets/brief-satellite.webp'
+import { EXAM } from '../chem/exam.js'
+import { createStations } from '../chem/stations.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -72,16 +76,21 @@ export function createOrbitLabScene() {
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
   // While Can teaches the topic, the camera circles the hologram like a film.
-  let touring = false, tourMix = 0, tourTime = 0
+  let room, touring = false, tourMix = 0, tourTime = 0
   const tourAt = new T.Vector3(), tourLook = new T.Vector3()
+  // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
+  const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Uzay Ajansı · Haberleşme', title: 'Haberleşme uydusu', goal: 'Uydu 400 km yükseğe yana doğru fırlatılacak. Düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bul.', facts: ['Yükseklik: 400 km', 'Yerçekimi: %89', 'Hedef: tam daire'], image: satellite }
+  let opening = 1
+  const stations = createStations()
   async function lesson() {
     touring = true
     tourTime = 0
-    try { await stoppable(teach({ slides: ORBIT_LESSON, say })) } finally { touring = false }
+    stations.enabled = false
+    try { await stoppable(teach({ slides: ORBIT_LESSON, say })) } finally { touring = false; stations.enabled = true }
   }
 
   function build(kit) {
-    const room = createLabRoom(kit)
+    room = createLabRoom(kit, { view: 'space' })
     const base = new T.Mesh(new T.CylinderGeometry(.12, .145, .04, 48), new T.MeshStandardMaterial({ color: 0x2b343f, roughness: .4, metalness: .4 }))
     base.position.set(HOLO.x, BENCH + .02, HOLO.z)
     const ring = new T.Mesh(new T.RingGeometry(.09, .105, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x2f9dff }))
@@ -154,6 +163,8 @@ export function createOrbitLabScene() {
     pad.root.classList.toggle('down', on)
   }
   async function run() {
+    opening = 0
+    room.show(drawBriefing(MISSION))
     asked = new Set()
     shots = 0
     step(0)
@@ -195,6 +206,9 @@ export function createOrbitLabScene() {
     sfx('win')
     confetti()
     say('İkna oldum! Uzayda yerçekimi varmış; uydular hep düşüyor da yere yetişemiyor.')
+    await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+    say('Şimdi bir sınav sorusu! Bu deneyi yapan biri bunu kolay çözer.')
+    await ask(EXAM.orbit)
     step(5)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: ipe bağlı top', safe: 'Açık bir alanda, çevrende kimse ve kırılacak bir şey yokken yap. Yumuşak bir top kullan.',
@@ -202,6 +216,7 @@ export function createOrbitLabScene() {
       ask: 'İpi bırakınca top nereye gitti? Uydunun hikayesinde ip neyin yerini tutuyor?'
     }))
     step(6)
+    pad.finish()
     pad.sheet(`<h2>Görev tamam! Puanın %${pad.score}</h2><p>Uydu 7,7 km/s ile 400 km yukarıda dönüyor: hep düşüyor ama yere yetişemiyor. Tahminin “${['yerçekimi yok', 'yerdekine yakın', 'çok az'][guess]}” idi${guess === 1 ? ', kanıtladın' : '; deney onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>`, [
       ['Yeniden dene', () => { pad.closeSheet(); start() }], ['Deneylere dön', () => ctx.bus.emit('scene:goto', { to: 'hub' })]
     ])
@@ -275,9 +290,10 @@ export function createOrbitLabScene() {
     const far = drag?.far ?? SAFE
     drag = null
     pointer(event)
-    if (far >= SAFE || !onHolo || outside) return
+    if (far >= SAFE || outside || opening < 1 || event.target !== ctx.renderer.domElement) return
     ray.setFromCamera(mouse, ctx.camera)
-    if (ray.ray.distanceToPoint(HOLO) < .16) onHolo()
+    if (onHolo && !stations.away && ray.ray.distanceToPoint(HOLO) < .16) return onHolo()
+    stations.click(mouse, ctx.camera)
   }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
@@ -293,6 +309,7 @@ export function createOrbitLabScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
+        journal: { id: 'orbit-lab', title: 'Uyduyu yörüngeye oturt' },
         stages: STAGES, theory: THEORY, columns: ['Hız', 'Sonuç'], empty: 'Henüz atış yok. Fırlattıkça burası dolar.',
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => game.active && game.act(), onStep() {}
@@ -312,6 +329,7 @@ export function createOrbitLabScene() {
       aim.subVectors(LOOK, EYE).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -346,6 +364,17 @@ export function createOrbitLabScene() {
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
       tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
+      if (opening < 1) {
+        // First the view out of the window, then the mission on the wall screen, then the bench.
+        opening = Math.min(1, opening + dt / 9)
+        const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), e = smooth((opening - .3) / .7)
+        tourAt.copy(camera.position)
+        camera.position.lerpVectors(OPEN_FROM, tourAt, e)
+        if (opening < .55) tourLook.lerpVectors(OPEN_WINDOW, OPEN_LOOK, smooth((opening - .12) / .43))
+        else tourLook.copy(OPEN_LOOK).lerp(spot, smooth((opening - .55) / .45))
+        camera.lookAt(tourLook)
+      }
+      stations.update(dt, camera, spot)
       if (tourMix > .002) {
         tourTime += dt
         const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
@@ -367,11 +396,13 @@ export function createOrbitLabScene() {
       can.root.position.y = 1.42 + Math.sin(time) * .01
       can.update(dt, camera.position)
       ray.setFromCamera(mouse, camera)
-      ctx.renderer.domElement.style.cursor = onHolo && ray.ray.distanceToPoint(HOLO) < .16 ? 'pointer' : 'grab'
+      ctx.renderer.domElement.style.cursor = (onHolo && ray.ray.distanceToPoint(HOLO) < .16) || stations.hover(mouse, camera) ? 'pointer' : 'grab'
     },
     exit() {
       stop()
+      room.show(null)
       listen(false)
+      stations.unmount()
       pad.close()
       ctx.camera.fov = fov
       ctx.camera.updateProjectionMatrix()

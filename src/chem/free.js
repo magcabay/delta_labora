@@ -14,6 +14,7 @@ import { createLabPad } from './labpad.js'
 import { createLabRoom } from './lab-room.js'
 import { GUESSES, MIXES, THINGS, mixOf } from './mixes.js'
 import { DISH, createParticles, createStream } from './water.js'
+import { createMicroView } from './molecules.js'
 
 const BENCH = DISH.y, SAFE = 8, NOTE = 'sanal-laboratuvar:kesifler', IDS = Object.keys(THINGS), KINDS = Object.keys(MIXES)
 const EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.28, 1.08, -.3), FOV = 50
@@ -31,7 +32,7 @@ export function createFreeScene() {
   const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), bottles = new Map()
   let ctx, room, can, hand, left, stream, grains, pad, chat, liquid, top, heap, foam, marker, hover = null, focus = -1, drag = null, turn = { x: 0, y: 0 }
-  let picking = null, carry = null, fov = 50, quiz = null, inside = [], level = 0, foamGoal = 0, foamNow = 0, bubbling = 0, close = false, found = new Set(), live = false
+  let micro, picking = null, carry = null, fov = 50, quiz = null, inside = [], level = 0, foamGoal = 0, foamNow = 0, bubbling = 0, close = false, found = new Set(), live = false
   const color = new T.Color(), colorGoal = new T.Color()
 
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
@@ -101,6 +102,8 @@ export function createFreeScene() {
     can.root.scale.setScalar(.42)
     can.root.position.set(1.02, 1.42, -.95)
     group.add(cup, liquid, top, heap, foam, marker, hand.group, left.group, stream.mesh, grains.points, can.root)
+    micro = createMicroView()
+    group.add(micro.group)
   }
 
   // ---- What the cup shows -------------------------------------------------------------------
@@ -237,6 +240,7 @@ export function createFreeScene() {
   async function round() {
     empty()
     pad.stage(0)
+    micro.hide()
     pad.mission('Bir madde seç', found.size ? `${found.size} / ${KINDS.length} keşif. İstediğin şişeye tıkla.` : 'Burada kural yok: istediğin şişeye tıkla.', 'On farklı sonuç var. Aynı tür maddeler aynı sonucu verir.')
     const a = await pick()
     await pour(a)
@@ -257,6 +261,8 @@ export function createFreeScene() {
       await pour(b)
       close = true
       await show(kind)
+      // Labster-like zoom: what the molecules did, over the glass.
+      micro.play(kind, new T.Vector3(CUP.x - .19, BENCH + CUP.h - .01, CUP.z + .07), new T.Vector3(0, BENCH, 0), .62)
       say((guess === mix.result ? 'Tahminin tuttu! ' : 'Beklediğin bu değildi! ') + mix.text, guess === mix.result ? 'happy' : 'thinking')
     }
     pad.stage(2)
@@ -301,6 +307,7 @@ export function createFreeScene() {
     })().catch(error => { if (error !== STOP) throw error })
   }
   function stop() {
+    micro?.hide()
     live = close = false
     timeline.clear()
     for (const reject of stops) reject(STOP)
@@ -398,6 +405,7 @@ export function createFreeScene() {
     },
     update(dt) {
       const { camera } = ctx, time = performance.now() / 1000
+      micro.update(dt, camera)
       if (!pad.paused) {
         timeline.update(dt)
         stream.update(dt)

@@ -3,6 +3,7 @@ import orbit from '../assets/choose-orbit.webp'
 import alkali from '../assets/choose-alkali.webp'
 import free from '../assets/choose-free.webp'
 import world from '../assets/choose-world.webp'
+import refraction from '../assets/choose-refraction.webp'
 import stepLearn from '../assets/step-learn.webp'
 import stepPrepare from '../assets/step-prepare.webp'
 import stepDo from '../assets/step-do.webp'
@@ -30,6 +31,9 @@ export const CHOICES = [
   { id: EXPERIMENTS.world, to: 'world-lab', subject: 'Uzay', minutes: 8, tease: 'Venüs 459 °C', story: 'Bir uzay ajansı insanların yaşayabileceği bir gezegen tasarlamanı istiyor. Okyanusları ne donmalı ne kaynamalı.', title: 'Gezegenini şekillendir', text: 'Yıldıza uzaklığı, sera etkisini ve suyu ayarla. Gezegen buz, okyanus ya da çöl olsun.', claim: 'Yıldıza en yakın gezegen en sıcaktır!', image: world,
     about: 'Merkür yıldıza en yakın gezegendir, ama en sıcağı Venüs’tür. Burada kendi gezegenini şekillendirir, suyu sıvı tutmaya çalışır ve gerçek gezegenleri karşılaştırarak nedenini bulursun.',
     goals: ['Uzaklığın sıcaklığı nasıl değiştirdiğini açıklarsın', 'Suyun sıvı kaldığı aralığı bulursun', 'Venüs’ün neden Merkür’den sıcak olduğunu kanıtlarsın', 'Evde bardakla sera etkisini denersin'], level: 'Ortaokul ve lise' },
+  { id: EXPERIMENTS.refraction, to: 'optics-lab', subject: 'Fizik', minutes: 7, tease: 'Işık suda 1,33 kat yavaş', story: 'Bir havuz kurtarma ekibi, dipteki anahtarı lazerle işaretlemek istiyor ama lazer hep ıskalıyor. Işığın suya girince ne yaptığını bulup nişanı sen ayarlayacaksın.', title: 'Işığın kırılması', text: 'Lazeri suya tut, açıları ölç, ışığı suyun içine hapset ve dipteki parayı vur.', claim: 'Işık her zaman dümdüz gider!', image: refraction,
+    about: 'Suya giren kalem neden kırık görünür? Burada bir lazeri su tankına tutar, açıölçerle kırılma açısını ölçer, Snell yasasını kendin bulursun. Sonra ışığı suyun içine hapseder, son olarak dipteki parayı vurursun.',
+    goals: ['Işığın neden kırıldığını açıklarsın', 'Kırılma indisini kendi ölçümünden bulursun', 'Tam yansımanın ne zaman olduğunu görürsün', 'Evde kaybolan parayı geri getirirsin'], level: 'Ortaokul ve lise' },
   { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, tease: 'On keşif seni bekliyor', story: 'Evde temizlik günü. Hangi maddeleri karıştırmak güvenli, hangileri asla? Mutfağın kimyagerisin.', title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
     about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
     goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }

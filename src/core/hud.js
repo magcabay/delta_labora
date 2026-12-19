@@ -14,6 +14,7 @@ const markup = `
     <div><strong class="hud-brand">Labora</strong><span class="hud-title pill"></span></div></div>
     <ol class="hud-steps steps" hidden></ol>
     <button type="button" class="hud-name btn ghost" title="Profilim"></button>
+    <button type="button" class="hud-book btn ghost" title="Ölçümlerin, cevapların, evde gözlemlerin">Defterim</button>
     <button type="button" class="hud-rate btn ghost" title="Can'ın konuşma hızı"></button>
     <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
@@ -52,6 +53,7 @@ function createHud() {
   return {
     onProfile(listener) { $('.hud-name').onclick = listener },
     onHome(listener) { $('.hud-home').onclick = listener },
+    onJournal(listener) { $('.hud-book').onclick = listener },
     mount: () => document.body.append(root),
     name(text, portrait) {
       $('.hud-name').replaceChildren(Object.assign(document.createElement('img'), { src: portrait, alt: '' }), text || 'Öğrenci')
