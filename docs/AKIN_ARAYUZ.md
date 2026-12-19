@@ -10,6 +10,8 @@ kutuları işaretle ve aynı commit'e ekle.
 
 ## Güncel ana sayfa
 
+- [x] Açık mavi temanın ortak renkleri site.css içinde. src/assets/covers altındaki 11 yapay zekâ üretimi WebP kapak catalog-data.js üzerinden web kartlarına ve ayrıntılara bağlanır. Yeni bir deneyde özel kapak yoksa özgün deney görüntüsü kullanılır.
+
 - [x] Tam ekran Dünya ilk ekranı kaplar. home.js içindeki beş örnek deney gerçek şehir koordinatlarıyla eşleştirilir. scenes.js içindeki mountEarth noktaları kamera üzerinden ekrana taşır. Sürükleme, yön tuşları ve haritayı sıfırlama desteklenir.
 - [x] Kartlarda yerelde Three.js ile üretilmiş dört saniyelik sessiz WebM döngüleri bulunur. scripts/pages.mjs videoları HTML içine gömer. studies.js görünürlük ve hareket tercihine göre oynatmayı yönetir. Dar ekranda yalnızca görünür noktaların etiketleri gösterilir.
 - [x] Üst menü kaydırma sırasında görünür. Ardından Can ile sohbet, deney adımları, katalog, öğrenme özellikleri ve optik uygulaması gelir. npm run test:interface harita, menü, kartlar ve diğer etkileşimleri çevrimdışı sınar.

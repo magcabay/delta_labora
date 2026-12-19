@@ -3,11 +3,12 @@
 @font-face { font-family: Manrope; font-weight: 200 800; font-display: swap; src: url('@fontsource-variable/manrope/files/manrope-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-024F, U+20A0-20CF }
 
 .site, .lb-modal, .lb-toast, .lb-loader {
-  --p: #155eef; --p-dark: #0f4ac4; --p-soft: #eff4ff;
+  --p: #08679f; --p-dark: #084b7b; --p-soft: #e1f4ff;
+  --sky: #8dd7ff; --sky-hover: #6bcaff; --sky-ink: #062e53;
   --navy: #071426; --navy-2: #0d2140;
-  --white: #fff; --soft: #f6f8fc;
-  --ink: #101828; --dim: #5d677a; /* #667085, a little darker: 4.5:1 also on --soft */
-  --cyan: #22d3ee; --edge-line: #e4e7ec; --field: #8a94a6;
+  --white: #fff; --soft: #f0f9ff;
+  --ink: #102945; --dim: #49617a; /* #667085, a little darker: 4.5:1 also on --soft */
+  --cyan: #22d3ee; --edge-line: #d2e8f8; --field: #8a94a6;
   --good: #067647; --bad: #b42318; --warn: #93500a;
   --r: 12px; --r-big: 20px;
   --shadow: 0 1px 2px #1018280a, 0 4px 12px #1018280d;
@@ -43,10 +44,10 @@ body:not(.on-site) > .site { display: none }
 /* ——— Buttons ——— */
 .lb-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: var(--r);
-  background: var(--p); color: #fff; font: 600 16px/1.2 Inter, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer;
+  background: var(--sky); color: var(--sky-ink); font: 600 16px/1.2 Inter, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
 }
-.lb-btn:hover { background: var(--p-dark) }
+.lb-btn:hover { background: var(--sky-hover) }
 .lb-btn:active { transform: scale(.98) }
 .lb-btn .icon { transition: transform .2s var(--ease) }
 a.lb-btn:hover .icon:last-child { transform: translateX(3px) }
@@ -57,7 +58,7 @@ a.lb-btn:hover .icon:last-child { transform: translateX(3px) }
 .lb-btn.ghost:hover { border-color: var(--p); color: var(--p); background: #fff }
 .lb-btn.glass { background: #ffffff14; border-color: #ffffff4d; color: #fff }
 .lb-btn.glass:hover { background: #ffffff29 }
-.lb-btn.danger { background: var(--bad) }
+.lb-btn.danger { background: var(--bad); color: #fff }
 .lb-btn.ghost.danger { background: #fff; color: var(--bad); border-color: #e6b8b3 }
 .lb-btn:disabled { opacity: 1; background: #e9edf3; border-color: #e9edf3; color: #5d677a; cursor: not-allowed }
 .lb-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--p); font: 600 16px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer }
@@ -154,7 +155,7 @@ a.lb-btn:hover .icon:last-child { transform: translateX(3px) }
 .lb-go .icon { transition: transform .2s var(--ease) }
 .lb-state { display: inline-flex; align-items: center; gap: 6px; color: var(--warn); font-size: 14px; font-weight: 500 }
 .lb-state.done { color: var(--good) }
-.lb-heart { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: #fffffff0; color: var(--ink); box-shadow: var(--shadow) }
+.lb-heart { position: absolute; right: 10px; top: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, #f7fcfffa 54%, transparent 56%); color: var(--sky-ink); filter: drop-shadow(0 2px 4px #052e5340) }
 [data-heart][aria-pressed=true] .icon { fill: currentColor; color: #c01048 }
 @media (hover: hover) {
   .lb-card:hover { transform: translateY(-4px) }

@@ -87,7 +87,7 @@ export function detail(app, { id }) {
           ${state.status === 'open' ? `<div class="detail-state"><span>${escape(state.note)}</span><i class="lb-bar"><i style="--share:${state.share}"></i></i></div>` : ''}
           ${state.status === 'done' ? `<p class="detail-state done">${icon('done')}Bu deneyi tamamladın${state.score === undefined ? '' : `. Puanın %${state.score}`}${state.time ? `, süren ${escape(state.time)}` : ''}.</p>` : ''}
         </div>
-        <figure class="detail-cover"><img src="${item.image}" alt="${escape(item.title)} deneyinden görüntü" width="960" height="600"><figcaption><b>Can’ın iddiası</b>“${escape(item.claim)}”</figcaption></figure>
+        <figure class="detail-cover"><img src="${item.image}" alt="${escape(item.title)} deneyinin kapak görseli" width="960" height="600"><figcaption><b>Can’ın iddiası</b>“${escape(item.claim)}”</figcaption></figure>
       </div>
       <div class="detail-grid text">
         <section><h2>Bu deneyde</h2><p>${escape(item.about)}</p>

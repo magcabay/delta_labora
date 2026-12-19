@@ -17,13 +17,18 @@
 .site .lb-card h3 { font-size: 20px; letter-spacing: -.025em; line-height: 1.3 }
 .site .lb-card .lb-meta { padding-block: 6px; font-size: 13px }
 .site .lb-card .lb-go { min-height: 44px }
-.site .lb-card .lb-card-image { border: 1px solid #0714260d }
+.site .lb-card .lb-card-image { background: var(--p-soft); box-shadow: 0 5px 14px #0a588c16 }
+.site .lb-card:hover .lb-card-image { box-shadow: 0 10px 26px #10689f33 }
+.site .lb-card .lb-meta .icon { color: var(--p) }
+.site:has(.catalog-title) main { background: linear-gradient(#edf9ff, #fff 490px) }
+.site .filters :is(input,select), .site .tabs button:not([aria-pressed=true]) { border-color: #b4d6ed }
+.site .tabs button:not([aria-pressed=true]):hover { background: var(--p-soft) }
 .site .lb-card-image img { transition-duration: .3s }
 .site .catalog-title, .site .side-main > .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px }
 .catalog-title p, .side-main .page-head p { margin-top: 8px }
 .site .catalog-title > a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px }
 .site .filters { padding-block: 24px; border-block: 1px solid var(--edge-line) }
-.site .tabs button[aria-pressed=true] { background: var(--navy); border-color: var(--navy); color: white }
+.site .tabs button[aria-pressed=true] { background: var(--sky); border-color: #66bff3; color: var(--sky-ink) }
 .site .found { font-weight: 550; color: #42536a }
 .site .auth-side { background: radial-gradient(ellipse at 50% 43%, #103d6c, transparent 68%), var(--navy) }
 .site .auth-main { background: #fcfdff }

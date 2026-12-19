@@ -1,37 +1,29 @@
 /* Shared navigation and the home page experiment map. */
-.site .lb-nav, .site .lb-nav.slim { margin: 0; top: 0; background: #071426f5; border-color: #91bdff20; backdrop-filter: blur(18px) }
+.site .lb-nav, .site .lb-nav.slim {
+  margin: 0; top: 0; background: #eff9fffa; border-color: var(--edge-line);
+  backdrop-filter: blur(18px);
+}
 .site .lb-nav-row { width: min(1320px, 92%); height: 72px }
 .site .slim .lb-nav-row { height: 60px }
-.site .lb-nav .lb-logo, .site .lb-nav-user .lb-nav-link, .site .lb-nav-user .ghost { color: #f3f8ff }
-.site .lb-nav .lb-logo svg { color: #60cfff }
-.site .lb-nav-user .ghost { background: transparent }
-.site .lb-nav-user .ghost:hover { background: #ffffff10 }
+.site .lb-nav-user .ghost { background: transparent; color: var(--ink) }
+.site .lb-nav-user .ghost:hover { background: #d9efff }
 .site .lb-nav-user .lb-btn { min-height: 40px }
-.site .lb-btn { border-radius: 13px }
-.site .lb-menu-line { background: #60cfff }
-.site .lb-burger i { background: white }
-@media (min-width: 1001px) {
-  .site .lb-nav .lb-menu > a { color: #b0c3dc }
-  .site .lb-nav .lb-menu > a:is([aria-current], :hover) { color: white }
-}
-/* The map fills the first viewport. Only the home route delays navigation. */
+.site .lb-btn { border-radius: 14px }
+.site .lb-menu-line { background: #39a8ea }
+.site .lb-nav .lb-logo svg { color: #0677bd }
+.site .lb-nav .lb-menu > a:is([aria-current],:hover) { color: var(--p-dark) }
 .site:has(.discovery) .lb-nav {
-  position: fixed; inset: 0 0 auto; animation: none; background: #fffffffa;
+  position: fixed; inset: 0 0 auto; animation: none;
   transition: transform .32s var(--ease), visibility .32s;
 }
 .site:has(.discovery) .lb-nav:not(.slim):not(:focus-within) {
   transform: translateY(-105%); visibility: hidden;
 }
-.site:has(.discovery) .lb-nav .lb-logo,
-.site:has(.discovery) .lb-nav-user :is(.lb-nav-link,.ghost),
-.site:has(.discovery) .lb-nav .lb-menu > a { color: #18211f }
-.site:has(.discovery) .lb-nav .lb-logo svg { color: #087c52 }
-.site:has(.discovery) .lb-menu-line { background: #087c52 }
-.site:has(.discovery) .lb-burger i { background: #18211f }
+
 .discovery {
   height: 100vh; height: 100svh; min-height: 640px; position: relative;
-  overflow: hidden; isolation: isolate; color: white; text-align: center;
-  background: radial-gradient(ellipse at 50% 57%,#0b4884,transparent 61%),#020914;
+  overflow: hidden; isolation: isolate; color: var(--sky-ink); text-align: center;
+  background: linear-gradient(#e9f8ff, #9edfff 30%, #3586cc 60%, #082a58);
 }
 .discovery::before {
   content: ''; position: absolute; inset: 0;
@@ -41,26 +33,26 @@
 .showcase, .showcase::after { position: absolute; inset: 0 }
 .showcase::after {
   content: ''; pointer-events: none;
-  background: linear-gradient(#02071455, transparent 40%, #000b201c 65%, #020813d9);
+  background: linear-gradient(transparent, transparent 40%, #000b201c 65%, #020813d9);
 }
 .discovery .hero-stage { cursor: grab; touch-action: pan-y }
 .discovery .hero-stage:active { cursor: grabbing }
 .discovery .lb-still { display: none }
 .discovery .no-gl .lb-still { display: block; width: 100%; height: 100%; object-fit: cover }
-.atlas-brand.lb-logo { position: absolute; top: 3vh; left: 4vw; color: white; pointer-events: none }
-.site .atlas-brand svg { color: #87d9ff }
+.atlas-brand.lb-logo { position: absolute; top: 3vh; left: 4vw; color: var(--sky-ink); pointer-events: none }
+.site .atlas-brand svg { color: var(--p) }
 .discovery-copy { position: relative; top: 6%; pointer-events: none }
 .site .discovery h1 { font-size: clamp(42px,min(5.1vw,7.8vh),88px); font-weight: 750; line-height: 1.1; letter-spacing: -.05em }
-.site .discovery-copy p { margin: 1.6vh auto 0; font-size: clamp(16px,1.4vw,22px); color: #dce9f9; text-wrap: balance }
+.site .discovery-copy p { margin: 1.6vh auto 0; font-size: clamp(16px,1.4vw,22px); color: var(--sky-ink); text-wrap: balance }
 .discovery-copy .lb-row { justify-content: center; margin-top: 2.5vh; gap: 14px }
-.discovery-copy .lb-btn { pointer-events: auto; min-height: 46px; font-size: 16px; border-radius: 40px; background: white; color: #071426 }
+.discovery-copy .lb-btn { pointer-events: auto; min-height: 46px; font-size: 16px; border-radius: 40px; background: var(--sky); color: var(--sky-ink); box-shadow: 0 3px 0 #369bd4 }
 .discovery-copy .lb-btn:hover { background: #d8efff }
-.discovery-copy .lb-btn.ghost { background: #0e233b99; border-color: #ffffff55; color: white }
-.discovery-copy .lb-btn.ghost:hover { background: #193654 }
+.discovery-copy .lb-btn.ghost { background: #f4fbfff2; border-color: #b8e2fa; color: var(--sky-ink); box-shadow: 0 3px 0 #8abbd8 }
+.discovery-copy .lb-btn.ghost:hover { background: #fff }
 .study {
   position: absolute; z-index: 2; --shift: clamp(calc(50% - var(--point)), 0px, calc(100vw - var(--point) - 50%));
   transform: translate(calc(-50% + var(--shift)),calc(-100% - 30px));
-  text-decoration: none; color: white; width: max-content;
+  text-decoration: none; color: var(--sky-ink); width: max-content;
 }
 .study.below { transform: translate(calc(-50% + var(--shift)),30px) }
 .study::before, .study::after { content: ''; position: absolute; pointer-events: none; left: calc(50% - var(--shift)); top: 100%; transform: translateX(-50%); background: #fff }
@@ -70,13 +62,13 @@
 .study.below::after { top: -36px }
 .study figure {
   display: flex; gap: 14px; align-items: center; padding: 8px 18px 8px 8px;
-  background: #07162bee; border-radius: 19px; border: 1px solid #caebff66;
+  background: #f1fafff5; border-radius: 19px; border: 1px solid #ffffffdd;
   box-shadow: 0 12px 35px #0005; transition: transform .25s var(--ease), border-color .25s;
 }
 .study video { width: clamp(58px,5.1vw,90px); aspect-ratio: 1; border-radius: 12px; pointer-events: none }
 .study figcaption { color: inherit; margin: 0; text-align: left; font-weight: 650; font-size: clamp(14px,1.12vw,19px) }
 [lang=tr] .study small { text-transform: uppercase }
-.study small { display: block; color: #9dddff; font-size: .8em; font-weight: 550; letter-spacing: .06em }
+.study small { display: block; color: var(--p); font-size: .8em; font-weight: 550; letter-spacing: .06em }
 .study:is(:hover,:focus-visible) { z-index: 3 }
 .study:is(:hover,:focus-visible) figure { transform: scale(1.07); border-color: white }
 .showcase:has(.no-gl) .study, .hero-stage:not(.ready) ~ .study { display: none }
@@ -91,32 +83,31 @@
 
 /* Tutor, lesson picker, and hands-on examples. */
 .site:has(.discovery) :is(.lb-section,.lb-nav) {
-  --ink: #171d1b; --dim: #515b56; --p: #08764d; --p-dark: #045338; --p-soft: #e5f7ec;
-  --soft: #f6f7f3; --edge-line: #e4e8e3; --r: 16px; --r-big: 26px;
+  --r: 16px; --r-big: 26px;
 }
 .site:has(.discovery) .lb-section { color: var(--ink); padding-block: clamp(64px,7vw,118px); scroll-margin-top: 60px }
 .site:has(.discovery) .lb-section > .lb-wrap { max-width: 1120px }
 .site:has(.discovery) .lb-section h2 { font: 500 clamp(36px,4vw,62px)/1.1 Georgia,serif; letter-spacing: -.045em }
 .site:has(.discovery) .lb-head:not(.between) { text-align: center; justify-items: center }
 .site:has(.discovery) :is(.lb-section,.lb-nav) .lb-btn { border-radius: 40px }
-.site:has(.discovery) :is(.lb-section,.lb-nav) .lb-btn:not(.ghost) { background: #40dc81; color: #062815; box-shadow: 0 3px #1ca259 }
-.site:has(.discovery) :is(.lb-section,.lb-nav) .lb-btn:not(.ghost):hover { background: #61eb9b }
-.site .meet-stage { background: radial-gradient(circle,#d8f6e2,#f2f9f4); border-radius: 36px; overflow: hidden }
+.site:has(.discovery) :is(.lb-section,.lb-nav) .lb-btn:not(.ghost) { box-shadow: 0 3px #42a9de }
+.site:has(.discovery) :is(.lb-section,.lb-nav) .lb-btn:not(.ghost):hover { background: var(--sky-hover) }
+.site .meet-stage { background: radial-gradient(circle,#bae7ff,#eef9ff); border-radius: 36px; overflow: hidden }
 .site .meet-side > p { color: var(--dim) }
-.site .talk { border: 1px solid var(--edge-line); box-shadow: 0 4px #152d2010 }
-.site .talk-options button { border-color: #bcd8c6 }
+.site .talk { border: 1px solid var(--edge-line); box-shadow: 0 4px #12477710 }
+.site .talk-options button { border-color: #a0d4f1 }
 .site .talk-log { height: 174px }
 .site .talk-options { min-height: 68px }
 .site .talk-log span { background: var(--soft) }
 .site .talk-log .me span { background: var(--p) }
-.site:has(.discovery) .call { background: #eef9f1 }
+.site:has(.discovery) .call { background: var(--p-soft) }
 @media (min-width: 801px) {
-  .site .how-row { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 0 auto; border-radius: 50px; padding: 5px; background: #eeefeb }
+  .site .how-row { display: flex; justify-content: center; gap: 4px; width: fit-content; margin: 0 auto; border-radius: 50px; padding: 5px; background: #e3f3ff }
   .site .how-row :is(.how-line,.how-art,b,button > span:last-child) { display: none }
   .site .how-row button { display: block; padding: 12px 24px; border-radius: 50px }
   .site .how-row strong { font-size: 16px }
-  .site .how-row [aria-selected=true] { background: white; box-shadow: 0 2px 5px #152d2026 }
-  .site .how-panel { margin-top: 42px; padding: 52px; background: #f5f7f3 }
+  .site .how-row [aria-selected=true] { background: white; box-shadow: 0 2px 5px #12477726 }
+  .site .how-panel { margin-top: 42px; padding: 52px; background: var(--soft) }
 }
 @media (max-aspect-ratio: 7/5) {
   .study video { width: 46px }
