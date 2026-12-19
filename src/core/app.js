@@ -22,8 +22,10 @@ function profileStorage() {
  * Starts the renderer, the loop and the first scene.
  * @param {object} options See createSceneManager for scenes and overlays
  * @param {import('./contracts.js').SceneId} options.start
+ * @param {object} [options.params] Passed to the first scene
+ * @param {object} [options.bus] Shared with the site around the laboratory, like the store
  */
-export async function createApp({ scenes, overlays, start }) {
+export async function createApp({ scenes, overlays, start, params, bus = createBus(), store = createStore(profileStorage()) }) {
   hud.mount()
   startSfx()
   const canvas = document.getElementById('view')
@@ -47,7 +49,7 @@ export async function createApp({ scenes, overlays, start }) {
   // Canvas signs need the font before the scenes are built.
   await document.fonts.load('600 60px Inter', 'Laboratuvarı ğşİ')
 
-  const input = createInput(canvas, { onFree: () => hud.toast('Fare serbest: düğmelere basabilirsin. Devam etmek için sahneye tıkla.', 4) }), bus = createBus(), store = createStore(profileStorage())
+  const input = createInput(canvas, { onFree: () => hud.toast('Fare serbest: düğmelere basabilirsin. Devam etmek için sahneye tıkla.', 4) })
   /** @type {import('./contracts.js').SceneContext} */
   const ctx = { renderer, scene, camera, input, bus, store }
 
@@ -81,9 +83,9 @@ export async function createApp({ scenes, overlays, start }) {
     if (input.pressed('KeyH')) goHome()
     if (input.pressed('KeyP')) profile()
     manager.update(dt)
-    view.render(dt)
+    if (!manager.covered) view.render(dt) // A page hides the canvas: save the battery.
     input.endFrame()
   })
-  await manager.goto({ to: start })
+  await manager.goto({ to: start, params })
   return ctx
 }

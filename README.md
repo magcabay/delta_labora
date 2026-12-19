@@ -23,14 +23,22 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 
 | Adres | İçerik |
 |---|---|
-| `/` | Uygulamanın tamamı |
+| `/` | Labora ana sayfası |
+| `/deneyler`, `/deney/:id`, `/laboratuvar/:id` | Katalog, deney bilgisi ve 3B deney |
+| `/giris`, `/kayit`, `/sifremi-unuttum` | Hesap işlemleri |
+| `/panel`, `/defterim`, `/basarilarim`, `/profil` | Öğrenci çalışmaları ve ayarlar |
+| `/ogretmen`, `/veli` | Kodla bağlanan öğrencilerin özetleri |
+| `/hakkinda`, `/gizlilik`, `/kosullar` | Proje ve kullanım bilgileri |
+| `/dev/chem`, `/dev/world` | Kimya ve gezegen geliştirme sayfaları |
 | `/dev/hub` | Yalnız hub (A) |
 | `/dev/physics` | Yalnız fizik laboratuvarı (B) |
 | `/dev/lesson` | Can ile birlikte deney örneği |
 | `/dev/teacher` | Yalnız Can, yapay zeka arkadaş (C) |
 
 `npm run build` sonrasında `dist/index.html` internet olmadan, çift tıklayarak açılır.
-`npm test` birim testlerini, `npm run test:browser` Chrome testini çalıştırır.
+Dosyadan açıldığında adresler `#/deneyler` biçimindedir. Misafir ilerlemesi tarayıcıda tutulur. Hesap ve kodla paylaşım için `npm start` kullanın.
+
+`npm run test:site` geçici hesaplarla kayıt, giriş ve paylaşımı sınar. `npm test` birim testlerini, `npm run test:browser` Chrome testini çalıştırır.
 
 **Kontroller:** WASD yürü · fare bak · yaklaş ya da tıkla: kullan · Shift koş · Boşluk zıpla · V kamera
 

@@ -6,12 +6,13 @@ Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölç�
 
 ### En önemli: giriş, öğrenci paneli, veli paneli (Miraç bu işi sana verdi)
 
-1. **Giriş yap / üye ol ekranı** ("adını yaz" adımının yerine), tasarımı da senin. Şimdilik "Demo öğrenci" ve "Demo veli" düğmeleri: basınca doğrudan giriş, şifre ve gerçek hesap yok. Google ile giriş sonraya; ekranda pasif bir yer bırak.
-2. **Öğrenci paneli** (girişten sonra, Labster ya da kurs sitesi gibi): "Deneylerim / Kurslarım", yapılan ve yarım kalan deneyler, puan, süre, "Kaldığın yerden devam et", katalog, öğrencinin **kendi deney önerisi** formu.
-3. **Veli paneli:** çocuğun hangi deneyleri yaptığı, hangi adımda takıldığı, kaç denemede doğruyu bulduğu, puanı, evde gözlemi, deney önerileri; yazdırılabilir özet.
-4. **Gezinme:** deneyin içinden panele dön ("⌂ Deneyler" ve H şimdi kataloğa gidiyor) ve panelden deneye geri gir.
+- [x] Giriş, kayıt, demo öğrenci ve demo veli. Google bağlantısı yapılandırma bekliyor.
+- [x] Öğrenci paneli, deney önerileri, defter ve başarılar.
+- [x] Öğretmen ve veli kodları, yanlış cevap ve zorlanılan soru bilgileri, yazdırılabilir özet.
+- [x] H ile kataloğa dönüp üst menüden panele geçme ve deneye yeniden giriş.
+- [x] Yay ve Faraday için Can’ın hazır yanıtları ve kanıt kartları.
 
-Veri hazır: `src/core/journal.js` (Defterim) her hazır deneyin adımını, tablo satırlarını, kanıtlanan cevaplarını, puanını, süresini ve evde notunu tutuyor; tabletin `journal: { id, title }` seçeneği yazıyor. Eksik: yanlış cevap sayısı ve takılınan soru; `src/chem/labpad.js` içindeki `ask()` ile `keep()`'e eklenebilir. Bu dosyalar ortak kod; `src/hub`, `src/core/hud.js`, `src/core/app.js` değişikliği için PR açman yeterli, Miraç onaylı.
+Ayrıntılar ve dış servisler için [arayüz devir dosyasına](AKIN_ARAYUZ.md) bak.
 
 Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
 

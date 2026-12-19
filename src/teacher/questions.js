@@ -139,6 +139,20 @@ export const QUESTIONS = [
 
   // Chemistry and biology.
   {
+    id: 'spring-stretch', experimentId: EXPERIMENTS.spring,
+    stem: 'Düşey bir yay 100 g ile dengede 5 cm uzuyor. Esneklik sınırı aşılmadan aynı yerde 400 g asılırsa uzama kaç cm olur?',
+    options: ['5', '10', '15', '20'], correct: 3, conceptIds: ['stretch_mass'],
+    convinced: 'Evet! Dört kat ağırlığı dengelemek için yay dört kat uzadı.',
+    doubt: 'Dengede kx = mg. Kütle kaç katına çıktı?'
+  },
+  {
+    id: 'spring-period', experimentId: EXPERIMENTS.spring,
+    stem: 'Aynı yayda küçük salınımlar yapan 100 g kütlenin periyodu T. Kütle 400 g olursa yeni periyot nedir?',
+    options: ['T/2', 'T', '2T', '4T'], correct: 2, conceptIds: ['period_mass'],
+    convinced: 'Doğru! Kütle dört katına çıkınca periyot iki katına çıktı.',
+    doubt: 'Periyot bağıntısında kütle hangi işlemin içinde?'
+  },
+  {
     id: 'faraday-tyres',
     experimentId: TOPICS.faraday,
     stem: 'Yüksek gerilim laboratuvarında üç kabine yapay yıldırım düşürülüyor: plastik kabin, lastikli metal kafes ve lastiksiz metal kafes. İçerideki sensör yalnızca plastik kabinde elektrik alanı algılıyor. Buna göre,\nI. Korumayı sağlayan lastiklerdir.\nII. Korumayı sağlayan metal kafestir.\nIII. Lastikler sökülünce de koruma sürer.\nyargılarından hangileri doğrudur?',
@@ -265,6 +279,12 @@ export const CARDS = {
     myth: 'Akım ampulde harcanır.',
     truth: 'Tek kollu devrede akım her yerde aynıdır. Ampul, enerjiyi ışığa ve ısıya dönüştürür.',
     life: 'El fenerinin düğmesi devreyi açıp kapatır. Deneylerde yalnızca küçük piller kullanılır; prizle asla deney yapılmaz.'
+  },
+  [EXPERIMENTS.spring]: {
+    id: 'card-spring', title: 'Yay ve kütle', formula: 'kx = mg · T = 2π√(m/k)',
+    myth: 'Kütle dört katına çıkarsa periyot da dört katına çıkar.',
+    truth: 'Aynı yerde ve aynı ideal yayda uzama dört katına çıkarken periyot iki katına çıkar.',
+    life: 'Bir araç yüklenince süspansiyon yayları daha çok sıkışır ve araç daha yavaş salınır.'
   },
   [TOPICS.faraday]: {
     id: 'card-faraday',

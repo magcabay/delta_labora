@@ -1,6 +1,7 @@
 // Run: node src/teacher/teacher.test.mjs
 import assert from 'node:assert/strict'
 import { SAMPLE_RESULTS } from '../core/sample-results.js'
+import { drawGraph } from './graph.js'
 import { GUIDES } from './concepts.js'
 import { addName, answerLocally } from './judge.js'
 import { CARDS, QUESTIONS, questionsFor } from './questions.js'
@@ -12,6 +13,7 @@ import { OWN_EXPERIMENT, ownExample, readScenario } from './whatif.js'
 const RESULTS = {
   ...SAMPLE_RESULTS,
   circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] },
+  spring: { experimentId: 'spring', planet: 'earth', g: 9.8, measurements: { masses: [.1, .2, .4], stretches: [.049, .098, .196], periods: [.444, .628, .889] }, graphData: [] },
   faraday: { experimentId: 'faraday', planet: 'earth', g: 9.8, measurements: { plasticField: 320, tyreField: 0, cageField: 0 }, graphData: [] },
   orbit: { experimentId: 'orbit', planet: 'earth', g: 8.7, measurements: { height: 400, speed: 7.9, circleSpeed: 7.67, escapeSpeed: 10.85, period: 99 }, graphData: [] },
   alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] },
@@ -24,6 +26,10 @@ const covers = (id, text) => answerLocally(ask(id, text)).covered
 // Written rules: right, wrong, typed without Turkish letters, and begging.
 for (const [id, text, expected] of [
   ['gravity', 'Mars\'ta yerçekimi daha küçük', ['g_mars_kucuk']],
+  ['spring', 'Uzama kütleyle doğru orantılıdır', ['stretch_mass']],
+  ['spring', 'Kütle dört katına çıkınca uzama dört katına, periyot iki katına çıkar', ['stretch_mass', 'period_mass']],
+  ['spring', 'Periyot dört katına çıkar', []],
+  ['spring', 'Periyot kütlenin kareköküyle orantılıdır', ['period_mass']],
   ['faraday', 'Metal kafes içeridekini korur', ['metal_korur']],
   ['faraday', 'Plastik kabinde sensör kırmızı yandı', ['metal_korur']],
   ['faraday', 'Metal kafes korumaz, lastik korur', []],
@@ -315,6 +321,9 @@ try {
   assert.deepEqual(measurementRows({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }).at(-1), ['Düşme süresi', '2,33 s'])
   assert.deepEqual(keyNumbers(gravity).items.map(item => item.value), ['1,43 s', '2,33 s'])
   assert.equal(keyNumbers({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }), null)
+  assert.match(drawGraph({ ...RESULTS.spring, graphData: [{ x: 100, y: .444 }, { x: 400, y: .889 }] }), /Periyot \(s\), Kütle \(g\)/)
+  assert.deepEqual(keyNumbers(RESULTS.spring).items.map(item => item.value), ['0,44 s', '0,63 s', '0,89 s'])
+  assert.deepEqual(measurementRows(RESULTS.spring)[2], ['400 g', '0,89 s', '19,6 cm'])
   assert.deepEqual(keyNumbers(RESULTS.faraday).items.map(item => item.value), ['320 kV/m', '0 kV/m', '0 kV/m'])
   const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
   assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])

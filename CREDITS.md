@@ -168,3 +168,12 @@ SAMPLES RELEASED UNDER [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 ## Magenta soruları
 
 Deney sonu sınavlarındaki "Magenta TYT" etiketli üç soru (MC-TYT-FIZ-U01-K03-0009, MC-TYT-BIY-U06-K04-0002, MC-TYT-KIM-U08-K01-0011) Magenta Campus Yayınları TYT soru bankasından, yayınevinin sahibi Miraç Özcan Ağcabay'ın izniyle alındı; hakları yayınevinindir. Seçenek açıklamaları Labora için yazıldı. Diğer sorular ekip tarafından yazıldı; ÖSYM sorularından metin alınmadı.
+
+## Web arayüzü
+
+- [Manrope](https://github.com/googlefonts/manrope) © 2019 The Manrope Project Authors, SIL Open Font License 1.1.
+- [Lucide](https://lucide.dev/) © 2026 Lucide Icons and Contributors, ISC.
+- [GSAP 3 ve ScrollTrigger](https://gsap.com/) © GreenSock, [Standard “no charge” License](https://gsap.com/standard-license).
+- Piyano, gitar ve yay kapakları Google Gemini ile üretildi.
+
+Lisans metinleri çevrimdışı HTML dosyalarına gömülür.

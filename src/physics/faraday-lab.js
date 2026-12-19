@@ -648,6 +648,7 @@ export function createFaradayScene() {
     say('Tamam, ikna oldum! Yıldırımda seni lastik değil, metal kabuk koruyor.', 'convinced')
     if (result) bus.emit('experiment:done', result)
     const teacher = result && GUIDES[ID]
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Plastik kabinde ${FIELD} kV/m, metal kafeste lastikli de lastiksiz de 0 kV/m. Koruyan lastik değil, yükü dışından toprağa ileten metal kabuk. Tahminin “${GUESSES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçüm onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: ID, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],

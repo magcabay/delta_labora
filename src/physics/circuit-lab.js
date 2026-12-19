@@ -534,6 +534,7 @@ export function createCircuitScene() {
     say('Tamam, ikna oldum! Akım harcanmıyormuş; ampul enerjiyi ışığa ve ısıya dönüştürüyormuş.', 'convinced')
     bus.emit('experiment:done', result)
     const teacher = GUIDES[EXPERIMENTS.circuit]
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Akım ampulden önce de sonra da aynı: akım harcanmaz, enerji ışığa ve ısıya dönüşür. Tahminin “${GUESSES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçüm onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: EXPERIMENTS.circuit, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],

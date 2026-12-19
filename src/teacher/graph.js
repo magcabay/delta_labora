@@ -1,3 +1,4 @@
+import { EXPERIMENTS } from '../core/contracts.js'
 import { TOPICS } from './concepts.js'
 import { isCircuit } from './results.js'
 
@@ -9,6 +10,7 @@ const escape = text => text.replace(/[&<>"]/g, letter => `&#${letter.charCodeAt(
 
 /** Falls are sent as height or as speed over time. Only a height starts at the drop height. */
 function axes(result, points) {
+  if (result.experimentId === EXPERIMENTS.spring) return ['Kütle (g)', 'Periyot (s)']
   if (isCircuit(result)) return ['Gerilim (V)', 'Akım (A)']
   const { height } = result.measurements ?? {}
   return ['Zaman (s)', Math.abs(points[0].y - height) <= height * .05 ? 'Yükseklik (m)' : 'Hız (m/s)']

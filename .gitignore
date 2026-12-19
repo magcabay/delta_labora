@@ -1,6 +1,7 @@
 node_modules/
 dist/
 artifacts/
+data/
 *.log
 .DS_Store
 .vscode/
@@ -11,3 +12,4 @@ artifacts/
 *.mov
 *.webm
 .voice-cache/
+!src/assets/study-*.webm

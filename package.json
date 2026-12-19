@@ -15,11 +15,16 @@
     "build": "node scripts/build.mjs",
     "voice": "node scripts/record-voice.mjs",
     "images": "node scripts/images.mjs",
-    "test": "node test/unit.mjs",
+    "test": "node test/unit.mjs && node src/web/web.test.mjs",
+    "test:interface": "npm run build && node src/web/interface.test.mjs",
+    "test:site": "node src/web/flows.test.mjs",
     "test:browser": "npm run build && node test/browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "gsap": "^3.15.1",
+    "lucide": "^1.94.0",
     "three": "0.186.1"
   },
   "devDependencies": {

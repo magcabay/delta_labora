@@ -1,0 +1,60 @@
+/* Type, navigation and the first screen */
+.site .lb-logo { letter-spacing: -.045em; font-size: 25px; gap: 8px }
+.site .lb-logo svg { width: 34px; height: 34px }
+.site .lb-nav .lb-menu > a { color: #46546b; font-size: 15px }
+.site .lb-nav .lb-menu > a:is(:hover,[aria-current]) { color: var(--p) }
+.site .lb-menu-line { border-radius: 2px }
+.site .lb-nav-user .ghost { border-color: transparent }
+@keyframes arrive-nav { from { opacity: 0; transform: translateY(-8px) } }
+.lb-nav { animation: arrive-nav .48s var(--ease) backwards }
+.site .lb-btn { font-weight: 550 }
+.site .lb-btn:not(.glass,.ghost,.danger):hover { box-shadow: 0 6px 16px #155eef29 }
+.site .auth-side { isolation: isolate }
+.sky { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; z-index: -1 }
+.site .how { padding-top: 72px }
+.site .lb-section .lb-head h2, .site .page-head h1 { letter-spacing: -.04em }
+.site .lb-section .lb-head h2 { font-size: clamp(30px,3vw,42px) }
+.site .lb-card h3 { font-size: 20px; letter-spacing: -.025em; line-height: 1.3 }
+.site .lb-card .lb-meta { padding-block: 6px; font-size: 13px }
+.site .lb-card .lb-go { min-height: 44px }
+.site .lb-card .lb-card-image { background: var(--p-soft); box-shadow: 0 5px 14px #0a588c16 }
+.site .lb-card:hover .lb-card-image { box-shadow: 0 10px 26px #10689f33 }
+.site .lb-card .lb-meta .icon { color: var(--p) }
+.site:has(.catalog-title) main { background: linear-gradient(#edf9ff, #fff 490px) }
+.site .filters :is(input,select), .site .tabs button:not([aria-pressed=true]) { border-color: #b4d6ed }
+.site .tabs button:not([aria-pressed=true]):hover { background: var(--p-soft) }
+.site .lb-card-image img { transition-duration: .3s }
+.site .catalog-title, .site .side-main > .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px }
+.catalog-title p, .side-main .page-head p { margin-top: 8px }
+.site .catalog-title > a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px }
+.site .filters { padding-block: 24px; border-block: 1px solid var(--edge-line) }
+.site .tabs button[aria-pressed=true] { background: var(--sky); border-color: #66bff3; color: var(--sky-ink) }
+.site .found { font-weight: 550; color: #42536a }
+.site .auth-side { background: radial-gradient(ellipse at 50% 43%, #103d6c, transparent 68%), var(--navy) }
+.site .auth-main { background: #fcfdff }
+.site .auth-box { padding: 8px 0 }
+.site .auth-tabs a { font-size: 15px }
+.site .facts > div { padding-inline-start: 16px; border-inline-start: 2px solid #c9dcff }
+.site .facts dd { letter-spacing: -.04em }
+.site .go-on > div { padding: clamp(24px,3vw,40px); gap: 14px }
+.site .go-on h2 { font-size: clamp(24px,2vw,32px); letter-spacing: -.035em }
+.site .go-on .lb-kicker { font-size: 12px; text-transform: uppercase; letter-spacing: .12em }
+.site .auth-guest .lb-row { display: grid; grid-template-columns: 1fr }
+.site .auth-guest .lb-btn:first-child { background: var(--p-soft); color: var(--p-dark); border-color: #cfddfb }
+.filters .filter-toggle { display: none }
+#filter-group { display: contents }
+@media (max-width: 640px) {
+  .page:has(.filters) { padding-top: 28px }
+  .site .catalog-title { margin-bottom: 16px; gap: 8px }
+  .site .catalog-title p { display: none }
+  .site .filters { padding: 0; border: 0; grid-template-columns: minmax(0,1fr) auto; gap: 12px }
+  .site .filters .lb-search { grid-column: 1 }
+  .filters .filter-toggle { display: flex; width: 48px; padding: 0 }
+  .filter-toggle:is(.filtered,[aria-expanded=true]) { color: var(--p-dark); background: var(--p-soft); border-color: var(--p) }
+  #filter-group { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; animation: hero-in .25s var(--ease) }
+  .filter-toggle[aria-expanded=false] + #filter-group { display: none }
+  .site .filters + .tabs { flex-wrap: nowrap; overflow-x: auto; margin: 20px -20px; padding: 4px 20px; scrollbar-width: thin }
+  .filters + .tabs button { flex: none; white-space: nowrap }
+  .site .lb-grid:not(.three) { grid-template-columns: minmax(0,1fr) }
+  .site .side-main .page-head { margin-bottom: 24px }
+}

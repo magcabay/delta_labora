@@ -6,12 +6,18 @@ import { createPage, pages, root } from './pages.mjs'
 import { liveVoice, voiceReady } from './voice.mjs'
 import { handleTeacher, warmUp } from '../src/teacher/server/handler.mjs'
 import { handleAsk } from '../src/teacher/server/ask.mjs'
+import { createAccounts } from '../src/web/server/accounts.mjs'
 
 if (existsSync(root + '.env')) process.loadEnvFile(root + '.env')
 warmUp()
 const port = Number(process.env.PORT) || 4173
 const maxBody = 256 * 1024
 const renderers = new Map()
+const accounts = createAccounts({
+  file: process.env.ACCOUNTS_FILE || root + 'data/accounts.json', env: process.env,
+  // Without a mail service the person at the server passes the link on.
+  log: ({ to, link }) => console.log(`[hesaplar] ${to} için şifre yenileme bağlantısı (30 dk):\n${link}`)
+})
 
 function send(res, status, type, body) {
   res.writeHead(status, {
@@ -87,7 +93,10 @@ async function page(req, res, route) {
 createServer((req, res) => {
   const path = req.url.split('?')[0].replace(/(?:\/index\.html|\/)$/, '') || '/'
   if (Object.hasOwn(api, path)) return callApi(req, res, path)
+  if (path.startsWith('/api/account/')) return accounts(req, res, path.slice(13), readJson)
   if (Object.hasOwn(pages, path)) return page(req, res, path)
+  // Pages of the site (src/web/index.js) are drawn in the browser; every address without a dot opens the same file.
+  if (!path.startsWith('/api') && !path.startsWith('/dev') && !path.includes('.')) return page(req, res, '/')
   send(res, 404, 'text/plain', 'Not found')
 }).listen(port, '127.0.0.1', () => {
   for (const route of Object.keys(pages)) console.log('http://localhost:' + port + route)

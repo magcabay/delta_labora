@@ -221,6 +221,20 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 
 ## Akın (Can ile sohbet)
 
+- [x] Ortak alt bilgiden etkinlik ve altyapı metni kaldırıldı.
+
+- [x] Koyu Dünya açılışı, diğer bölümlerde açık mavi tema ve 11 deney için yeni kapak görselleri.
+
+- [x] Tam ekran Dünya üzerinde Lizbon, İstanbul, Taşkent, Kano ve Cibuti deney kartları. Kaydırınca menü açılır. Can örneği ve sekmeli deney adımları haritanın altında yer alır.
+
+- [x] Ortak lacivert ve mavi arayüz, yörüngedeki beş kartta çevrimdışı oynayan 3B videolar.
+
+- [x] Ana sayfada sürüklenebilir 3B Dünya ve arkasından geçen beş animasyonlu deney kartı çalışıyor. Çevrimdışı arayüz, hesap ve birim testleri geçti.
+
+**19 Aralık · Sunum arayüzü** — Açılış sahnesi, Dünya, optik masa ve cam kaplar, katalog ve panel güncellendi. Chrome 1920×1080 üzerinde tanıtım → katalog → uydu deneyi → H → ana sayfa akışı geçti. Çevrimdışı etkileşim testi için `npm run test:interface` kullanın. Bu çalışma ağacını diğer sunuculardan ayırmak için PowerShell’de `$env:PORT='4186'` ve ardından `npm start` çalıştırılabilir.
+
+**19 Aralık · Web arayüzü** — [Devir listesi](AKIN_ARAYUZ.md) güncellendi. Çevrimdışı katalog, deneye giriş ve dönüş, öğrenci hesabı, öğretmen ve veli özeti Chrome’da denendi. Hesap akışı için `npm run test:site`, birim testleri için `npm test`. Ana sayfada Can’ın kadrajı ve hologramın saydamlığı düzeltildi. Yay deneyinde Can artık kütle, uzama ve periyodu karşılaştırıyor. Google girişi, gerçek e-posta ve canlı model denenmedi.
+
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**

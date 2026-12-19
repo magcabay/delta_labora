@@ -97,6 +97,8 @@ export function createSceneManager(ctx, { scenes, overlays = {} }) {
 
   return {
     goto,
+    /** True while the current scene is a page that hides the 3D view. */
+    get covered() { return current?.covered === true },
     update(dt) {
       current?.update(dt)
       for (const overlay of openOverlays.values()) overlay.update(dt)

@@ -458,6 +458,7 @@ export function createRefractionScene() {
       ask: 'Para ne zaman göründü? Sence neden?'
     }))
     step(6)
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Işık dümdüz gitmez: suya eğik girerken kırılır, sınır açıyı geçince sudan hiç çıkamaz. Tahminin “${['normale yaklaşır', 'dümdüz gider', 'normalden uzaklaşır', 'hep yansır'][guess]}” idi${guess === 0 ? ', kanıtladın' : '; deney onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
       ['Yeniden dene', () => { pad.closeSheet(); start() }], ['Deneylere dön', () => ctx.bus.emit('scene:goto', { to: 'hub' })]
     ])

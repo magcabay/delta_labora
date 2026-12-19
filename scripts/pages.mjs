@@ -20,7 +20,7 @@ export const pages = {
 
 // Importing any of these from a module embeds the file, so the build stays offline.
 const loader = Object.fromEntries(
-  ['.jpg', '.png', '.webp', '.glb', '.mp3', '.woff2'].map(ext => [ext, 'dataurl'])
+  ['.jpg', '.png', '.webp', '.webm', '.glb', '.mp3', '.woff2'].map(ext => [ext, 'dataurl'])
 )
 
 // import clips from 'voice-clips' gives { id: url } for every recorded line.
@@ -55,7 +55,8 @@ const models = {
 
 function notices() {
   const files = ['LICENSE', 'CREDITS.md', 'node_modules/three/LICENSE',
-    'node_modules/@fontsource-variable/inter/LICENSE']
+    'node_modules/@fontsource-variable/inter/LICENSE', 'node_modules/@fontsource-variable/manrope/LICENSE',
+    'node_modules/lucide/LICENSE']
   return files.map(read).join('\n\n').replaceAll('--', '—')
 }
 

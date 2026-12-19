@@ -2,7 +2,7 @@ import { EXPERIMENTS } from '../core/contracts.js'
 import { HOURS, PHASES, drawHour } from '../bio/cells.js'
 import { REGIONS, SPECIES, diversity } from '../bio/survey.js'
 import { TOPICS } from './concepts.js'
-import { number } from './results.js'
+import { number, springTrials } from './results.js'
 
 const TOP = 30, FLOOR = 250, W = 420
 const seconds = value => value.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' s'
@@ -281,7 +281,29 @@ function createPairs(root) {
   }
 }
 
-const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle, [TOPICS.biodiversity]: createPairs }
+function createSprings(root, result) {
+  const trials = springTrials(result.measurements).slice(0, 3)
+  root.innerHTML = '<svg viewBox="0 0 420 262" role="img" aria-label="Yayların salınımları">' +
+    trials.map(({ mass, period }, i) => '<g transform="translate(' + (i + .5) * W / trials.length + ' 0)">' +
+      '<text y="23" text-anchor="middle" class="place">' + number(mass * 1000) + ' g</text>' +
+      '<path stroke="#4381bc" stroke-width="3" fill="none"/><circle class="iron" r="' + 20 * Math.cbrt(mass) + '"/>' +
+      '<text y="246" text-anchor="middle" class="place">' + number(period) + ' s</text></g>').join('') + '</svg>'
+  const groups = [...root.querySelectorAll('g')]
+  return {
+    slow: 3, end: 4, note: 'Üç kat yavaşlatılmış gösterim. Denge konumlarını ve bir tam salınımın süresini karşılaştır.',
+    draw(time) {
+      trials.forEach(({ period, stretch }, i) => {
+        const y = 97 + stretch * 400 + 18 * Math.cos(2 * Math.PI * time / period)
+        let path = 'M0 40'
+        for (let j = 1; j < 18; j++) path += ' L' + (j % 2 ? 10 : -10) + ' ' + (40 + (y - 40) * j / 18)
+        groups[i].querySelector('path').setAttribute('d', path + ' L0 ' + y)
+        groups[i].querySelector('circle').setAttribute('cy', y)
+      })
+    }
+  }
+}
+
+const FILMS = { [EXPERIMENTS.spring]: createSprings, [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle, [TOPICS.biodiversity]: createPairs }
 
 /** The short repeat of the experiment: a calculated animation, at most 30 seconds. */
 export function createReplay(root, onEnd) {

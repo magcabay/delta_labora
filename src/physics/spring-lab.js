@@ -500,6 +500,7 @@ export function createSpringScene() {
     say('Tamam, ikna oldum! Ağır kütle daha yavaş sallanıyor: periyot kütlenin kareköküyle büyüyor.', 'convinced')
     if (result) bus.emit('experiment:done', result)
     const teacher = result && GUIDES[ID]
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Kütle 4 katı olunca periyot 2 katı oldu: T = 2π·√(m/k). Çekme miktarı ve yerçekimi periyodu değiştirmedi. Tahminin “${GUESSES[guess]}” idi${guess === 2 ? ', kanıtladın' : '; ölçüm onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: ID, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
