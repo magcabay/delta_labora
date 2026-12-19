@@ -5,6 +5,7 @@ import { createFreeScene } from './chem/free.js'
 import { createHubScene } from './hub/index.js'
 import { createPhysicsScene } from './physics/index.js'
 import { createPlanetScene } from './planet/index.js'
+import { createShapeScene } from './planet/shape.js'
 import { createTeacherOverlay } from './teacher/index.js'
 
 createApp({
@@ -15,7 +16,8 @@ createApp({
     'chem-lab': createChemScene,
     'free-lab': createFreeScene,
     'bio-lab': () => createPlaceholderScene('bio-lab'),
-    'planet-lab': createPlanetScene
+    'planet-lab': createPlanetScene,
+    'world-lab': createShapeScene
   },
   overlays: { 'teacher:open': createTeacherOverlay }
 })

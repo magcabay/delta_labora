@@ -2,6 +2,7 @@ import { EXPERIMENTS } from '../core/contracts.js'
 import orbit from '../assets/choose-orbit.webp'
 import alkali from '../assets/choose-alkali.webp'
 import free from '../assets/choose-free.webp'
+import world from '../assets/choose-world.webp'
 import stepLearn from '../assets/step-learn.webp'
 import stepPrepare from '../assets/step-prepare.webp'
 import stepDo from '../assets/step-do.webp'
@@ -26,6 +27,9 @@ export const CHOICES = [
   { id: EXPERIMENTS.orbit, to: 'planet-lab', subject: 'Uzay', minutes: 5, title: 'Uyduyu yörüngeye oturt', text: 'Hızı ayarla, uyduyu Dünya’nın çevresinde tut ve yerçekimini kapat.', claim: 'Uzayda yerçekimi yok!', image: orbit,
     about: 'Uyduyu çok yavaş fırlatırsan düşer, çok hızlı fırlatırsan kaçar. Doğru hızı kendin bulur, sonra yerçekimini kapatıp ne olduğuna bakarsın.',
     goals: ['Uydunun neden düşmediğini açıklarsın', 'Yörünge için gereken hızı bulursun', 'Yerçekimi olmasa ne olacağını görürsün'], level: 'Ortaokul ve lise' },
+  { id: EXPERIMENTS.world, to: 'world-lab', subject: 'Uzay', minutes: 8, title: 'Gezegenini şekillendir', text: 'Yıldıza uzaklığı, sera etkisini ve suyu ayarla. Gezegen buz, okyanus ya da çöl olsun.', claim: 'Yıldıza en yakın gezegen en sıcaktır!', image: world,
+    about: 'Merkür yıldıza en yakın gezegendir, ama en sıcağı Venüs’tür. Burada kendi gezegenini şekillendirir, suyu sıvı tutmaya çalışır ve gerçek gezegenleri karşılaştırarak nedenini bulursun.',
+    goals: ['Uzaklığın sıcaklığı nasıl değiştirdiğini açıklarsın', 'Suyun sıvı kaldığı aralığı bulursun', 'Venüs’ün neden Merkür’den sıcak olduğunu kanıtlarsın', 'Evde bardakla sera etkisini denersin'], level: 'Ortaokul ve lise' },
   { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
     about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
     goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }

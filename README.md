@@ -1,4 +1,4 @@
-# KanıtlaAI · Sanal Laboratuvar
+# Labora · Sanal Laboratuvar
 
 ![Portal salonu tasarımı](docs/design/02-hub-portallar.jpg)
 
