@@ -115,3 +115,4 @@ dialog .links { font-size: 14px; overflow-wrap: anywhere }
 }
 .dev-log ol { margin: 6px 0 0; padding: 0; list-style: none }
 .dev-log li { border-top: 1px solid #ffffff26; padding: 3px 0; overflow-wrap: anywhere }
+.teacher .check { margin-bottom: 12px }

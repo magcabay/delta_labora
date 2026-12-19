@@ -1,0 +1,4 @@
+import { createHubScene } from '../hub/index.js'
+import { createDevApp } from './dev-app.js'
+
+createDevApp({ start: 'hub', scenes: { hub: createHubScene } })
