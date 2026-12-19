@@ -1,5 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
-import { fold } from './concepts.js'
+import { TOPICS, fold } from './concepts.js'
 
 /** Short questions during an experiment. "words" recognise a spoken answer on folded text. */
 export const QUICK = [
@@ -38,6 +38,18 @@ export const QUICK = [
     stem: 'Anahtarı açıp devreyi kesersem sence ampule ne olur?',
     options: ['Söner', 'Yanmaya devam eder'],
     words: [/ (son|yanmaz|kapan)/, / (devam|yanar|yanmaya|sonmez)/]
+  },
+  {
+    id: 'molecule-water', experimentId: TOPICS.molecule, correct: 1,
+    stem: 'Suyun üç atomu sence nasıl dizilir?',
+    options: ['Dümdüz', 'Kırık doğru'],
+    words: [/ (duz|dumduz|dogrusal)/, / (kirik|acisal|bukuk)/]
+  },
+  {
+    id: 'photosynthesis-light', experimentId: TOPICS.photosynthesis, correct: 0,
+    stem: 'Bitkiyi karanlıkta bıraksak sence besin üretebilir mi?',
+    options: ['Üretemez', 'Üretir'],
+    words: [/ (uretemez|uretmez|yapamaz|hayir)/, / (uretir|uretebilir|yapar|evet)/]
   }
 ]
 

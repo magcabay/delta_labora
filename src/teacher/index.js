@@ -1,5 +1,6 @@
 import './teacher.css'
 import { EXPERIMENTS } from '../core/contracts.js'
+import { sfx } from '../core/sfx.js'
 import { hush, speak } from '../core/speech.js'
 import { createCanView } from './can-view.js'
 import { showCard } from './card.js'
@@ -10,8 +11,8 @@ import { createMic, drawWave } from './mic.js'
 import { getNotebook } from './notebook.js'
 import { questionsFor } from './questions.js'
 import { createReplay } from './replay.js'
-import { fillMeasurements, isCircuit } from './results.js'
-import { OWN_EXPERIMENT, STEPS as OWN_STEPS, openQuestion, readScenario } from './whatif.js'
+import { fillEvidence } from './results.js'
+import { OWN_EXPERIMENT, STEPS as OWN_STEPS, openQuestion, ownExample, readScenario } from './whatif.js'
 
 const TIMEOUT = 12000
 const MAX_EXPLANATIONS = 3 // After this many tries at one question the experiment is repeated.
@@ -19,7 +20,6 @@ const LETTERS = 'ABCDE'
 const TALK = 'Sesli sohbet'
 const HINT = 'veya yazarak anlat…'
 const IN_LAB = [EXPERIMENTS.gravity, EXPERIMENTS.featherBall] // The physics laboratory can repeat these by itself.
-const SHY = 2.4 // Seconds that Can is embarrassed before he is happy about being convinced.
 const MOODS = {
   happy: 'Mutlu', stubborn: 'İnatçı', suspicious: 'Şüpheli', thinking: 'Düşünüyor', surprised: 'Şaşırdı', shy: 'Utandı', convinced: 'İkna oldu'
 }
@@ -36,8 +36,12 @@ const markup = `
     <div class="tools"><button type="button" class="open-book btn ghost">Defter</button><button type="button" class="voice btn ghost"></button><form method="dialog"><button class="btn ghost">Kapat</button></form></div>
   </header>
   <div class="columns">
+    <div class="can">
+      <canvas class="robot" aria-hidden="true"></canvas>
+      <div class="state"><h3>Can <span class="mood pill"></span></h3><ul class="proofs" aria-label="Kanıtlar"></ul></div>
+    </div>
     <div class="left">
-      <section class="evidence panel"><h3>Ölçümlerin</h3><dl></dl><div class="graph"></div></section>
+      <section class="evidence panel"><h3>Ölçümlerin <span class="caption note"></span></h3><div class="key-numbers"></div><dl></dl><div class="graph"></div></section>
       <section class="question panel">
         <p class="stem" id="teacher-stem"></p>
         <div class="options" role="radiogroup" aria-labelledby="teacher-stem"></div>
@@ -47,10 +51,6 @@ const markup = `
       <section class="card"></section>
     </div>
     <section class="talk panel">
-      <div class="can">
-        <canvas class="robot" aria-hidden="true"></canvas>
-        <div class="state"><h3>Can <span class="mood pill"></span></h3><ul class="proofs" aria-label="Kanıtlar"></ul></div>
-      </div>
       <div class="log" role="log" tabindex="0" aria-label="Can ile konuşma"></div>
       <p class="note status" role="status" hidden></p>
       <form class="say">
@@ -73,7 +73,6 @@ export function createTeacherOverlay() {
   let ctx, dialog, view = null, mic, replay, notebook
   let result, question, phase, history, visit = 0, busy = false, choice = null
   let tries = 0, attempts = 0, explanations = 0, muted = false, talk = 0, spoke = true
-  let shy = 0 // Seconds left.
   let chatting = false, speaking = false // Voice chat is on; Can is talking.
   let resume = null // The open question while the student repeats the experiment in the laboratory.
   const asked = {} // Rotates the questions between visits.
@@ -84,7 +83,6 @@ export function createTeacherOverlay() {
 
   function setMood(mood) {
     view?.setMood(mood)
-    shy = mood === 'shy' ? SHY : 0
     $('.mood').className = 'mood pill ' + mood
     $('.mood').textContent = MOODS[mood]
   }
@@ -165,17 +163,18 @@ export function createTeacherOverlay() {
   function focusInput() {
     $(mic.supported && spoke ? '.mic' : 'textarea').focus()
   }
-  function showProofs(covered) {
+  /** A newly proven concept lights up. */
+  function showProofs(covered, before = covered) {
     const concepts = required(result, phase === 'persuade' ? null : question)
     $('.proofs').replaceChildren(...concepts.map(({ id, topic }) => {
       const item = document.createElement('li'), done = covered.includes(id)
-      item.className = done ? 'pill done' : 'pill'
+      item.className = !done ? 'pill' : before.includes(id) ? 'pill done' : 'pill done lit'
       item.textContent = done ? topic + ' ✓' : topic
       return item
     }))
   }
   function showEvidence() {
-    fillMeasurements($('dl'), result)
+    fillEvidence($('.evidence'), result)
     $('.graph').innerHTML = drawGraph(result)
   }
 
@@ -227,8 +226,25 @@ export function createTeacherOverlay() {
     dialog.close()
     ctx.bus.emit('scene:goto', { to: 'physics-lab', params: { retry: experimentId } })
   }
+  /** The big moment: time stops, Can turns green, then he admits it. */
+  function convince(mood, then) {
+    const current = visit
+    const done = () => {
+      if (current !== visit) return
+      delete dialog.dataset.moment
+      busy = false
+      sfx('win')
+      view?.celebrate()
+      then()
+    }
+    busy = true // Nothing is sent or heard meanwhile.
+    setMood(mood)
+    dialog.dataset.moment = ''
+    sfx('freeze')
+    if (view) view.convince(done)
+    else done()
+  }
   function win() {
-    view?.celebrate()
     ctx.bus.emit('teacher:persuaded', { experimentId: result.experimentId, questionId: question.id })
     offer('Kanıt kartını al', () => {
       show('card')
@@ -251,8 +267,7 @@ export function createTeacherOverlay() {
   function startOwn() {
     show('own')
     history = []
-    const example = isCircuit(result) ? 'İki ampul bağlasak ne olur?' : 'Ay\'da denesek ne olur?'
-    canSays(`Kartın defterinde, {ad}! Şimdi sen sor: "Can, ${example}"`, 'happy', [])
+    canSays(`Kartın defterinde, {ad}! Şimdi sen sor: "Can, ${ownExample(result)}"`, 'happy', [])
     offer('Laboratuvara dön', () => dialog.close())
     focusInput()
   }
@@ -318,16 +333,22 @@ export function createTeacherOverlay() {
     }
 
     const { covered, persuaded } = score(required(result, explaining ? question : null), answer.covered)
-    showProofs(covered)
+    const progress = covered.some(id => !before.includes(id))
+    showProofs(covered, before)
+    if (progress) sfx('gate')
     if (explaining && !persuaded && ++tries >= MAX_EXPLANATIONS) {
       return startReplay('Beni henüz ikna edemedin, {ad}. Deneyi bir daha izleyelim, sonra soruya dönelim.')
     }
-    const progress = covered.some(id => !before.includes(id))
+    if (persuaded) {
+      return convince(explaining ? 'surprised' : 'shy', () => {
+        canSays(answer.reply, 'convinced', covered)
+        if (explaining) win()
+        else offer('Soruya geç', startQuestion)
+      })
+    }
     const begging = / ikna ol/.test(fold(studentMessage))
-    canSays(answer.reply, persuaded ? (explaining ? 'convinced' : 'shy') : progress ? 'surprised' : begging ? 'stubborn' : 'suspicious', covered)
-    if (!persuaded) focusInput()
-    else if (explaining) win()
-    else offer('Soruya geç', startQuestion)
+    canSays(answer.reply, progress ? 'surprised' : begging ? 'stubborn' : 'suspicious', covered)
+    focusInput()
   }
 
   // Voice chat. One click starts it, then the turns follow by themselves: the student
@@ -391,6 +412,8 @@ export function createTeacherOverlay() {
     chatting = false
     mic.cancel()
     replay.stop()
+    view?.cancel()
+    delete dialog.dataset.moment
     quiet()
   }
 
@@ -479,10 +502,6 @@ export function createTeacherOverlay() {
       if (!dialog.open) return
       view?.update(dt)
       replay.update(dt)
-      if (shy && (shy = Math.max(0, shy - dt)) === 0) {
-        setMood('convinced')
-        view?.celebrate()
-      }
       if ($('.say').hidden || !mic.supported) return
       showMic()
       if (!mic.levels(bars)) bars.fill(0)

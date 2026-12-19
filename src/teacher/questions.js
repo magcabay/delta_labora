@@ -1,4 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
+import { TOPICS } from './concepts.js'
 
 /**
  * Our own questions. "hints" replace the concept hints where those do not fit the question.
@@ -134,6 +135,48 @@ export const QUESTIONS = [
     conceptIds: ['kapali_devre'],
     convinced: 'İkna oldum! Yol bir yerden kopunca akım hiçbir yerde dolaşamıyor.',
     doubt: 'Hmm, anahtar açılınca ampule ne olduğunu hatırla. Devreyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+
+  // Chemistry and biology.
+  {
+    id: 'molecule-polar',
+    experimentId: TOPICS.molecule,
+    stem: 'H₂O molekülü kırık doğru, CO₂ molekülü doğrusaldır. İki moleküldeki bağlar da polardır. Buna göre,\nI. H₂O molekülü polardır.\nII. CO₂ molekülü polardır.\nIII. Molekülün polarlığını şekli de belirler.\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız III', 'I ve II', 'I ve III', 'I, II ve III'],
+    correct: 3,
+    conceptIds: ['polarlik'],
+    convinced: 'Tamam, ikna oldum! Karbondioksitte bağlar birbirini götürüyor, suda götüremiyor. Farkı şekil yaratıyor.',
+    doubt: 'Hmm, iki bağın çekişini gözünde canlandır. Modelleri bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'molecule-shape',
+    experimentId: TOPICS.molecule,
+    stem: 'Üçer atomlu iki molekülün modelinde bağ açısı ölçülüyor: su 104,5°, karbondioksit 180°. Bu ölçümlere göre hangisi doğrudur?',
+    options: ['İkisi de doğrusaldır.', 'Su kırık doğru, karbondioksit doğrusaldır.', 'Su doğrusal, karbondioksit kırık doğrudur.', 'Atom sayıları eşit olduğu için şekilleri aynıdır.'],
+    correct: 1,
+    conceptIds: ['sekil_farkli'],
+    convinced: 'İkna oldum! 180 derece dümdüz demek, 104,5 derece ise kırık.',
+    doubt: 'Hmm, 180 derecelik bir açı nasıl görünür? Modelleri bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'photosynthesis-dark',
+    experimentId: TOPICS.photosynthesis,
+    stem: 'Özdeş iki saksı bitkisi aynı sıcaklıkta tutuluyor ve eşit miktarda sulanıyor. Biri ışıkta, diğeri tamamen karanlıkta bekliyor. Bir süre sonra yalnızca ışıktaki bitkinin kuru kütlesi artıyor. Bunun nedeni hangisidir?',
+    options: ['Karanlıktaki toprakta mineral kalmaması', 'Karanlıkta karbondioksit bulunmaması', 'Işıktaki bitkinin fotosentezle besin üretmesi', 'Işığın toprağı besine dönüştürmesi', 'Karanlıktaki bitkinin hiç su alamaması'],
+    correct: 2,
+    conceptIds: ['isik_gerekli', 'besin_uretir'],
+    convinced: 'Tamam, gerçekten anlamışsın! Işık olmayınca bitki besin üretemiyor, kütlesi de artmıyor.',
+    doubt: 'Hmm, iki saksı arasında değişen tek şey neydi? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'photosynthesis-willow',
+    experimentId: TOPICS.photosynthesis,
+    stem: 'Van Helmont bir söğüt fidanını beş yıl boyunca yalnızca suladı. Fidan yaklaşık 2 kg\'dan 77 kg\'a çıktı, kuru toprak ise yalnızca 57 g azaldı. Bu sonuç hangi düşünceyi çürütür?',
+    options: ['Bitki kütlesini esas olarak topraktan alır.', 'Bitki büyümek için suya ihtiyaç duyar.', 'Toprak bitkiye mineral verir.', 'Bitki havadan karbondioksit alır.'],
+    correct: 0,
+    conceptIds: ['besin_uretir'],
+    convinced: 'İkna oldum! 75 kilo topraktan gelmiş olamaz. Bitki besinini kendisi üretiyormuş.',
+    doubt: 'Hmm, toprak ne kadar azalmış, ağaç ne kadar artmış? Deneyi bir daha izleyelim, sonra yeniden çöz.'
   }
 ]
 
@@ -162,6 +205,22 @@ export const CARDS = {
     myth: 'Akım ampulde harcanır.',
     truth: 'Tek kollu devrede akım her yerde aynıdır. Ampul, enerjiyi ışığa ve ısıya dönüştürür.',
     life: 'El fenerinin düğmesi devreyi açıp kapatır. Deneylerde yalnızca küçük piller kullanılır; prizle asla deney yapılmaz.'
+  },
+  [TOPICS.molecule]: {
+    id: 'card-molecule',
+    title: 'Molekülün Şekli ve Polarlık',
+    formula: 'H₂O 104,5° · CO₂ 180°',
+    myth: 'Üç atomlu bütün moleküller dümdüzdür.',
+    truth: 'Su kırık doğru ve polardır. Karbondioksit doğrusal ve apolardır.',
+    life: 'Su polar olduğu için tuzu ve şekeri çözer, yağı çözmez. Yağlı tabağı bu yüzden yalnızca suyla temizleyemezsin.'
+  },
+  [TOPICS.photosynthesis]: {
+    id: 'card-photosynthesis',
+    title: 'Fotosentez ve Işık',
+    formula: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂',
+    myth: 'Bitki yemeğini topraktan yer.',
+    truth: 'Bitki, ışık enerjisiyle su ve karbondioksitten kendi besinini üretir.',
+    life: 'Seralarda bitkiler daha iyi büyüsün diye ek ışık ve karbondioksit verilir. Soluduğun oksijen de fotosentezden gelir.'
   }
 }
 

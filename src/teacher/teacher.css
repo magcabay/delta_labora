@@ -5,7 +5,18 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher header { display: flex; align-items: center; justify-content: space-between; gap: 16px }
 .teacher .steps { margin: 0; padding: 0; list-style: none }
 .teacher .tools { display: flex; gap: 8px }
-.teacher .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; min-height: 0 }
+/* Half of the window is Can, the other half is the talk. When the left half is needed he moves above the talk. */
+.teacher .columns { display: grid; grid-template: 176px minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; min-height: 0 }
+.teacher .left { grid-area: 1 / 1 / 3 / 2 }
+.teacher .can { grid-area: 1 / 2 }
+.teacher .talk { grid-area: 2 / 2 }
+.teacher:is([data-phase=persuade], [data-phase=own]:not([data-film])) {
+  & .columns { grid-template-rows: minmax(0, 1fr) auto }
+  & .can { grid-area: 1 / 1 / 3 / 2 }
+  & .left { grid-area: 2 / 1; z-index: 1 }
+  & .talk { grid-area: 1 / 2 / 3 / 3 }
+  & .evidence { gap: 6px; padding: 8px 20px 14px; border: 0; background: none; box-shadow: none }
+}
 
 .teacher .left { display: grid; min-height: 0 }
 .teacher .left > * { display: none; min-height: 0; overflow: auto }
@@ -24,13 +35,45 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 :is(.teacher, .notebook) svg polyline { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
 
 .teacher .talk { display: flex; flex-direction: column; gap: 12px; min-height: 0; border-color: color-mix(in srgb, var(--blue) 40%, transparent) }
-.teacher .can { display: flex; align-items: center; gap: 16px }
-.teacher .robot { flex: none; width: 132px; height: 148px }
-.teacher .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px }
+@property --aura { syntax: '<color>'; inherits: true; initial-value: transparent }
+.teacher .can {
+  --aura: var(--blue); position: relative; display: grid; grid-template-rows: subgrid; min-height: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 14px; transition: --aura .8s;
+  background: radial-gradient(60% 60% at 60% 45%, color-mix(in srgb, var(--aura) 42%, transparent), transparent), linear-gradient(var(--bg), var(--panel-solid));
+}
+.teacher .can:has(.stubborn, .suspicious) { --aura: var(--amber) }
+.teacher .can:has(.convinced, .happy) { --aura: var(--green) }
+.teacher .can::before { content: ''; position: absolute; inset: 0; background: var(--text); opacity: 0; transition: opacity .35s }
+.teacher .robot { position: relative; grid-row: 1; width: 100%; height: 100%; min-height: 0 }
+.teacher .state { position: absolute; top: 14px; left: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px }
+.teacher .state .mood { background: var(--panel-solid) }
+/* The moment when Can is convinced: the lights go down and only he and the badges shine. */
+.teacher[data-moment] .can::before { opacity: .9 }
+.teacher[data-moment] .state h3 { color: #fff }
+.teacher .robot { transition: transform .6s cubic-bezier(.3, .8, .3, 1) }
+.teacher[data-moment][data-phase=persuade] .left { opacity: 0 }
+.teacher[data-moment][data-phase=persuade] .robot { transform: translateY(24%) scale(1.45) }
+@media (prefers-reduced-motion: reduce) { .teacher .robot { transition: none } }
+.teacher :is(.left, .talk) { transition: opacity .35s, filter .35s }
+.teacher[data-moment] :is(.left, .talk) { opacity: .25; filter: saturate(.2) }
+
+.teacher .caption { margin-left: 6px; font-weight: 500 }
+.teacher .key-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.teacher .key-numbers p { display: grid; color: var(--blue); line-height: 1.15 }
+.teacher .key-numbers p + p { color: var(--amber) }
+.teacher .key-numbers span { font-weight: 650 }
+.teacher .key-numbers strong { font-size: 46px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap }
+.teacher .key-numbers small { color: var(--muted); font-size: 14px }
+.teacher .evidence svg { height: 150px }
 .teacher .mood { border-color: currentColor; color: var(--blue) }
 .teacher .mood:is(.stubborn, .suspicious) { color: var(--amber) }
 .teacher .mood:is(.convinced, .happy) { color: var(--green) }
-.teacher .proofs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none }
+.teacher .proofs { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none }
+.teacher .proofs .pill { background: var(--panel-solid) }
+.teacher .proofs .done { background: var(--green); box-shadow: 0 0 14px color-mix(in srgb, var(--green) 65%, transparent) }
+.teacher .proofs .lit { animation: lit .8s ease-out }
+@keyframes lit { from { scale: .8; background: var(--panel-solid); box-shadow: none } 35% { scale: 1.18; background: #fff; color: var(--green); box-shadow: 0 0 46px 14px #ffe08a } }
+@media (prefers-reduced-motion: reduce) { .teacher .proofs .lit { animation: none } }
 .teacher .log { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px }
 .teacher .log > :first-child { margin-top: auto }
 .teacher .log p { max-width: 82%; align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap }
@@ -72,15 +115,31 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher .iron { fill: var(--muted); stroke: var(--text) }
 .teacher .feather { fill: var(--panel-solid); stroke: var(--text) }
 
-.teacher .wire, .teacher .lever, .teacher .coil { fill: none; stroke: var(--text); stroke-width: 4; stroke-linecap: round }
-.teacher .coil { stroke-width: 2 }
-.teacher .dots { fill: var(--amber) }
-.teacher .cell { fill: var(--panel-solid); stroke: var(--text); stroke-width: 2 }
-.teacher .gap { fill: var(--panel-solid) }
-.teacher .meter { fill: var(--panel-solid); stroke: var(--blue); stroke-width: 3 }
-.teacher .bulb { fill: var(--panel-solid); stroke: var(--text); stroke-width: 2 }
-.teacher .bulb.on { fill: #ffe08a }
-.teacher .glow { fill: #ffd25a66; transition: opacity .2s }
+/* Rendered in Blender, bench texture by Gemini. The numbers and the current are drawn on top. */
+.teacher .photo { position: relative; overflow: hidden; border-radius: 12px; background: url(./art/circuit-off.webp) center / cover }
+.teacher .photo svg { position: relative }
+.teacher .lit-photo { position: absolute; inset: 0; background: url(./art/circuit-on.webp) center / cover; transition: opacity .25s }
+.teacher .path { fill: none }
+.teacher .dots { fill: #ffe08a; filter: drop-shadow(0 0 3px #fff) }
+.teacher svg:is(.photo svg) :is(.clock, .volt) { fill: #fff; font-weight: 650 }
+.teacher svg .part { fill: var(--text); font-size: 12px; font-weight: 650 }
+
+.teacher .bond { fill: none; stroke: var(--muted); stroke-width: 9; stroke-linejoin: round }
+.teacher .oxygen { fill: var(--red) }
+.teacher .carbon { fill: var(--text) }
+.teacher .hydrogen { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 2 }
+.teacher svg .atom text { fill: #fff; font-size: 16px; font-weight: 650 }
+.teacher svg .atom .hydrogen + text { fill: var(--text) }
+.teacher .pull { fill: none; stroke: var(--purple); stroke-width: 4 }
+.teacher marker path { fill: var(--purple) }
+.teacher svg .kind { fill: var(--purple); font-size: 16px; font-weight: 700 }
+
+.teacher .day { fill: color-mix(in srgb, var(--blue) 16%, var(--panel-solid)) }
+.teacher .night { fill: var(--text) }
+.teacher .sun { fill: #ffd25a }
+.teacher .stalk { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round }
+.teacher .leaf { fill: color-mix(in srgb, var(--green) 75%, #fff) }
+.teacher .pot { fill: var(--amber) }
 
 .teacher[data-phase=card] .card { display: grid; position: relative; overflow: hidden auto; perspective: 1400px; padding: 4px }
 .teacher .card.flying-card { overflow: visible; z-index: 2 }
@@ -154,14 +213,25 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
   .teacher .tools { gap: 6px }
   .teacher .tools .btn { padding: .4em .6em; font-size: 14px; white-space: nowrap }
   .teacher .steps { display: none }
-  .teacher .columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: fit-content(38%) minmax(0, 1fr); gap: 10px }
-  .teacher[data-phase=card] .columns { grid-template-rows: minmax(0, 3fr) minmax(0, 2fr) }
-  .teacher .evidence svg { display: none }
+  .teacher .columns { grid-template: 104px fit-content(45%) minmax(0, 1fr) / minmax(0, 1fr); gap: 10px }
+  .teacher .can { grid-area: 1 / 1 }
+  .teacher .left { grid-area: 2 / 1 }
+  .teacher .talk { grid-area: 3 / 1 }
+  .teacher:is([data-phase=persuade], [data-phase=own]:not([data-film])) {
+    & .columns { grid-template-rows: 170px auto minmax(0, 1fr); row-gap: 0 }
+    & .can { grid-area: 1 / 1 / 3 / 2 }
+    & .talk { grid-area: 3 / 1; margin-top: 10px }
+  }
+  .teacher[data-phase=card] .columns { grid-template-rows: 84px minmax(0, 3fr) minmax(0, 2fr) }
+  .teacher .evidence .graph, .teacher .caption { display: none }
+  .teacher .key-numbers strong { font-size: 38px }
+  .teacher .state { top: 10px; left: 12px; gap: 6px }
+  .teacher .proofs { gap: 4px }
+  .teacher .proofs .pill { padding: 0 .7em; font-size: 13px }
   .teacher .left > .panel { gap: 10px; padding: 12px 16px }
   .teacher .stem { font-size: 16px }
   .teacher .options label { padding: 8px 12px }
   .teacher .talk { padding: 12px 16px }
-  .teacher .robot { width: 64px; height: 72px }
   .teacher .say { flex-wrap: wrap }
   .teacher .mic { flex-basis: 100%; flex-direction: row }
 }

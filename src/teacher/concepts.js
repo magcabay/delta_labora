@@ -1,5 +1,8 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 
+/** Chemistry and biology. Their halls are not built yet, so these ids are not in the shared contract. */
+export const TOPICS = { molecule: 'molecule', photosynthesis: 'photosynthesis' }
+
 /** Lower case, no Turkish accents, no punctuation, one space around every word. */
 export function fold(text) {
   const letters = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }
@@ -15,9 +18,9 @@ export const numbersIn = text => (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map(valu
 /** True when the text contains a time or g value that the student really measured. */
 export function citesMeasurement(text, result) {
   const known = Object.entries(result.measurements ?? {})
-    .filter(([key, value]) => typeof value === 'number' && value > 0 && !/height|mass/i.test(key))
+    .filter(([key, value]) => typeof value === 'number' && value > 0 && !/height|mass|days/i.test(key))
     .map(([, value]) => value)
-  if (result.g > 0) known.push(result.g)
+  if (result.g > 0 && !Object.values(TOPICS).includes(result.experimentId)) known.push(result.g)
   return numbersIn(text).some(said => known.some(value => Math.abs(said - value) <= Math.max(.05, value * .03)))
 }
 
@@ -27,6 +30,9 @@ const SMALL = / (kucu|az |azal|azdir|dusuk|zayif)/
 const BIG = / (buyu|fazla|guclu|yuksek)/
 const ON_MARS = / mars(ta|taki|in)? /
 const ON_EARTH = / dunya(da|daki|nin)? /
+const WATER = / (su|suda|suyun|h[2₂]o) /
+const CARBON_DIOXIDE = / (karbondioksit|karbon dioksit|co[2₂])/
+const BENT = / (kirik|acisal|bukuk|v sekl|v harf|(duz|dogrusal) degil)/
 
 /**
  * Required concepts per experiment. "topic" is shown to the student, so it must not give the answer away.
@@ -133,6 +139,72 @@ export const GUIDES = {
         hints: ['Akım azalmıyorsa pil neden bitiyor? Ampul neyi neye çeviriyor?', 'Ampul ışık veriyor ve ısınıyor. Bu nereden geliyor?'],
         says: text => / enerji/.test(text) && / (isi|isig|isik)/.test(text) && / (donus|cevir|cevr|olur|oluyor|verir|veriyor|harca)/.test(text) &&
           !/ (donusmez|donusmuyor|donusturmez|cevirmez)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.molecule]: {
+    claim: 'Üç atomlu bütün moleküller dümdüzdür! Su da karbondioksit gibi dümdüz durur. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Su kırık doğru, karbondioksit doğrusalmış. Suyu polar yapan da bu şekilmiş.',
+    concepts: [
+      {
+        id: 'sekil_farkli',
+        topic: 'Molekülün şekli',
+        meaning: 'Su molekülü kırık doğrudur (açısaldır) ya da karbondioksit molekülü doğrusaldır; üç atomlu olmaları şekillerini aynı yapmaz.',
+        hints: ['İkisinin modelini yan yana koy. Şekilleri gerçekten aynı mı?', 'Suyun iki hidrojeni oksijenin tam karşılıklı iki yanında mı duruyor?'],
+        says: text => {
+          if (/ (karbondioksit|co[2₂])((?! su| h[2₂]o).)* (kirik|acisal|bukuk)/.test(text) || / (kirik|acisal|bukuk) degil/.test(text)) return false
+          return (WATER.test(text) && BENT.test(text)) ||
+            (CARBON_DIOXIDE.test(text) && / (dogrusal|duz|dumduz)(dur|dir)? (?!degil)/.test(text) && !WATER.test(text))
+        }
+      },
+      {
+        id: 'polarlik',
+        topic: 'Polarlık',
+        meaning: 'Su kırık doğru olduğu için polardır ya da karbondioksit doğrusal olduğu için bağlarının etkisi birbirini götürür ve molekül apolardır.',
+        hints: ['Şekil farklıysa ne değişir? Hangisinin bir ucu eksi, öbür ucu artı olur?', 'Karbondioksitte iki bağ ters yöne çekiyor. Suda da öyle mi? Bundan ne çıkar?'],
+        says: text => !/ (su|h[2₂]o)((?! karbon| co[2₂]).)* (apolar|kutupsuz|polar degil)/.test(text) &&
+          !/ (karbondioksit|co[2₂])((?! su | h[2₂]o ).)* (polar|kutuplu)(?!\S* degil)/.test(text) &&
+          ((WATER.test(text) && / (polar|kutuplu)/.test(text)) || (CARBON_DIOXIDE.test(text) && / (apolar|kutupsuz|polar degil)/.test(text)))
+      },
+      {
+        id: 'olcum_kaniti',
+        topic: 'Ölçüm kanıtı',
+        meaning: 'Öğrenci iddiasını modelde ölçtüğü bir bağ açısıyla destekler.',
+        measured: true,
+        hints: ['Göz yanılabilir! Ölçtüğün açı kaç derece?', 'Ölçümlerine bak ve bana bir açı söyle.']
+      }
+    ]
+  },
+  [TOPICS.photosynthesis]: {
+    claim: 'Bitki yemeğini topraktan yer! Işık olsa da olur, olmasa da. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Bitki yemeğini topraktan almıyor, ışığın enerjisiyle kendisi üretiyormuş.',
+    concepts: [
+      {
+        id: 'isik_gerekli',
+        topic: 'Işığın rolü',
+        meaning: 'Fotosentez için ışık gerekir; ışık enerji sağlar, karanlıkta bitki fotosentez yapamaz.',
+        hints: ['Karanlıktaki bitkiye ne oldu? Işığın bu işte ne görevi var?', 'İki bitkinin suyu aynıydı. Farkı ne yarattı?'],
+        says: text => {
+          if (!/ (isik|isig|gunes|karanli)/.test(text) || / (gereksiz|gerekmez|gerekmiyor|gerek yok|onemsiz|farketmez|fark etmez)/.test(text)) return false
+          const without = / (isiksiz|karanli\S*|isik (olmadan|olmayinca|olmazsa|yoksa|yokken))/.test(text)
+          const fails = / (yapama|yapmaz|buyume[zd]|buyuyeme|ureteme|uretmez|artma[zd]|soldu|solar)/.test(text)
+          return without ? fails : !fails && / (gerek|lazim|sart|olmali|kullan|enerji|buyu|uret|art[ait])/.test(text)
+        }
+      },
+      {
+        id: 'besin_uretir',
+        topic: 'Besinin kaynağı',
+        meaning: 'Bitki besinini topraktan hazır almaz; su ve karbondioksitten kendisi üretir (glikoz).',
+        hints: ['Toprak neredeyse hiç eksilmiyor. Öyleyse bitki besinini nereden buluyor?', 'Bitki suyu ve havadaki karbondioksiti ne yapıyor?'],
+        says: text => / (besin|glikoz|seker|yemeg|yemek|gida)/.test(text) && / (uret|yapar|yapiyor|yapti|olustur|sentez)/.test(text) &&
+          !/ (uretme[zd]|uretmiyor|ureteme|yapma[zd]|yapmiyor)/.test(text)
+      },
+      {
+        id: 'olcum_kaniti',
+        topic: 'Ölçüm kanıtı',
+        meaning: 'Öğrenci iddiasını kendi ölçtüğü bir kütle artışıyla destekler.',
+        measured: true,
+        hints: ['Güzel anlattın ama sayı nerede? Bitki kaç gram arttı?', 'Ölçümlerine bak ve bana bir sayı ver.']
       }
     ]
   }

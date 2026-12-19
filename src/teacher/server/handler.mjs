@@ -2,7 +2,7 @@
 import { GUIDES } from '../concepts.js'
 import { OWN_EXPERIMENT, STEPS, UNSAFE, openQuestion, readScenario } from '../whatif.js'
 import { answerLocally, coveredSoFar, knownQuestion, objection, proven, repeatsOption, required, score } from '../judge.js'
-import { isCircuit } from '../results.js'
+import { isCircuit, isFall } from '../results.js'
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
 const TIMEOUT = 9000
@@ -20,8 +20,10 @@ Yanlış iddiandan daha önce vazgeçtin. Artık tek derdin, öğrencinin cevab�
 Yalnızca şık metnini tekrar etmek açıklama değildir.
 `
 
+const numbers = result => isFall(result) ? { ortam: result.planet, g: result.g, olcumler: result.measurements } : { olcumler: result.measurements }
+
 function systemPrompt(guide, concepts, result, question) {
-  return `Sen Can'sın: öğrencinin robot arkadaşı. Öğrenci sana bir fizik deneyinin sonucunu anlatıyor ve seni ikna etmeye çalışıyor.
+  return `Sen Can'sın: öğrencinin robot arkadaşı. Öğrenci sana bir fen deneyinin sonucunu anlatıyor ve seni ikna etmeye çalışıyor.
 
 Savunduğun yanlış iddia: "${guide.claim}"
 ${question ? questionPrompt(question) : ''}
@@ -37,8 +39,8 @@ Konuşma biçimin:
 ${concepts.map(concept => `- ${concept.id}: ${concept.meaning}`).join('\n')}
 
 Öğrencinin ölçümleri:
-${JSON.stringify(isCircuit(result) ? { olcumler: result.measurements } : { ortam: result.planet, g: result.g, olcumler: result.measurements })}
-${isCircuit(result) ? 'Yalnızca küçük pillerle çalışıyorsunuz; prizle deney önerme.' : 'Karşılaştırma için: Dünya\'da g yaklaşık 9,8 m/s², Mars\'ta yaklaşık 3,7 m/s².'}
+${JSON.stringify(numbers(result))}
+${isCircuit(result) ? 'Yalnızca küçük pillerle çalışıyorsunuz; prizle deney önerme.' : ''}${isFall(result) ? 'Karşılaştırma için: Dünya\'da g yaklaşık 9,8 m/s², Mars\'ta yaklaşık 3,7 m/s².' : ''}
 
 Değerlendirme:
 - covered: yalnızca <son_mesaj> içinde öğrencinin kendi sözleriyle doğru açıkladığı kavramlar. quote, son mesajdan kelimesi kelimesine kopyalanan ve kavramı gösteren bölümdür.
@@ -67,7 +69,7 @@ function ownPrompt(result, open) {
   const facts = open && readScenario(open, result)?.facts
   return `Sen Can'sın: öğrencinin meraklı robot arkadaşı. Öğrenci 12-18 yaşında. Deneyi bitti, şimdi "şöyle denesek ne olur?" diye kendi deneyini soruyor.
 
-Yaptığı deney: ${result.experimentId}. Ölçümleri: ${JSON.stringify({ ortam: result.planet, g: result.g, olcumler: result.measurements })}
+Yaptığı deney: ${result.experimentId}. Ölçümleri: ${JSON.stringify(numbers(result))}
 
 Konuşma biçimin:
 - Türkçe, en fazla 3 kısa cümle, samimi. Öğrencinin adını bilmiyorsun; adıyla seslenmek istersen {ad} yaz, ek getirme.

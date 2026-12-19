@@ -7,11 +7,13 @@ import { CARDS, QUESTIONS, questionsFor } from './questions.js'
 import { fallen, fallTime } from './replay.js'
 import { QUICK, heardOption, quickQuestion } from './quick.js'
 import { handleTeacher } from './server/handler.mjs'
-import { OWN_EXPERIMENT, readScenario } from './whatif.js'
+import { OWN_EXPERIMENT, ownExample, readScenario } from './whatif.js'
 
 const RESULTS = {
   ...SAMPLE_RESULTS,
-  circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] }
+  circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] },
+  molecule: { experimentId: 'molecule', planet: 'earth', g: 9.8, measurements: { waterAngle: 104.5, carbonDioxideAngle: 180 }, graphData: [] },
+  photosynthesis: { experimentId: 'photosynthesis', planet: 'earth', g: 9.8, measurements: { days: 10, gainLight: 2.4, gainDark: 0 }, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
@@ -19,6 +21,22 @@ const covers = (id, text) => answerLocally(ask(id, text)).covered
 // Written rules: right, wrong, typed without Turkish letters, and begging.
 for (const [id, text, expected] of [
   ['gravity', 'Mars\'ta yerçekimi daha küçük', ['g_mars_kucuk']],
+  ['molecule', 'Su molekülü kırık doğru', ['sekil_farkli']],
+  ['molecule', 'Karbondioksit düz ama su kırık', ['sekil_farkli']],
+  ['molecule', 'Su da karbondioksit gibi düzdür', []],
+  ['molecule', 'Karbondioksit kırık, su düz', []],
+  ['molecule', 'Su polar, CO₂ ise apolar', ['polarlik']],
+  ['molecule', 'Su apolar, karbondioksit polardır', []],
+  ['molecule', 'Suyun açısını 104,5 derece ölçtüm', ['olcum_kaniti']],
+  ['molecule', 'Açıyı 9,8 derece ölçtüm', []],
+  ['photosynthesis', 'Karanlıkta bitki büyümedi', ['isik_gerekli']],
+  ['photosynthesis', 'Fotosentez için ışık gerekir', ['isik_gerekli']],
+  ['photosynthesis', 'Işık gerekmez, bitki karanlıkta da büyür', []],
+  ['photosynthesis', 'Karanlıkta da büyür', []],
+  ['photosynthesis', 'Bitki kendi besinini su ve karbondioksitten üretir', ['besin_uretir']],
+  ['photosynthesis', 'Bitki besin üretmez, topraktan alır', []],
+  ['photosynthesis', 'Işıktaki bitki 2,4 gram arttı', ['isik_gerekli', 'olcum_kaniti']],
+  ['photosynthesis', 'On değil 10 gün bekledim', []],
   ['gravity', 'marsta yercekimi daha az oldugu icin daha yavas duser', ['g_mars_kucuk', 'sure_g_ile_ilgili']],
   ['gravity', 'Dünya\'nın çekimi daha güçlü', ['g_mars_kucuk']],
   ['gravity', 'Mars\'ta yerçekimi daha büyük', []],
@@ -84,6 +102,13 @@ for (const [id, text, persuaded] of [
   ['feather-pumped', 'Hava direnci olmayınca ikisi aynı anda düşer', true],
   ['feather-parachute', 'Hava direncinin artması', false],
   ['feather-parachute', 'Paraşüt açılınca hava direnci artıyor ve onu yavaşlatıyor', true],
+  ['molecule-polar', 'I ve III', false],
+  ['molecule-polar', 'Karbondioksitte bağlar birbirini götürdüğü için apolar, su ise polar', true],
+  ['molecule-shape', 'Su kırık doğru, karbondioksit doğrusaldır', false],
+  ['molecule-shape', '180 derece düz olduğu için karbondioksit doğrusal olur', true],
+  ['photosynthesis-dark', 'Işık olduğu için bitki kendi besinini üretti', true],
+  ['photosynthesis-willow', 'Bitki kütlesini esas olarak topraktan alır', false],
+  ['photosynthesis-willow', 'Toprak az azaldı, demek ki besinini kendisi üretiyor', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır', false],
   ['circuit-battery', 'Akım harcanmaz, pilin enerjisi ışığa dönüşür', true],
@@ -118,6 +143,9 @@ assert(readScenario('Ay\'da bıraksak?', RESULTS['feather-ball']).facts.includes
 assert(readScenario('İki pil bağlasak?', RESULTS.circuit).facts.includes('0,6 A'))
 assert(readScenario('İkinci bir ampul eklesek?', RESULTS.circuit).facts.includes('0,15 A'))
 for (const text of ['Prize taksak ne olur?', '220 volt versek?', '50 volt versek ne olur?']) assert(readScenario(text, RESULTS.circuit).unsafe, text)
+assert(readScenario('Metan molekülü nasıl olur?', RESULTS.molecule).facts.includes('109,5'))
+assert(readScenario('Işığı iki kat artırsak ne olur?', RESULTS.photosynthesis).facts.includes('hızlanır'))
+for (const result of Object.values(RESULTS)) assert(readScenario(ownExample(result), result)?.facts, result.experimentId)
 assert.equal(readScenario('En sevdiğin renk ne?', RESULTS.gravity), null)
 const own = (text, history) => ({ ...ask('gravity', text, history), question: { id: OWN_EXPERIMENT } })
 const ownTalk = []
@@ -205,10 +233,13 @@ try {
 }
 // Two runs stand side by side, one run keeps its single column.
 {
-  const { measurementRows } = await import('./results.js')
+  const { keyNumbers, measurementRows } = await import('./results.js')
   const gravity = { experimentId: 'gravity', planet: 'mars', g: 3.7, measurements: { height: 10, fallTime: 2.325, earthTime: 1.429, earthG: 9.79 } }
   assert.deepEqual(measurementRows(gravity)[2], ['Düşme süresi', '1,43 s', '2,33 s'])
   assert.deepEqual(measurementRows({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }).at(-1), ['Düşme süresi', '2,33 s'])
+  assert.deepEqual(keyNumbers(gravity).items.map(item => item.value), ['1,43 s', '2,33 s'])
+  assert.equal(keyNumbers({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }), null)
+  assert.deepEqual(keyNumbers(RESULTS.molecule).items.map(item => item.value), ['104,5°', '180°'])
   const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
   assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])
 }

@@ -1,5 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
-import { fold } from './concepts.js'
+import { TOPICS, fold } from './concepts.js'
 
 /**
  * "Kendi deneyin": the student asks what would happen, Can wants a prediction first and
@@ -80,6 +80,25 @@ function readCircuit(text, said, result) {
   }
 }
 
+function readMolecule(text, said) {
+  if (/ (metan|ch[4₄])/.test(said)) return { facts: 'Metanda (CH₄) bağ açısı 109,5 derecedir. Dört hidrojen düzgün dörtyüzlü biçiminde dizilir, bağların etkisi birbirini götürür ve molekül apolar olur.' }
+  if (/ (amonyak|nh[3₃])/.test(said)) return { facts: 'Amonyakta (NH₃) bağ açısı yaklaşık 107 derecedir. Molekül üçgen piramit biçimindedir ve su gibi polardır.' }
+  if (/ su\S* .*(duz|dogrusal) olsa/.test(said)) return { facts: 'Su doğrusal olsaydı iki bağın etkisi birbirini götürürdü ve su apolar olurdu. O zaman tuzu bugünkü gibi çözemezdi.' }
+  return null
+}
+
+function readPlant(text, said) {
+  if (/ (karanli|isiksiz|isi[kg]\S* (kapat|olmasa|olmazsa|yok|kes))/.test(said)) return { facts: 'Işık olmayınca bitki fotosentez yapamaz ve yeni besin üretemez. Bir süre depoladığı besinle yaşar, sonra solar.' }
+  if (/ (susuz|su\S* (vermes|vermez|olmasa|olmazsa|kes))/.test(said)) return { facts: 'Su, fotosentezin ham maddelerinden biridir. Susuz kalan bitki gözeneklerini kapatır, fotosentezi yavaşlar ve sonunda solar.' }
+  if (/ (isik|isig)/.test(said) && / (artir|fazla|iki kat|2 kat|cok)/.test(said)) return { facts: 'Işık artınca fotosentez önce hızlanır. Bir noktadan sonra karbondioksit veya sıcaklık sınır olur ve hız artık değişmez.' }
+  return null
+}
+
+const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.molecule]: readMolecule, [TOPICS.photosynthesis]: readPlant }
+const EXAMPLES = { [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.molecule]: 'Metan molekülü nasıl olur?', [TOPICS.photosynthesis]: 'Işığı iki kat artırsak ne olur?' }
+/** A question that Can can always answer. */
+export const ownExample = ({ experimentId }) => EXAMPLES[experimentId] ?? 'Ay\'da denesek ne olur?'
+
 /**
  * Reads a "what if" question and calculates its outcome.
  * @returns {{ facts?: string, lanes?: object[], unsafe?: boolean }|null} null when we cannot calculate it
@@ -87,7 +106,7 @@ function readCircuit(text, said, result) {
 export function readScenario(text, result) {
   const said = fold(text)
   if (SOCKET.test(said)) return { unsafe: true }
-  return (result.experimentId === EXPERIMENTS.circuit ? readCircuit : readFall)(text, said, result)
+  return (READERS[result.experimentId] ?? readFall)(text, said, result)
 }
 
 /** The question that still waits for a prediction, or null. */
@@ -113,8 +132,7 @@ export function answerOwnLocally({ experimentResult, studentMessage, history }) 
     const scenario = readScenario(studentMessage, experimentResult)
     if (scenario?.unsafe) return { reply: UNSAFE, covered: [] }
     if (scenario) return { reply: 'Güzel soru, {ad}! Ama önce sen söyle: sence ne olur, neden?', covered: ['question'] }
-    const example = experimentResult.experimentId === EXPERIMENTS.circuit ? 'İki ampul bağlasak ne olur?' : 'Ay\'da denesek ne olur?'
-    return { reply: `Bunu internetsiz hesaplayamıyorum, {ad}. Şöyle bir şey sorabilirsin: "${example}"`, covered: [] }
+    return { reply: `Bunu internetsiz hesaplayamıyorum, {ad}. Şöyle bir şey sorabilirsin: "${ownExample(experimentResult)}"`, covered: [] }
   }
   const nudged = history.findLast(turn => turn?.role === 'can')?.text === NUDGE
   if (!nudged && / (bilmiyorum|bilmem|bilemem|fikrim yok|sen soyle)/.test(fold(studentMessage))) return { reply: NUDGE, covered: ['question'] }
