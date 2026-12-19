@@ -41,3 +41,74 @@ export const EXAM = {
     recap: 'Aynı gruptaki atomların dış katmanında aynı sayıda elektron vardır. Grupta aşağı indikçe atom büyür. Alkali metal suyla bazik çözelti verir.'
   }
 }
+
+const q = (stem, options, why, recap) => ({ title: 'YKS tarzı soru', correct: 0, stem, options, why, recap })
+
+/** The exam at the end of each ready experiment: the YKS question above and three more from the same experiment. */
+export const TESTS = {
+  orbit: [
+    EXAM.orbit,
+    q('400 km yükseklikte dairesel yörüngede dolanan bir uyduya, kaçış hızından küçük olmak üzere daha büyük bir hız veriliyor. Uydunun yeni yörüngesi için ne söylenebilir?',
+      ['Elips olur: uydu daha yükseğe çıkıp yine aynı noktaya döner', 'Daire kalır, uydu yalnızca daha hızlı döner', 'Uydu hemen uzaya kaçar', 'Uydu Dünya’ya düşer', 'Yörünge düz bir çizgiye dönüşür'],
+      ['Doğru! Deneyde gördün: biraz fazla hız oval bir yörünge çizer.', 'Tam daire için tek bir hız vardır; fazlası yörüngeyi uzatır.', 'Kaçmak için kaçış hızı gerekir; bu hız ondan küçük.', 'Düşmek için hız azalmalı, artmamalı.', 'Çekim sürdükçe yol eğilir, düz olmaz.'],
+      'Tam daire için gereken hızdan fazlası yörüngeyi elips yapar; kaçış hızına ulaşınca uydu geri dönmez.'),
+    q('Uzay istasyonundaki astronotlar istasyonun içinde süzülür. Bunun asıl nedeni nedir?',
+      ['Astronotlar da istasyon da sürekli serbest düşüştedir', 'O yükseklikte yerçekimi yoktur', 'İstasyonda hava olmadığı için', 'Dünya’dan çok uzak oldukları için çekim sıfırdır', 'İstasyonun manyetik alanı onları kaldırır'],
+      ['Doğru! Hepsi birlikte Dünya’ya düşer ama yana gittikleri için yere yetişemez.', '400 km’de yerçekimi yerdekinin yaklaşık %89’u kadardır.', 'İstasyonun içi havayla doludur.', 'Çekim uzaklıkla azalır ama sıfır olmaz.', 'Süzülmenin manyetik alanla ilgisi yoktur.'],
+      'Yörüngede her şey birlikte serbest düşer; bu yüzden ağırlıksız görünür.'),
+    q('Aynı yükseklikte iki uydudan birinin kütlesi diğerinin iki katıdır. Dairesel yörüngede kalmaları için gereken hızlar için ne söylenebilir?',
+      ['İkisi için de aynıdır', 'Ağır uydu iki kat hızlı gitmelidir', 'Ağır uydu yarı hızla gitmelidir', 'Hafif uydu hiç dönemez', 'Ağır uydunun hızı dört katı olmalıdır'],
+      ['Doğru! Gereken hız yalnız Dünya’nın kütlesine ve uzaklığa bağlıdır, uydunun kütlesine bağlı değildir.', 'Kütle iki katına çıkınca çekim de iki katına çıkar; ikisi birbirini götürür.', 'Hız kütleye bağlı değildir.', 'Hafif uydu da aynı hızla döner.', 'Hız kütleye bağlı değildir.'],
+      'Yörünge hızı uydunun kütlesine bağlı değildir; tüy ile gülle aynı yörüngede aynı hızla döner.')
+  ],
+  world: [
+    EXAM.world,
+    q('Bir gezegenin yıldızına uzaklığı 2 katına çıkarsa, gezegenin birim alanına düşen ışık nasıl değişir?',
+      ['4’te 1’ine iner', 'Yarıya iner', 'Değişmez', '2 katına çıkar', '8’de 1’ine iner'],
+      ['Doğru! Işık küre yüzeyine yayılır; yüzey uzaklığın karesiyle büyür.', 'Işık bir çizgiye değil, bir yüzeye yayılır: kare ile azalır.', 'Uzaklaştıkça gezegen soğudu; ışık azalır.', 'Uzaklaştıkça ışık azalır, artmaz.', 'Küp değil, kare ile azalır.'],
+      'Işık uzaklığın karesiyle azalır: 2 kat uzak, 4 kat az ışık.'),
+    q('Dünya’da sera etkisi hiç olmasaydı yüzeyin ortalama sıcaklığı yaklaşık kaç olurdu?',
+      ['−18 °C', '15 °C', '0 °C', '100 °C', '−100 °C'],
+      ['Doğru! Sera etkisi Dünya’yı yaklaşık 33 °C ısıtır: −18 °C yerine 15 °C.', '15 °C bugünkü ortalama; sera etkisiyle.', 'Biraz daha soğuk olurdu: yaklaşık −18 °C.', 'Bu suyun kaynama noktası.', 'Bu kadar soğuk olmazdı; Güneş ışığı yine gelir.'],
+      'Sera etkisi olmasa Dünya yaklaşık −18 °C olurdu; hava ısıyı tutar ve 15 °C yapar.'),
+    q('Mars, Dünya’dan soğuktur. Bunun iki nedeni hangi seçenekte birlikte verilmiştir?',
+      ['Güneş’e daha uzaktır ve atmosferi çok incedir', 'Daha küçüktür ve kırmızıdır', 'Suyu çoktur ve hızlı döner', 'Çekirdeği soğuktur ve uydusu vardır', 'Güneş’e daha yakındır ve atmosferi kalındır'],
+      ['Doğru! Az ışık alır ve ince havası ısıyı tutamaz.', 'Renk ve büyüklük asıl neden değildir.', 'Mars’ta sıvı su yok denecek kadar azdır.', 'Yüzey sıcaklığını Güneş ışığı ve hava belirler.', 'Tersi: daha uzak, havası ince.'],
+      'Sıcaklığı uzaklık ve sera etkisi birlikte belirler; Mars’ta ikisi de soğutur.')
+  ],
+  alkali: [
+    EXAM.alkali,
+    q('Fenolftalein damlatılmış suya sodyum atılınca su pembeleşir. Bu renk neyi gösterir?',
+      ['Suda OH⁻ iyonları oluştu, çözelti bazik oldu', 'Suda asit oluştu', 'Sodyum suda boyandı', 'Su ısındığı için renk değişti', 'Hidrojen gazı pembe renklidir'],
+      ['Doğru! 2Na + 2H₂O → 2NaOH + H₂; NaOH bir bazdır.', 'Fenolftalein asitte renksiz kalır.', 'Renk belirteçten gelir, metalden değil.', 'Renk sıcaklıktan değil, bazdan gelir.', 'Hidrojen renksizdir.'],
+      'Alkali metal suyla baz (OH⁻) ve hidrojen oluşturur; fenolftalein bazda pembeleşir.'),
+    q('Lityumdan potasyuma inildikçe suyla tepkime şiddetlenir. Bunun nedeni nedir?',
+      ['Atom büyür, en dıştaki elektron daha kolay kopar', 'Atom küçülür, elektron daha sıkı tutulur', 'Elektron sayısı azalır', 'Metal daha ağır olduğu için suya daha hızlı batar', 'Potasyumun erime noktası daha yüksektir'],
+      ['Doğru! Son elektron çekirdekten uzaklaşır, daha kolay verilir.', 'Tersi: aşağı indikçe atom büyür.', 'Aşağı indikçe elektron sayısı artar.', 'Şiddeti batmak değil, elektronun kolay kopması belirler.', 'Potasyumun erime noktası daha düşüktür.'],
+      'Grupta aşağı inildikçe atom yarıçapı artar, iyonlaşma enerjisi azalır, tepkime şiddetlenir.'),
+    q('Sodyum ve potasyum laboratuvarda neden gazyağı içinde saklanır?',
+      ['Havadaki nem ve oksijenle tepkimeye girmesinler diye', 'Gazyağı onları daha parlak yapar', 'Erimesinler diye', 'Ağırlaşıp batsınlar diye', 'Kokularını gizlemek için'],
+      ['Doğru! Havadaki su buharı ve oksijenle hemen tepkimeye girerler.', 'Gazyağı yalnız havadan korur.', 'Oda sıcaklığında zaten erimezler.', 'Saklamanın amacı havayla temasını kesmek.', 'Kokuyla ilgisi yoktur.'],
+      'Alkali metaller çok etkindir; havayla temas etmesinler diye gazyağı altında saklanır.')
+  ]
+}
+
+/**
+ * The exam section: a short card, the questions one by one, then the result.
+ * ask(question) must resolve with the original index first chosen (0 is right).
+ * @returns {Promise<number>} questions right on the first try
+ */
+export async function examSection(pad, ask, list, say) {
+  pad.mission('Sınav zamanı', `Bu deneyden ${list.length} soru. İlk denemede doğru bulduğun her soru tam puan. Yanlışta konu kartı açılır.`)
+  say?.(`Şimdi sınav! ${list.length} soru, hepsi bu deneyden.`)
+  await pad.choose('Sınava başla')
+  let right = 0
+  for (const [i, question] of list.entries()) {
+    if (await ask({ ...question, title: `Sınav ${i + 1}/${list.length} · YKS tarzı` }) === 0) right++
+  }
+  pad.remember({ exam: `${right}/${list.length}` })
+  pad.mission('Sınav bitti', `${list.length} sorudan ${right} tanesini ilk denemede doğru buldun. Sonucun Defterim’e yazıldı.`)
+  say?.(right === list.length ? 'Hepsi doğru! Harikasın.' : `${right} doğru. Yanlışları konu kartında gördün, bir dahakine daha kolay.`)
+  await pad.choose('Devam')
+  return right
+}

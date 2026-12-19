@@ -19,7 +19,7 @@ import { SINK, createLabRoom } from './lab-room.js'
 import { SLIDES, createSlides } from './slides.js'
 import { DISH, METALS, createStream, createWater } from './water.js'
 import { createMicroView } from './molecules.js'
-import { EXAM } from './exam.js'
+import { TESTS, examSection } from './exam.js'
 import { createChart3d } from './chart3d.js'
 import { drawBriefing } from './briefing.js'
 
@@ -516,7 +516,15 @@ export function createChemScene() {
   async function ask(question) {
     quiz = question
     try {
-      return await stoppable(pad.ask({ ...question, onWrong: () => question.recap && remind(ALKALI_LESSON, say)(question.recap) }))
+      // Shuffle the options so the right one is not always first; the answer comes back in the original order.
+      const shuffle = !question.open && question.correct === 0 && Array.isArray(question.why)
+      const order = question.options.map((_, i) => i)
+      if (shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]] }
+      const answer = await stoppable(pad.ask({
+        ...question, options: order.map(i => question.options[i]), why: Array.isArray(question.why) ? order.map(i => question.why[i]) : question.why, correct: order.indexOf(question.correct ?? 0),
+        onWrong: () => question.recap && remind(ALKALI_LESSON, say)(question.recap)
+      }))
+      return order[answer]
     } finally { quiz = null }
   }
   /** The tablet waits for a button; leaving the laboratory ends that wait too. */
@@ -602,8 +610,7 @@ export function createChemScene() {
       recap: 'Çekirdek artı, elektron eksi yüklüdür. Aradaki uzaklık artınca çekim zayıflar.', title: 'Neden?', stem: 'Potasyumun elektronu neden en kolay koptu?', options: ['Çekirdekten en uzakta olduğu için', 'Potasyum en hafif atom olduğu için', 'Potasyumda hiç proton olmadığı için'], correct: 0,
       why: ['Doğru. Atom büyüdükçe son elektron çekirdekten uzaklaşır ve daha zayıf tutulur.', 'Tam tersi: üçünün en ağırı potasyum.', 'Potasyumun çekirdeğinde 19 proton var.']
     })
-    say('Şimdi bir sınav sorusu! Üç metali suya atan biri bunu kolay çözer.')
-    await ask(EXAM.alkali)
+    await examSection(pad, ask, TESTS.alkali, say)
     step()
     stage(7, 'Evde dene')
     await stoppable(pad.home({
