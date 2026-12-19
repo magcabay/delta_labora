@@ -19,7 +19,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Birleştirme notları (19 Aralık)
 
 `main` artık üç modülü de içeriyor; tarayıcı testi Dünya ve Mars ölçümünü de yapıyor. Herkes: `git pull origin main`
-- **Ahmet ve Akın:** sıradaki işleriniz [JURI.md](JURI.md) içinde. Sahne planı: [DEMO.md](DEMO.md)
+- **Ahmet ve Akın:** sıradaki işleriniz GitHub'daki Issues sayfasında ve kendi görev dosyanızın "Şimdi öncelik" bölümünde. Sahne planı: [DEMO.md](DEMO.md)
 - Fizikten Can'a geçiş bağlandı (`experiment:done`, "Hocaya Anlat").
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).

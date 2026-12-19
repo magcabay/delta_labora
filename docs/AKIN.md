@@ -67,13 +67,11 @@ Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `think
 
 ## Şimdi öncelik: ikna anı (19 Aralık akşamı)
 
-1. **Okunurluk** (`teacher.css`): Öğrenci balonunun yazısı beyaz olsun; "Yükseklik (m)" etiketi y ekseninin yanına.
-2. **Can büyüsün** (`can-view.js`): Pencerenin yarısı Can olsun; sohbet diğer yarısı. Konuşurken öne eğilsin, yüzü değişsin.
-3. **İkna anı** (`index.js`): Her doğru kavramda rozet ışıkla yansın. Üçü tamamlanınca `sfx('freeze')`, Can'ın rengi turuncudan yeşile dalga gibi dönsün, sonra `sfx('win')` ve kart.
-4. **Dünya ve Mars yan yana:** Ölçüm panelinde iki süre büyük yazıyla dursun (`measurements.earthTime`, `marsTime`).
-5. **Sorular:** Her deney için 3 soru hazırla; yanlış seçenekte Can nedenini öğrencinin kendi ölçümüyle anlatsın.
-6. **Ses:** Mikrofon simgesi, konuşurken ses dalgası. Mikrofon yoksa yazı kutusu kendiliğinden öne çıksın.
-7. Sonra laboratuvar defteri (aşağıda madde 11): kazanılan kartların sergilendiği güzel bir sayfa.
+1. **Can büyüsün** (`can-view.js`): Pencerenin yarısı Can olsun, sohbet diğer yarısı. Konuşurken öne eğilsin.
+2. **İkna anı** (`index.js`): Her doğru kavramda rozet ışıkla yansın. Üçü tamamlanınca `sfx('freeze')`, Can'ın rengi turuncudan yeşile dalga gibi dönsün, sonra `sfx('win')` ve kart.
+3. **Büyük kıyas:** Dünya 1,43 s ve Mars 2,33 s tabloda değil, grafiğin üstünde büyük yazıyla dursun.
+4. **Gerçek yapay zeka ve mikrofon:** `.env` içine anahtarı yazıp gerçek modelle ve Türkçe konuşarak dene. Anahtarı kimseye gönderme, commit'leme.
+5. **Kimya ve Biyoloji soruları:** Molekül (bağ açısı, polarlık) ve fotosentez (ışık, su) için birer yanlış iddia, 2 soru ve 1 kart.
 
 Güzellik kuralı: az parça, büyük an. Beyaz kutu eklemek yerine sahneyi kullan.
 

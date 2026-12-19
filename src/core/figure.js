@@ -185,13 +185,16 @@ export async function loadFigure(id) {
   /** show: 1 or 0 for the head, the clothes and the hands of this picture. */
   function skin({ geometry, map }) {
     const show = { value: new T.Vector3(1, 1, 1) }
-    const material = new T.MeshStandardMaterial({ map, roughness: .78, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .16 })
+    const material = new T.MeshStandardMaterial({ map, roughness: .78, emissive: 0x000000 })
     material.onBeforeCompile = shader => {
       shader.uniforms.show = show
       shader.uniforms.hair = { value: LONG_HAIR.has(id) ? 1.185 : 9 }
-      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 drawnAt;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\ndrawnAt = position;')
-      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 drawnAt; uniform vec3 show; uniform float hair;')
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 drawnAt; varying float facing;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ndrawnAt = position; facing = abs(normal.z);')
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 drawnAt; varying float facing; uniform vec3 show; uniform float hair;')
+        // The sides stretch the rim of the drawing, so they take a blurred copy. The drawing lights itself a little.
+        .replace('#include <map_fragment>', 'diffuseColor *= texture2D(map, vMapUv, 5.5 * (1. - smoothstep(.1, .62, facing)));')
+        .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * .16;')
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
           float across = abs(drawnAt.x);
           float alongArm = dot(vec2(across, drawnAt.y) - vec2(${SHOULDER}), vec2(${ALONG}));

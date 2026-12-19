@@ -12,7 +12,7 @@ function fall(experimentId, planet, g, height, measurements) {
 
 /** @type {Record<string, import('./contracts.js').ExperimentResult>} */
 export const SAMPLE_RESULTS = {
-  [EXPERIMENTS.gravity]: fall(EXPERIMENTS.gravity, 'mars', 3.7, 10, time => ({ fallTime: time })),
+  [EXPERIMENTS.gravity]: fall(EXPERIMENTS.gravity, 'mars', 3.7, 10, time => ({ fallTime: time, earthTime: Math.sqrt(20 / 9.8), earthG: 9.8, marsTime: time, marsG: 3.7 })),
   [EXPERIMENTS.featherBall]: fall(EXPERIMENTS.featherBall, 'vacuum', 9.8, 10,
     time => ({ ballTime: time, featherTime: time }))
 }

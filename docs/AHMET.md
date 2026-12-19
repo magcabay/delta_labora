@@ -78,8 +78,7 @@ Sahne gösterisi bu ana kurulu. Sıra önemli; 1-4 bitmeden başka işe geçme.
 3. **Sinema modu:** Bırakınca `hud.cinema(true)`, inince `hud.cinema(false)`. Panel ve üst çubuk kendiliğinden kayar.
 4. **Ses:** `sfx('release')`, `sfx('fall', süre)`, `sfx('gate')`, `sfx('impact')` (hepsi `src/core/sfx.js` içinde hazır).
 5. **Mars ışığı** (`mars.js`): Düz gökyüzü yerine ufka doğru açılan gradyan, alçak güneş, uzun gölgeler, zeminde yumuşak doku; pikselli görünmesin.
-6. **Panel sığsın:** `max-height: calc(100vh - 120px)`, "Hocaya Anlat" panelin altında sabit kalsın.
-7. Sonra elektrik devresi (aşağıda madde 7). Yeni içerik fikri: aynı tüpte Ay ve Jüpiter seçimi; kod aynı, yalnız g değişir.
+6. Sonra elektrik devresi (aşağıda madde 7). Yeni içerik fikri: aynı tüpte Ay ve Jüpiter seçimi; kod aynı, yalnız g değişir.
 
 Güzellik kuralı: az parça, büyük an. Her yeni şey için "salonun arkasından görünüyor mu?" diye bak.
 

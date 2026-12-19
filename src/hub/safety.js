@@ -161,7 +161,7 @@ export function createSafetyArea(player, can) {
         armLeft.rotation.set(1.12 + rub, 0, .36)
         armRight.rotation.set(1.12 - rub, 0, -.36)
         character.pose()
-        const angle = .95 - shot.time * .05
+        const angle = .62 - shot.time * .04
         camera.position.set(shot.x - .25 + Math.cos(angle) * 1.5, 1.62, shot.z + Math.sin(angle) * 1.9)
         camera.lookAt(focus.set(shot.x - .4, 1.08, shot.z))
       } else {

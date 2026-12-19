@@ -14,12 +14,4 @@
 - Fizik penceresinde Mars yerine Dünya manzarası var.
 - `/dev/teacher` örnek verisi de 10 m; oyundaki sonuç zaten gerçek ölçüm.
 
-## Ahmet
-1. Deney paneli sığmıyor, "Hocaya Anlat" yarım görünüyor. Altyazı artık panelin soluna kayıyor; `max-height` değerini `calc(100vh - 120px)` yap, düğmeyi panelin altına sabitle.
-2. Formülün yanına "ilk hızsız, hava direnci yok" yaz.
-
-## Akın
-1. Öğrencinin mesaj balonu okunmuyor (koyu üstünde koyu): yazıyı beyaz yap.
-2. "Yükseklik (m)" etiketi y ekseninin yanında olsun; sesli sohbet düğmesine mikrofon simgesi koy.
-3. Ölçüm panelinde Dünya ve Mars'ı yan yana göster (`measurements.earthTime`, `marsTime`).
-4. Soru ve kanıt kartını gerçek deney sonucuyla baştan sona dene.
+Ahmet ve Akın kendi notlarını da düzeltti. Sıradaki işler GitHub'daki Issues sayfasında.
