@@ -15,7 +15,7 @@ const executablePath = [process.env.CHROME_PATH,
 assert(executablePath, 'Set CHROME_PATH to a Chrome executable')
 const out = root + 'artifacts/', port = 4199, url = 'http://localhost:' + port
 mkdirSync(out, { recursive: true })
-const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] })
+const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port, TEACHER_API_KEY: '', TEACHER_LOCAL_MODEL: '' }, stdio: ['ignore', 'pipe', 'inherit'] })
 const browser = quiet(await chromium.launch({ executablePath }))
 
 async function open(address, offline) {
