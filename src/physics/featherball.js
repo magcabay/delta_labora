@@ -2,6 +2,7 @@ import * as T from 'three'
 import { hud } from '../core/hud.js'
 import { createChart } from './chart.js'
 import { DROP_HEIGHT, GRAVITY, SEA_LEVEL, decimal, dropTime, fallen, speedAt, terminalSpeed, toGate } from './fall.js'
+import { featherResult } from './result.js'
 import { createTower } from './tower.js'
 import './panel.css'
 
@@ -43,8 +44,9 @@ function speedCurve(vt, gate, upto) {
  * @param {{x:number, z:number}} options.pumpAt Where the pump stands (its hose runs to tube B)
  * @param {ReturnType<typeof import('./stage.js').createStage>} options.stage
  * @param {ReturnType<typeof import('./prediction.js').createPrediction>} options.prediction
+ * @param {{done: Function, explain: Function}} options.report Called with the experiment result
  */
-export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) {
+export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, report }) {
   const group = new T.Group()
   const towers = {
     A: createTower(DROP_HEIGHT, { feather: true, label: ROOM_NAMES.A, dial: true }),
@@ -94,10 +96,11 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
       <tbody></tbody>
     </table>
     <div class="lp-actions">
+      <button type="button" class="btn lp-explain" hidden>Hocaya Anlat →</button>
       <button type="button" class="btn ghost lp-close">Deneyden Çık <kbd>Esc</kbd></button>
     </div>`
   const $ = selector => panel.querySelector(selector)
-  const drop = $('.lp-drop'), pumpButton = $('.fp-pump')
+  const drop = $('.lp-drop'), pumpButton = $('.fp-pump'), explainButton = $('.lp-explain')
   const chart = createChart({
     title: 'Hız – zaman (formülle hesaplanan)',
     x: { label: 't', unit: 's', max: 2, digits: 1 },
@@ -109,7 +112,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
   /** @type {RoomRun[]} */
   const runs = []
   const waiting = []
-  let active = false, loaded = false, pumpReady = false
+  let active = false, loaded = false, pumpReady = false, reported = false
   let pumping = null // { out: boolean, time }
   let run = null // { time, items: [{ room, kind, vt, landed, gate }] }
 
@@ -162,6 +165,9 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
     pumpButton.disabled = busy()
     pumpButton.textContent = pressure.B > 0 ? 'Vakum Pompasını Çalıştır' : "Oda B'ye Havayı Geri Ver"
     pumpButton.classList.toggle('next', pressure.B > 0 && runs.length > 0 && !vacuumRun())
+    explainButton.hidden = !featherResult(runs)
+    explainButton.disabled = busy()
+    explainButton.classList.toggle('next', !explainButton.hidden)
     $('.lp-trials').hidden = !runs.length
     $('.lp-trials tbody').replaceChildren(...runs.map((entry, i) => {
       const row = document.createElement('tr')
@@ -241,6 +247,11 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
       runs.push({ room, pressure: pressure[room], ball, feather })
     }
     run = null
+    const result = featherResult(runs)
+    if (result && !reported) {
+      reported = true
+      report.done(result)
+    }
     render()
     graph()
     notify()
@@ -285,6 +296,12 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction }) 
   drop.onclick = release
   pumpButton.onclick = pump
   $('.lp-close').onclick = close
+  explainButton.onclick = () => {
+    const result = featherResult(runs)
+    if (!result || busy()) return
+    close()
+    report.explain(result)
+  }
   window.addEventListener('keydown', keydown)
   for (const room of ROOMS) showPressure(room)
   rest()

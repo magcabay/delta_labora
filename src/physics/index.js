@@ -106,6 +106,19 @@ export function createPhysicsScene() {
       : 'Fizik laboratuvarına döndün.', 4)
   }
 
+  /** Results go to the event list as soon as they are complete; the teacher opens on request. */
+  const report = {
+    done: result => ctx.bus.emit('experiment:done', result),
+    explain(result) {
+      // Can stops talking in the lab before he starts in the teacher's window.
+      if (result.experimentId === 'feather-ball' && started && !finished) {
+        lesson.stop()
+        finished = true
+      }
+      ctx.bus.emit('teacher:open', { experimentId: result.experimentId, result })
+    }
+  }
+
   return {
     id: 'physics-lab',
     init(context) {
@@ -121,7 +134,7 @@ export function createPhysicsScene() {
       tower = createTower(DROP_HEIGHT)
       tower.group.position.set(TUBE.x, 0, TUBE.z)
       mars = createMars(TUBE)
-      gravity = createGravityExperiment(tower, { travel, stage })
+      gravity = createGravityExperiment(tower, { travel, stage, report })
       const useTube = { x: TUBE.x + .9, z: TUBE.z + 1.6, radius: 1.5, label: 'Yerçekimi deneyi', use: () => gravity.open() }
       room.addSign({ text: 'Yerçekimi', x: TUBE.x - 1.9, y: 2.4, z: -6.9 })
       labSpots.add(useTube)
@@ -130,7 +143,7 @@ export function createPhysicsScene() {
 
       // Feather and ball: two tubes, a bench in front of them and the materials on a side bench.
       const pumpAt = { x: BENCH.x + .75, z: BENCH.z }
-      feather = createFeatherExperiment({ at: PAIR, gap: GAP, pumpAt, stage, prediction })
+      feather = createFeatherExperiment({ at: PAIR, gap: GAP, pumpAt, stage, prediction, report })
       room.group.add(feather.group)
       room.addSign({ text: 'Tüy ve Gülle', x: PAIR.x, y: 2.4, z: -6.9 })
       room.addBench({ ...BENCH, w: 2.6 })

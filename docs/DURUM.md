@@ -64,15 +64,19 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - 3 · Grafik (`chart.js`, panelde canvas): deney sürerken canlı ilerler, top inince donar. Yerçekiminde yükseklik-zaman: Dünya ve Mars aynı eksende, noktalar 0,1 s'lik stroboskop kareleri. Tüy-gullede hız-zaman (formülle hesaplanan): havada tüy 1,2 m/s'de yataylaşır, vakumda top ve tüy aynı düz çizgi. İmleçle değer ipucu, "Grafik verisi" tablosu, renk + kesikli çizgi + uç etiketleri.
 - Panel ve kamera iki deneyde ortak (`panel.css`, `stage.js`).
 
+- 4 · Sonuç (`result.js`): sonuç tamamlanınca bir kez `experiment:done`, panelde "Hocaya Anlat →" ile `teacher:open { experimentId, result }`. Yerçekimi: Dünya ve Mars ölçülünce; `planet: "mars"`, `g` Mars'ınki, `measurements: { height, fallTime, earthTime, earthG, marsTime, marsG }`, `graphData` stroboskop noktaları ("Dünya", "Mars"). Tüy-gulle: vakum bırakışı bitince; `planet: "vacuum"`, `measurements: { height, ballTime, featherTime, airBallTime, airFeatherTime, airPressure }`, `graphData` yükseklik-zaman ("Hava · top", "Hava · tüy", "Vakum · ikisi"). Ders sürerken hocaya geçilirse Can susar. `/dev/teacher`'da gerçek sonuçla denendi.
+- Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
+
 **Sıradaki**
-1. Madde 4: `experiment:done` gerçek ölçümle, "Hocaya anlat" → `teacher:open`. `graphData` grafikteki noktalardan doldurulacak
-2. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
+1. Madde 5: yerçekimsiz gösterim (`gravity: 0`)
+2. Madde 6: 30 saniyelik tekrar (Akın ile; öneri `scene:goto { to: "physics-lab", params: { retry } }`)
+3. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
 
 **Ekibe not**
-- `test/browser.mjs` şu an fiziğe gelmeden, hub'da portala yürüme adımında (satır 59, `.hud-fade.on`) kalıyor; temiz `main`'de de aynı. Miraç'ın bakması gerek.
-- `test/browser.mjs` fizik adımı eski taslağı bekliyor (Yerçekimi'nde E → hemen hoca). Artık deney paneli açılıyor; hoca madde 4'te "Hocaya anlat" ile açılacak. Miraç testi ona göre güncellemeli.
+- Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
+- `test/browser.mjs` bu dalda geçiyor; 3 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
-- Öğrencinin tahmini sonuçla nasıl gönderilsin? `measurements` alan adlarına ekip karar verecek.
+- Öğrencinin tahmini sonuçla gönderilmiyor; istenirse alan adına ekip karar versin.
 
 ## Akın (Can ile sohbet)
 

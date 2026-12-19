@@ -1,6 +1,7 @@
 import { hud } from '../core/hud.js'
 import { createChart } from './chart.js'
 import { DROP_HEIGHT, GRAVITY, PLACES, decimal, gateTime, gravityFrom, heightAt } from './fall.js'
+import { gravityResult } from './result.js'
 import './panel.css'
 
 const STROBE = .1 // seconds between stroboscope copies
@@ -23,8 +24,9 @@ const LINES = { earth: { label: 'Dünya', color: '--blue' }, mars: { label: 'Mar
  * @param {object} options
  * @param {(planet: "earth"|"mars") => void} options.travel
  * @param {ReturnType<typeof import('./stage.js').createStage>} options.stage
+ * @param {{done: Function, explain: Function}} options.report Called with the experiment result
  */
-export function createGravityExperiment(tower, { travel, stage }) {
+export function createGravityExperiment(tower, { travel, stage, report }) {
   const panel = document.createElement('dialog')
   panel.className = 'lab-panel'
   panel.setAttribute('aria-labelledby', 'gravity-title')
@@ -50,10 +52,11 @@ export function createGravityExperiment(tower, { travel, stage }) {
     </table>
     <div class="lp-actions">
       <button type="button" class="btn ghost lp-travel"></button>
+      <button type="button" class="btn lp-explain" hidden>Hocaya Anlat →</button>
       <button type="button" class="btn ghost lp-close">Deneyden Çık <kbd>Esc</kbd></button>
     </div>`
   const $ = selector => panel.querySelector(selector)
-  const drop = $('.lp-drop'), travelButton = $('.lp-travel')
+  const drop = $('.lp-drop'), travelButton = $('.lp-travel'), explainButton = $('.lp-explain')
   const chart = createChart({
     title: 'Yükseklik – zaman',
     x: { label: 't', unit: 's', max: 2.5, digits: 2 },
@@ -63,7 +66,7 @@ export function createGravityExperiment(tower, { travel, stage }) {
 
   /** @type {Trial[]} */
   const trials = []
-  let planet = 'earth', active = false
+  let planet = 'earth', active = false, reported = false
   let fall = null // { time, next, samples } while the ball is in the air
 
   const count = place => trials.filter(trial => trial.planet === place).length
@@ -73,8 +76,8 @@ export function createGravityExperiment(tower, { travel, stage }) {
     if (planet === 'earth' && !count('earth')) return 'Topu bırak. Üstteki lazer kapısı kronometreyi başlatır, alttaki durdurur.'
     if (planet === 'earth' && !count('mars')) return "Dünya'da ölçtün. Şimdi Mars'a ışınlan ve aynı deneyi orada yap."
     if (planet === 'mars' && !count('mars')) return "Mars'tasın. Aynı yükseklikten bırak ve süreyi Dünya ile karşılaştır."
-    if (planet === 'mars') return 'Mars ölçümün hazır. İstersen tekrarla ya da laboratuvara dön.'
-    return 'İki ortamda da ölçtün. Tablodaki g değerlerini karşılaştır.'
+    if (planet === 'mars') return 'İki ölçümün de hazır. Grafiğe bak ve farkın sebebini hocaya anlat.'
+    return 'İki ortamda da ölçtün. Grafiği karşılaştır, sonra sebebini hocaya anlat.'
   }
 
   function render() {
@@ -85,7 +88,10 @@ export function createGravityExperiment(tower, { travel, stage }) {
     drop.firstChild.textContent = trials.length && !fall ? 'Tekrar Bırak ' : 'Topu Bırak '
     travelButton.textContent = planet === 'earth' ? "Mars'a Işınlan →" : '← Laboratuvara Dön'
     travelButton.disabled = fall !== null || (planet === 'earth' && !count('earth'))
-    travelButton.classList.toggle('next', planet === 'earth' ? count('earth') > 0 && !count('mars') : count('mars') > 0)
+    travelButton.classList.toggle('next', planet === 'earth' && count('earth') > 0 && !count('mars'))
+    explainButton.hidden = !gravityResult(trials)
+    explainButton.disabled = fall !== null
+    explainButton.classList.toggle('next', !explainButton.hidden)
     $('.lp-trials tbody').replaceChildren(...trials.map((trial, i) => {
       const row = document.createElement('tr')
       row.className = trial.planet
@@ -143,6 +149,11 @@ export function createGravityExperiment(tower, { travel, stage }) {
     const measured = gravityFrom(DROP_HEIGHT, time)
     const samples = [...fall.samples, { x: time, y: 0 }]
     trials.push({ planet, height: DROP_HEIGHT, time, g: measured, samples })
+    const result = gravityResult(trials)
+    if (result && !reported) {
+      reported = true
+      report.done(result)
+    }
     fall = null
     tower.setBall(0)
     tower.flash('bottom')
@@ -190,6 +201,12 @@ export function createGravityExperiment(tower, { travel, stage }) {
   drop.onclick = release
   travelButton.onclick = () => { if (!fall) travel(planet === 'earth' ? 'mars' : 'earth') }
   $('.lp-close').onclick = close
+  explainButton.onclick = () => {
+    const result = gravityResult(trials)
+    if (!result || fall) return
+    close()
+    report.explain(result)
+  }
   panel.addEventListener('cancel', event => { event.preventDefault(); close() })
   window.addEventListener('keydown', keydown)
 
