@@ -1,0 +1,46 @@
+dialog.teacher { width: min(1120px, calc(100vw - 32px)); height: min(720px, calc(100vh - 32px)); padding: 20px; overflow: hidden }
+dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 16px }
+.teacher h2 { margin: 0 }
+.teacher h3 { font-size: 16px; font-weight: 650 }
+.teacher header { display: flex; align-items: center; justify-content: space-between; gap: 16px }
+.teacher .steps { margin: 0; padding: 0; list-style: none }
+.teacher .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; min-height: 0 }
+
+.teacher .evidence { display: flex; flex-direction: column; gap: 16px; overflow: auto }
+.teacher dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; margin: 0 }
+.teacher dt { color: var(--muted) }
+.teacher dd { margin: 0; font-weight: 650; font-variant-numeric: tabular-nums }
+.teacher svg { display: block; width: 100% }
+.teacher svg text { fill: var(--muted); font-size: 13px }
+.teacher svg .grid { stroke: var(--line) }
+.teacher svg polyline { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+
+.teacher .talk { display: flex; flex-direction: column; gap: 12px; min-height: 0; border-color: #45bdf766 }
+.teacher .can { display: flex; align-items: center; gap: 16px }
+.teacher canvas { flex: none; width: 132px; height: 148px }
+.teacher .state { display: flex; flex-direction: column; align-items: flex-start; gap: 8px }
+.teacher .mood { border-color: currentColor; color: var(--blue) }
+.teacher .mood.stubborn { color: var(--amber) }
+.teacher .mood.convinced { color: var(--green) }
+.teacher .proofs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none }
+.teacher .log { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px }
+.teacher .log > :first-child { margin-top: auto }
+.teacher .log p { max-width: 82%; align-self: flex-start; overflow-wrap: anywhere; white-space: pre-wrap }
+.teacher .log .student { align-self: flex-end; background: #1d4a68 }
+.teacher .offline { color: var(--muted); font-size: 14px }
+.teacher .say { display: flex; gap: 10px; align-items: stretch }
+.teacher textarea {
+  flex: 1; min-width: 0; resize: none; padding: 10px 14px; border: 1px solid #8fb4d980; border-radius: 10px;
+  background: var(--bg); color: var(--text); font: inherit;
+}
+.teacher textarea::placeholder { color: var(--muted) }
+.teacher .won { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--green); font-weight: 650 }
+
+@media (max-width: 820px) {
+  .teacher .steps { display: none }
+  .teacher .columns { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) }
+  .teacher .evidence svg { display: none }
+  .teacher .evidence { gap: 8px; padding: 12px 16px }
+  .teacher .talk { padding: 12px 16px }
+  .teacher canvas { width: 84px; height: 96px }
+}
