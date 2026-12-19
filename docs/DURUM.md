@@ -65,16 +65,17 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - Panel ve kamera iki deneyde ortak (`panel.css`, `stage.js`).
 
 - 4 · Sonuç (`result.js`): sonuç tamamlanınca bir kez `experiment:done`, panelde "Hocaya Anlat →" ile `teacher:open { experimentId, result }`. Yerçekimi: Dünya ve Mars ölçülünce; `planet: "mars"`, `g` Mars'ınki, `measurements: { height, fallTime, earthTime, earthG, marsTime, marsG }`, `graphData` stroboskop noktaları ("Dünya", "Mars"). Tüy-gulle: vakum bırakışı bitince; `planet: "vacuum"`, `measurements: { height, ballTime, featherTime, airBallTime, airFeatherTime, airPressure }`, `graphData` yükseklik-zaman ("Hava · top", "Hava · tüy", "Vakum · ikisi"). Ders sürerken hocaya geçilirse Can susar. `/dev/teacher`'da gerçek sonuçla denendi.
+- 5 · Yerçekimsiz gösterim: vakum deneyinden sonra tüy-gulle panelinde "Yerçekimini Kapat · g = 0". Öğrenci `gravity: 0` ile süzülür (yerinde kalır, aynı yöne bakar; cam tüplerin içinden geçemez). Bırakılan top ve tüy tepede kalır, kronometre işler ama ölçüm kaydedilmez. "Yerçekimini Aç" deyince cisimler bulundukları yerden düşer. Mars'a gidince veya sahneden çıkınca yerçekimi geri gelir.
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Madde 5: yerçekimsiz gösterim (`gravity: 0`)
-2. Madde 6: 30 saniyelik tekrar (Akın ile; öneri `scene:goto { to: "physics-lab", params: { retry } }`)
-3. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
+1. Madde 6: 30 saniyelik tekrar (Akın ile; öneri `scene:goto { to: "physics-lab", params: { retry } }`)
+2. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
 
 **Ekibe not**
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
-- `test/browser.mjs` bu dalda geçiyor; 3 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
+- PR: https://github.com/magcabay/sanal-laboratuvar/pull/2 (madde 3–5)
+- `test/browser.mjs` bu dalda geçiyor; 4 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
 - Öğrencinin tahmini sonuçla gönderilmiyor; istenirse alan adına ekip karar versin.
 

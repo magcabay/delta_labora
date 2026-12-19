@@ -24,7 +24,7 @@ dialog.lab-panel {
 .lp-clock span { color: var(--muted); font-size: 18px }
 .lp-clock strong { font: 700 30px/1.2 ui-monospace, Consolas, monospace; color: var(--blue); font-variant-numeric: tabular-nums }
 .lp-formula { margin: 6px 0 12px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums }
-.lp-drop, .fp-pump { width: 100%; font-size: 17px; display: flex; justify-content: center; align-items: center; gap: .6em }
+.lp-drop, .fp-pump, .fp-gravity { width: 100%; font-size: 17px; display: flex; justify-content: center; align-items: center; gap: .6em }
 .lp-drop kbd, .lp-close kbd { font-size: 12px; opacity: .75 }
 .lp-trials { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
 .lp-trials caption { text-align: left; color: var(--muted); margin-bottom: 4px }
@@ -36,7 +36,7 @@ dialog.lab-panel {
 .lp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
 .lp-actions .btn { flex: 1 1 auto }
 .lp-travel.next, .fp-pump.next { background: var(--blue); border-color: var(--blue); color: #fff }
-.fp-pump { margin-top: 8px }
+.fp-pump, .fp-gravity { margin-top: 8px }
 .fp-guess { margin: -4px 0 12px; color: var(--muted); font-size: 14px }
 .fp-guess b { color: var(--amber) }
 .fp-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px }

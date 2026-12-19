@@ -1,3 +1,4 @@
+import * as T from 'three'
 import { EXPERIMENTS, SCENE_TITLES } from '../core/contracts.js'
 import { createCan } from '../core/can.js'
 import { hud } from '../core/hud.js'
@@ -16,6 +17,9 @@ import { createTower } from './tower.js'
 
 const TUBE = { x: -4.5, z: -5 } // gravity drop tube
 const PAIR = { x: 3.6, z: -5 }, GAP = 2.8 // feather and ball: middle of the two tubes
+// A floating student glides around the glass tubes instead of through them.
+const TUBE_SPHERES = [TUBE, { x: PAIR.x - GAP / 2, z: PAIR.z }, { x: PAIR.x + GAP / 2, z: PAIR.z }]
+  .flatMap(({ x, z }) => Array.from({ length: 14 }, (_, i) => ({ center: new T.Vector3(x, i * .8, z), radius: .25 })))
 const BENCH = { x: 3.6, z: -2.7 }, SUPPLY = { x: 5.6, z: 1.6 }, TOP = .98
 
 /**
@@ -84,10 +88,24 @@ export function createPhysicsScene() {
     here.group.add(tower.group)
     ctx.scene.background = planet === 'mars' ? mars.sky : null
     ctx.scene.fog = planet === 'mars' ? mars.fog : null
-    const colliders = [...here.colliders, tower.foot(), ...(planet === 'earth' ? feather.colliders() : [])]
-    player.enter({ bounds: here.bounds, colliders, spawn, gravity: GRAVITY[planet] })
+    if (feather.weightless) feather.setWeightless(false, false)
+    player.enter({ bounds: here.bounds, colliders: collidersOn(planet), spawn, gravity: GRAVITY[planet] })
     hud.title(planet === 'mars' ? 'Mars Yüzeyi' : SCENE_TITLES['physics-lab'])
     gravity.arrive(planet)
+  }
+
+  const collidersOn = planet => [...(planet === 'mars' ? mars : room).colliders, tower.foot(), ...(planet === 'earth' ? feather.colliders() : [])]
+
+  /** Gravity off or on in the lab: the student stays where they are, facing the same way. */
+  function setGravity(g) {
+    const { x, y, z } = player.position
+    player.enter({
+      bounds: room.bounds, colliders: collidersOn('earth'), gravity: g,
+      spawn: { x, y, z, yaw: player.character.root.rotation.y },
+      spheres: g === 0 ? TUBE_SPHERES : []
+    })
+    stage.snap() // The experiment view keeps the camera while the panel is open.
+    hud.toast(g === 0 ? 'Yerçekimi kapandı · g = 0' : 'Yerçekimi geri geldi · g = 9,8', 3)
   }
 
   async function travel(planet) {
@@ -143,7 +161,7 @@ export function createPhysicsScene() {
 
       // Feather and ball: two tubes, a bench in front of them and the materials on a side bench.
       const pumpAt = { x: BENCH.x + .75, z: BENCH.z }
-      feather = createFeatherExperiment({ at: PAIR, gap: GAP, pumpAt, stage, prediction, report })
+      feather = createFeatherExperiment({ at: PAIR, gap: GAP, pumpAt, stage, prediction, report, onGravity: setGravity })
       room.group.add(feather.group)
       room.addSign({ text: 'Tüy ve Gülle', x: PAIR.x, y: 2.4, z: -6.9 })
       room.addBench({ ...BENCH, w: 2.6 })
