@@ -22,6 +22,9 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 | Kimyadaki el modeli | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), generic-hand · © 2019 Amazon · MIT |
 | Gezegen yüzeyi, bulut atmosferi ve bulut dokusu (`src/planet/procedural.js`) | [threejs-procedural-planets](https://github.com/dgreenheck/threejs-procedural-planets) · © 2023 Daniel Greenheck · MIT; simplex gürültü Ian McEwan, Ashima Arts |
 | Işığın kırılması: Snell yasasının vektör biçimi ve Fresnel yansıması (`src/physics/optics.js`) | [Ray Optics Simulation](https://github.com/ricktu288/ray-optics), `src/core/sceneObjs/BaseGlass.js` · © 2024 The Ray Optics Simulation authors and contributors · Apache License 2.0 |
+| Müzik salonundaki piyano sesleri (`src/physics/sounds/piano-*.mp3`) | [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) · CC0 1.0; [tonejs-instruments](https://github.com/Itamal/tonejs-instruments) dosyalarından kırpıldı · düzenlenmiş kayıtlar © 2018 Nicholaus P. Brosowsky · CC BY 3.0 |
+| Müzik salonundaki gitar sesleri (`src/physics/sounds/guitar-*.mp3`) | [University of Iowa Electronic Music Studios, Musical Instrument Samples](https://theremin.music.uiowa.edu/MIS.html) · “may be downloaded and used for any projects, without restrictions”; [tonejs-instruments](https://github.com/Itamal/tonejs-instruments) dosyalarından kırpıldı · düzenlenmiş kayıtlar © 2018 Nicholaus P. Brosowsky · CC BY 3.0 |
+| Frekans ölçer: otokorelasyon (ACF2+) (`src/physics/music.js`, `pitchOf`) | [PitchDetect](https://github.com/cwilso/PitchDetect) · © 2014 Chris Wilson · MIT |
 | Tüy ve gülle ekran resmi, tasarım görselleri | Ekip tarafından Gemini ile üretildi |
 | Dünya haritası (`src/assets/earth-day.webp`) | NASA Blue Marble, “Land Shallow Topo” (NASA Goddard / Visible Earth), Wikimedia Commons üzerinden · kamu malı (public domain) |
 | Laboratuvar penceresindeki manzaralar ve görev ekranındaki uydu (`src/assets/window-space.webp`, `window-campus.webp`, `brief-satellite.webp`) | Ekip tarafından yapay zekâ ile üretildi |
@@ -97,4 +100,67 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+```
+
+## Müzik salonunun lisansları
+
+`src/physics/music.js` içindeki `pitchOf` işlevi PitchDetect'ten uyarlanmıştır. Değişikliklerimiz: modern JavaScript, sessizlik eşiği
+ve kenar kırpma eşiği sinyalin en büyük değerine göre. Piyano ve gitar kayıtları tonejs-instruments deposundaki düzenlenmiş dosyalardan
+alınıp tek kanala ve birkaç saniyeye kısaltılmış, sonu yumuşatılmıştır (o depoda kayıtlar CC BY 3.0, kod MIT). O depodaki dosya adları
+gerçek perdelerinden bir oktav aşağıdadır; bizim dosya adlarımız ölçülen gerçek perdedir. Gitar seslerinde vuruşa göre değişen
+ses düzeyi ve perde kaydırması kodla yapılır.
+
+PitchDetect lisansı:
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2014 Chris Wilson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+tonejs-instruments lisansı:
+
+```text
+MIT License
+
+Copyright (c) 2018 Nicholaus P. Brosowsky
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+SAMPLES RELEASED UNDER [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 ```

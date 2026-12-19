@@ -6,13 +6,14 @@ import biodiversity from '../assets/choose-biodiversity.webp'
 import free from '../assets/choose-free.webp'
 import world from '../assets/choose-world.webp'
 import refraction from '../assets/choose-refraction.webp'
+import music from '../assets/choose-music.webp'
 import stepLearn from '../assets/step-learn.webp'
 import stepPrepare from '../assets/step-prepare.webp'
 import stepDo from '../assets/step-do.webp'
 import stepProve from '../assets/step-prove.webp'
 
 /** Subjects the student can choose. One without an experiment says that it is coming. */
-export const SUBJECTS = ['Tümü', 'Kimya', 'Fizik', 'Uzay', 'Biyoloji', 'Serbest']
+export const SUBJECTS = ['Tümü', 'Kimya', 'Fizik', 'Uzay', 'Biyoloji', 'Müzik', 'Serbest']
 
 /** How every experiment runs. */
 export const STEPS = [
@@ -42,6 +43,9 @@ export const CHOICES = [
   { id: EXPERIMENTS.biodiversity, to: 'field-lab', subject: 'Biyoloji', minutes: 8, tease: '20 canlı, ama eşit değil', story: 'Uzak gezegen Astakos IV’te bir üs kurulacak. Canlı çeşitliliği en yüksek bölgeye dokunulmayacak. O bölgeyi sen bulacaksın.', title: 'Gizli canlıları say', text: 'Üç bölgeye fotokapan kur, gece çıkan canlıları tanı ve çeşitliliği karşılaştır.', claim: 'Hayvanı çok olan yer daha çeşitlidir!', image: biodiversity,
     about: 'Üç bölgede de 20 canlı var, ama çeşitlilikleri aynı değil. Canlıları tanı anahtarıyla bulur, türleri sayar ve çeşitlilik indeksini karşılaştırırsın. Sonra hiç görünmeyen bir canlının gerçekten yok olup olmadığını sorgularsın.',
     goals: ['Tanı anahtarıyla bir canlının adını bulursun', 'Tür zenginliği ile dengeyi ayırırsın', 'Görmemenin yokluk kanıtı olmadığını açıklarsın', 'Evinin çevresinde kendi sayımını yaparsın'], level: 'Ortaokul ve lise' },
+  { id: EXPERIMENTS.music, to: 'music-lab', subject: 'Müzik', minutes: 8, tease: 'Mi teli 330 Hz', story: 'Okul konseri yarın, ama müzik salonundaki gitarın teli akortsuz. Telin sesini neyin belirlediğini bulup teli sen akort edeceksin.', title: 'Müzik salonu: telin sesi', text: 'Piyanoyu ve gitarı çal, frekansı ölç, perdeye bas ve teli 330 Hz’e akort et.', claim: 'Tele sert vurursan ses incelir!', image: music,
+    about: 'Müzik salonunda gerçek piyano ve gitar sesleriyle serbestçe çalarsın. Sonra gitarın teline hafif ve sert vurur, perdeye basar, burguyu çevirir ve frekans ölçerle sesin inceliğini neyin belirlediğini kendin bulursun.',
+    goals: ['Ses şiddeti ile frekansın farkını açıklarsın', 'Tel kısalınca neden oktav yükseldiğini bulursun', 'Bir teli kendi ölçümünle akort edersin', 'Evde lastik bant gitarı yaparsın'], level: 'Ortaokul ve lise' },
   { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, tease: 'On keşif seni bekliyor', story: 'Evde temizlik günü. Hangi maddeleri karıştırmak güvenli, hangileri asla? Mutfağın kimyagerisin.', title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
     about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
     goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }
