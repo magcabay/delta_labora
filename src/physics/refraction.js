@@ -13,6 +13,7 @@ import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
 import { MEDIA, critical, cross, ratioOf, refract } from './optics.js'
+import { save as write } from '../core/journal.js'
 import './refraction.css'
 
 const BENCH = DISH.y, SAFE = 8, RAD = Math.PI / 180
@@ -298,159 +299,197 @@ export function createRefractionScene() {
     else pad.record(key, name, degrees(light.angle), degrees(out), light.angle < 1 ? '–' : number(light.up ? ratioOf(out, light.angle) : ratioOf(light.angle, out)))
   }
 
+  /**
+   * Brings back the saved page and the tank for a student who goes on from Defterim.
+   * The table rows are ['Hava → su', '30°', '22°', '1,33']; after "Işığı tut" the water already has milk in it.
+   */
+  function restore(saved) {
+    pad.resume({ ...saved, rows: [] })
+    // The table goes back with the keys save() uses, so a new reading replaces its old row.
+    for (const row of saved.rows ?? []) pad.record(`${row[0]} ${Number.parseInt(row[1], 10)}`, ...row)
+    step(saved.stage)
+    if (saved.stage < 2) return
+    Object.assign(light, { on: true, milk: 1 })
+    water.material.color.set(0x9fd3ea).lerp(tint.set(0xeef4f6), .35)
+    draw()
+  }
+
   async function run() {
     Object.assign(light, { angle: 30, up: false, on: false, milk: 0, medium: 'water' })
     water.material.color.set(0x9fd3ea)
     coin.visible = false
     draw()
-    step(0)
-    pad.tasks([])
-    pad.mission('Görev: dipteki anahtar', 'Bir havuz kurtarma ekibi, dipteki anahtarı lazerle işaretlemek istiyor ama lazer hep ıskalıyor. Işığın suya girince ne yaptığını bulacak, nişanı sen ayarlayacaksın.')
-    await stoppable(pad.choose('Göreve başla'))
-    say(`${ctx.store.name || 'Arkadaşım'}, bence ekip boşuna uğraşıyor: ışık her zaman dümdüz gider! Lazeri neresi gösteriyorsa ışık oraya varır.`)
-    const guess = await ask({
-      title: 'Önce tahmin et', stem: 'Can diyor ki: “Işık her zaman dümdüz gider!” Lazeri eğik tutup suya doğrultursan ışın suya girince ne yapar?',
-      options: ['Bükülür, normale (dik çizgiye) yaklaşır', 'Dümdüz devam eder', 'Bükülür, normalden uzaklaşır', 'Suya hiç girmez, hep yansır'], open: true
-    })
+    // Defterim keeps the step: the student may go on from there, with the points, the time and the table.
+    const saved = pad.saved
+    let from = 0, guess = saved?.guess ?? 1
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES.length) {
+      step(0)
+      pad.tasks([])
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[saved.stage]}” adımında kalmıştın. Ölçümlerin, puanın ve süren defterinde duruyor.`)
+      if (await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0) {
+        from = saved.stage
+        restore(saved)
+      }
+    }
+    if (from < 1) {
+      step(0)
+      pad.tasks([])
+      pad.mission('Görev: dipteki anahtar', 'Bir havuz kurtarma ekibi, dipteki anahtarı lazerle işaretlemek istiyor ama lazer hep ıskalıyor. Işığın suya girince ne yaptığını bulacak, nişanı sen ayarlayacaksın.')
+      await stoppable(pad.choose('Göreve başla'))
+      say(`${ctx.store.name || 'Arkadaşım'}, bence ekip boşuna uğraşıyor: ışık her zaman dümdüz gider! Lazeri neresi gösteriyorsa ışık oraya varır.`)
+      guess = await ask({
+        title: 'Önce tahmin et', stem: 'Can diyor ki: “Işık her zaman dümdüz gider!” Lazeri eğik tutup suya doğrultursan ışın suya girince ne yapar?',
+        options: ['Bükülür, normale (dik çizgiye) yaklaşır', 'Dümdüz devam eder', 'Bükülür, normalden uzaklaşır', 'Suya hiç girmez, hep yansır'], open: true
+      })
+      write('optics-lab', { guess }) // Kept for the final sheet if the student goes on later
+    }
 
-    step(1)
-    pad.mission('Işığı suya tut', 'Lazeri aç, ışının yolunu görünür yap, sonra açıyı değiştir.', 'Açıyı açıölçerdeki mavi kesikli çizgiden, yani normalden ölçüyoruz.')
-    pad.tasks(['Lazeri aç', 'Suya bir damla süt kat', 'Lazerin açısını değiştir', 'Lazeri suya dik tut (0°)'])
-    controls('<div class="pd-row"></div>')
-    await stoppable(new Promise(resolve => buttons(['Lazeri aç'], resolve)))
-    await reach(laser.position.clone().add(spot.set(0, .03, .03)))
-    light.on = true
-    sfx('click')
-    draw()
-    retreat()
-    pad.tick()
-    say('Havadaki ışın görünüyor, sudaki zor seçiliyor. Suya bir damla süt katalım: süt taneleri ışığı saçar ve yolunu gösterir.', 'thinking')
-    await stoppable(new Promise(resolve => buttons(['Süt damlat'], resolve)))
-    sliders.querySelector('.pd-row').replaceChildren()
-    await reach(new T.Vector3(TANK.x + .1, SURFACE + .12, TANK.z + .03))
-    sfx('bubble')
-    await timeline.tween(1.2, t => {
-      light.milk = t
-      water.material.color.set(0x9fd3ea).lerp(tint.set(0xeef4f6), t * .35)
+    if (from < 2) {
+      step(1)
+      pad.mission('Işığı suya tut', 'Lazeri aç, ışının yolunu görünür yap, sonra açıyı değiştir.', 'Açıyı açıölçerdeki mavi kesikli çizgiden, yani normalden ölçüyoruz.')
+      pad.tasks(['Lazeri aç', 'Suya bir damla süt kat', 'Lazerin açısını değiştir', 'Lazeri suya dik tut (0°)'])
+      controls('<div class="pd-row"></div>')
+      await stoppable(new Promise(resolve => buttons(['Lazeri aç'], resolve)))
+      await reach(laser.position.clone().add(spot.set(0, .03, .03)))
+      light.on = true
+      sfx('click')
       draw()
-    })
-    retreat()
-    pad.tick()
-    const start = light.angle
-    await until(() => Math.abs(light.angle - start) >= 15)
-    pad.tick()
-    sfx('take')
-    say('Bak, ışın yüzeyde kırılıyor! Ama dur, belki yalnız eğik tutunca oluyordur. Lazeri dik tut.', 'thinking')
-    await until(() => light.angle < .5)
-    pad.tick()
-    sfx('take')
-    await timeline.wait(.8)
-    sliders = null
-    await ask({
-      title: 'Neden?', stem: 'Eğik gelen ışık suya girince neden büküldü?',
-      options: ['Işık suda havadakinden yavaş gider; ışının önce suya giren yanı yavaşlar ve ışın döner', 'Su ışığı aşağı doğru çeker', 'Işık bükülmedi, gözümüz yanıldı', 'Su ışığın bir kısmını yer, kalanı sapar'],
-      why: ['Evet. Işık havada saniyede yaklaşık 300 000 km, suda 225 000 km gider. Hız değişince eğik gelen ışığın yönü de değişir.', 'Su ışığı çekmez; dik tuttuğunda ışın hiç sapmadı.', 'Işının izini açıölçerde gördün, gerçekten büküldü.', 'Biraz ışık soğrulur, ama yön değişiminin nedeni hızdır.'],
-      recap: 'Işık havadan suya geçerken yavaşlar. Eğik gelen ışığın bir yanı önce yavaşladığı için ışın döner: buna kırılma denir.'
-    })
-    await ask({
-      title: 'Neden?', stem: 'Lazeri suya dik tutunca ışın neden hiç bükülmedi?',
-      options: ['Dik gelen ışığın iki yanı suya aynı anda girer, biri öne geçmez', 'Dik gelince ışık suda yavaşlamaz', 'Dik gelen ışık suya girmez, yansır', 'Lazer dik tutunca güçlenir'],
-      why: ['Doğru. Işık yine yavaşlar ama iki yanı birlikte yavaşladığı için yönü değişmez.', 'Yavaşlar; ama iki yanı birlikte yavaşladığı için dönmez.', 'Işığın çoğu suya girdi, dibe kadar gitti.', 'Lazerin gücü yönünü değiştirmez.'],
-      recap: 'Kırılma için ışığın eğik gelmesi gerekir. Dik gelen ışık yavaşlar ama yönü değişmez.'
-    })
-
-    step(2)
-    pad.mission('Açıları ölç', 'Üç farklı açıda kırılma açısını oku ve “Kaydet”e bas. Ölçümler “Veri” sekmesine yazılır.', 'Açılar arasında en az 10° fark olsun. 0° olmasın.')
-    pad.tasks(['Suda 3 farklı açı ölç', 'Suyu zeytinyağıyla değiştir', 'Yağda bir açı ölç'])
-    controls('<div class="pd-row"></div>')
-    await turnTo(20, .6)
-    const kept = []
-    await stoppable(new Promise(resolve => buttons(['Kaydet'], () => {
-      if (light.angle < 5 || kept.some(angle => Math.abs(angle - light.angle) < 10)) return say('Bu açıya çok yakın bir ölçüm var. Lazeri biraz daha çevir.', 'thinking')
-      save()
+      retreat()
+      pad.tick()
+      say('Havadaki ışın görünüyor, sudaki zor seçiliyor. Suya bir damla süt katalım: süt taneleri ışığı saçar ve yolunu gösterir.', 'thinking')
+      await stoppable(new Promise(resolve => buttons(['Süt damlat'], resolve)))
+      sliders.querySelector('.pd-row').replaceChildren()
+      await reach(new T.Vector3(TANK.x + .1, SURFACE + .12, TANK.z + .03))
+      sfx('bubble')
+      await timeline.tween(1.2, t => {
+        light.milk = t
+        water.material.color.set(0x9fd3ea).lerp(tint.set(0xeef4f6), t * .35)
+        draw()
+      })
+      retreat()
+      pad.tick()
+      const start = light.angle
+      await until(() => Math.abs(light.angle - start) >= 15)
+      pad.tick()
       sfx('take')
-      kept.push(light.angle)
-      if (kept.length === 3) resolve()
-    })))
-    pad.tick()
-    say('Tabloya bak: son sütundaki oran hep 1,33 civarında. Peki başka bir sıvıda ne olur?', 'thinking')
-    await stoppable(new Promise(resolve => buttons(['Zeytinyağı koy'], resolve)))
-    sliders.querySelector('.pd-row').replaceChildren()
-    await pourIn('oil')
-    pad.tick()
-    await stoppable(new Promise(resolve => buttons(['Kaydet'], () => {
-      if (light.angle < 5) return say('Eğik tut, yoksa ışın bükülmez.', 'thinking')
-      save()
+      say('Bak, ışın yüzeyde kırılıyor! Ama dur, belki yalnız eğik tutunca oluyordur. Lazeri dik tut.', 'thinking')
+      await until(() => light.angle < .5)
+      pad.tick()
       sfx('take')
-      resolve()
-    })))
-    pad.tick()
-    const oilAngle = light.angle
-    say(`${degrees(oilAngle)} ile yağda ${degrees(outAngle())}, suda ${degrees(cross(oilAngle, 1, MEDIA.water.n).angle)}. Yağ ışığı daha çok büktü!`, 'thinking')
-    await timeline.wait(1.2)
-    sliders = null
-    await ask({
-      title: 'Neden?', stem: 'Suda her açıda sin(geliş) / sin(kırılma) aynı sayıyı verdi: yaklaşık 1,33. Bu sayı neyi anlatır?',
-      options: ['Işık havada sudakinden 1,33 kat hızlı gider: suyun kırılma indisi', 'Suyun yoğunluğu 1,33 g/cm³', 'Işık suda 1,33 kat hızlanır', 'Açıölçerin hatası'],
-      why: ['Evet. Bu sayıya kırılma indisi denir, n = c / v. Snell yasası: n₁ · sin θ₁ = n₂ · sin θ₂.', 'Suyun yoğunluğu 1 g/cm³; bu sayı ışığın hızıyla ilgili.', 'Tersine: ışık suda yavaşlar.', 'Her açıda aynı sayının çıkması bunun bir yasa olduğunu gösterir.'],
-      recap: 'Snell yasası: n₁ · sin θ₁ = n₂ · sin θ₂. Suyun kırılma indisi 1,33; ışık suda havadakinden 1,33 kat yavaştır.'
-    })
-    await ask({
-      title: 'Neden?', stem: 'Aynı açıda ışın yağda sudakinden daha çok büküldü. Neden?',
-      options: ['Işık yağda sudakinden de yavaş gider; yağın kırılma indisi daha büyük (1,47)', 'Yağ sudan ağır olduğu için', 'Yağ sarı olduğu için', 'Yağ ışığı yukarı iter'],
-      why: ['Evet. İndis büyüdükçe ışık daha çok yavaşlar ve normale daha çok yaklaşır.', 'Yağ sudan hafiftir, suyun üstünde yüzer. Bükülmeyi ağırlık değil, ışığın hızı belirler.', 'Renk, ışığın ne kadar büküleceğini belirlemez.', 'Işık yine aşağı, normale daha yakın gitti.'],
-      recap: 'Kırılma indisi büyüdükçe ışık o ortamda daha yavaş gider ve daha çok bükülür. Yağın indisi 1,47, suyunki 1,33.'
-    })
+      await timeline.wait(.8)
+      sliders = null
+      await ask({
+        title: 'Neden?', stem: 'Eğik gelen ışık suya girince neden büküldü?',
+        options: ['Işık suda havadakinden yavaş gider; ışının önce suya giren yanı yavaşlar ve ışın döner', 'Su ışığı aşağı doğru çeker', 'Işık bükülmedi, gözümüz yanıldı', 'Su ışığın bir kısmını yer, kalanı sapar'],
+        why: ['Evet. Işık havada saniyede yaklaşık 300 000 km, suda 225 000 km gider. Hız değişince eğik gelen ışığın yönü de değişir.', 'Su ışığı çekmez; dik tuttuğunda ışın hiç sapmadı.', 'Işının izini açıölçerde gördün, gerçekten büküldü.', 'Biraz ışık soğrulur, ama yön değişiminin nedeni hızdır.'],
+        recap: 'Işık havadan suya geçerken yavaşlar. Eğik gelen ışığın bir yanı önce yavaşladığı için ışın döner: buna kırılma denir.'
+      })
+      await ask({
+        title: 'Neden?', stem: 'Lazeri suya dik tutunca ışın neden hiç bükülmedi?',
+        options: ['Dik gelen ışığın iki yanı suya aynı anda girer, biri öne geçmez', 'Dik gelince ışık suda yavaşlamaz', 'Dik gelen ışık suya girmez, yansır', 'Lazer dik tutunca güçlenir'],
+        why: ['Doğru. Işık yine yavaşlar ama iki yanı birlikte yavaşladığı için yönü değişmez.', 'Yavaşlar; ama iki yanı birlikte yavaşladığı için dönmez.', 'Işığın çoğu suya girdi, dibe kadar gitti.', 'Lazerin gücü yönünü değiştirmez.'],
+        recap: 'Kırılma için ışığın eğik gelmesi gerekir. Dik gelen ışık yavaşlar ama yönü değişmez.'
+      })
+    }
 
-    step(3)
-    pad.mission('Işığı suyun içine hapset', 'Su geçirmez bir lambayı tankın içine koydum. Işık şimdi sudan havaya çıkıyor. Açıyı büyüt ve ışığın dışarı çıkamadığı açıyı bul.', 'Su için sınır açı 45° ile 50° arasında.')
-    pad.tasks(['Suyu geri koy, lambayı suya daldır', 'Açıyı büyüt, çıkan ışığa bak', 'Işığın dışarı çıkmadığı açıyı bul'])
-    light.on = false
-    draw()
-    await pourIn('water')
-    Object.assign(light, { up: true, on: true, angle: 15 })
-    sfx('water')
-    controls('<div class="pd-row"></div>')
-    pad.tick()
-    await until(() => light.angle >= 30)
-    pad.tick()
-    say('Bu sefer ışık normalden uzaklaşıyor! Biraz daha büyüt.', 'thinking')
-    await until(() => outAngle() === null)
-    save()
-    pad.tick()
-    sfx('win')
-    say(`${degrees(light.angle)}: ışık suyun içinde kaldı! Yüzey ayna gibi oldu.`, 'thinking')
-    await timeline.wait(1.4)
-    sliders = null
-    await ask({
-      title: 'Neden?', stem: `Açı sınırı (yaklaşık ${degrees(critical(MEDIA.water.n, 1))}) geçince ışık neden sudan çıkamadı?`,
-      options: ['Sudan havaya geçen ışık normalden uzaklaşır; açı büyüyünce kırılan ışın yüzeye yatar, sonra hepsi geri yansır', 'Su ışığı emdi', 'Lambanın ışığı yetmedi', 'Hava ışığı geri itti'],
-      why: ['Evet, buna tam yansıma denir. Su için sınır açı 48,8°. Fiber optik kablolar ışığı bu yolla kilometrelerce taşır.', 'Işık kaybolmadı, yansıyıp suyun içinde yoluna devam etti.', 'Küçük açılarda aynı lamba ışığı dışarı çıkardı.', 'Hava ışığı itmez; ışık sınırda kırılamayınca yansır.'],
-      recap: 'Işık sudan havaya çıkarken normalden uzaklaşır. Sınır açıyı (su için 48,8°) geçince kırılan ışık kalmaz, hepsi yansır: tam yansıma.'
-    })
+    if (from < 3) {
+      step(2)
+      pad.mission('Açıları ölç', 'Üç farklı açıda kırılma açısını oku ve “Kaydet”e bas. Ölçümler “Veri” sekmesine yazılır.', 'Açılar arasında en az 10° fark olsun. 0° olmasın.')
+      pad.tasks(['Suda 3 farklı açı ölç', 'Suyu zeytinyağıyla değiştir', 'Yağda bir açı ölç'])
+      controls('<div class="pd-row"></div>')
+      await turnTo(20, .6)
+      const kept = []
+      await stoppable(new Promise(resolve => buttons(['Kaydet'], () => {
+        if (light.angle < 5 || kept.some(angle => Math.abs(angle - light.angle) < 10)) return say('Bu açıya çok yakın bir ölçüm var. Lazeri biraz daha çevir.', 'thinking')
+        save()
+        sfx('take')
+        kept.push(light.angle)
+        if (kept.length === 3) resolve()
+      })))
+      pad.tick()
+      say('Tabloya bak: son sütundaki oran hep 1,33 civarında. Peki başka bir sıvıda ne olur?', 'thinking')
+      await stoppable(new Promise(resolve => buttons(['Zeytinyağı koy'], resolve)))
+      sliders.querySelector('.pd-row').replaceChildren()
+      await pourIn('oil')
+      pad.tick()
+      await stoppable(new Promise(resolve => buttons(['Kaydet'], () => {
+        if (light.angle < 5) return say('Eğik tut, yoksa ışın bükülmez.', 'thinking')
+        save()
+        sfx('take')
+        resolve()
+      })))
+      pad.tick()
+      const oilAngle = light.angle
+      say(`${degrees(oilAngle)} ile yağda ${degrees(outAngle())}, suda ${degrees(cross(oilAngle, 1, MEDIA.water.n).angle)}. Yağ ışığı daha çok büktü!`, 'thinking')
+      await timeline.wait(1.2)
+      sliders = null
+      await ask({
+        title: 'Neden?', stem: 'Suda her açıda sin(geliş) / sin(kırılma) aynı sayıyı verdi: yaklaşık 1,33. Bu sayı neyi anlatır?',
+        options: ['Işık havada sudakinden 1,33 kat hızlı gider: suyun kırılma indisi', 'Suyun yoğunluğu 1,33 g/cm³', 'Işık suda 1,33 kat hızlanır', 'Açıölçerin hatası'],
+        why: ['Evet. Bu sayıya kırılma indisi denir, n = c / v. Snell yasası: n₁ · sin θ₁ = n₂ · sin θ₂.', 'Suyun yoğunluğu 1 g/cm³; bu sayı ışığın hızıyla ilgili.', 'Tersine: ışık suda yavaşlar.', 'Her açıda aynı sayının çıkması bunun bir yasa olduğunu gösterir.'],
+        recap: 'Snell yasası: n₁ · sin θ₁ = n₂ · sin θ₂. Suyun kırılma indisi 1,33; ışık suda havadakinden 1,33 kat yavaştır.'
+      })
+      await ask({
+        title: 'Neden?', stem: 'Aynı açıda ışın yağda sudakinden daha çok büküldü. Neden?',
+        options: ['Işık yağda sudakinden de yavaş gider; yağın kırılma indisi daha büyük (1,47)', 'Yağ sudan ağır olduğu için', 'Yağ sarı olduğu için', 'Yağ ışığı yukarı iter'],
+        why: ['Evet. İndis büyüdükçe ışık daha çok yavaşlar ve normale daha çok yaklaşır.', 'Yağ sudan hafiftir, suyun üstünde yüzer. Bükülmeyi ağırlık değil, ışığın hızı belirler.', 'Renk, ışığın ne kadar büküleceğini belirlemez.', 'Işık yine aşağı, normale daha yakın gitti.'],
+        recap: 'Kırılma indisi büyüdükçe ışık o ortamda daha yavaş gider ve daha çok bükülür. Yağın indisi 1,47, suyunki 1,33.'
+      })
+    }
 
-    step(4)
-    Object.assign(light, { up: false, angle: 15 })
-    coin.visible = true
-    pad.mission('Görev: dipteki parayı vur', 'Lazer yine havada. Işının tankın dibindeki parayı tam vurması için açıyı ayarla.', 'Lazer parayı gösterse de ışın yüzeyde kırılır. Daha eğik tut.')
-    pad.tasks(['Parayı lazerle vur'])
-    controls()
-    say('Bak, dipte bir para var. Lazeri parayı gösterecek şekilde tut, ışık dümdüz gider, vurur!', 'happy')
-    await until(() => hit)
-    pad.tick()
-    sfx('win')
-    say(`Vurdu! Ama lazer parayı göstermiyordu… ${degrees(light.angle)} ile ışın yüzeyde kırılıp paraya indi.`, 'thinking')
-    await timeline.wait(1.6)
-    sliders = null
-    await ask({
-      title: 'Can’ı ikna et', stem: 'Can: “Peki havuzun dibindeki bir taşı uzun bir sopayla dürtecek olsan, taşı gördüğün yere mi nişan alırsın?”',
-      options: ['Hayır, gördüğüm yerin biraz altına: taştan gelen ışık yüzeyde kırıldığı için taş olduğundan yukarıda görünür', 'Evet, ışık dümdüz gelir, gördüğüm yer gerçek yeridir', 'Gördüğüm yerin üstüne nişan alırım', 'Fark etmez, su sopayı da büker'],
-      why: ['Evet! Gözümüz ışığın dümdüz geldiğini sanır. Bu yüzden havuz sığ, suya giren kalem kırık görünür.', 'Az önce gördün: ışın yüzeyde kırıldı, dümdüz gitmedi.', 'Taş olduğundan yukarıda görünür; daha yukarı nişan alırsan ıskalarsın.', 'Sopa bükülmez, yalnız ondan gelen ışık kırılır.'],
-      recap: 'Taştan gelen ışık sudan havaya çıkarken kırılır. Gözümüz onu dümdüz gelmiş sanır, bu yüzden taş olduğundan daha yukarıda görünür.'
-    })
-    sfx('win')
-    confetti()
-    say('İkna oldum! Işık bir ortamdan ötekine eğik geçerken kırılır. Kurtarma ekibine söyle: lazeri daha eğik tutsunlar!')
+    if (from < 4) {
+      step(3)
+      pad.mission('Işığı suyun içine hapset', 'Su geçirmez bir lambayı tankın içine koydum. Işık şimdi sudan havaya çıkıyor. Açıyı büyüt ve ışığın dışarı çıkamadığı açıyı bul.', 'Su için sınır açı 45° ile 50° arasında.')
+      pad.tasks(['Suyu geri koy, lambayı suya daldır', 'Açıyı büyüt, çıkan ışığa bak', 'Işığın dışarı çıkmadığı açıyı bul'])
+      light.on = false
+      draw()
+      await pourIn('water')
+      Object.assign(light, { up: true, on: true, angle: 15 })
+      sfx('water')
+      controls('<div class="pd-row"></div>')
+      pad.tick()
+      await until(() => light.angle >= 30)
+      pad.tick()
+      say('Bu sefer ışık normalden uzaklaşıyor! Biraz daha büyüt.', 'thinking')
+      await until(() => outAngle() === null)
+      save()
+      pad.tick()
+      sfx('win')
+      say(`${degrees(light.angle)}: ışık suyun içinde kaldı! Yüzey ayna gibi oldu.`, 'thinking')
+      await timeline.wait(1.4)
+      sliders = null
+      await ask({
+        title: 'Neden?', stem: `Açı sınırı (yaklaşık ${degrees(critical(MEDIA.water.n, 1))}) geçince ışık neden sudan çıkamadı?`,
+        options: ['Sudan havaya geçen ışık normalden uzaklaşır; açı büyüyünce kırılan ışın yüzeye yatar, sonra hepsi geri yansır', 'Su ışığı emdi', 'Lambanın ışığı yetmedi', 'Hava ışığı geri itti'],
+        why: ['Evet, buna tam yansıma denir. Su için sınır açı 48,8°. Fiber optik kablolar ışığı bu yolla kilometrelerce taşır.', 'Işık kaybolmadı, yansıyıp suyun içinde yoluna devam etti.', 'Küçük açılarda aynı lamba ışığı dışarı çıkardı.', 'Hava ışığı itmez; ışık sınırda kırılamayınca yansır.'],
+        recap: 'Işık sudan havaya çıkarken normalden uzaklaşır. Sınır açıyı (su için 48,8°) geçince kırılan ışık kalmaz, hepsi yansır: tam yansıma.'
+      })
+    }
+
+    if (from < 5) {
+      step(4)
+      Object.assign(light, { up: false, angle: 15 })
+      coin.visible = true
+      pad.mission('Görev: dipteki parayı vur', 'Lazer yine havada. Işının tankın dibindeki parayı tam vurması için açıyı ayarla.', 'Lazer parayı gösterse de ışın yüzeyde kırılır. Daha eğik tut.')
+      pad.tasks(['Parayı lazerle vur'])
+      controls()
+      say('Bak, dipte bir para var. Lazeri parayı gösterecek şekilde tut, ışık dümdüz gider, vurur!', 'happy')
+      await until(() => hit)
+      pad.tick()
+      sfx('win')
+      say(`Vurdu! Ama lazer parayı göstermiyordu… ${degrees(light.angle)} ile ışın yüzeyde kırılıp paraya indi.`, 'thinking')
+      await timeline.wait(1.6)
+      sliders = null
+      await ask({
+        title: 'Can’ı ikna et', stem: 'Can: “Peki havuzun dibindeki bir taşı uzun bir sopayla dürtecek olsan, taşı gördüğün yere mi nişan alırsın?”',
+        options: ['Hayır, gördüğüm yerin biraz altına: taştan gelen ışık yüzeyde kırıldığı için taş olduğundan yukarıda görünür', 'Evet, ışık dümdüz gelir, gördüğüm yer gerçek yeridir', 'Gördüğüm yerin üstüne nişan alırım', 'Fark etmez, su sopayı da büker'],
+        why: ['Evet! Gözümüz ışığın dümdüz geldiğini sanır. Bu yüzden havuz sığ, suya giren kalem kırık görünür.', 'Az önce gördün: ışın yüzeyde kırıldı, dümdüz gitmedi.', 'Taş olduğundan yukarıda görünür; daha yukarı nişan alırsan ıskalarsın.', 'Sopa bükülmez, yalnız ondan gelen ışık kırılır.'],
+        recap: 'Taştan gelen ışık sudan havaya çıkarken kırılır. Gözümüz onu dümdüz gelmiş sanır, bu yüzden taş olduğundan daha yukarıda görünür.'
+      })
+      sfx('win')
+      confetti()
+      say('İkna oldum! Işık bir ortamdan ötekine eğik geçerken kırılır. Kurtarma ekibine söyle: lazeri daha eğik tutsunlar!')
+    }
 
     step(5)
     const tried = await stoppable(pad.home({
