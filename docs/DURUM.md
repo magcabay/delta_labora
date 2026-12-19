@@ -214,6 +214,8 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 
 ## Akın (Can ile sohbet)
 
+- [x] Tam ekran Dünya üzerinde Lizbon, İstanbul, Taşkent, Kano ve Cibuti deney kartları. Kaydırınca menü açılır. Can örneği ve sekmeli deney adımları haritanın altında yer alır.
+
 - [x] Ortak lacivert ve mavi arayüz, yörüngedeki beş kartta çevrimdışı oynayan 3B videolar.
 
 - [x] Ana sayfada sürüklenebilir 3B Dünya ve arkasından geçen beş animasyonlu deney kartı çalışıyor. Çevrimdışı arayüz, hesap ve birim testleri geçti.

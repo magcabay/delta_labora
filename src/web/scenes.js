@@ -404,49 +404,70 @@ export const canScene = ({ onCan = () => {}, place = () => {} } = {}) => async s
   }
 }
 
-// A single live globe. The orbital plane is fixed while the user turns the surface.
+// The map texture puts Greenwich on +X. Project the same surface points as the shader.
 export function mountEarth(host) {
-  let yaw = -2.12, tilt = .25, held = null, speed = 0
+  const map = host.parentElement
+  const reset = map.closest('.discovery').querySelector('.atlas-reset')
+  const pins = [...map.querySelectorAll('.study')].map(link => {
+    const lat = T.MathUtils.degToRad(+link.dataset.lat), lon = T.MathUtils.degToRad(+link.dataset.lon)
+    return { link, point: new T.Vector3(Math.cos(lat)*Math.cos(lon), Math.sin(lat), -Math.cos(lat)*Math.sin(lon)) }
+  })
+  const origin = -Math.PI / 2 - T.MathUtils.degToRad(26)
+  let yaw = origin, tilt = 0, held = null, speed = 0, elapsed = 0
+  const projected = new T.Vector3()
+  function locate(surface, camera) {
+    surface.updateWorldMatrix(true, false)
+    camera.updateMatrixWorld()
+    const width = map.clientWidth
+    for (const { link, point } of pins) {
+      projected.copy(point).applyMatrix4(surface.matrixWorld)
+      const front = projected.z * camera.position.z > 1
+      projected.project(camera)
+      const x = (projected.x + 1) * 50, y = (1 - projected.y) * 50
+      const visible = front && x > 6 && x < 94 && y > 29 && y < 91
+      link.hidden = !visible
+      if (!visible) continue
+      link.style.left = x + '%'
+      link.style.setProperty('--point', (x * width / 100) + 'px')
+      link.style.top = y + '%'
+      link.classList.toggle('below', y < 44)
+    }
+  }
   const stage = createStage(host, async ({ scene, camera }) => {
-    const earth = createEarth(1, new T.Vector3(-.8, .5, .68))
+    const earth = createEarth(1, new T.Vector3(-.65, .45, .85))
     toScreen(earth.group)
     const [surface, air] = earth.group.children
     surface.material.fragmentShader = surface.material.fragmentShader.replace('vec4(result, 1.)', 'vec4(result / (1. + .42 * result), 1.)')
     air.material.blending = T.NormalBlending
     air.material.fragmentShader = air.material.fragmentShader.replace('vec3(.2, .5, 1.) * glow * .95, 1.', 'vec3(.18, .53, 1.), glow * .7')
-    const axis = new T.Group()
-    axis.rotation.z = -.35
-    axis.add(earth.group)
-    const path = new T.Group(), radius = 1.52
-    path.rotation.set(-1.19, -.26, 0)
-    const track = new T.Mesh(new T.TorusGeometry(radius, .0038, 8, 220),
-      new T.MeshBasicMaterial({ color: 0x678399, transparent: true, opacity: .68 }))
-    const satellite = createSatellite()
-    satellite.scale.setScalar(1.53)
-    path.add(track, satellite)
-    const sunlight = new T.DirectionalLight(0xfff9ed, 3.2)
-    sunlight.position.set(-3, 5, 4)
-    scene.add(axis, path, sunlight)
-    let angle = Math.PI + .37
+    scene.add(earth.group)
     return {
       resize(aspect) {
-        camera.position.z = Math.max(4.42, 6.95 / aspect)
+        // A lowered optical centre gives the globe a horizon without distorting latitude.
+        camera.position.z = 2.37
+        camera.setViewOffset(aspect, 1, 0, -.6, aspect, 1)
       },
       update(dt) {
-        if (!held) {
-          yaw += dt * (TURN + speed)
-          speed *= Math.exp(-4 * dt)
+        if (!held && !map.querySelector('.study:is(:hover,:focus-visible)')) {
+          elapsed += dt
+          yaw += dt * speed
+          speed *= Math.exp(-5 * dt)
         }
         earth.update(dt)
-        surface.rotation.y = yaw
+        surface.rotation.y = yaw + .035 * Math.sin(elapsed * .22)
         earth.group.rotation.x = tilt
-        angle += dt * .34
-        satellite.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0)
-        satellite.rotation.z = angle
+        locate(surface, camera)
       }
     }
   })
   if (!stage) return () => {}
+  reset.onclick = () => {
+    yaw = origin
+    tilt = speed = elapsed = 0
+    reset.hidden = true
+    stage.poke()
+    host.focus({ preventScroll: true })
+  }
   host.onpointerdown = event => {
     if (event.button || held) return
     host.setPointerCapture(event.pointerId)
@@ -455,9 +476,10 @@ export function mountEarth(host) {
   }
   host.onpointermove = event => {
     if (held?.id !== event.pointerId) return
-    const dx = (event.clientX - held.x) * 4 / host.clientHeight
+    const dx = (event.clientX - held.x) * 1.1 / host.clientHeight
+    reset.hidden = false
     yaw += dx
-    tilt = T.MathUtils.clamp(tilt + (event.clientY - held.y) * 4 / host.clientHeight, -1.35, 1.35)
+    tilt = T.MathUtils.clamp(tilt + (event.clientY - held.y) * 1.1 / host.clientHeight, -1.35, 1.35)
     speed = still() ? 0 : T.MathUtils.clamp(dx * 1000 / Math.max(8, event.timeStamp - held.t), -3, 3)
     held.x = event.clientX
     held.y = event.clientY
@@ -468,6 +490,7 @@ export function mountEarth(host) {
   host.onkeydown = event => {
     if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return
     event.preventDefault()
+    reset.hidden = false
     yaw += event.key === 'ArrowLeft' ? -.2 : event.key === 'ArrowRight' ? .2 : 0
     tilt = T.MathUtils.clamp(tilt + (event.key === 'ArrowUp' ? -.14 : event.key === 'ArrowDown' ? .14 : 0), -1.35, 1.35)
     stage.poke()

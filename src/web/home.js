@@ -9,7 +9,7 @@ import { GUESSES, MIXES, mixOf } from '../chem/mixes.js'
 import { card, liveCards } from './cards.js'
 import { createCarousel } from './carousel.js'
 import { find, withState } from './catalog-data.js'
-import { EASE, escape, icon, modal, motionOff, setMotion, still } from './dom.js'
+import { EASE, escape, icon, logo, modal, motionOff, setMotion, still } from './dom.js'
 import { FILM, STEPS, TALK, WHY, art } from './home-data.js'
 import { miniLab, mountMiniLab } from './refraction.js'
 import { href } from './router.js'
@@ -18,34 +18,56 @@ import { createStage } from './stage.js'
 
 const clips = { refraction: refractionVideo, spring: springVideo, music: musicVideo, division: divisionVideo, free: freeVideo }
 
+// Fictional lab assignments, with real city coordinates in degrees.
+const stations = [
+  ['division','Hücre bölünmesi','Lizbon',38.72,-9.14],
+  ['refraction','Işığın kırılması','İstanbul',41.01,28.98],
+  ['spring','Yay ve kütle','Taşkent',41.3,69.24],
+  ['music','Telin sesi','Kano',12,8.52],
+  ['free','Serbest laboratuvar','Cibuti',11.57,43.15]
+]
+
 export function home(app) {
   const list = withState(), known = app.account.user || app.store.name
   return {
     html: `
     <section class="discovery">
-      <div class="lb-wrap discovery-copy">
-        <h1>Deneyi sen yap. <span>Nedenini sen kanıtla.</span></h1>
-        <p>Labora’da deney yap, gözlemlerini topla ve yapay zekâ arkadaşın Can’ı bilimsel kanıtlarla ikna et.</p>
-        <div class="lb-row">
-          <a class="lb-btn big" href="${href(known ? '/panel' : '/deneyler')}">${known ? 'Devam et' : 'Deneyleri keşfet'} ${icon('right',19)}</a>
-          <button type="button" class="lb-btn big ghost" data-film>${icon('play',17)}Tanıtımı izle</button>
-        </div>
-      </div>
       <div class="showcase">
-        <div class="hero-stage" role="group" tabindex="0" aria-label="Üç boyutlu Dünya. Sürükleyerek veya yön tuşlarıyla döndür.">
-          <img class="lb-still" src="${orbitCover}" alt="Dünya ve yörüngedeki uydu">
+        <div class="hero-stage" role="group" tabindex="0" aria-label="Deney haritası. Dünya’yı sürükle veya yön tuşlarıyla döndür.">
+          <img class="lb-still" src="${orbitCover}" alt="Dünya">
         </div>
-        ${[['division','Hücre bölünmesi'],['refraction','Işığın kırılması'],['spring','Yay ve kütle'],['music','Telin sesi'],['free','Serbest laboratuvar']].map(([id,title],i)=>`
-          <a class="study study-${i}" href="${href('/deney/'+id)}" aria-label="${title} deneyini incele">
+        ${stations.map(([id,title,city,lat,lon],i)=>`
+          <a class="study study-${i}" data-lat="${lat}" data-lon="${lon}" href="${href('/deney/'+id)}" aria-label="${city}, ${title} deneyini incele">
             <figure><video data-study="${id}" src="${clips[id]}" muted loop playsinline preload="auto" aria-hidden="true"></video>
-            <figcaption>${title} ${icon('right',15)}</figcaption></figure>
+            <figcaption><small>${city}</small>${title}</figcaption></figure>
           </a>`).join('')}
       </div>
+      <div class="atlas-brand lb-logo">${logo}Labora</div>
+      <div class="lb-wrap discovery-copy">
+        <h1>Dünya senin laboratuvarın.</h1>
+        <p>Haritada bir şehir seç, deneyini yap ve bulgularını Can’la tartış.</p>
+        <div class="lb-row">
+          <a class="lb-btn big" href="${href(known ? '/panel' : '/deneyler')}">${known ? 'Devam et' : 'Tüm deneyler'} ${icon('right',18)}</a>
+          <button type="button" class="lb-btn big ghost" data-film>${icon('play',16)}Tanıtımı izle</button>
+        </div>
+      </div>
       <div class="globe-actions">
-        <a href="${href('/deney/orbit')}" class="orbit-link">${icon('orbit',19)} Uyduyu yörüngeye oturt ${icon('right',16)}</a>
-        <button class="scene-toggle" type="button" hidden></button>
+        <a href="${href('/deney/orbit')}" class="orbit-link">${icon('orbit',19)} Uydu deneyi</a>
+        <button type="button" class="explore-more">Labora’yı keşfet ${icon('down',20)}</button>
+        <div><button type="button" class="atlas-reset" hidden>Haritayı sıfırla</button>
+        <button class="scene-toggle" type="button" hidden></button></div>
       </div>
     </section>
+
+    <section class="lb-section meet" aria-labelledby="meet-title"><div class="lb-wrap meet-grid">
+      <div class="meet-stage"></div>
+      <div class="meet-side">
+        <h2 id="meet-title" data-reveal>Deney arkadaşın Can’la tanış.</h2>
+        <p data-reveal="60">Can tahminini sorar, kanıtlarını dinler. Bir yanıt seç ve birlikte düşünmeye başlayın.</p>
+        <div class="talk" data-reveal="120"><div class="talk-log" role="log" aria-label="Can ile örnek sohbet" tabindex="0"></div><div class="talk-options"></div></div>
+        <p class="meet-note">Bu kısa örnek yazılı bir senaryodur. Deneyde kendi cümlelerinle yazar ya da konuşursun.</p>
+      </div>
+    </div></section>
 
     <section class="lb-section how" id="nasil"><div class="lb-wrap">
       <div class="lb-head" data-reveal><h2>Labora nasıl çalışır?</h2><p>Her deney aynı dört adımdan geçer. Bir adıma dokun, nasıl olduğunu gör.</p></div>
@@ -58,16 +80,6 @@ export function home(app) {
         <button type="button" class="lb-iconbtn" data-pause></button><button type="button" class="lb-iconbtn" data-prev aria-label="Önceki deney">${icon('prev')}</button><button type="button" class="lb-iconbtn" data-next aria-label="Sonraki deney">${icon('next')}</button></div></div>
       <div class="lb-rail" data-reveal="80"><div class="lb-track">${list.map(item => card(item, { heart: false })).join('')}</div></div>
       <div class="lb-progress"></div>
-    </div></section>
-
-    <section class="lb-section night meet" aria-labelledby="meet-title"><div class="lb-wrap meet-grid">
-      <div class="meet-stage"></div>
-      <div class="meet-side">
-        <h2 id="meet-title" data-reveal>Bilim yolculuğunda yalnız değilsin.</h2>
-        <p data-reveal="60">Can sana hazır cevap vermez. Sorar, itiraz eder, düşündürür. Bir cevap seç, sohbetin nereye gittiğini gör.</p>
-        <div class="talk" data-reveal="120"><div class="talk-log" role="log" aria-label="Can ile örnek sohbet" tabindex="0"></div><div class="talk-options"></div></div>
-        <p class="meet-note">Bu kısa örnek yazılı bir senaryodur. Deneyde kendi cümlelerinle yazar ya da konuşursun.</p>
-      </div>
     </div></section>
 
     <section class="lb-section why" aria-labelledby="why-title"><div class="lb-wrap">
@@ -107,6 +119,7 @@ function timers() {
 
 function mountHero(root, app) {
   const $ = selector => root.querySelector(selector)
+  $('.explore-more').onclick = () => $('.meet').scrollIntoView({ behavior: still() ? 'auto' : 'smooth' })
   const globe = mountEarth($('.hero-stage'))
   const studies = mountStudies($('.showcase'))
   const toggle = $('.scene-toggle'), reduced = matchMedia('(prefers-reduced-motion: reduce)')

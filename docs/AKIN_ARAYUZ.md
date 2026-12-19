@@ -10,11 +10,9 @@ kutuları işaretle ve aynı commit'e ekle.
 
 ## Güncel ana sayfa
 
-- [x] Üst menü ve ana sahne sitenin lacivert, mavi ve açık mavi tonlarını kullanır. Kartlarda yerelde Three.js ile üretilmiş dört saniyelik sessiz WebM döngüleri bulunur. scripts/pages.mjs, src/assets/study-*.webm dosyalarını HTML içine gömer. studies.js görünürlük ve hareket tercihine göre oynatmayı yönetir.
-
-- [x] Ana görsel artık scenes.js içindeki mountEarth. Dünya sürüklemeyle ve yön tuşlarıyla döner. Can sohbet bölümünde yer alır.
-- [x] studies.js beş deney kartını Dünya’nın arkasından geçen eliptik bir yörüngede hareket ettirir. Fareyle üzerine gelmek veya klavyeyle odaklanmak yörüngeyi durdurur. Kartlar ilgili deneyi açar.
-- [x] discovery.css dar ekranda kartları gizler. Hareketi azaltma tercihi ve duraklatma düğmesi desteklenir. npm run test:interface çevrimdışı kart etkileşimini sınar.
+- [x] Tam ekran Dünya ilk ekranı kaplar. home.js içindeki beş örnek deney gerçek şehir koordinatlarıyla eşleştirilir. scenes.js içindeki mountEarth noktaları kamera üzerinden ekrana taşır. Sürükleme, yön tuşları ve haritayı sıfırlama desteklenir.
+- [x] Kartlarda yerelde Three.js ile üretilmiş dört saniyelik sessiz WebM döngüleri bulunur. scripts/pages.mjs videoları HTML içine gömer. studies.js görünürlük ve hareket tercihine göre oynatmayı yönetir. Dar ekranda yalnızca görünür noktaların etiketleri gösterilir.
+- [x] Üst menü kaydırma sırasında görünür. Ardından Can ile sohbet, deney adımları, katalog, öğrenme özellikleri ve optik uygulaması gelir. npm run test:interface harita, menü, kartlar ve diğer etkileşimleri çevrimdışı sınar.
 
 ## 1. Amaç
 
