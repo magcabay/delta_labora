@@ -2,7 +2,7 @@
 import './site.css'
 import './pages.css'
 import './interface.css'
-import './discovery.css'
+import './home.css'
 import { createBus } from '../core/bus.js'
 import { SCENE_TITLES } from '../core/contracts.js'
 import { hush } from '../core/speech.js'
@@ -37,7 +37,7 @@ const PAGES = [
   { pattern: '/gizlilik', title: 'Gizlilik politikası', page: privacy },
   { pattern: '/kosullar', title: 'Kullanım koşulları', page: terms }
 ]
-const MENU = [['/', 'Ana sayfa'], ['/deneyler', 'Deneyler'], ['/#nasil', 'Nasıl çalışır?'], ['/hakkinda', 'Hakkında']]
+const MENU = [['/deneyler', 'Deneyler'], ['/#nasil', 'Nasıl çalışır?'], ['/hakkinda', 'Hakkında']]
 
 function storage() {
   try { return window.localStorage } catch { return null }
@@ -60,13 +60,12 @@ export function startSite({ createApp, scenes, overlays }) {
     <main id="main" tabindex="-1"></main>
     <footer class="lb-foot">
       <div class="lb-wrap">
-        <div class="lb-foot-top">
-          <div class="lb-foot-about"><a class="lb-logo" href="${href('/')}">${logo}<span>Labora</span></a><p>Laboratuvarı olmayan okulun öğrencisi de gerçek deney yapabilsin diye geliştirilen Türkçe sanal laboratuvar.</p></div>
-          <nav aria-label="Platform"><h2>Platform</h2><a href="${href('/deneyler')}">Deneyler</a><a href="${href('/panel')}">Kontrol paneli</a><a href="${href('/ogretmen')}">Öğretmenler</a><a href="${href('/veli')}">Veliler</a></nav>
-          <nav aria-label="Proje"><h2>Proje</h2><a href="${href('/hakkinda')}">Hakkında</a><a href="${href('/hakkinda#iletisim')}">İletişim</a><a href="https://github.com/magcabay/sanal-laboratuvar" target="_blank" rel="noopener">GitHub</a></nav>
-          <nav aria-label="Yasal"><h2>Yasal</h2><a href="${href('/gizlilik')}">Gizlilik politikası</a><a href="${href('/kosullar')}">Kullanım koşulları</a></nav>
+        <p class="lb-foot-say">Laboratuvarı olmayan okulun öğrencisi de gerçek deney yapsın diye.</p>
+        <div class="lb-foot-links">
+          <nav aria-label="Platform"><a href="${href('/deneyler')}">Deneyler</a><a href="${href('/panel')}">Kontrol paneli</a><a href="${href('/ogretmen')}">Öğretmenler</a><a href="${href('/veli')}">Veliler</a></nav>
+          <nav aria-label="Proje"><a href="${href('/hakkinda')}">Hakkında</a><a href="${href('/hakkinda#iletisim')}">İletişim</a><a href="${href('/gizlilik')}">Gizlilik</a><a href="${href('/kosullar')}">Koşullar</a><a href="https://github.com/magcabay/sanal-laboratuvar" target="_blank" rel="noopener">GitHub</a></nav>
         </div>
-        <div class="lb-foot-end"><button type="button" class="lb-motion" aria-pressed="false"></button></div>
+        <div class="lb-foot-end"><a class="lb-logo" href="${href('/')}">${logo}<span>Labora</span></a><button type="button" class="lb-motion" aria-pressed="false"></button></div>
       </div>
     </footer>
     <p class="lb-sr" role="status" id="lb-announce"></p>`
@@ -261,7 +260,7 @@ export function startSite({ createApp, scenes, overlays }) {
     const items = links.map(([path, text]) => `<a href="${href(path)}">${text}</a>`).join('')
     const out = user ? `<button type="button" class="lb-logout">${icon('logout', 18)}Çıkış yap</button>` : `<a href="${href('/giris')}">Giriş yap</a>`
     if (!user && !name) {
-      box.innerHTML = `<a class="lb-btn ghost small" href="${href('/giris')}">Giriş yap</a><a class="lb-btn small" href="${href('/kayit')}">Ücretsiz kayıt ol</a>`
+      box.innerHTML = `<a class="lb-nav-link" href="${href('/giris')}">Giriş yap</a><a class="lb-btn small" href="${href('/kayit')}">Kayıt ol</a>`
       small.innerHTML = box.innerHTML
       return
     }

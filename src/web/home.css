@@ -1,0 +1,110 @@
+/* The first page: one night scene from the Earth down to a tank of water, then the collection, three reasons and the last call. */
+.site:has(.journey) .lb-nav { position: fixed; inset: 0 0 auto }
+.site .lb-nav .lb-logo { color: var(--ink) } .site .lb-nav .lb-logo svg { color: var(--p) }
+.site .lb-nav-user .lb-btn { min-height: 44px }
+
+/* ——— The journey ——— */
+.journey { position: relative; height: 380vh; height: 380svh; background: #030a14 }
+#nasil { position: absolute; bottom: 100vh; bottom: 100svh; height: 1px; width: 1px }
+.journey-view { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 600px; overflow: hidden; isolation: isolate }
+.showcase, .intro, .studies, .veil, .lab { position: absolute; inset: 0 }
+.showcase { background: radial-gradient(1.2px at 36% 47%, #a2d4ff99, transparent) 0 0 / 89px 127px, radial-gradient(1.5px at 68% 31%, #ffffff99, transparent) 0 0 / 193px 151px, #030a14 }
+.hero-stage { cursor: grab; touch-action: pan-y } .hero-stage:active { cursor: grabbing }
+.showcase::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(#030a1499, transparent 34%, transparent 62%, #030a14cc) }
+.hero-stage .lb-still { display: none } .hero-stage.no-gl .lb-still { display: block; width: 100%; height: 100%; object-fit: cover }
+.veil { z-index: 1; opacity: 0; pointer-events: none; background: linear-gradient(transparent 13%, #030a14b3 21%, #030a14 29%) }
+.city { position: absolute; z-index: 2; visibility: hidden; padding: 0 0 5px 44px; margin-top: -33px; color: var(--ink); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; pointer-events: none }
+.city::before { content: ''; position: absolute; left: -5px; top: 28px; width: 10px; height: 10px; border-radius: 50%; background: var(--p); box-shadow: 0 0 0 5px #22d3ee40, 0 0 18px 4px #22d3ee }
+.city::after { content: ''; position: absolute; left: 5px; top: 20px; width: 34px; height: 1px; background: #eaf5fbaa; transform: rotate(-22deg) }
+.intro { z-index: 2; pointer-events: none; text-align: center }
+.discovery-copy { position: relative; top: max(84px, 10.5vh) }
+.site .discovery-copy h1 { font-size: clamp(34px, min(4.8vw, 7.4vh), 80px); font-weight: 700; line-height: 1.08; letter-spacing: -.045em }
+.discovery-copy p { margin-top: 1.2vh; font-size: clamp(16px, 1.3vw, 20px); color: #d5e6f0 }
+.discovery-copy .lb-row { justify-content: center; margin-top: 2vh }
+.discovery-copy .lb-btn { pointer-events: auto }
+.study {
+  --shift: clamp(calc(50% - var(--point)), 0px, calc(100vw - var(--point) - 50%));
+  position: absolute; width: max-content; color: var(--ink); text-align: left; text-decoration: none; pointer-events: auto;
+  transform: translate(calc(-50% + var(--shift)), calc(-100% - 30px));
+}
+.study.below { transform: translate(calc(-50% + var(--shift)), 30px) }
+.study::before, .study::after { content: ''; position: absolute; left: calc(50% - var(--shift)); top: 100%; transform: translateX(-50%); background: #fff; pointer-events: none }
+.study::before { width: 1px; height: 30px }
+.study::after { top: calc(100% + 24px); width: 12px; height: 12px; border-radius: 50%; box-shadow: 0 0 0 6px #22d3ee59, 0 0 22px 6px #22d3ee }
+.study.below::before { top: -30px } .study.below::after { top: -36px }
+.study figure { display: flex; align-items: center; gap: 12px; padding: 7px 18px 7px 7px; border: 1px solid #ffffff2e; border-radius: 16px; background: #04121fe6; transition: transform .25s var(--ease), border-color .25s }
+.study video { width: clamp(48px, 4.2vw, 68px); aspect-ratio: 1; border-radius: 10px }
+.study figcaption { margin: 0; color: inherit; font-size: clamp(14px, 1.08vw, 17px); font-weight: 600; line-height: 1.35 }
+.study small { display: block; color: var(--dim); font-size: 13px; font-weight: 500 }
+.study:is(:hover, :focus-visible) { z-index: 3 } .study:is(:hover, :focus-visible) figure { transform: scale(1.05); border-color: var(--p) }
+.journey-view:has(.hero-stage:not(.ready)) .study, .journey-view:has(.no-gl) .study { display: none }
+.globe-actions { position: absolute; inset: auto 4% 3%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center }
+.globe-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #ffffff40; border-radius: 22px; background: #04121fb3; color: var(--ink); font-size: 15px; font-weight: 550; pointer-events: auto; cursor: pointer }
+.globe-actions button[hidden] { display: none } .globe-actions button:hover { border-color: var(--p) }
+.globe-actions .atlas-reset { grid-column: 1; justify-self: start } .globe-actions .explore-more { grid-column: 2 } .globe-actions .scene-toggle { grid-column: 3; justify-self: end; width: 44px; padding: 0 }
+
+/* ——— The experiment ——— */
+.lab { z-index: 2; inset: 23% max(32px, (100vw - 1320px) / 2) 25%; display: grid; grid-template-columns: minmax(320px, 4fr) 7fr; gap: 24px; pointer-events: none }
+.lab:not([inert]) :is(button, a, input, .tank-stage) { pointer-events: auto }
+.lab-copy { position: relative; z-index: 1; align-self: start; visibility: hidden }
+.lab-step { display: flex; gap: 14px; color: var(--p); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums }
+.site .lab h2 { max-width: 13ch; margin-top: 8px; font-size: clamp(28px, min(3.3vw, 5.6vh), 52px); font-weight: 600; line-height: 1.12; letter-spacing: -.03em; outline: none }
+.lab-can { display: flex; align-items: center; gap: 12px; margin: 1.6vh 0; min-height: 72px } .lab-can p { max-width: 34ch; font-size: 16px; line-height: 1.45 }
+.lab-can-head { position: relative; flex: none; width: 72px; height: 72px; margin-left: -8px } .lab-can-head canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important }
+.lab-options { display: flex; flex-wrap: wrap; gap: 10px } .lab .lb-btn { min-height: 46px }
+.lab-range { display: grid; gap: 2px; max-width: 380px; font-size: 15px; font-weight: 500 }
+.lab-range input { width: 100%; height: 36px; margin: 0; background: none; appearance: none; cursor: pointer }
+.lab-range input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--p) var(--fill), var(--field) var(--fill)) }
+.lab-range input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--p) var(--fill), var(--field) var(--fill)) }
+.lab-range input::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -10px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #22d3ee40 }
+.lab-range input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 5px #22d3ee40 }
+.lab-data { display: flex; gap: 40px; margin: 4px 0 14px !important } .lab-data dt { color: var(--dim); font-size: 14px } .lab-data dd { min-width: 4ch; font: 600 26px/1.2 Manrope, sans-serif; font-variant-numeric: tabular-nums }
+.site .lab-table { max-width: 380px; margin-bottom: 16px } .site .lab-table :is(th, td) { padding: 5px 16px 5px 0 } .site .lab-table td:last-child { color: var(--p); font-weight: 600 }
+.tank { position: relative; visibility: hidden; margin: -9vh -40px -2vh -90px }
+.tank-stage { position: absolute; inset: 0; touch-action: pan-y; mask-image: linear-gradient(100deg, transparent 2%, #000 17%) } [data-step='1'] .tank-stage { cursor: ew-resize }
+.tank-stage canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important; opacity: 0; transition: opacity .7s } .tank-stage.ready canvas { opacity: 1 }
+.tank-label { position: absolute; left: 0; top: 0; opacity: 0; color: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 0 8px #030a14, 0 0 3px #030a14; pointer-events: none }
+.tank-label:is(.in, .out) { font-size: 18px }
+
+/* ——— The collection ——— */
+.collection { position: relative; z-index: 3; margin-top: -23vh; margin-top: -23svh; padding-bottom: 120px; overflow: hidden }
+.collection::before { content: ''; position: absolute; inset: 64px 0 0; z-index: -1; background: linear-gradient(transparent, #030a14 120px) }
+.collection-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0 16px; border-top: 1px solid #ffffff2e }
+.site .collection h2 { font-size: clamp(20px, 1.8vw, 26px); font-weight: 600 }
+.collection .lb-link { margin-right: 12px; color: var(--ink); font-size: 15px } .collection .lb-iconbtn { border-radius: 12px; background: #04121fb3 }
+.collection .lb-rail { margin: 0; padding: 4px 0 4px max(32px, (100vw - 1320px) / 2); overflow: visible }
+.collection .lb-track { gap: 14px } .collection .lb-track .cover { flex: 0 0 clamp(270px, 33vw, 520px) }
+.site .cover a:not([class]) { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; color: #fff; text-decoration: none }
+.cover img { width: 100%; height: 100%; object-fit: cover; transition: transform .9s var(--ease) }
+.cover a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 35%, #030a14e6) }
+.cover-text { position: absolute; z-index: 1; inset: auto 24px 20px } .cover strong { font: 600 clamp(19px, 1.7vw, 25px)/1.25 Manrope, sans-serif; letter-spacing: -.02em }
+.cover-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .45s var(--ease), opacity .3s } .cover-more > span { display: grid; gap: 6px; min-height: 0; overflow: hidden; font-size: 15px; line-height: 1.45 }
+.cover-more > span::before { content: ''; height: 2px } .cover-more small { color: #b5dfe9; font-size: 14px }
+.cover a:is(:hover, :focus-visible) .cover-more { grid-template-rows: 1fr; opacity: 1 } .cover a:is(:hover, :focus-visible) img { transform: scale(1.06) }
+.cover a:focus-visible { outline-offset: -3px }
+@media (hover: none) { .cover-more { grid-template-rows: 1fr; opacity: 1 } .cover-more > span > span { display: none } }
+
+/* ——— Three reasons, last call ——— */
+.why { padding: 72px 0 120px } .why-grid { display: grid; grid-template-columns: 5fr 6fr; gap: 88px }
+:is(.why, .call) > .lb-wrap h2 { font-size: clamp(32px, 4vw, 58px); font-weight: 600; line-height: 1.1; letter-spacing: -.035em }
+.why-list { margin-top: 40px !important } .why-list li { display: grid; align-content: start; gap: 10px; min-height: 40vh; padding-top: 32px; border-top: 1px solid var(--edge-line); transition: opacity .4s }
+.site .why-list h3 { font-size: clamp(22px, 2vw, 30px); letter-spacing: -.02em } .why-list li > p { max-width: 44ch; color: var(--dim); font-size: 18px }
+@media (min-width: 1001px) { .why-list li:not(.on) { opacity: .62 } }
+.why-inline { display: none } .why-stick { position: relative }
+.why-view { position: sticky; top: calc(50vh - 230px); height: 460px } .why-view > div { position: absolute; inset: 0; display: grid; align-content: center; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .5s, transform .6s var(--ease), visibility .5s } .why-view > .on { opacity: 1; visibility: visible; transform: none }
+.why-shot { transition: transform .25s var(--ease) } .why-shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px }
+.why-offline td span { display: inline-flex; align-items: center; gap: 6px; color: var(--dim) } .why-offline td .ok { color: var(--good) } .why-net { margin-bottom: 12px !important; font-weight: 600 }
+.call { padding: 96px 0 150px; background: radial-gradient(ellipse 60% 70% at 50% 110%, #0c4a63, transparent) } .call .lb-wrap { display: grid; justify-items: center; gap: 32px; text-align: center }
+
+@media (max-width: 1000px) {
+  .site .lb-burger i { background: var(--ink) }
+  .why-grid { grid-template-columns: minmax(0, 1fr) } .why-stick { display: none } .why-inline { display: block; margin-top: 12px } .why-list li { min-height: 0; padding: 32px 0 }
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .lab { inset: 20% 20px 14%; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 0 } .site .lab h2 { max-width: none; font-size: clamp(24px, 6.6vw, 40px) }
+  .lab-can { margin: 4px 0; min-height: 56px } .lab-can-head { width: 56px; height: 56px } .lab-can p { font-size: 15px } .tank { margin: 0 -20px }
+  .lab .lb-btn { padding: 0 14px; font-size: 15px } .collection { margin-top: -12svh; padding-bottom: 72px } .collection .lb-rail { padding-left: 20px }
+  .study video { display: none } .study figure { padding: 6px 12px } .study figcaption { font-size: 13px } .study small { font-size: 12px }
+  .discovery-copy .lb-btn { padding: 0 16px; font-size: 15px } .collection .lb-link { margin: 0 }
+}
+@media (max-width: 560px) { .collection .lb-iconbtn { display: none } .collection .lb-track .cover { flex-basis: 78vw } }

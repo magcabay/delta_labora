@@ -18,6 +18,12 @@ export function card(item, { heart = true } = {}) {
   </article>`
 }
 
+/** A large picture for the first page. The details come up under the pointer or with the keyboard. */
+export const cover = ({ id, title, text, image, subject, minutes }) => `<article class="lb-card cover" data-id="${id}">
+    <a href="${href('/deney/' + id)}" draggable="false"><img src="${image}" alt="" loading="lazy" draggable="false" width="960" height="600">
+      <span class="cover-text"><strong>${escape(title)}</strong><span class="cover-more"><span><span>${escape(text)}</span><small>${escape(subject)} · ${minutes} dk</small></span></span></span></a>
+  </article>`
+
 /** Start and favourite buttons of every card inside root. */
 export function liveCards(root, app, onHeart = () => {}) {
   root.addEventListener('click', event => {

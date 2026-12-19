@@ -8,15 +8,17 @@ kutuları işaretle ve aynı commit'e ekle.
 - Teslim: 20 Aralık 2026, 12.00
 - Önce oku: [AGENTS.md](../AGENTS.md), [DURUM.md](DURUM.md), [AKIN.md](AKIN.md)
 
-## Güncel ana sayfa
+## Güncel ana sayfa (19 Aralık gece, koyu tek sahne)
 
-- [x] Alt bilginin son satırında yalnızca hareket ayarı yer alır.
+Kaynak: Akın'ın ChatGPT görüşmesindeki tasarım. Bütün site koyu: zemin `#030A14`, vurgu `#22D3EE`, ana düğme beyaz, yazı Manrope ve Inter. Serif yazı ve açık mavi paneller yok. Renkler `site.css` başındaki değişkenlerde.
 
-- [x] İlk Dünya ekranında koyu uzay görünümü korunur. Diğer bölümlerdeki açık mavi temanın ortak renkleri site.css içinde. src/assets/covers altındaki 11 yapay zekâ üretimi WebP kapak catalog-data.js üzerinden web kartlarına ve ayrıntılara bağlanır. Yeni bir deneyde özel kapak yoksa özgün deney görüntüsü kullanılır.
-
-- [x] Tam ekran Dünya ilk ekranı kaplar. home.js içindeki beş örnek deney gerçek şehir koordinatlarıyla eşleştirilir. scenes.js içindeki mountEarth noktaları kamera üzerinden ekrana taşır. Sürükleme, yön tuşları ve haritayı sıfırlama desteklenir.
-- [x] Kartlarda yerelde Three.js ile üretilmiş dört saniyelik sessiz WebM döngüleri bulunur. scripts/pages.mjs videoları HTML içine gömer. studies.js görünürlük ve hareket tercihine göre oynatmayı yönetir. Dar ekranda yalnızca görünür noktaların etiketleri gösterilir.
-- [x] Üst menü kaydırma sırasında görünür. Ardından Can ile sohbet, deney adımları, katalog, öğrenme özellikleri ve optik uygulaması gelir. npm run test:interface harita, menü, kartlar ve diğer etkileşimleri çevrimdışı sınar.
+- [x] **Yolculuk** (`journey.js`, GSAP ScrollTrigger): kaydırdıkça Dünya uzaklaşır, gece olur, kamera İstanbul'a iner ve su tankı belirir. Kamera, güneş ve şehir ışıkları (gerçek koordinatlar) `scenes.js` içindeki `mountEarth().travel(0..1)`.
+- [x] **Işık deneyi** (`tank.js` çizim, `journey.js` akış): Tahmin et → Dene (açı sürgüsü ya da ışını sürükle, üç ölçüm) → Gözlemle (sin oranı 1,33) → Kanıtla. Açı `src/physics/optics.js` ile hesaplanır. Eski "Can ile tanış", "Nasıl çalışır" ve mini deney bölümlerinin yerine geçti.
+- [x] **Koleksiyon**: büyük kapaklar, ayrıntı üzerine gelince açılır (`cover`, `cards.js`). Piyano, gitar ve yay kapakları Gemini ile üretildi; diğer kapaklar 448 px, daha büyüğü yok.
+- [x] **Neden Labora**: üç madde. Footer sadeleşti.
+- [x] Hareket kapalıyken yolculuk yerine iki durağan ekran gösterilir.
+- [x] `npm run test:interface` bu akışı çevrimdışı sınar.
+- [ ] Video: yeni video üretilmedi, harita kartlarında eski beş WebM döngüsü duruyor.
 
 ## 1. Amaç
 
@@ -37,7 +39,7 @@ Değişmez kurallar:
 
 | Konu | Değer |
 |---|---|
-| Renkler | Ana `#155EEF`, lacivert `#071426`, zemin `#FFFFFF`, ikinci zemin `#F6F8FC`, metin `#101828`, ikinci metin `#667085`, camgöbeği `#22D3EE`, çizgi `#E4E7EC` |
+| Renkler | Zemin `#030A14`, panel `#071523`, metin `#EAF5FB`, ikinci metin `#9FB4C5`, vurgu `#22D3EE`, ana düğme `#F2FAFF` |
 | Yazı | Başlık Manrope 600–750, gövde Inter 400–500 |
 | Düzen | 8 px boşluk adımı, 12 sütun, en çok 1320 px, köşe 12–20 px, yumuşak gölge |
 | Hareket | Küçük 150–250 ms, kart ve pencere 300, sayfa 350–450, belirme 500–700, sıra farkı 60–100; eğri `cubic-bezier(0.22, 1, 0.36, 1)`; yalnız `transform` ve `opacity` |
@@ -56,7 +58,7 @@ Hepsi `src/web/` içinde. Çatı (framework) yok, düz JavaScript modülleri.
 | `dom.js` | Simge, pencere, bildirim, belirme, FLIP, hareket anahtarı |
 | `stage.js`, `scenes.js`, `sky.js` | 3B resimler: Can, Dünya, uydu, cam malzeme. Görünmeyince durur, yavaşlayınca çözünürlüğü düşürür |
 | `home.js`, `home-data.js` | Ana sayfa ve metinleri |
-| `carousel.js`, `cards.js`, `refraction.js` | Öne çıkanlar, deney kartı, küçük kırılma deneyi |
+| `journey.js`, `tank.js`, `carousel.js`, `cards.js` | Ana sayfa yolculuğu, su tankı, koleksiyon, deney kartı |
 | `catalog.js`, `catalog-data.js` | Katalog ve deney sayfası. Veri `src/hub/experiments.js` dosyasından gelir |
 | `auth.js`, `account.js` | Giriş, kayıt, şifre yenileme; tarayıcı tarafındaki hesap |
 | `server/accounts.mjs` | Sunucu tarafındaki hesap (scrypt, HttpOnly çerez, deneme sınırı) |
@@ -64,7 +66,7 @@ Hepsi `src/web/` içinde. Çatı (framework) yok, düz JavaScript modülleri.
 | `student.js` | Panel, defter, başarılar, profil |
 | `watchers.js` | Öğretmen ve veli paneli, yazdırılabilir özet |
 | `about.js` | Hakkında, gizlilik, koşullar, 404 |
-| `site.css`, `pages.css`, `interface.css` | Ortak bileşenler ve sayfa stilleri |
+| `site.css`, `pages.css`, `interface.css`, `home.css` | Ortak bileşenler ve sayfa stilleri |
 
 **Sayfa sözleşmesi:** `sayfa(app, params)` → `{ html, mount?(root) → temizlik }` ya da `{ redirect }`.
 Kullanıcıdan gelen her metin `escape()` içinden geçer.
