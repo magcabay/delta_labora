@@ -6,6 +6,18 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 > Ben [Miraç / Ahmet / Akın]. Önce docs/DURUM.md, sonra AGENTS.md, CONTRACTS.md ve docs/EKRANLAR.md dosyalarını oku. `git log --oneline | head -20` ile son işlere bak. Benim bölümümdeki "Sıradaki" listesinin ilk maddesinden devam et. İş bitince bu dosyayı güncelle.
 
+## Miraç: buradan devam (20 Ara gece)
+
+Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edilir.
+
+- [x] **1–2. "Aa" sekmesi ve ana sayfa videoları:** PR `kolay-erisim-duzeltme`.
+- [ ] **3. Kalan 60 ses:** `cd ~/labora-ses && LISTE=kalan.json .venv/bin/python kalan.py kalan-sesler >> kalan.txt` (bitenleri atlar). Puanı 0,25'ten kötü olanı kullanma (`grep -a SONUC kalan.txt`). Sonra: metinleri `kalan.json`'dan `src/assets/voice/lines.json`'a aynı kimlikle ekle, mp3'leri `src/assets/voice/` içine kopyala, build, test, push.
+- [ ] **4. Yayın:** Miraç Neon ve Render hesabını açar (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
+- [x] **5. Ahmet PR 23** birleşti. Bulduğu iki rapor grafiği hatası `rapor-grafikleri` dalında düzeltildi. PR 19 ve 21 taslak.
+- [ ] **6. Prova:** 3 kez kronometreyle (`docs/DEMO.md`), yedek video, gerçek mikrofon.
+- [ ] **7. 3–5 öğrenci ve 1 öğretmenle 10 dakikalık deneme** (08:00–10:00). 08:00'den sonra yeni özellik yok, teslim 12:00.
+- [ ] **8. Temizlik:** `git worktree remove` ile scratchpad'deki `pr24`; 4190 önizlemesini kapat.
+
 ## Hedef: 20 Aralık 2026, 12:00
 
 | Saat | Miraç | Ahmet | Akın |
@@ -27,7 +39,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Kolay erişim, veritabanı, yayın (20 Ara gece, Miraç)
 
 - **Akın'ın arayüzü (PR 24, PR 18 dahil) `main`'de.** Yeni işler güncel `main`'den açılır.
-- **Kolay erişim** (`src/core/ease.js`): kolay okunan yazı, sesli okuma (`L`, "Dinle"), sakin ekran, yavaş konuşma. Sitede sol altta, deneyde üstteki "Aa" düğmesinde. Bir okuma yardımıdır; "tedavi" demeyin.
+- **Kolay erişim** (`src/core/ease.js`): kolay okunan yazı, sesli okuma (`L`, "Dinle"), sakin ekran, yavaş konuşma. Sitede sağ kenarda, deneyde üstteki "Aa" düğmesinde. Bir okuma yardımıdır; "tedavi" demeyin.
 - **Veritabanı:** `DATABASE_URL` varsa hesaplar Postgres'te (`src/web/server/store.mjs`), yoksa `data/accounts.json` içinde. Yayın adımları: [YAYIN.md](YAYIN.md)
 
 ## Ses ve maskot (19 Ara gece, Miraç)
@@ -229,8 +241,12 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 - Sınav bağlandı: Evde dene'den sonra, `finish()`'ten önce `examSection(pad, ask, TESTS.circuit | spring | faraday, say)`. Sorular Miraç'ın (`src/chem/exam.js`); sahnelerdeki `ask` doğru şıkkı 0 sayıyor ve ilk seçilenin asıl sırasını döndürüyor.
 - Tarayıcı testi: "Mars'a Işınlan" adımında top inince satır geliyor ama panel yakın çekim (`.cinema`) yüzünden ekranın dışında kalıyordu; yavaş bilgisayarda tıklama hiç tutmuyordu. Test artık `.cinema` kalkana kadar bekliyor (`test/browser.mjs`, görev 2 gereği).
 - Üç deney baştan sona tarayıcıda oynandı: sınav, `experiment:done` ve Defterim kaydı üçünde de geldi, konsolda hata yok.
-- **Hikâye filmi** (görev çağrısı, Miraç'ın `src/chem/film.js`): devre, yay, yıldırım kafesi, piyano ve gitar dersin en başında 3 sahnelik filmle açılır (`src/physics/films.js`). Konu katalogdaki `story` ile aynı: okul tiyatrosunun sönük sahne ışığı, oyun parkının yaylı salıncağı, fırtınada yolda kalan aile, okul korosu, akortsuz konser gitarı. Görseller katalog kapakları ve kendi deneylerimizden arayüzsüz ekran görüntüleri (`src/physics/film/`: yanan ampul, salınan kütle, kafese düşen yıldırım, piyano, gitar; 18–27 KB webp). Ses kaydı yok, metin var. Duvar brifingi ve tanıtım cümlesi de aynı hikâyeye çekildi. Filmden sonra kamera pencereden duvar ekranına kayar.
-- Ana sayfadan oynandı (1280×720, yanlış cevaplarla, H ile çıkıp yeniden girerek): devre ve yıldırım kafesi sorunsuz, H sonrası film ya da kâğıt açık kalmıyor, yeniden girişte ders baştan başlıyor. Gitar akorttan sona oynandı, "%NaN" yok.
+- **Hikâye (Labster düzeni):** film Miraç'ın kararıyla çıktı; hikâye duvar ekranı brifinginde (`MISSION.goal`), Can'ın ilk tanıtım cümlesinde ve müzikte görev kartında. Beşi de Labster'ın açılışlarına göre yazıldı (Basic Electricity, Electrical Resistance, Springs and Masses): 1) gerçek bir sorun, 2) bunu çözmek için bilinmesi gereken bilim, 3) görev ve "…yapabilecek misin?" sorusu. Konu katalogdaki `story` ile aynı. Üç brifing 1280×720'de ekrana sığıyor.
+- Ana sayfadan oynandı (1280×720, yanlış cevaplarla, H ile çıkıp yeniden girerek): devre, yay ve yıldırım kafesi sorunsuz, H sonrası kâğıt açık kalmıyor, yeniden girişte ders baştan başlıyor. Gitar akorttan sona oynandı, "%NaN" yok.
+- Deney raporu (görev 5): raporun grafik kodu (`graphOf`) beş deneyin gerçek tablosuyla çalıştırıldı. Yıldırım kafesi (kabin başına sütun), piyano (nota başına sütun) ve yay (kütle–periyot) doğru.
+- Miraç için, `src/chem/report-data.js`:
+  - `circuit`: `graph: { x: 0, y: 1 }` grafik çizmiyor. "Ampulden önce" yalnız ilk pilde ölçülüyor (diğerlerinde "–"), tek nokta kalıyor. Öneri: `graph: { x: 0, y: 2 }` ("Ampulden sonra" üç pilde de dolu: 1,5 V → 0,15 A, 3 V → 0,30 A, 4,5 V → 0,45 A, düz çizgi).
+  - `'guitar-lab'`: `graph: { x: 0, y: 3 }` 65 cm'de akort satırlarını (60, 80, 66, 73 N) üst üste koyuyor; tel boyu–frekans grafiğinde 65 cm'de dikey bir nokta yığını çıkıyor. Öneri: `graph: { x: 0, y: 3, rows: row => row[1] === '60,0 N' }` (yalnız boyun değiştiği satırlar: 65 → 299, 48,7 → 398, 32,5 → 596 Hz).
 - Miraç için: 1280×720'de 5 şıklı sınav sorusunda son şık kartın altında kalıyor; kart kayıyor (`.pd-page` `overflow: auto`) ama kaydırılacağı belli değil.
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 

@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs'
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(path => path && existsSync(path))
 assert(executablePath, 'Set CHROME_PATH to a Chrome executable')
-const browser = await chromium.launch({ executablePath })
+const browser = await chromium.launch({ executablePath, args: ['--mute-audio', '--disable-accelerated-video-decode'] }) // The video hardware fails now and then when many browsers run.
 try {
   const errors = []
   const page = await browser.newPage({ viewport: { width: 1366, height: 768 }, reducedMotion: 'no-preference' })

@@ -515,7 +515,7 @@ function createMusicScene(kind) {
   async function pianoLesson() {
     step(1)
     pad.tasks([])
-    pad.mission('Görev: koronun La’sı', 'Okul korosu yarın konserde La notasıyla (440 Hz) başlayacak, sonra bir oktav yukarı çıkacak. Piyanodaki notaların frekansını ölçüp korosunu sen hazırlayacaksın.')
+    pad.mission('Görev: koronun La’sı', 'Okul korosu yarın konserde La notasıyla (440 Hz) başlayıp bir oktav yukarı çıkacak. Bunun için oktavın ne olduğunu bilmemiz gerek. Piyanodaki notaların frekansını ölç: koroyu konsere hazırlayabilecek misin?')
     say('Piyano kolay: her tuş bir öncekinden aynı sayıda hertz daha incedir. Sağa gittikçe hep 20 Hz eklenir!')
     const guess = await ask({
       title: 'Önce tahmin et', stem: 'Can diyor ki: “Her tuşta aynı sayıda hertz eklenir!” Do4 yaklaşık 262 Hz. Yedi beyaz tuş sağdaki Do5 kaç Hz olur?',
@@ -609,7 +609,7 @@ function createMusicScene(kind) {
   async function guitarLesson() {
     step(1)
     pad.tasks([])
-    pad.mission('Görev: okul konseri', 'Okul konseri yarın, ama salondaki gitarın 1. teli akortsuz. Telin sesini neyin belirlediğini bulacak, teli Mi notasına (330 Hz) sen akort edeceksin.')
+    pad.mission('Görev: okul konseri', 'Okul konseri yarın, ama salondaki gitarın 1. teli akortsuz. Akort için telin sesini neyin belirlediğini bilmemiz gerek. Teli çal, ölç ve Mi notasına (330 Hz) akort et: gitarı konsere yetiştirebilecek misin?')
     Object.assign(lesson, { on: true, tension: LOOSE })
     draw()
     say('Bence burguyla uğraşmaya gerek yok: tele ne kadar sert vurursan ses o kadar incelir! Sert vur, olsun bitsin.')
