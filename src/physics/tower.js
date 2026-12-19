@@ -269,6 +269,7 @@ export function createTower(height, { feather: withFeather = false, label, dial 
       ball.visible = on
       plume.visible = on
     },
+    get ballLoaded() { return ball.visible },
     /** Opens (true) or closes the clamps. */
     release(on) { opening = on ? 1 : 0 },
     flash(which) { gates[which].flash() },

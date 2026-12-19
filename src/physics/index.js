@@ -5,7 +5,7 @@ import { hud } from '../core/hud.js'
 import { createInteractions } from '../core/interactions.js'
 import { createLesson } from '../core/lesson.js'
 import { getPlayer } from '../core/player.js'
-import { createBall, createFeather, createPump } from '../core/props.js'
+import { createBall, createFeather, createPump, createStopwatch } from '../core/props.js'
 import { createRoom } from '../core/room.js'
 import { DROP_HEIGHT, GRAVITY } from './fall.js'
 import { createFeatherExperiment } from './featherball.js'
@@ -21,6 +21,9 @@ const PAIR = { x: 3.6, z: -5 }, GAP = 2.8 // feather and ball: middle of the two
 const TUBE_SPHERES = [TUBE, { x: PAIR.x - GAP / 2, z: PAIR.z }, { x: PAIR.x + GAP / 2, z: PAIR.z }]
   .flatMap(({ x, z }) => Array.from({ length: 14 }, (_, i) => ({ center: new T.Vector3(x, i * .8, z), radius: .25 })))
 const BENCH = { x: 3.6, z: -2.7 }, SUPPLY = { x: 5.6, z: 1.6 }, TOP = .98
+// Gravity lesson: its materials wait on a side bench, away from the straight walk to the tube.
+const GRAVITY_SUPPLY = { x: -6.1, z: .6 }
+const CAN_HOME = { feather: { x: PAIR.x - GAP / 2 - 2.2, y: 2.3, z: PAIR.z + .9 }, gravity: { x: TUBE.x + 2.4, y: 2.3, z: TUBE.z + 1.2 } }
 
 /**
  * Module B. The physics laboratory. Mars is not a scene of its own: the same scene
@@ -31,6 +34,9 @@ export function createPhysicsScene() {
   let ctx, player, room, mars, tower, gravity, feather, prediction, stage, can, lesson
   let labSpots, marsSpots, place = 'earth', traveling = false
   let props, started = false, finished = false, bringing = false
+  // Gravity lesson. The tube also works without it: walking up to it opens the experiment.
+  let gravityLesson, gravityProps, gravityStarted = false, gravityFinished = false, gravityLoading = false, gravityRun = 0
+  let guide // the lesson that moves Can right now
   let retrying = 0 // counts short repeats: a newer one or exit() stops the one running
 
   /** Can and the student set up the feather and ball together. Lines: src/assets/voice/lines.json */
@@ -106,6 +112,55 @@ export function createPhysicsScene() {
     }
   }
 
+  /** Can and the student set up the drop tube, then measure on Earth and on Mars together. */
+  async function gravitySteps() {
+    const mine = ++gravityRun
+    const live = () => gravityRun === mine
+    const bring = async (id, where) => {
+      gravityLoading = true
+      await gravityLesson.bring(id, where)
+      gravityLoading = false
+    }
+    tower.loaded(false)
+    tower.clock('')
+    for (const mesh of Object.values(gravityProps)) mesh.visible = true
+    await gravityLesson.say('gravity-start')
+    await bring('watch', { x: TUBE.x - 1.1, y: .25, z: TUBE.z + .5 })
+    tower.clock('0,000 s')
+    await gravityLesson.say('gravity-bring-ball')
+    await bring('ball', { x: TUBE.x + .35, y: .25, z: TUBE.z + .5 })
+    gravityProps.ball.visible = false // It is in the clamp now.
+    tower.loaded(true)
+    gravity.open()
+    await gravityLesson.say('gravity-earth')
+    const measured = planet => gravity.trials.some(trial => trial.planet === planet)
+    await until(() => !live() || measured('earth'))
+    if (!live()) return
+    await gravityLesson.say('gravity-to-mars')
+    await until(() => !live() || (place === 'mars' && !traveling))
+    if (!live()) return
+    await gravityLesson.say('gravity-mars')
+    await until(() => !live() || measured('mars'))
+    if (!live()) return
+    await gravityLesson.say({ id: 'gravity-result', mood: 'thinking' }, { id: 'gravity-explain', mood: 'thinking' })
+    gravityFinished = true
+  }
+
+  function startGravity() {
+    gravityStarted = true
+    guide = gravityLesson
+    gravityLesson.start(gravitySteps)
+  }
+
+  /** Back to the plain tube after a gravity lesson that was left half way. */
+  function resetGravityLesson() {
+    gravityRun++
+    gravityLesson.stop()
+    gravityStarted = gravityLoading = false
+    tower.loaded(true)
+    tower.clock('0,000 s')
+  }
+
   /** POE first, then the lesson. */
   async function startFeather() {
     if (!prediction.get(EXPERIMENTS.featherBall)) {
@@ -114,6 +169,7 @@ export function createPhysicsScene() {
       hud.toast('Tahminin kilitlendi: ' + locked.text)
     }
     started = true
+    guide = lesson
     lesson.start(featherSteps)
   }
 
@@ -129,6 +185,7 @@ export function createPhysicsScene() {
     there.group.removeFromParent()
     ctx.scene.add(here.group)
     here.group.add(tower.group)
+    here.group.add(can.root) // Can comes along to Mars.
     ctx.scene.background = planet === 'mars' ? mars.sky : null
     ctx.scene.fog = planet === 'mars' ? mars.fog : null
     if (feather.weightless) feather.setWeightless(false, false)
@@ -196,7 +253,10 @@ export function createPhysicsScene() {
       tower.group.position.set(TUBE.x, 0, TUBE.z)
       mars = createMars(TUBE)
       gravity = createGravityExperiment(tower, { travel, stage, report })
-      const useTube = { x: TUBE.x + .9, z: TUBE.z + 1.6, radius: 1.5, label: 'Yerçekimi deneyi', use: () => gravity.open() }
+      const useTube = {
+        x: TUBE.x + .9, z: TUBE.z + 1.6, radius: 1.5, label: 'Yerçekimi deneyi', use: () => gravity.open(),
+        enabled: () => !(gravityStarted && !tower.ballLoaded) // In the lesson, only once the ball is in the clamp.
+      }
       room.addSign({ text: 'Yerçekimi', x: TUBE.x - 1.9, y: 2.4, z: -6.9 })
       labSpots.add(useTube)
       marsSpots.add(useTube)
@@ -213,6 +273,11 @@ export function createPhysicsScene() {
       can.root.position.set(PAIR.x - GAP / 2 - 2.2, 2.3, PAIR.z + .9)
       room.group.add(can.root)
       lesson = createLesson({ player, spots: labSpots, can, group: room.group })
+      // A lesson keeps Can's position at its start as Can's home: one home per lesson.
+      can.root.position.set(CAN_HOME.gravity.x, CAN_HOME.gravity.y, CAN_HOME.gravity.z)
+      gravityLesson = createLesson({ player, spots: labSpots, can, group: room.group })
+      can.root.position.set(CAN_HOME.feather.x, CAN_HOME.feather.y, CAN_HOME.feather.z)
+      guide = lesson
       props = { ball: createBall(), feather: createFeather(), pump: createPump() }
       const supplies = [['ball', 'Demir topu', -.9], ['feather', 'Tüyü', 0], ['pump', 'Vakum pompasını', .9]]
       for (const [id, label, dz] of supplies) {
@@ -221,7 +286,20 @@ export function createPhysicsScene() {
         lesson.addItem(id, { mesh: props[id], label })
       }
       labSpots.add(lesson.spot)
-      labSpots.add({ x: BENCH.x, z: BENCH.z + 1.3, radius: 1.3, label: 'Tüy ve Gülle deneyine başla', enabled: () => !started, use: startFeather })
+      labSpots.add(gravityLesson.spot)
+      room.addBench({ ...GRAVITY_SUPPLY, w: .9, d: 2 })
+      gravityProps = { watch: createStopwatch(), ball: createBall() }
+      for (const [id, label, dz] of [['watch', 'Kronometreyi', -.5], ['ball', 'Demir topu', .5]]) {
+        gravityProps[id].position.set(GRAVITY_SUPPLY.x, TOP, GRAVITY_SUPPLY.z + dz)
+        room.group.add(gravityProps[id])
+        gravityLesson.addItem(id, { mesh: gravityProps[id], label })
+      }
+      // The student chooses to start with E, so walking past it does nothing.
+      labSpots.add({
+        x: GRAVITY_SUPPLY.x + 1.1, z: GRAVITY_SUPPLY.z, radius: 1, auto: false, label: "Yerçekimi deneyine Can'la başla",
+        enabled: () => !gravityStarted && !(started && !finished) && !gravity.active, use: startGravity
+      })
+      labSpots.add({ x: BENCH.x, z: BENCH.z + 1.3, radius: 1.3, label: 'Tüy ve Gülle deneyine başla', enabled: () => !started && !(gravityStarted && !gravityFinished), use: startFeather })
       labSpots.add({
         x: BENCH.x - 1, z: BENCH.z + 1.2, radius: 1.4, auto: false, label: 'Deney düzeneğine bak',
         enabled: () => feather.loaded && !bringing && !feather.active, use: () => feather.open()
@@ -237,6 +315,7 @@ export function createPhysicsScene() {
         feather.reset()
         started = false
       }
+      if (gravityStarted && !gravityFinished) resetGravityLesson()
       if (params.retry === EXPERIMENTS.featherBall) feather.reset()
       settle('earth', { x: 0, z: 3.5 }) // Just inside the door.
       if (params.retry) replay(params.retry)
@@ -246,10 +325,8 @@ export function createPhysicsScene() {
       if (!stage.active) player.update(dt)
       room.update(dt)
       if (place === 'mars') mars.update(dt)
-      else {
-        lesson.update(dt)
-        can.update(dt, ctx.camera.position)
-      }
+      guide.update(dt)
+      can.update(dt, ctx.camera.position)
       ;(place === 'mars' ? marsSpots : labSpots).update()
       gravity.update(dt)
       feather.update(dt)
@@ -258,6 +335,8 @@ export function createPhysicsScene() {
     exit() {
       retrying++ // Stops a short repeat that is still running.
       lesson.stop()
+      gravityLesson.stop()
+      gravityRun++
       gravity.close()
       feather.close()
       labSpots.clear()
