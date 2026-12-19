@@ -74,17 +74,24 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - 6 · Kısa tekrar (sahnede, 3B): `scene:goto { to: "physics-lab", params: { retry: experimentId } }` gelince deney kendiliğinden yapılır, sonunda "Hocaya Anlat" hazır olur. Tüy-gulle: malzemeler tüplerde, Oda B önceden vakum, iki tüp birlikte bırakılır (ışınlanma dahil ~12 s). Yerçekimi: Dünya'da bırak → Mars'a ışınlan → bırak (~10 s). Sahneden çıkılırsa yarıda durur.
 - Yerçekimi de Can'la: sol yan masada "Yerçekimi deneyine Can'la başla" (E). Can kronometreyi ve demir topu getirtir, paneli açar; Dünya → Mars → sonuç boyunca `gravity-…` repliklerini söyler, sonunda "Hocaya Anlat". Can öğrenciyle Mars'a da gelir. Tüpe doğrudan yürüyen eskisi gibi hemen ölçer (tarayıcı testi bu yolu kullanıyor). İki ders aynı anda başlamaz.
 - Jüri notları (JURI.md, Ahmet 1–2): panel `max-height: calc(100vh - 120px)`; alt düğmeler (Mars/Laboratuvara Dön, Hocaya Anlat, Deneyden Çık) panelin altına yapışık, içerik kayarken hep görünür. Formülün altında "Varsayım: ilk hızsız, hava direnci yok".
+- İmza an (Issue #4, 1–4):
+  - Dünya hayaleti yarışı: Mars'ta bırakınca yanında yarı saydam mavi Dünya topu da düşer (`heightAt(…, GRAVITY.earth, t)`). 1,429 s'de zaman 2,5 s donar: Dünya topu yerde, Mars topu 6,2 m'de. `sfx('freeze')` ve "Dünya bitti. Mars hâlâ havada." başlığı. Yarışta iki topun etrafında halka var (Dünya mavi, Mars turuncu), Mars'ta stroboskop izi de turuncu.
+  - Düşüş kamerası (`stage.follow`, `stage.shake`): kamera topu (yarışta iki topu, donmada yerden Mars topuna kadar) izler, görüş açısı 62 → 45. Son 2 m'de zaman 0,2 hızla akar; kronometre fizik süresini gösterir, üst bantta canlı süre ve "5× yavaş". İnişte kısa sarsıntı. `calm()` doğruysa ağır çekim ve sarsıntı yok.
+  - Sinema modu: bırakınca `hud.cinema(true)`, inişten 0,9 s sonra kapanır. Panel kapatılırsa hemen kapanır.
+  - Sesler: bırakma, üst ve alt kapı, düşüş (ağır çekim dahil gerçek süre kadar), çarpma.
+  - Süreler: Dünya'da bırakış ~2,0 s, Mars'ta ~4,7 s (2,5 s donma dahil).
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Akın ile tekrarın başlatılmasını kesinleştirmek (aşağıdaki nota bak)
-2. Demo bilgisayarında iki dersi de sesli, baştan sona prova
+1. Issue #4 madde 5: Mars ışığı (gradyan gökyüzü, alçak güneş, uzun gölge, yumuşak zemin)
+2. Elektrik devresi (`circuit`), sonra tüpte Ay ve Jüpiter
+3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
-- PR: https://github.com/magcabay/sanal-laboratuvar/pull/2 (madde 3–6 ve Can'lı yerçekimi)
+- PR #2 (madde 3–6, Can'lı yerçekimi) birleşti; imza an yeni PR'da.
+- Miraç için: oyuncunun varış ışığı yalnız `player.update` içinde söner. Sahne paneli açıkken `player.update` çağrılmadığından, ışınlandıktan sonraki 1,7 s içinde panel açılırsa ışık donup kalır (Mars'a geçişte tüpün önüne taşınır). Kısa tekrar bu yüzden açılmadan önce 1,9 s bekliyor. Kalıcı çözüm `arrival` yaşının `player.update` dışında da ilerlemesi olabilir.
 - Miraç için: `main`'deki yeni "Profilim" düğmesiyle üst çubuk dar ekranda sıkışıyor (adımlar iki-üç satıra kırılıyor).
-- **Akın için, karar gerekiyor:** fizik sahnesi sözleşmedeki öneriyi karşılıyor: `scene:goto { to: "physics-lab", params: { retry: experimentId } }`. Hoca penceresinde bir "Laboratuvarda tekrar et" düğmesi bunu gönderip pencereyi kapatırsa öğrenci deneyi 3B'de yeniden görür, bitince "Hocaya Anlat" ile yeni sonuçla geri döner. Senin hesaplanmış canlandırman da kalabilir; hangisini (veya ikisini) kullanacağımıza birlikte karar verelim.
 - `test/browser.mjs` bu dalda geçiyor; 4 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
 - Öğrencinin tahmini sonuçla gönderilmiyor; istenirse alan adına ekip karar versin.
