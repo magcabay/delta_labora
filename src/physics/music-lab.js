@@ -8,7 +8,7 @@ import { hush, narrate } from '../core/speech.js'
 import { fold } from '../teacher/concepts.js'
 import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
-import { STOP, createTimeline, loadKit } from '../chem/kit.js'
+import { STOP, createTimeline, loadKit, inView } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -469,6 +469,7 @@ function createMusicScene(kind) {
   }
 
   async function run() {
+    await stoppable(inView())
     Object.assign(lesson, { fret: 0, tension: TUNED, strength: .5, on: false })
     heard.piano.clear()
     heard.guitar.clear()

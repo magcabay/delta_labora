@@ -9,17 +9,12 @@ Eski görevlerin bitti: devre, yay, yıldırım kafesi, piyano ve gitar `main`'d
 **Ses kayıtları ve soru yazımı Miraç'ta, bunlara dokunma.** Sınav soruları hazır, sen yalnız deneye bağlayacaksın.
 
 - [ ] **1. Üç deneyi baştan sona oyna:** devre, yay, yıldırım kafesi. Ana sayfadan gir, yanlış cevap da ver, H tuşuyla çık, yeniden gir. Takılan ya da üst üste binen her şeyi düzelt. Ekranı 1280×720 yapıp da bak.
-- [ ] **2. Sınavı bağla:** `pad.home(...)` bittikten sonra, `finish()` çağrısından önce `await stoppable(examSection(pad, ask, TESTS.circuit, say))` ekle (`TESTS.spring`, `TESTS.faraday`). Örnek: `src/physics/music-lab.js`. `ask` doğru seçeneği 0 sayar ve ilk seçilenin asıl sırasını döndürür; senin dosyandaki `ask` böyle değilse `music-lab.js`'tekini kullan.
-- [ ] **3. Hikaye filmi:** devre, yay, yıldırım kafesi, piyano ve gitar da "görev çağrısı" filmiyle açılsın. Örnek: `src/planet/orbit-lab.js` içindeki `CALL` ve `await stoppable(film(CALL))` (`src/chem/film.js`).
-  - Film dersin en başında oynar: 3 sahne, her biri 1–2 kısa cümle, toplam 15–20 saniye; "Geç" ile kapanır.
-  - Birisi yardım ister, sorun gerçek hayattan olur, son cümle öğrenciye görevi verir. Konu `src/hub/experiments.js` içindeki `story` ile aynı olsun.
-  - Arayan kişi görünmez, yalnız adı yazar ("Köy Okulu · Müdür" gibi). Şiddet, korku ve yaralanma yok.
-  - Görseller bilgisayardaki dosyalardan gelir (`src/assets/choose-*.webp` ya da kendi deneyinin ekran görüntüsü), uzak bağlantı yok.
-  - Ses kaydı yapma, yalnız metni yaz; sesi Miraç ekler.
-- [ ] **4. Gitar:** akort adımını ve sonrasını sona kadar oyna. Ölçer, "%NaN" ve karışan piyano notaları düzeltildi (`docs/DURUM.md`); bozulan bir şey var mı bak.
+- [x] **2. Sınavı bağla:** `pad.home(...)` bittikten sonra, `finish()` çağrısından önce `await stoppable(examSection(pad, ask, TESTS.circuit, say))` ekle (`TESTS.spring`, `TESTS.faraday`). Örnek: `src/physics/music-lab.js`. `ask` doğru seçeneği 0 sayar ve ilk seçilenin asıl sırasını döndürür; senin dosyandaki `ask` böyle değilse `music-lab.js`'tekini kullan. **Bitti:** üçünde `TESTS` ile; sınav Evde dene'den hemen önce (uydu ve müzikteki gibi), çünkü `pad.home()` kâğıdı açık kalıyor ve sınavın üstünü örtüyordu.
+- [x] **3. Hikaye:** kayan resimli film kaldırıldı (Miraç'ın kararı); hikaye duvar ekranındaki görev anlatımında (`drawBriefing`) ve kamera açılışında. Yeni film ekleme.
+- [x] **4. Gitar:** akort adımını ve sonrasını sona kadar oyna. Ölçer, "%NaN" ve karışan piyano notaları düzeltildi (`docs/DURUM.md`); bozulan bir şey var mı bak. **Bitti:** akorttan sona oynandı (73 N’da 330 Hz, 6. tel 82 Hz); "%NaN" yok, sınav ve Defterim çalışıyor.
 - [ ] **5. Deney raporu:** her deneyin sonunda "Deney raporu (PDF)" düğmesine bas, tablo ve grafik doğru mu bak. Yanlışsa `src/chem/report-data.js` içindeki satırı Miraç'a yaz.
 - [x] **6. `/dev/physics` testi:** Eski fizik salonu kaldırıldı; test artık üç deneyi doğrudan açıyor (Miraç yaptı).
-- [ ] **7. PR 10:** yerini PR 13 aldı, kapat.
+- [x] **7. PR 10:** yerini PR 13 aldı, kapat. **Bitti:** kapatıldı.
 
 Sıra önemli: yetişmezse 1, 2 ve 3 yeter. Bitince `main`'e PR aç ve Miraç'a yaz.
 

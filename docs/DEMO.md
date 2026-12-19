@@ -5,7 +5,7 @@ Sunan kişi konuşur, oynayan kişi fareyi tutar. Oynayan hiç konuşmaz, sunan 
 | Süre | Ekranda | Oynayan | Sunan söyler |
 |---|---|---|---|
 | 0:00–0:25 | Giriş sayfası, deney kataloğu | Adı yazar, kartları yavaşça kaydırır | "Pek çok okulda laboratuvar yok. Eğitimde fırsat eşitliği için tarayıcıda açılan bir tane kurduk: kimya, fizik, uzay, biyoloji, müzik." |
-| 0:25–0:45 | **Uyduyu yörüngeye oturt**, görev filmi | Filmin ilk cümlesini dinletir, "Geç"e basar, "Göreve başla", konu kartında "Geç" | "Her deney bir görevle başlar. Bu da Can: inatla yanlış bir şey savunuyor. Uzayda yerçekimi yokmuş." |
+| 0:25–0:45 | **Uyduyu yörüngeye oturt**, görev anlatımı | Kamera duvar ekranındaki göreve süzülünce "Göreve başla", konu kartında "Geç" | "Her deney bir görevle başlar. Bu da Can: inatla yanlış bir şey savunuyor. Uzayda yerçekimi yokmuş." |
 | 0:45–1:30 | Tahmin, hologram, büyük Dünya | "Var, yerdekine yakın" → "Konsola geç" → "Hazırım" → sürgü 7,7 → "Fırlat" → "Neden?" sorusunu yanıtlar | "Doğru hızı öğrenci buluyor. Her gözlemden sonra tek soru: Neden?" |
 | 1:30–1:50 | **Donma anı:** yerçekimi kapanır, uydu dümdüz uzaklaşır | "Yerçekimini kapat"a basar, sonra hiçbir şeye basmaz | 2 saniye susun. Sonra: "Demek ki yerçekimi oradaymış." |
 | 1:50–2:30 | **Can'ı ikna et**: üç fikir tek tek yeşile döner, konfeti | Hazır cevapları yapıştırır | "Şık yok. Öğrenci kendi cümlesiyle anlatıyor. Can eksik nedeni söylüyor, yeniden soruyor." |
