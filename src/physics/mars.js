@@ -17,21 +17,24 @@ function seeded(seed) {
   }
 }
 
-/** Soft sand: blurred blots and fine grains, drawn three times over the edges so the tile wraps. */
-function dust(random) {
+/** Soft sand: blurred blots and fine grains, repeated over the edges so the tile wraps. Gray for the Moon. */
+function dust(random, gray) {
   const SIZE = 512
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = SIZE
   const pen = canvas.getContext('2d')
+  if (gray) pen.filter = 'grayscale(1) brightness(1.5)'
   pen.fillStyle = '#a9592f'
   pen.fillRect(0, 0, SIZE, SIZE)
   const blot = (x, y, radius, color) => {
     for (const dx of [-SIZE, 0, SIZE]) for (const dy of [-SIZE, 0, SIZE]) {
-      const fade = pen.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, radius)
+      const cx = x + dx, cy = y + dy
+      if (cx + radius < 0 || cx - radius > SIZE || cy + radius < 0 || cy - radius > SIZE) continue
+      const fade = pen.createRadialGradient(cx, cy, 0, cx, cy, radius)
       fade.addColorStop(0, color)
       fade.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'))
       pen.fillStyle = fade
-      pen.fillRect(x + dx - radius, y + dy - radius, radius * 2, radius * 2)
+      pen.fillRect(cx - radius, cy - radius, radius * 2, radius * 2)
     }
   }
   // Broad light and dark patches, then small grains, all with soft edges.
@@ -86,6 +89,43 @@ function sky() {
   return dome
 }
 
+/** Stars and the Earth, as seen from the Moon. */
+function createMoonSky() {
+  const group = new T.Group(), random = seeded(77), stars = new Float32Array(900 * 3), point = new T.Vector3()
+  for (let i = 0; i < 900; i++) point.set(random() - .5, random() * .55 + .02, random() - .5).normalize().multiplyScalar(260).toArray(stars, i * 3)
+  const geometry = new T.BufferGeometry()
+  geometry.setAttribute('position', new T.BufferAttribute(stars, 3))
+  group.add(new T.Points(geometry, new T.PointsMaterial({ color: 0xffffff, size: 1.5, sizeAttenuation: false, fog: false })))
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 512 }), pen = canvas.getContext('2d')
+  pen.fillStyle = '#1c5fb4'
+  pen.fillRect(0, 0, 1024, 512)
+  const blobs = (count, colors, size) => {
+    for (let i = 0; i < count; i++) {
+      const x = random() * 1024, y = 60 + random() * 390
+      pen.fillStyle = colors[i % colors.length]
+      for (let k = 0; k < 14; k++) {
+        pen.beginPath()
+        pen.ellipse(x + (random() - .5) * size * 2.4, y + (random() - .5) * size, size * (.2 + random() * .5), size * (.12 + random() * .3), random() * 3, 0, 7)
+        pen.fill()
+      }
+    }
+  }
+  blobs(16, ['#3f8a4a', '#7d8f4d', '#a98f58'], 62)
+  pen.filter = 'blur(3px)'
+  blobs(46, ['#ffffff70', '#ffffff48'], 56)
+  pen.fillStyle = '#f4faff'
+  pen.fillRect(0, 0, 1024, 34)
+  pen.fillRect(0, 478, 1024, 34)
+  const map = new T.CanvasTexture(canvas)
+  map.colorSpace = T.SRGBColorSpace
+  const earth = new T.Mesh(new T.SphereGeometry(13, 48, 32), new T.MeshStandardMaterial({ map, roughness: .8, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .25 }))
+  earth.position.set(-105, 52, 22)
+  earth.rotation.z = .4
+  group.add(earth)
+  group.visible = false
+  return group
+}
+
 /**
  * The Mars surface around the drop tube: a flat landing area, hills, rocks, drifting dust,
  * the research base and a portal back to the laboratory.
@@ -118,9 +158,11 @@ export function createMars(tube) {
     tint.set([shade.r, shade.g, shade.b], i * 3)
   }
   ground.setAttribute('color', new T.BufferAttribute(tint, 3))
-  const floor = new T.Mesh(ground, new T.MeshStandardMaterial({ map: dust(random), roughness: .97, vertexColors: true }))
+  const soil = { mars: dust(random), moon: dust(seeded(99), true) }
+  const floor = new T.Mesh(ground, new T.MeshStandardMaterial({ map: soil.mars, roughness: .97, vertexColors: true }))
   floor.receiveShadow = true
-  group.add(floor, sky())
+  const marsSky = sky()
+  group.add(floor, marsSky)
 
   for (let i = 0; i < 90; i++) {
     const angle = random() * Math.PI * 2, distance = FLAT + 2 + random() ** 1.5 * 70
@@ -178,7 +220,8 @@ export function createMars(tube) {
   sun.shadow.normalBias = .04
   sun.shadow.radius = 3
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 130 })
-  group.add(sun, sun.target, new T.HemisphereLight(0xf4c09a, 0x5a2414, 1.25))
+  const air = new T.HemisphereLight(0xf4c09a, 0x5a2414, 1.25)
+  group.add(sun, sun.target, air)
 
   // Fine dust drifting in the thin air.
   const count = 700, specks = new Float32Array(count * 3)
@@ -192,10 +235,33 @@ export function createMars(tube) {
   const motes = new T.Points(cloud, new T.PointsMaterial({ color: 0xf0b483, size: .05, transparent: true, opacity: .7, depthWrite: false }))
   group.add(motes)
 
+  const moonSky = createMoonSky()
+  group.add(moonSky)
+  const skies = { mars: new T.Color(HORIZON), moon: new T.Color(0x03050a) }
+  const fog = new T.Fog(HORIZON, 30, 170)
+  let place = 'mars'
+
   return {
     group, bounds, colliders, portal,
-    sky: new T.Color(HORIZON),
-    fog: new T.Fog(HORIZON, 30, 170),
+    get sky() { return skies[place] },
+    get fog() { return place === 'mars' ? fog : null },
+    /** The same ground as the Moon: gray dust, black sky, hard sunlight and the Earth above. @param {"mars"|"moon"} next */
+    become(next) {
+      place = next
+      const moon = next === 'moon'
+      floor.material.map = soil[next]
+      rock.color.set(moon ? 0x8b8d92 : 0x7a3a22)
+      floor.material.vertexColors = !moon // The warm swells belong to Mars.
+      floor.material.needsUpdate = true
+      sun.color.set(moon ? 0xffffff : 0xffd3a6)
+      sun.intensity = moon ? 3.4 : 2.7
+      air.color.set(moon ? 0x9db4d6 : 0xf4c09a)
+      air.groundColor.set(moon ? 0x34363c : 0x5a2414)
+      air.intensity = moon ? .55 : 1.25
+      moonSky.visible = moon
+      marsSky.visible = !moon
+      for (const part of [dome, rim, base, sign, portal.root, motes]) part.visible = !moon
+    },
     /** Where to stand to use the portal. */
     door: { x: door.x - 1.7, z: door.z },
     update(dt) {

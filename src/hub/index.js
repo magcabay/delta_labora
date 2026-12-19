@@ -13,7 +13,6 @@ import { hush, narrate } from '../core/speech.js'
 import { createGuide } from './guide.js'
 import { createHologram } from './hologram.js'
 import { createSafetyArea } from './safety.js'
-import { chooseLook } from './choose.js'
 import { askName } from './welcome.js'
 
 const RADIUS = 11
@@ -62,28 +61,19 @@ function createDome() {
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createHubScene() {
-  const pedestal = new T.Mesh(new T.TorusGeometry(.75, .022, 10, 80).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(0x2fa8f0).multiplyScalar(1.7) }))
   const bounds = { minX: -6.8, maxX: 7, minZ: -6.9, maxZ: 7.5, height: 6 }
   const guide = createGuide(), hologram = createHologram()
   const group = new T.Group(), portals = [], orbit = new T.PerspectiveCamera()
-  let ctx, player, spots, can, dome, sky, safety, intro = null, choosing = null, welcomed = false
+  let ctx, player, spots, can, dome, sky, safety, intro = null, welcomed = false
 
   async function welcome() {
     welcomed = true
     const name = await askName(ctx.store.name)
-    choosing = { time: 0 }
-    const look = await chooseLook(name, ctx.store.look, id => {
-      player.character.setLook(id)
-      player.character.greet()
-      player.beam()
-      choosing.turn = 2.6
-    })
-    choosing = null
     player.character.root.rotation.y = 0
     ctx.input.lock()
     // Another name means another student: start with an empty profile.
     if (name !== ctx.store.name) ctx.store.reset()
-    ctx.store.set({ name, look })
+    ctx.store.set({ name })
     can.wave(5)
     intro = { time: 0 }
     await narrate(can, [
@@ -97,18 +87,6 @@ export function createHubScene() {
   function leaveFor(to) {
     if (to === 'planet-lab' || safety.ready) return ctx.bus.emit('scene:goto', { to })
     narrate(can, [{ id: safety.washed ? 'gate-gear' : 'gate-wash', mood: 'stubborn' }])
-  }
-
-  /** The student on a ring of light, seen from the front with the portals behind. */
-  function showcase(dt) {
-    choosing.time += dt
-    choosing.turn = T.MathUtils.damp(choosing.turn, 0, 3, dt)
-    const { root } = player.character, { x, z } = player.position
-    root.visible = true
-    root.rotation.y = Math.PI + choosing.turn + Math.sin(choosing.time * .7) * .22
-    const near = T.MathUtils.smoothstep(choosing.time, 0, 1.8)
-    ctx.camera.position.set(x + (1 - near) * 2.5, 1.35 + (1 - near) * 2.2, z + 2.55 + (1 - near) * 2.5)
-    ctx.camera.lookAt(x, .78, z)
   }
 
   /** Circles from the student's face to the normal camera behind the back. */
@@ -135,8 +113,7 @@ export function createHubScene() {
       dome = createDome()
       sky = createSky()
       hologram.root.position.set(0, 5, -8.6)
-      pedestal.position.set(0, .02, 5)
-      group.add(pedestal, sky.mesh, dome.group, guide.mesh, hologram.root)
+      group.add(sky.mesh, dome.group, guide.mesh, hologram.root)
 
       const sun = new T.DirectionalLight(0xfff0d8, 2)
       sun.position.set(3, 9, 7)
@@ -185,16 +162,14 @@ export function createHubScene() {
         player.update(dt)
         spots.update()
       } else spots.clear()
-      if (choosing) showcase(dt)
       if (intro) present(dt)
-      pedestal.visible = choosing !== null
       safety.update(dt, ctx.camera)
       portals[0].calling = safety.ready && !ctx.store.completedExperiments.includes('gravity')
       for (const portal of portals) portal.update(dt)
       sky.update(dt)
       hologram.update(dt)
       const next = !safety.washed ? safety.sink : !safety.dressed ? safety.stage : PORTALS[0]
-      guide.update(dt, player.position, safety.active || intro || choosing ? null : next)
+      guide.update(dt, player.position, safety.active || intro ? null : next)
       can.update(dt, ctx.camera.position)
     },
     exit() {

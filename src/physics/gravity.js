@@ -223,16 +223,20 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     sfx('fall', realSpan(g, fall.time, gateTime(DROP_HEIGHT, g)))
   }
 
-  function land() {
-    const g = GRAVITY[planet], time = gateTime(DROP_HEIGHT, g)
-    const measured = gravityFrom(DROP_HEIGHT, time)
-    const samples = [...fall.samples, { x: time, y: 0 }]
-    trials.push({ planet, height: DROP_HEIGHT, time, g: measured, samples })
+  function keep(place, samples) {
+    const time = gateTime(DROP_HEIGHT, GRAVITY[place])
+    trials.push({ planet: place, height: DROP_HEIGHT, time, g: gravityFrom(DROP_HEIGHT, time), samples })
     const result = gravityResult(trials)
     if (result && !reported) {
       reported = true
       report.done(result)
     }
+  }
+
+  function land() {
+    const g = GRAVITY[planet], time = gateTime(DROP_HEIGHT, g)
+    const measured = gravityFrom(DROP_HEIGHT, time)
+    keep(planet, [...fall.samples, { x: time, y: 0 }])
     fall = null
     outro = OUTRO
     tower.setBall(0)
@@ -299,6 +303,17 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     trials,
     open,
     close,
+    /** A ball that fell the same 10 m outside the tube, in the target game. */
+    record(place) {
+      const time = gateTime(DROP_HEIGHT, GRAVITY[place]), samples = []
+      for (let t = 0; t < time; t += STROBE) samples.push({ x: t, y: heightAt(DROP_HEIGHT, GRAVITY[place], t) })
+      keep(place, [...samples, { x: time, y: 0 }])
+    },
+    /** Takes the measurements to the teacher. */
+    explain() {
+      const result = gravityResult(trials)
+      if (result) report.explain(result)
+    },
     /** Releases the ball, as the button does. Only while the panel is open. */
     drop: release,
     /** The scene moved to another planet: same tube, new gravity. */

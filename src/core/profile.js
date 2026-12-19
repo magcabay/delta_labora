@@ -1,13 +1,12 @@
-import { createLookPicker } from './look-picker.js'
 import { getPlayer } from './player.js'
 
 /**
- * Profile window behind the name in the top bar: change the name or the student at any
+ * Profile window behind the name in the top bar: change the name at any
  * time, keep the progress, or start over for the next visitor.
  * @param {import('./contracts.js').SceneContext} ctx
  */
 export function openProfile(ctx) {
-  const { store } = ctx, player = getPlayer(ctx), before = store.look
+  const { store } = ctx, player = getPlayer(ctx)
   if (document.querySelector('dialog[open]') || document.querySelector('.hud-fade.on')) return
   const dialog = document.createElement('dialog')
   dialog.className = 'profile'
@@ -21,23 +20,14 @@ export function openProfile(ctx) {
       <button type="button" class="restart">Yeni öğrenci: ilerlemeyi sıfırla</button>
     </form>`
   const $ = selector => dialog.querySelector(selector), [done, cards] = dialog.querySelectorAll('.scores .pill')
-  const picker = createLookPicker(before, id => {
-    player.character.setLook(id)
-    player.character.greet()
-    player.beam()
-  })
-  picker.root.setAttribute('aria-label', 'Karakterin')
-  $('.field').after(picker.root)
   $('input[name=name]').value = store.name
   done.textContent = store.completedExperiments.length + ' deney tamamlandı'
   cards.textContent = store.cards.length + ' kanıt kartı'
-  let saved = false
   $('form').onsubmit = event => {
     event.preventDefault()
     const name = $('input[name=name]').value.trim()
     if (!name) return $('input[name=name]').focus()
-    saved = true
-    store.set({ name, look: picker.value })
+    store.set({ name })
     dialog.close()
   }
   $('.cancel').onclick = () => dialog.close()
@@ -52,11 +42,11 @@ export function openProfile(ctx) {
     location.reload()
   }
   dialog.addEventListener('close', () => {
-    if (!saved) player.character.setLook(before)
     player.facing = false
     dialog.remove()
   })
   document.body.append(dialog)
   player.facing = true
   dialog.showModal()
+  player.character.greet()
 }

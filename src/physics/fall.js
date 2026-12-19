@@ -1,10 +1,10 @@
 // Free fall without air. Motion comes from the elapsed time, never from the frame rate.
 
 /** m/s² for each place the student can measure in. */
-export const GRAVITY = { earth: 9.8, mars: 3.7 }
+export const GRAVITY = { earth: 9.8, mars: 3.7, moon: 1.62 }
 
 /** Turkish names of the places. */
-export const PLACES = { earth: 'Dünya', mars: 'Mars' }
+export const PLACES = { earth: 'Dünya', mars: 'Mars', moon: 'Ay' }
 
 /** Distance between the two laser gates, in metres. */
 export const DROP_HEIGHT = 10
