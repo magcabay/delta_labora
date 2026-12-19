@@ -18,6 +18,9 @@ import { createLabPad } from './labpad.js'
 import { SINK, createLabRoom } from './lab-room.js'
 import { SLIDES, createSlides } from './slides.js'
 import { DISH, METALS, createStream, createWater } from './water.js'
+import { createMicroView } from './molecules.js'
+import { EXAM } from './exam.js'
+import { createChart3d } from './chart3d.js'
 
 const BENCH = DISH.y, FOV = 50, TASKS = 26, SAFE = 8 // px: a longer move of the mouse turns the view.
 // Where the student stands and looks. A change of the view is a walk.
@@ -50,7 +53,7 @@ export function createChemScene() {
   const FLOOR = new T.Plane(new T.Vector3(0, 1, 0), 0), ground = new T.Vector3()
   const group = new T.Group(), timeline = createTimeline(), items = new Map()
   const ray = new T.Raycaster(), mouse = new T.Vector2(), box = new T.Box3(), spot = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), aim = new T.Vector3(0, 0, -1), roam = new T.Vector3()
-  let ctx, kit, room, water, hand, left, stream, slides, floor, foot, chat, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
+  let micro, chart, ctx, kit, room, water, hand, left, stream, slides, floor, foot, chat, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
   let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = -1, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0, carry = null, scrub = null, rested = true, walked = 0, facing = null, arrived = null, showing = false, quiz = null, said = ''
   const times = {}
   const props = {}
@@ -155,6 +158,12 @@ export function createChemScene() {
     hand.root.add(tongs)
     group.add(hand.group)
     atoms = createAtoms()
+    micro = createMicroView()
+    group.add(micro.group)
+    // The measurements also stand on the bench, like a hologram screen.
+    chart = createChart3d({ title: 'Tepkime süresi', unit: 'saniye · kısa çubuk = hızlı tepkime', max: 50, bars: ORDER.map(id => ({ id, label: METALS[id].symbol, color: { lithium: 0xff5a7a, sodium: 0xffc845, potassium: 0xb07cff }[id] })) })
+    chart.group.position.set(DISH.x + .3, BENCH + .07, DISH.z - .55)
+    group.add(chart.group)
     group.add(atoms.group)
     for (const id of ORDER) items.set('atom-' + id, { id: 'atom-' + id, name: ATOMS[id].name + ' elektronu', object: atoms.atoms[id].root, lift: -.45, hidden: true })
     can = createCan()
@@ -474,12 +483,16 @@ export function createChemScene() {
     if (id === 'lithium') say('Köpürüyor… ama batmadı! Yüzüyor!', 'surprised')
     if (id === 'sodium') say('Vay, eridi ve top oldu! Suyun üstünde kayıyor.', 'surprised')
     if (id === 'potassium') say('Mor alev! Suyun içinde yanıyor!', 'surprised')
+    // What the atoms do, over the dish; the same picture for every alkali metal.
+    micro.play('alkali', new T.Vector3(DISH.x - .42, BENCH + .26, DISH.z + .1), new T.Vector3(0, BENCH, 0), .8, `2${metal.symbol} + 2H₂O → 2${metal.symbol}⁺ + 2OH⁻ + H₂↑`)
     await reaction
     if (metal.burns) sfx('pop')
     times[id] = metal.seconds
+    chart.set(id, metal.seconds)
     pad.record(id, metal.name, `${metal.seconds} s`, SEEN[id])
     await timeline.wait(1.3)
     tongs.visible = false
+    micro.hide()
     lightGoal = 1
     step()
   }
@@ -580,6 +593,8 @@ export function createChemScene() {
       recap: 'Çekirdek artı, elektron eksi yüklüdür. Aradaki uzaklık artınca çekim zayıflar.', title: 'Neden?', stem: 'Potasyumun elektronu neden en kolay koptu?', options: ['Çekirdekten en uzakta olduğu için', 'Potasyum en hafif atom olduğu için', 'Potasyumda hiç proton olmadığı için'], correct: 0,
       why: ['Doğru. Atom büyüdükçe son elektron çekirdekten uzaklaşır ve daha zayıf tutulur.', 'Tam tersi: üçünün en ağırı potasyum.', 'Potasyumun çekirdeğinde 19 proton var.']
     })
+    say('Şimdi bir sınav sorusu! Üç metali suya atan biri bunu kolay çözer.')
+    await ask(EXAM.alkali)
     step()
     stage(7, 'Evde dene')
     await stoppable(pad.home({
@@ -610,6 +625,8 @@ export function createChemScene() {
     ])
   }
   function stop() {
+    micro?.hide()
+    chart?.reset()
     live = false
     goal?.reject(STOP)
     for (const waiting of [pulling, arrived, scrub]) waiting?.reject?.(STOP)
@@ -800,6 +817,8 @@ export function createChemScene() {
     },
     update(dt) {
       const { camera } = ctx
+      micro.update(dt, camera)
+      chart.update(dt, camera)
       if (!pad.paused) {
         timeline.update(dt)
         water.update(dt)

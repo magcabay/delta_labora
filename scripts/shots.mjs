@@ -35,9 +35,11 @@ try {
     // The first seconds of the two space experiments: node scripts/shots.mjs opening
     for (const [path, scene] of [['/dev/hub', 'orbit-lab'], ['/dev/world', 'world-lab']]) {
       const page = await open(path, scene)
-      await page.waitForTimeout(1200)
+      await page.waitForTimeout(1600)
       await page.screenshot({ path: root + `artifacts/opening-${scene}-1.png` })
-      await page.waitForTimeout(6000)
+      await page.waitForTimeout(3200)
+      await page.screenshot({ path: root + `artifacts/opening-${scene}-mid.png` })
+      await page.waitForTimeout(5000)
       await page.screenshot({ path: root + `artifacts/opening-${scene}-2.png` })
       await page.close()
     }

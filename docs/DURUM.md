@@ -69,6 +69,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 3d. [x] **Giriş ürün sayfası** (`src/hub/index.js`): büyük başlık + gerçek ekran görüntüsü, rakamlar, dört özellik satırı (`src/assets/land-*.webp`, `node scripts/shots.mjs` yeniden çeker), nasıl ilerler, dersler, çağrı bandı, AEGIS'li alt bilgi. Hareketli arka plan, kayarak gelen bölümler, sayan rakamlar.
 3e. [x] **Önce konu, sonra deney** (`src/chem/lesson.js`, `lessons.js`): Can konuyu video gibi anlatır (kendiliğinden ilerler, duraklat, baştan izle, geç); uydu ve gezegende kamera hologramın çevresinde döner. Yanlış cevapta aynı konunun ilgili resmi "Konuyu hatırla" ile yeniden açılır. Alkali deneyinde giriş duvar slaytlarıdır, yanlışta kart gelir.
 3f. [x] **Ses hızı:** üst çubukta "Ses 1×" düğmesi (1 / 1,25 / 1,5 / 2), tarayıcıda saklanır. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
+3g. [ ] **En sona:** isimle girişin yerine giriş yap / üye ol ekranı (Miraç istedi, ana işler bitince).
 
 **Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
 

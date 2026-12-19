@@ -12,6 +12,7 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { EXAM } from '../chem/exam.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -60,7 +61,7 @@ export function createShapeScene() {
   let touring = false, tourMix = 0, tourTime = 0
   const tourAt = new T.Vector3(), tourLook = new T.Vector3()
   // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
-  const OPEN_FROM = new T.Vector3(-.75, 1.9, 2.5), OPEN_LOOK = new T.Vector3(-1.1, 1.65, -1.6), MISSION = { from: 'Gezegen Keşif Ekibi', title: 'Yaşanabilir gezegen', goal: 'İnsanların yaşayabileceği bir gezegen tasarla: okyanusları ne donmalı ne kaynamalı.', facts: ['Su: 0–100 °C', 'Yıldıza uzaklık', 'Sera etkisi'], accent: '#7CFFB2' }
+  const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Gezegen Keşif Ekibi', title: 'Yaşanabilir gezegen', goal: 'İnsanların yaşayabileceği bir gezegen tasarla: okyanusları ne donmalı ne kaynamalı.', facts: ['Su: 0–100 °C', 'Yıldıza uzaklık', 'Sera etkisi'], accent: '#7CFFB2' }
   let opening = 1
   async function lesson() {
     touring = true
@@ -69,7 +70,7 @@ export function createShapeScene() {
   }
 
   function build(kit) {
-    room = createLabRoom(kit)
+    room = createLabRoom(kit, { view: 'space' })
     const base = new T.Mesh(new T.CylinderGeometry(.12, .145, .04, 48), new T.MeshStandardMaterial({ color: 0x2b343f, roughness: .4, metalness: .4 }))
     base.position.set(CENTER.x, BENCH + .02, CENTER.z)
     const ring = new T.Mesh(new T.RingGeometry(.09, .105, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x2f9dff }))
@@ -251,6 +252,9 @@ export function createShapeScene() {
     confetti()
     say('İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.')
 
+    await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+    say('Şimdi bir sınav sorusu! Gezegenini şekillendiren biri bunu kolay çözer.')
+    await ask(EXAM.world)
     step(4)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: bardakta sera etkisi', safe: 'Bir yetişkinle yap. Güneşe doğrudan bakma.',
@@ -359,11 +363,14 @@ export function createShapeScene() {
       camera.lookAt(spot.copy(camera.position).add(aim))
       tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
       if (opening < 1) {
-        opening = Math.min(1, opening + dt / 6.5)
-        const e = 1 - (1 - opening) ** 3
+        // First the view out of the window, then the mission on the wall screen, then the bench.
+        opening = Math.min(1, opening + dt / 9)
+        const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), e = smooth((opening - .3) / .7)
         tourAt.copy(camera.position)
         camera.position.lerpVectors(OPEN_FROM, tourAt, e)
-        camera.lookAt(tourLook.copy(OPEN_LOOK).lerp(spot, e))
+        if (opening < .55) tourLook.lerpVectors(OPEN_WINDOW, OPEN_LOOK, smooth((opening - .12) / .43))
+        else tourLook.copy(OPEN_LOOK).lerp(spot, smooth((opening - .55) / .45))
+        camera.lookAt(tourLook)
       }
       if (tourMix > .002) {
         tourTime += dt

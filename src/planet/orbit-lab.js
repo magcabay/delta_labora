@@ -12,6 +12,7 @@ import { STOP, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { EXAM } from '../chem/exam.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -76,7 +77,7 @@ export function createOrbitLabScene() {
   let room, touring = false, tourMix = 0, tourTime = 0
   const tourAt = new T.Vector3(), tourLook = new T.Vector3()
   // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
-  const OPEN_FROM = new T.Vector3(-.75, 1.9, 2.5), OPEN_LOOK = new T.Vector3(-1.1, 1.65, -1.6), MISSION = { from: 'Uzay Ajansı · Haberleşme', title: 'Haberleşme uydusu', goal: 'Uydu 400 km yükseğe yana doğru fırlatılacak. Düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bul.', facts: ['Yükseklik: 400 km', 'Yerçekimi: %89', 'Hedef: tam daire'] }
+  const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Uzay Ajansı · Haberleşme', title: 'Haberleşme uydusu', goal: 'Uydu 400 km yükseğe yana doğru fırlatılacak. Düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bul.', facts: ['Yükseklik: 400 km', 'Yerçekimi: %89', 'Hedef: tam daire'] }
   let opening = 1
   async function lesson() {
     touring = true
@@ -85,7 +86,7 @@ export function createOrbitLabScene() {
   }
 
   function build(kit) {
-    room = createLabRoom(kit)
+    room = createLabRoom(kit, { view: 'space' })
     const base = new T.Mesh(new T.CylinderGeometry(.12, .145, .04, 48), new T.MeshStandardMaterial({ color: 0x2b343f, roughness: .4, metalness: .4 }))
     base.position.set(HOLO.x, BENCH + .02, HOLO.z)
     const ring = new T.Mesh(new T.RingGeometry(.09, .105, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x2f9dff }))
@@ -201,6 +202,9 @@ export function createOrbitLabScene() {
     sfx('win')
     confetti()
     say('İkna oldum! Uzayda yerçekimi varmış; uydular hep düşüyor da yere yetişemiyor.')
+    await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+    say('Şimdi bir sınav sorusu! Bu deneyi yapan biri bunu kolay çözer.')
+    await ask(EXAM.orbit)
     step(5)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: ipe bağlı top', safe: 'Açık bir alanda, çevrende kimse ve kırılacak bir şey yokken yap. Yumuşak bir top kullan.',
@@ -353,11 +357,14 @@ export function createOrbitLabScene() {
       camera.lookAt(spot.copy(camera.position).add(aim))
       tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
       if (opening < 1) {
-        opening = Math.min(1, opening + dt / 6.5)
-        const e = 1 - (1 - opening) ** 3
+        // First the view out of the window, then the mission on the wall screen, then the bench.
+        opening = Math.min(1, opening + dt / 9)
+        const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), e = smooth((opening - .3) / .7)
         tourAt.copy(camera.position)
         camera.position.lerpVectors(OPEN_FROM, tourAt, e)
-        camera.lookAt(tourLook.copy(OPEN_LOOK).lerp(spot, e))
+        if (opening < .55) tourLook.lerpVectors(OPEN_WINDOW, OPEN_LOOK, smooth((opening - .12) / .43))
+        else tourLook.copy(OPEN_LOOK).lerp(spot, smooth((opening - .55) / .45))
+        camera.lookAt(tourLook)
       }
       if (tourMix > .002) {
         tourTime += dt
