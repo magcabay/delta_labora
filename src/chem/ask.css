@@ -1,0 +1,24 @@
+.ask, .ask-open { pointer-events: auto; position: absolute; right: 24px; box-shadow: 0 14px 44px #0b3a6633 }
+.ask-open { top: 212px; display: flex; align-items: center; gap: 8px; padding: 12px 18px 12px 14px; border: 0; border-radius: 99px; background: #0070d1; color: #fff; font-size: 16px; font-weight: 650 }
+.ask-open[hidden] { display: none }
+.ask-open:hover { background: #005cae }
+.ask svg, .ask-open svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round }
+.ask { top: 92px; display: flex; flex-direction: column; width: 340px; max-height: min(520px, calc(100vh - 190px)); border-radius: 20px; background: #fff; overflow: hidden }
+.ask[hidden] { display: none }
+.lab:has(.ask:not([hidden])) .pd-tools { right: 380px }
+.ask header { display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 10px 18px; color: #013d70; font-size: 17px }
+.ask header button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #eaf2fa; color: #013d70; font-size: 22px; line-height: 1 }
+.ask-log { flex: 1; min-height: 120px; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 12px; font-size: 16px; line-height: 1.4 }
+.ask-log p { margin: 0; max-width: 88%; padding: 10px 14px; border-radius: 16px }
+.ask-can { align-self: flex-start; border-bottom-left-radius: 4px !important; background: #eaf2fa; color: #22303f }
+.ask-me { align-self: flex-end; border-bottom-right-radius: 4px !important; background: #0070d1; color: #fff }
+.ask-me.proved { background: #0d7a45 }
+.ask-me.proved::after { content: 'Anladığını kanıtladın'; display: block; margin-top: 4px; font-size: 13px; font-weight: 650 }
+.ask-wave { width: calc(100% - 32px); height: 30px; margin: 0 16px 8px; color: #0070d1 }
+.ask form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #e1eaf2 }
+.ask input { flex: 1; min-width: 0; padding: 10px 14px; border: 1.5px solid #b9cfe4; border-radius: 12px; font: 500 16px Inter, sans-serif; color: #22303f }
+.ask input:focus { outline: 3px solid #0070d14d; border-color: #0070d1 }
+.ask form button { display: grid; place-content: center; min-width: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: #0070d1; color: #fff; font-weight: 650; font-size: 16px }
+.ask form .ask-mic { padding: 0; background: #eaf2fa; color: #013d70 }
+.ask form .ask-mic.on { background: #d3263f; color: #fff }
+@media (max-width: 900px) { .ask { left: 8px; right: 8px; width: auto } .lab:has(.ask:not([hidden])) .pd-tools { display: none } }

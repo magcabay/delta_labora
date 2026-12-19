@@ -6,11 +6,12 @@ import { EXPERIMENTS } from '../core/contracts.js'
 import { hud } from '../core/hud.js'
 import { disposeTree } from '../core/room.js'
 import { sfx } from '../core/sfx.js'
+import { GUIDES, fold } from '../teacher/concepts.js'
 import { hush, narrate } from '../core/speech.js'
-import { GUIDES } from '../teacher/concepts.js'
 import { ATOMS, createAtoms } from './atoms.js'
 import { createHand } from './hand.js'
 import { STOP, createTimeline, loadKit } from './kit.js'
+import { createAsk } from './ask.js'
 import { createLabPad } from './labpad.js'
 import { SINK, createLabRoom } from './lab-room.js'
 import { SLIDES, createSlides } from './slides.js'
@@ -30,7 +31,7 @@ const VIEWS = {
 }
 const PLACE = { water: [.6, .2], indicator: [.84, .22] }, STEP = .68 // m
 /** Where Can floats in every view. */
-const GUIDE = { intro: [-.28, 1.3, -1.35], door: [-.28, 1.3, -1.35], prep: [-3.25, 1.38, .1], wash: [-3.25, 1.38, .1], bench: [1.08, 1.3, -1.3] }
+const GUIDE = { intro: [-.28, 1.3, -1.35], door: [-.28, 1.3, -1.35], prep: [-3.25, 1.42, .42], wash: [-3.25, 1.38, .1], bench: [1.08, 1.3, -1.3] }
 const { damp, clamp } = T.MathUtils
 const THEORY = `<h3>Alkali metaller</h3><p>Lityum, sodyum ve potasyum periyodik tablonun 1A grubundadır. Son katmanlarında yalnızca bir elektron vardır ve tepkimede onu verirler.</p><h3>Suyla tepkime</h3><p>Metal + su → baz + hidrojen gazı</p><p>2Na + 2H₂O → 2NaOH + H₂</p><h3>Fenolftalein</h3><p>Asitte ve nötr suda renksiz, bazda pembe olan bir belirteçtir.</p><h3>Neden yağda saklanır?</h3><p>Havadaki nem ve oksijenle bile tepkimeye girerler. Yağ onları korur.</p>`
 const STAGES = ['Tanıtım', 'Hazırlık', 'Su', 'Lityum', 'Sodyum', 'Potasyum', 'Atomun içi', 'Evde dene']
@@ -44,10 +45,11 @@ const SEEN = { lithium: 'Yavaşça köpürdü', sodium: 'Eriyip kaydı', potassi
  */
 export function createChemScene() {
   const waterline = new T.Plane(new T.Vector3(0, -1, 0), 9) // Cuts the water in the beaker: its surface stays level.
+  const FLOOR = new T.Plane(new T.Vector3(0, 1, 0), 0), ground = new T.Vector3()
   const group = new T.Group(), timeline = createTimeline(), items = new Map()
   const ray = new T.Raycaster(), mouse = new T.Vector2(), box = new T.Box3(), spot = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), aim = new T.Vector3(0, 0, -1), roam = new T.Vector3()
-  let ctx, kit, room, water, hand, left, stream, slides, floor, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
-  let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = -1, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0, carry = null, scrub = null, rested = true, walked = 0, facing = null, arrived = null
+  let ctx, kit, room, water, hand, left, stream, slides, floor, foot, chat, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
+  let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = -1, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0, carry = null, scrub = null, rested = true, walked = 0, facing = null, arrived = null, showing = false, quiz = null, said = ''
   const times = {}
   const props = {}
   let keyHeld = false, dressed = false
@@ -58,7 +60,10 @@ export function createChemScene() {
     if (/^Key[WASD]$/.test(event.code) && !/INPUT|TEXTAREA/.test(event.target.tagName)) walking[down ? 'add' : 'delete'](event.code)
   }
 
-  const say = (text, mood = 'happy') => { narrate(can, [{ text, mood }]) }
+  const say = (text, mood = 'happy') => {
+    said = text
+    return narrate(can, [{ text, mood }])
+  }
   const step = () => {
     pad.progress(++done / TASKS)
     pad.tick()
@@ -155,6 +160,9 @@ export function createChemScene() {
     group.add(can.root)
     marker = new T.Mesh(new T.TorusGeometry(1, .035, 8, 72).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(0x3aa0ff).multiplyScalar(1.6), transparent: true }))
     group.add(marker)
+    foot = new T.Mesh(new T.RingGeometry(.13, .165, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, depthWrite: false }))
+    foot.visible = false
+    group.add(foot)
     // Ring on the floor: the next station.
     floor = new T.Group()
     for (const [r, thick] of [[.3, .022], [.2, .012]]) floor.add(new T.Mesh(new T.TorusGeometry(r, thick, 8, 64).rotateX(Math.PI / 2).scale(1, .3, 1), new T.MeshBasicMaterial({ color: new T.Color(0x2f9dff).multiplyScalar(1.7) })))
@@ -221,15 +229,41 @@ export function createChemScene() {
   async function put(id, title, text) {
     pad.mission(title, text)
     await click(id)
-    const object = props[id], from = object.position.clone(), size = object.scale.x
+    hush()
+    const object = props[id], from = object.position.clone(), spin = object.quaternion.clone(), size = object.scale.x, { camera } = ctx
     sfx('take')
-    await timeline.tween(.55, t => {
-      object.position.lerpVectors(from, spot.copy(ctx.camera.position).setY(ctx.camera.position.y - (id === 'goggles' ? 0 : .3)), t * .92)
-      object.scale.setScalar(size * (1 - t * .55))
+    // Goggles come to the eyes, coat and gloves down to the hands.
+    const [low, near, grow] = id === 'goggles' ? [0, .1, .5] : [.34, .3, -.5]
+    if (id !== 'goggles') {
+      showing = true
+      pad.root.classList.add('down')
+      hand.goal.turn = left.goal.turn = [.34, -.05, 0]
+    }
+    await timeline.tween(.7, t => {
+      camera.getWorldDirection(look)
+      object.position.lerpVectors(from, spot.copy(camera.position).addScaledVector(look, near).setY(camera.position.y + look.y * near - low * t), t)
+      if (id === 'goggles') object.quaternion.slerpQuaternions(spin, camera.quaternion, t)
+      object.scale.setScalar(size * (1 + t * grow))
     })
     object.visible = false
     object.position.copy(from)
+    object.quaternion.copy(spin)
     object.scale.setScalar(size)
+    if (id !== 'goggles') {
+      const what = id === 'coat' ? 'coat' : 'glove'
+      for (const side of [hand, left]) {
+        side.pose('flat')
+        sfx('take')
+        await timeline.tween(1.15, t => side.pull(what, t))
+        side.wear(what === 'glove', true)
+        side.pose('relaxed')
+      }
+      await timeline.wait(.35)
+      showing = false
+      pad.root.classList.remove('down')
+      left.goal.turn = [0, 0, 0]
+      retreat()
+    }
     step()
   }
   /** The student walks to the next station: click on the ring or WASD. */
@@ -455,7 +489,12 @@ export function createChemScene() {
     view = 'bench'
   }
   /** A wrong answer is not the end: Can sums the idea up and the student tries again. */
-  const ask = question => stoppable(pad.ask({ ...question, onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking') }))
+  async function ask(question) {
+    quiz = question
+    try {
+      return await stoppable(pad.ask({ ...question, onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking') }))
+    } finally { quiz = null }
+  }
   /** The tablet waits for a button; leaving the laboratory ends that wait too. */
   let cancel = null
   const stoppable = promise => new Promise((resolve, reject) => {
@@ -605,12 +644,48 @@ export function createChemScene() {
     for (const side of [hand, left]) side.wear(dressed, dressed)
     for (const object of Object.values(props)) object.visible = !dressed
     pad.open()
+    chat.reset()
+    showing = false
+    quiz = null
     pad.goggles(false)
     pad.stage(0)
     hold(null)
     retreat()
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
+  }
+
+  /** Spoken or written orders. Returns Can's reaction, or null when the words are a question for him. */
+  function command(text) {
+    const words = fold(text), has = pattern => pattern.test(words), options = pad.root.querySelectorAll('.pd-options button:not(:disabled)')
+    if (text.includes('?') || has(/ (neden|niye|nasil|nedir|ne demek|hangi|acaba|mi|mu) /)) return null
+    if (options.length) {
+      const pick = [/ (a|birinci|bir|ilk) /, / (b|ikinci|iki) /, / (c|ucuncu|uc) /, / (d|dorduncu|dort) /].findIndex(has)
+      const named = [...options].find(option => words.includes(fold(option.lastChild.textContent)))
+      const option = named ?? (pick >= 0 && words.trim().split(' ').length < 4 ? options[pick] : null)
+      if (!option) return null
+      option.click()
+      return 'Seçtim.'
+    }
+    if (has(/ (duraklat|mola|dur) /)) {
+      pad.root.querySelector('.pd-stop').click()
+      return 'Mola. Hazır olunca “Devam et” düğmesine bas.'
+    }
+    if (has(/ (ipucu|yardim|simdi ne yap\w*) /)) return pad.root.querySelector('.pd-page h2 + p')?.textContent ?? null
+    if (has(/ tekrar (anlat|soyle)/) && said) {
+      say(said)
+      return said
+    }
+    const button = pad.root.querySelector('.pd-row .pd-main, .pd-sheet:not([hidden]) .pd-main')
+    if (button && has(/ (devam|tamam|anladim|gec|ileri|basla\w*|hazirim) /)) {
+      button.click()
+      return 'Devam!'
+    }
+    if (!goal || !has(/ (al|alalim|giy\w*|tak\w*|dok\w*|doldur\w*|damlat\w*|birak\w*|at|atalim|yuru\w*|git\w*|gidelim|yika\w*|ac|don|devam|hadi|basla\w*|kopar\w*|cek) /)) return null
+    const named = [...items.values()].find(({ id, name }) => name && id !== goal.id && !id.startsWith('go-') && usable().some(item => item.id === id) && words.includes(fold(name).trimEnd()))
+    if (goal.id.startsWith('atom-')) return 'Elektronu senin çekmen gerek: tut ve çekirdekten uzaklaştır.'
+    choose((named ?? goal).id)
+    return named ? `Sıra onda değil. Önce: ${items.get(goal.id).name}.` : 'Tamam, yapıyorum.'
   }
 
   // The mouse: a short press selects, a longer move turns the view.
@@ -628,6 +703,17 @@ export function createChemScene() {
     }
     return best
   }
+  /** Where the mouse points at the floor the student can walk on; the result is in ground. */
+  function onFloor() {
+    if (scrub || pad.paused || atoms.group.visible || view === 'dish' || view === 'wash') return false
+    ray.setFromCamera(mouse, ctx.camera)
+    return Boolean(ray.ray.intersectPlane(FLOOR, ground)) && Math.abs(ground.x) < 2.75 && ground.z > .74 && ground.z < 4
+  }
+  function wheel(event) {
+    if (scrub || pad.paused || atoms.group.visible) return
+    look.copy(aim).setY(0).normalize()
+    roam.addScaledVector(look, clamp(-event.deltaY * .0022, -.35, .35))
+  }
   function pointerdown(event) {
     pointer(event)
     drag = { x: event.clientX, y: event.clientY, far: 0 }
@@ -644,19 +730,26 @@ export function createChemScene() {
     drag.x = event.clientX
     drag.y = event.clientY
     if (drag.far < SAFE || pad.paused || drag.electron) return
-    turn.x = clamp(turn.x + dx * .0032, -2.8, 2.8)
-    turn.y = clamp(turn.y + dy * .0028, -.6, .6)
+    turn.x = clamp(turn.x + dx * .0044, -2.8, 2.8)
+    turn.y = clamp(turn.y + dy * .0036, -.6, .6)
   }
   function pointerup(event) {
     if (!drag) return
     const { far, electron } = drag
     drag = null
     pointer(event)
-    if (far < SAFE && !electron) choose(under()?.id)
+    if (far >= SAFE || electron) return
+    const found = under()
+    if (found) choose(found.id)
+    else if (onFloor()) {
+      const [x, , z] = VIEWS[view].eye
+      roam.set(ground.x - x, 0, ground.z - z)
+    }
   }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
     canvas[change]('pointerdown', pointerdown)
+    canvas[change]('wheel', wheel, { passive: true })
     window[change]('pointermove', pointermove)
     window[change]('pointerup', pointerup)
     window[change]('keydown', key)
@@ -684,6 +777,10 @@ export function createChemScene() {
           focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + list.length) % list.length
         }
       })
+      chat = createAsk({
+        root: pad.root, command, quiet: hush, say: text => say(text, 'thinking'),
+        context: () => ({ step: pad.root.querySelector('.pd-page h2')?.textContent ?? '', quiz })
+      })
       build()
     },
     enter() {
@@ -705,6 +802,7 @@ export function createChemScene() {
         timeline.update(dt)
         water.update(dt)
         stream.update(dt)
+        chat.update()
         if (scrub) rub(dt)
         atoms.update(dt)
         if (pulling) {
@@ -727,6 +825,8 @@ export function createChemScene() {
       if ((way.x || way.z) && !pad.paused && !scrub && !atoms.group.visible) {
         look.copy(aim).setY(0).normalize()
         roam.addScaledVector(look, way.z * 1.7 * dt).addScaledVector(spot.set(-look.z, 0, look.x), way.x * 1.7 * dt)
+      }
+      if (roam.lengthSq()) {
         roam.x = clamp(from[0] + roam.x, -2.75, 2.75) - from[0]
         roam.z = clamp(from[2] + roam.z, .74, 4) - from[2]
       }
@@ -746,7 +846,7 @@ export function createChemScene() {
       else look.set(...to).sub(spot.set(...from))
       look.normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
       look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
-      aim.lerp(look.normalize(), 1 - Math.exp(-3.6 * dt)).normalize()
+      aim.lerp(look.normalize(), 1 - Math.exp(-(drag ? 16 : 3.6) * dt)).normalize()
       camera.position.copy(eye)
       camera.position.y += Math.sin(walked / STEP * Math.PI * 2) * .013 * Math.min(1, pace)
       camera.up.set(0, 1, 0)
@@ -758,8 +858,11 @@ export function createChemScene() {
       camera.updateMatrixWorld()
       // A hand without work hangs at the side of the view and breathes.
       const away = ['board', 'atoms', 'intro', 'door'].includes(view) ? .5 : 0, breath = Math.sin(time * 1.4) * .004 + Math.sin(walked / STEP * Math.PI) * .012
-      if (rested) hand.goal.at.set(.27, -.27 - away + breath, -.56).applyMatrix4(camera.matrixWorld)
-      if (!scrub) left.goal.at.set(-.3, -.75, -.4).applyMatrix4(camera.matrixWorld)
+      if (showing) {
+        hand.goal.at.set(.12, -.05, -.5).applyMatrix4(camera.matrixWorld)
+        left.goal.at.set(-.12, -.07, -.5).applyMatrix4(camera.matrixWorld)
+      } else if (rested) hand.goal.at.set(.27, -.27 - away + breath, -.56).applyMatrix4(camera.matrixWorld)
+      if (!scrub && !showing) left.goal.at.set(-.3, -.75, -.4).applyMatrix4(camera.matrixWorld)
       hand.update(dt, camera)
       left.update(dt, camera)
       if (carry) {
@@ -776,7 +879,10 @@ export function createChemScene() {
 
       hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
       if (hover) focus = -1
-      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
+      // The ring under the mouse shows where a click leads.
+      foot.visible = !hover && !drag && !pad.root.querySelector(':hover') && onFloor()
+      if (foot.visible) foot.position.set(ground.x, .015, ground.z)
+      ctx.renderer.domElement.style.cursor = hover || foot.visible ? 'pointer' : 'grab'
       const target = goal && items.get(goal.id)
       label(hover ?? usable()[focus] ?? target)
       marker.visible = Boolean(target) && !/^(atom-|walk|tap|coat|gog|glo)/.test(goal.id)

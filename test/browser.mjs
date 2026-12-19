@@ -31,6 +31,7 @@ const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.s
 async function choose(page, card, name = 'Elif') {
   await page.getByLabel('Adın').fill(name)
   await page.locator('.cat-card', { hasText: card }).press('Enter') // The log of the dev pages can lie over a card.
+  await page.locator('.cat-go').press('Enter')
 }
 const shot = (page, name) => page.screenshot({ path: out + name + '.png' })
 async function walkTo(page, key, label, sideways, sideTime = 900) {
@@ -53,7 +54,9 @@ try {
   await shot(player, 'hub')
   // No name, no experiment.
   await player.locator('.cat-card').first().click()
+  await player.locator('.cat-go').click()
   assert.equal(await player.evaluate(() => document.body.dataset.scene), 'hub')
+  await player.locator('.cat-back').click()
   await choose(player, 'Suya atılan')
   await player.locator('.hud-fade.on').waitFor()
   await inScene(player, 'chem-lab')
@@ -181,6 +184,19 @@ try {
       await page.keyboard.press('Escape')
       await page.getByText('Duraklatıldı').waitFor()
       await page.keyboard.press('Escape')
+      // Can explains the reason, checks it and follows spoken orders.
+      await page.mouse.move(5, 5)
+      await page.locator('.ask-open').click()
+      const question = page.getByLabel('Sorun')
+      await question.fill('Neden karbondioksit çıkmıyor?')
+      await question.press('Enter')
+      await page.locator('.ask-can', { hasText: 'hangi gaz' }).waitFor()
+      await question.fill('hidrojen çıkar')
+      await question.press('Enter')
+      await page.locator('.ask-me.proved').waitFor()
+      await shot(page, 'ask')
+      await page.locator('.ask header button').click()
+      await page.mouse.move(5, 5)
       for (const step of ['Su kabını', 'Suyu dök', 'Belirteç', 'Üç damla', 'Lityum', 'Suya bırak']) await select(step)
       await title('Ne oldu')
       await page.keyboard.press('Digit1') // Wrong: the second try gives 8 points.

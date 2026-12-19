@@ -1,9 +1,25 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 import orbit from '../assets/choose-orbit.webp'
 import alkali from '../assets/choose-alkali.webp'
+import stepLearn from '../assets/step-learn.webp'
+import stepPrepare from '../assets/step-prepare.webp'
+import stepDo from '../assets/step-do.webp'
+import stepProve from '../assets/step-prove.webp'
+
+/** How every experiment runs. */
+export const STEPS = [
+  { title: 'Tanı', text: 'Can deneyi ekranda anlatır. Sen sonucu tahmin edersin.', image: stepLearn },
+  { title: 'Hazırlan', text: 'Önlüğünü giy, ellerini yıka, gözlüğünü ve eldivenini tak.', image: stepPrepare },
+  { title: 'Dene', text: 'Deneyi kendi ellerinle yap. Takılınca Can’a yazarak ya da sesle sor.', image: stepDo },
+  { title: 'Kanıtla', text: 'Nedenini kendi cümlenle anlat. Can anladığına inanana kadar sorar.', image: stepProve }
+]
 
 /** The catalog. claim: the mistake Can defends. Only finished experiments belong here. */
 export const CHOICES = [
-  { id: EXPERIMENTS.alkali, to: 'chem-lab', subject: 'Kimya', minutes: 8, title: 'Suya atılan metaller', text: 'Üç metali suya bırak, mor alevi izle ve atomun içinde nedenini bul.', claim: 'Bütün metaller suda aynı davranır!', image: alkali },
-  { id: EXPERIMENTS.orbit, to: 'planet-lab', subject: 'Uzay', minutes: 5, title: 'Uyduyu yörüngeye oturt', text: 'Hızı ayarla, uyduyu Dünya’nın çevresinde tut ve yerçekimini kapat.', claim: 'Uzayda yerçekimi yok!', image: orbit }
+  { id: EXPERIMENTS.alkali, to: 'chem-lab', subject: 'Kimya', minutes: 8, title: 'Suya atılan metaller', text: 'Üç metali suya bırak, mor alevi izle ve atomun içinde nedenini bul.', claim: 'Bütün metaller suda aynı davranır!', image: alkali,
+    about: 'Potasyum suda mor alevle yanar ve sıçrar. Bu yüzden okulda denemek güvenli değildir. Burada üç metali sırayla suya bırakır, farkı görür ve nedenini atomun içinde ararsın.',
+    goals: ['Suyun neden pembe olduğunu açıklarsın', 'Çıkan gazın ne olduğunu bulursun', 'Aynı ailenin neden farklı davrandığını kanıtlarsın', 'Evde güvenli bir belirteç denersin'], level: 'Lise 9–12' },
+  { id: EXPERIMENTS.orbit, to: 'planet-lab', subject: 'Uzay', minutes: 5, title: 'Uyduyu yörüngeye oturt', text: 'Hızı ayarla, uyduyu Dünya’nın çevresinde tut ve yerçekimini kapat.', claim: 'Uzayda yerçekimi yok!', image: orbit,
+    about: 'Uyduyu çok yavaş fırlatırsan düşer, çok hızlı fırlatırsan kaçar. Doğru hızı kendin bulur, sonra yerçekimini kapatıp ne olduğuna bakarsın.',
+    goals: ['Uydunun neden düşmediğini açıklarsın', 'Yörünge için gereken hızı bulursun', 'Yerçekimi olmasa ne olacağını görürsün'], level: 'Ortaokul ve lise' }
 ]

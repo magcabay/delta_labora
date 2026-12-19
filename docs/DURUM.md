@@ -42,6 +42,10 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] "Neden?" zinciri ve "Evde dene" bölümü
 
 - [x] Yanlış cevapta Can konuyu özetler, nedenini anlatır, "Hadi tekrar dene" der (`recap`, `src/chem/index.js`)
+- [x] Giriş: tanıtım, "Bir deney nasıl ilerler?" ve her deneyin kendi sayfası (`src/hub/`), sonra deney
+- [x] Fareyle gezme: sürükle bak, zemine tıkla yürü, tekerlekle ilerle
+- [x] Giyinme: önlük kolu ve eldiven iki ele çekilerek giyilir (`hand.pull`)
+- [x] "Can'a sor": yazılı ve sesli soru, sesli komut, neden açıklaması ve anlama kontrolü (`src/chem/ask.js`, `ask-facts.js`, `POST /api/ask`)
 - [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
 - [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
 

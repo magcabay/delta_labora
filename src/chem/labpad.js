@@ -78,7 +78,7 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
   }
   root.addEventListener('cancel', event => event.preventDefault())
   function keydown(event) {
-    if (!root.open || /TEXTAREA/.test(event.target.tagName) || document.querySelector('dialog:modal')) return
+    if (!root.open || /TEXTAREA|INPUT/.test(event.target.tagName) || document.querySelector('dialog:modal')) return
     const button = event.target.closest?.('button')
     if (event.code === 'Escape') {
       event.preventDefault()

@@ -5,7 +5,7 @@ import { createWater } from '../chem/water.js'
 import { createCan } from '../core/can.js'
 import { disposeTree } from '../core/room.js'
 import { hush } from '../core/speech.js'
-import { CHOICES } from './experiments.js'
+import { CHOICES, STEPS } from './experiments.js'
 import './catalog.css'
 
 const FOV = 46, EYE = [-.5, 1.62, 1.45], LOOK = [-.5, 1.06, -.3]
@@ -20,6 +20,7 @@ export function createHubScene() {
   let ctx, room, water, can, fov, pause = 1.5, time = 0, leaving = false
   page.className = 'catalog'
   page.innerHTML = `
+    <div class="cat-top">
     <section class="cat-hero">
       <h1>Sana cevabı vermiyoruz.<br>Kanıtlamanı sağlıyoruz.</h1>
       <p>Deneyi kendi ellerinle yap, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
@@ -29,12 +30,50 @@ export function createHubScene() {
     <section class="cat-list" aria-label="Deneyler">${CHOICES.map(({ subject, minutes, title, text, image }) => `
       <button type="button" class="cat-card"><img src="${image}" alt=""><span class="cat-body"><strong>${title}</strong><span>${text}</span>
         <span class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i class="cat-done" hidden>Tamamlandı</i></span></span></button>`).join('')}
-    </section>`
-  const field = page.querySelector('input'), bubble = page.querySelector('.cat-say'), cards = [...page.querySelectorAll('.cat-card')]
+    </section>
+    </div>
+    <section class="cat-how">
+      <h2>Bir deney nasıl ilerler?</h2>
+      <ol>${STEPS.map(({ title, text, image }, i) => `<li><img src="${image}" alt="" loading="lazy"><h3><b>${i + 1}</b>${title}</h3><p>${text}</p></li>`).join('')}</ol>
+    </section>
+    <section class="cat-detail" hidden></section>`
+  const field = page.querySelector('input'), bubble = page.querySelector('.cat-say'), cards = [...page.querySelectorAll('.cat-card')], detail = page.querySelector('.cat-detail')
 
+  /** The page of one experiment: what it is about, what the student learns, how it runs. */
+  function open(choice) {
+    const { subject, minutes, level, title, about, goals, claim, image } = choice
+    detail.innerHTML = `
+      <button type="button" class="cat-back">← Deneyler</button>
+      <div class="cat-sheet">
+        <div><img class="cat-cover" src="${image}" alt=""><p class="cat-claim"><b>Can’ın iddiası</b>“${claim}”<span>Deneyi yap ve onu ikna et.</span></p></div>
+        <div>
+          <h1>${title}</h1>
+          <p class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i>${level}</i></p>
+          <p class="cat-about">${about}</p>
+          <h2>Bu deneyin sonunda</h2>
+          <ul>${goals.map(goal => `<li>${goal}</li>`).join('')}</ul>
+          <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Öğrenci adı"><button class="cat-go">Deneye gir</button></form>
+        </div>
+      </div>`
+    const name = detail.querySelector('input')
+    name.value = field.value
+    name.oninput = () => { field.value = name.value }
+    detail.querySelector('.cat-back').onclick = () => {
+      detail.hidden = true
+      page.classList.remove('opened')
+    }
+    detail.querySelector('form').onsubmit = event => {
+      event.preventDefault()
+      launch(choice)
+    }
+    detail.hidden = false
+    page.classList.add('opened')
+    page.scrollTop = 0
+    ;(name.value ? detail.querySelector('.cat-go') : name).focus()
+  }
   function launch({ to, id }) {
     const name = field.value.trim()
-    if (!name) return field.reportValidity()
+    if (!name) return
     if (leaving) return
     leaving = true
     // Another name means another student: start with an empty profile.
@@ -44,10 +83,10 @@ export function createHubScene() {
   }
   page.querySelector('form').onsubmit = event => {
     event.preventDefault()
-    launch(CHOICES.find(({ id }) => !ctx.store.completedExperiments.includes(id)) ?? CHOICES[0])
+    open(CHOICES.find(({ id }) => !ctx.store.completedExperiments.includes(id)) ?? CHOICES[0])
   }
   cards.forEach((card, i) => {
-    card.onclick = () => launch(CHOICES[i])
+    card.onclick = () => open(CHOICES[i])
     card.onpointerenter = card.onfocus = () => { bubble.lastChild.textContent = ` “${CHOICES[i].claim}”` }
   })
   const pointermove = ({ clientX, clientY }) => {
@@ -80,6 +119,8 @@ export function createHubScene() {
       ctx.camera.updateProjectionMatrix()
       document.exitPointerLock?.()
       document.body.append(page)
+      detail.hidden = true
+      page.classList.remove('opened')
       page.scrollTop = 0
       show(ctx.store)
       window.addEventListener('pointermove', pointermove)

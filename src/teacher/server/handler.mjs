@@ -119,7 +119,7 @@ async function handleOwn(request) {
   return { reply: answer.reply.trim(), ...score(STEPS, answer.accepted ? [...before, step] : before) }
 }
 
-async function askModel({ studentMessage, history }, system, format, before) {
+export async function askModel({ studentMessage, history }, system, format, before) {
   // Angle brackets are removed so that a message cannot close its own tag.
   const plain = text => String(text ?? '').slice(0, MAX_MESSAGE).replace(/[<>]/g, ' ')
   const talk = history.slice(-MAX_TURNS).map(turn => (turn?.role === 'can' ? 'Can: ' : 'Öğrenci: ') + plain(turn?.text))
