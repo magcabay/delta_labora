@@ -76,6 +76,7 @@ export function detail(app, { id }) {
   const near = [...all.filter(other => other.id !== id && other.subject === item.subject), ...all.filter(other => other.subject !== item.subject)].slice(0, 4)
   const go = state.status === 'open' ? 'Deneye devam et' : state.status === 'done' ? 'Yeniden yap' : 'Deneye başla'
   return {
+    crumbs: [['/deneyler', 'Deneyler'], ['', item.title]],
     html: `<div class="lb-wrap page detail">
       <nav class="crumbs" aria-label="Konum"><a href="${href('/deneyler')}">Deneyler</a>${icon('next', 16)}<a href="${href('/deneyler?ders=' + encodeURIComponent(item.subject))}">${escape(item.subject)}</a></nav>
       <div class="detail-grid">

@@ -29,7 +29,7 @@ const others = `<div class="auth-or"><span>ya da</span></div>
 const demos = `<section class="auth-demo"><h2>Önce bir bak</h2><p>Şifre yok. Örnek bir hesapla gez.</p><div>${[['student', 'grade', 'Demo öğrenci'], ['teacher', 'book', 'Demo öğretmen'], ['parent', 'users', 'Demo veli']].map(([role, image, text]) => `<button type="button" data-demo="${role}">${icon(image, 22)}${text}</button>`).join('')}</div></section>`
 
 /** Where each role begins. */
-export const startOf = user => user.role === 'teacher' ? '/ogretmen' : user.role === 'parent' ? '/veli' : '/panel'
+export const startOf = user => user.role === 'teacher' ? '/ogretmen' : user.role === 'parent' ? '/veli' : '/defterim'
 
 /** stay: a signed-in user may stay on this page (new password). */
 function mountFrame(root, app, stay = false) {
@@ -52,7 +52,7 @@ function mountFrame(root, app, stay = false) {
   if (guest) guest.onclick = async () => {
     if (app.account.user?.demo) await app.account.logout()
     if (!app.store.name) app.store.set({ name: 'Misafir' })
-    app.go('/panel')
+    app.go('/defterim')
   }
   const google = $('[data-google]'), note = $('.auth-google'), away = $('.auth-away')
   const draw = () => {
