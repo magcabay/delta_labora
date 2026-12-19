@@ -1,0 +1,12 @@
+node_modules/
+dist/
+artifacts/
+*.log
+.DS_Store
+.vscode/
+.idea/
+.env*
+!.env.example
+*.mp4
+*.mov
+*.webm
