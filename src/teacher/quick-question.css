@@ -1,0 +1,14 @@
+/* A balloon at the bottom, so that the experiment stays in view. */
+dialog.quick { width: min(560px, calc(100vw - 32px)); margin: auto auto 40px; padding: 18px 20px; animation: quick-in .35s cubic-bezier(.2, .8, .3, 1) }
+dialog.quick::backdrop { background: #1c3d5c1f }
+.quick-stem { font-size: 19px; line-height: 1.4 }
+.quick-stem b { color: var(--blue) }
+.quick-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 }
+.quick .choice { font-size: 17px }
+.quick .choice.picked { border-color: var(--blue); background: var(--blue); color: #fff; opacity: 1 }
+.quick-note { margin-bottom: 12px; color: var(--muted) }
+.quick-actions { display: flex; justify-content: space-between; gap: 10px }
+.quick-actions form { margin: 0 0 0 auto }
+@keyframes quick-in { from { opacity: 0; transform: translateY(24px) } }
+@media (max-width: 480px) { .quick-options { grid-template-columns: 1fr } }
+@media (prefers-reduced-motion: reduce) { dialog.quick { animation: none } }

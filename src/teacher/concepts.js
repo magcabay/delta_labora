@@ -96,5 +96,44 @@ export const GUIDES = {
           / (etkilemez|etkilemiyor|etkilemedi|etkisi yok|bagli degil|onemli degil|onemi yok|onemsiz|fark ?etmez|fark ?etmiyor|fark yaratmaz|degistirmez|degistirmiyor|ilgisi yok|rolu yok)/.test(text)
       }
     ]
+  },
+  [EXPERIMENTS.circuit]: {
+    claim: 'Akım ampulde harcanır! Ampule giren akım çoktur, pile dönen akım azdır. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Akım harcanmıyormuş, devrenin her yerinde aynıymış. Ampul enerjiyi ışığa ve ısıya dönüştürüyormuş.',
+    concepts: [
+      {
+        id: 'kapali_devre',
+        topic: 'Devrenin yolu',
+        meaning: 'Akımın geçmesi ve ampulün yanması için devre kapalı (yol kesintisiz) olmalıdır; devre açılınca akım kesilir.',
+        hints: ['Anahtarı açınca ampule ne oldu? Neden?', 'Kabloyu tek ucundan bağlasam ampul yanar mı? Akım nasıl bir yol ister?'],
+        says: text => {
+          const flows = / (yanar|yaniyor|yandi|yanmasi|akar|gecer|geciyor|dolasir)/.test(text)
+          const stops = / (yanmaz|yanmiyor|yanmadi|gecmez|gecmiyor|gecemez|akmaz|akamaz|soner|sonuyor|sondu|kesilir|kesiliyor)/.test(text)
+          const closed = / (kapali|kapat|kapan|kesintisiz|tamamlan)/.test(text) && !/ kapali (degil|olma[mz])/.test(text)
+          const opened = / (acik|acinca|acarsa|acilinca|acilirsa|kopuk|kopar|kopunca|kapali (degil|olma[mz]))/.test(text)
+          return (closed && !opened && ((flows && !stops) || / (gerek|lazim|sart|olmali)/.test(text))) || (opened && !closed && stops && !flows)
+        }
+      },
+      {
+        id: 'akim_ayni',
+        topic: 'Akımın değeri',
+        meaning: 'Tek kollu devrede akım her noktada aynıdır; ampulden önce ve sonra eşittir, harcanmaz.',
+        hints: ['Ampulün iki yanında akımı ölçtün. Sayılar ne diyor?', 'Pile dönen akım gerçekten azalmış mıydı? Ölçümüne bak.'],
+        says: whole => {
+          // "Direnç artınca akım azalır ama her yerde aynıdır" is right: judge what follows "ama".
+          const text = whole.replace(/^.* akim.* (azalir|azaliyor) (ama|fakat) /, ' akim ')
+          return / akim/.test(text) && !/ (ayni|esit) degil| farkli| (azalir|azaliyor|harcanir|harcaniyor|tukenir|tukeniyor) /.test(text) &&
+            / (ayni|esit|degism[ei]|azalma[zmd]|azalmiyor|harcanma[zmd]|harcanmiyor|tukenm[ei]|kaybolma[zd])/.test(text)
+        }
+      },
+      {
+        id: 'enerji_donusumu',
+        topic: 'Ampulün işi',
+        meaning: 'Ampul akımı harcamaz; elektrik enerjisini ışık ve ısı enerjisine dönüştürür.',
+        hints: ['Akım azalmıyorsa pil neden bitiyor? Ampul neyi neye çeviriyor?', 'Ampul ışık veriyor ve ısınıyor. Bu nereden geliyor?'],
+        says: text => / enerji/.test(text) && / (isi|isig|isik)/.test(text) && / (donus|cevir|cevr|olur|oluyor|verir|veriyor|harca)/.test(text) &&
+          !/ (donusmez|donusmuyor|donusturmez|cevirmez)/.test(text)
+      }
+    ]
   }
 }

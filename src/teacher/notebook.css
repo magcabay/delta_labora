@@ -1,0 +1,32 @@
+dialog.notebook { width: min(1040px, calc(100vw - 32px)); height: min(700px, calc(100vh - 32px)); padding: 20px; overflow: hidden }
+dialog.notebook[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px }
+.notebook h2, .notebook header form { margin: 0 }
+.notebook h3 { font-size: 20px; line-height: 1.25 }
+.notebook header, .notebook footer { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.notebook .count, .notebook .note { color: var(--muted) }
+.notebook .count { font-variant-numeric: tabular-nums }
+
+.notebook .book { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 0; perspective: 2200px }
+.notebook .page { display: grid; min-width: 0; min-height: 0; overflow: auto; padding: 22px; border: 1px solid var(--line); background: var(--panel-solid) }
+.notebook .left { border-radius: 14px 0 0 14px; box-shadow: inset -22px 0 24px -22px #1c3d5c55 }
+.notebook .right { border-left: 0; border-radius: 0 14px 14px 0; box-shadow: inset 22px 0 24px -22px #1c3d5c55 }
+.notebook .sheet { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d }
+.notebook .sheet.forward { right: 0; transform-origin: left }
+.notebook .sheet.backward { left: 0; transform-origin: right }
+.notebook .sheet .page { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden }
+.notebook .sheet .behind { transform: rotateY(180deg) }
+
+.notebook .cover { display: grid; align-content: center; justify-items: center; gap: 8px; border-radius: 10px; background: var(--blue); color: #fff; text-align: center }
+.notebook .cover strong { font-size: 28px; line-height: 1.2 }
+.notebook .contents, .notebook .measured, .notebook .waiting { display: flex; flex-direction: column; gap: 12px }
+.notebook .waiting { justify-content: center; text-align: center; color: var(--muted) }
+.notebook .proof-card { margin: auto 0; padding: 16px }
+.notebook .proof-card h3 { font-size: 20px }
+
+@media (max-width: 820px) {
+  dialog.notebook { padding: 12px }
+  .notebook .book { display: block; overflow: auto }
+  .notebook .page { overflow: visible; border: 1px solid var(--line); border-radius: 14px; box-shadow: none; padding: 14px }
+  .notebook .right { margin-top: 10px }
+  .notebook .cover { padding: 32px 0 }
+}
