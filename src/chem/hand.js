@@ -10,9 +10,30 @@ const POSES = {
   grasp: { thumb: [.35, .3], 'index-finger': [.55, .7, .4], 'middle-finger': [.6, .75, .4], 'ring-finger': [.65, .8, .4], 'pinky-finger': [.7, .85, .4] },
   pinch: { thumb: [.3, .35], 'index-finger': [.72, .85, .35], 'middle-finger': [.85, .95, .4], 'ring-finger': [1, 1.05, .5], 'pinky-finger': [1.05, 1.05, .5] }
 }
-const glove = new T.MeshPhysicalMaterial({ color: 0x3f9fea, roughness: .42, clearcoat: .35, clearcoatRoughness: .4, sheen: .4, sheenColor: new T.Color(0xbfe4ff) })
+/** Twill weave, drawn once: height for the bump map, and a faint shade of the threads. */
+function weave(low, color) {
+  const size = 64, thread = 8, data = new Uint8Array(size * size * 4)
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const over = (Math.floor(x / thread) + Math.floor(y / thread)) % 4 < 2
+    const round = Math.sin(((over ? x : y) % thread + .5) / thread * Math.PI), value = low + (255 - low) * round * (over ? 1 : .8)
+    data.set([value, value, value, 255], (y * size + x) * 4)
+  }
+  const map = new T.DataTexture(data, size, size)
+  map.wrapS = map.wrapT = T.RepeatWrapping
+  map.repeat.set(36, 36)
+  map.magFilter = T.LinearFilter
+  map.minFilter = T.LinearMipmapLinearFilter
+  map.generateMipmaps = true
+  map.anisotropy = 8
+  if (color) map.colorSpace = T.SRGBColorSpace
+  map.needsUpdate = true
+  return map
+}
+const cloth = { bumpMap: weave(0), bumpScale: .9, map: weave(205, true) }
+// Nitrile: matt, a little darker than the buttons, only a soft wide highlight.
+const glove = new T.MeshPhysicalMaterial({ color: 0x33659c, roughness: .68, sheen: .25, sheenRoughness: .6, sheenColor: new T.Color(0x9fc0dc) })
 const skin = new T.MeshPhysicalMaterial({ color: 0xdb9f7c, roughness: .55, sheen: .35, sheenColor: new T.Color(0xffb9a0) })
-const coat = new T.MeshStandardMaterial({ color: 0xe6ebf1, roughness: .85 }), sweater = new T.MeshStandardMaterial({ color: 0x27354d, roughness: .95 })
+const coat = new T.MeshStandardMaterial({ color: 0xf1f3f5, roughness: .92, ...cloth }), sweater = new T.MeshStandardMaterial({ color: 0x27354d, roughness: .95, ...cloth })
 const WRIST = new T.Vector3(.029, .03, .15), foam = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .35, emissive: 0xbfd8ea, emissiveIntensity: .25 })
 
 /** Copy of a material in which a second colour covers everything nearer (or farther) than the edge, seen from the wrist. */
@@ -79,7 +100,7 @@ export function createHand(source, side = 1) {
   mirror.add(turn)
   root.add(mirror)
   const fore = new T.Mesh(tube(.037, .05, 17), sweater), upper = new T.Mesh(tube(.052, .066, 12), sweater), elbow = new T.Mesh(new T.SphereGeometry(.051, 24, 18), sweater)
-  const band = new T.Mesh(new T.CylinderGeometry(.0405, .0395, .016, 28, 1, true).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x0f6cbd, roughness: .7 }))
+  const band = new T.Mesh(new T.CylinderGeometry(.0405, .0395, .016, 28, 1, true).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ color: 0x2f5f92, roughness: .85 }))
   const neck = new T.Mesh(tube(.0285, .0295, 0), skin) // Closes the gap between the hand and the sleeve.
   const wristBall = new T.Mesh(new T.SphereGeometry(.0325, 24, 18), skin)
   wristBall.position.set(WRIST.x, WRIST.y, WRIST.z - .012)
