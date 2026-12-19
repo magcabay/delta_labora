@@ -16,6 +16,13 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 | 20 Ara 09:00 | **Yeni özellik yok.** Demo bilgisayarında prova, yedek video | Prova | Prova |
 | 20 Ara 12:00 | Teslim | Teslim | Teslim |
 
+## Birleştirme notları (19 Aralık)
+
+`main` artık üç modülü de içeriyor; tarayıcı testi Dünya ve Mars ölçümünü de yapıyor. Herkes: `git pull origin main`
+- **Ahmet, önce bu:** fizik henüz `experiment:done` ve `teacher:open` göndermiyor. Can'ı ikna etme bölümü bu yüzden oyunda açılmıyor (madde 4).
+- **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
+- **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
+
 ## Miraç (hub, ortak kod)
 
 Son güncelleme: 19 Aralık 2026
@@ -36,7 +43,6 @@ Son güncelleme: 19 Aralık 2026
 
 **Sıradaki**
 1. Öğrencinin masada görünen elleri (`src/core/hands.js`; Ahmet elektrik deneyinde kullanacak)
-1. Üç dalı birleştirmek ve fizik adımının testini yeni akışa uyarlamak
 1. Can'ın seslerini kaydetmek: `npm run voice`
 1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
 2. Zayıf bir dizüstünde akıcılık testi

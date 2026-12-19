@@ -51,7 +51,7 @@ export async function createApp({ scenes, overlays, start }) {
   store.subscribe(profile => hud.name(profile.name))
   hud.name(store.name)
   // The way back is always there: the button in the top bar or the H key.
-  const goHome = () => { if (document.body.dataset.scene !== 'hub') bus.emit('scene:goto', { to: 'hub' }) }
+  const goHome = () => { if (document.body.dataset.scene !== 'hub' && !document.querySelector('.hud-fade.on')) bus.emit('scene:goto', { to: 'hub' }) }
   hud.onHome(goHome)
 
   watchChallenges(ctx)
