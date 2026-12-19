@@ -12,7 +12,8 @@ import { createReplay } from './replay.js'
 const TIMEOUT = 12000
 const MAX_EXPLANATIONS = 3 // After this many tries at one question the experiment is repeated.
 const LETTERS = 'ABCD'
-const TALK = 'Basılı tut, konuş'
+const TALK = 'Sesli sohbet'
+const HINT = 'veya yazarak anlat…'
 const PLACES = { earth: 'Dünya', mars: 'Mars', vacuum: 'Vakum odası' }
 const MEASUREMENTS = {
   height: ['Yükseklik', 'm'], fallTime: ['Düşme süresi', 's'],
@@ -48,7 +49,7 @@ const markup = `
       <p class="note status" role="status" hidden></p>
       <form class="say">
         <button type="button" class="mic btn"><canvas class="wave" width="72" height="28" aria-hidden="true"></canvas><span>${TALK}</span></button>
-        <textarea rows="2" maxlength="600" aria-label="Can'a açıklaman" placeholder="veya yazarak anlat…"></textarea>
+        <textarea rows="2" maxlength="600" aria-label="Can'a açıklaman" placeholder="${HINT}"></textarea>
         <button class="send btn ghost">Gönder</button>
       </form>
       <button type="button" class="next btn green" hidden></button>
@@ -64,7 +65,8 @@ const markup = `
 export function createTeacherOverlay() {
   let ctx, dialog, view = null, mic, replay
   let result, question, phase, history, visit = 0, busy = false, choice = null
-  let tries = 0, attempts = 0, explanations = 0, muted = false, talk = 0, spoke = true, pressedAt = 0
+  let tries = 0, attempts = 0, explanations = 0, muted = false, talk = 0, spoke = true
+  let chatting = false, speaking = false // Voice chat is on; Can is talking.
   const asked = {} // Rotates the questions between visits.
   const bars = new Float32Array(12)
   const $ = selector => dialog.querySelector(selector)
@@ -79,15 +81,20 @@ export function createTeacherOverlay() {
   function quiet() {
     talk++
     hush()
-    if (view) view.can.talking = false
+    setSpeaking(false)
+  }
+  function setSpeaking(on) {
+    speaking = on
+    if (view) view.can.talking = on
   }
   async function readAloud(text) {
     quiet()
-    if (muted) return
     const mine = talk
-    if (view) view.can.talking = true
-    await speak(text)
-    if (mine === talk && view) view.can.talking = false
+    setSpeaking(!muted)
+    await (muted ? null : speak(text))
+    if (mine !== talk) return
+    setSpeaking(false)
+    listen() // In voice chat the student's turn follows.
   }
   function write(role, text) {
     const line = document.createElement('p')
@@ -237,7 +244,8 @@ export function createTeacherOverlay() {
   }
   async function send() {
     const input = $('textarea'), studentMessage = input.value.trim()
-    if (!studentMessage || busy || mic.active || $('.say').hidden) return
+    if (mic.active) return mic.stop() // Sends what was heard so far.
+    if (!studentMessage || busy || $('.say').hidden) return
     const current = visit, explaining = phase === 'explain', before = coveredSoFar(history)
     const request = { experimentResult: result, studentMessage, history: [...history] }
     if (explaining) {
@@ -272,64 +280,66 @@ export function createTeacherOverlay() {
     else offer('Soruya geç', startQuestion)
   }
 
-  // Voice. Can stops talking as soon as the microphone opens, so it never hears him.
+  // Voice chat. One click starts it, then the turns follow by themselves: the student
+  // talks, a silence sends it, Can answers, the microphone opens again. It is never
+  // open while Can talks, so he does not hear himself.
 
-  function press() {
-    if (busy || mic.active || $('.say').hidden) return
+  function listen() {
+    if (!chatting || busy || mic.active || $('.say').hidden) return
     quiet()
     note()
-    pressedAt = performance.now()
     $('textarea').value = ''
-    $('.mic').classList.add('on')
-    $('.mic span').textContent = 'Dinliyorum…'
     mic.start()
   }
-  const release = () => mic.stop()
-  function micOff() {
-    $('.mic').classList.remove('on')
-    $('.mic span').textContent = TALK
+  function toggleChat() {
+    if (chatting && speaking) return listen() // Interrupts Can.
+    chatting = !chatting
+    if (chatting) listen()
+    else mic.stop()
   }
   function heard(text, problem) {
-    micOff()
     $('textarea').value = text.slice(0, 600)
     if (text) {
       spoke = true
-      send()
-    } else if (problem) {
+      return send()
+    }
+    if (problem) {
       note(problem)
       spoke = false
       focusInput()
-    } else {
-      note(performance.now() - pressedAt < 2200 ? 'Konuşurken düğmeyi ya da boşluk tuşunu basılı tut.' : 'Seni duyamadım. Tekrar dene ya da yaz.')
-    }
+    } else if (chatting) note('Seni duyamadım, sesli sohbet durdu. Yeniden başlat ya da yaz.')
+    chatting = false
+  }
+  function showMic() {
+    const text = mic.active ? 'Dinliyorum · Bitir' : !chatting ? TALK : speaking ? 'Sözünü kes' : 'Düşünüyor…'
+    if ($('.mic span').textContent === text) return
+    $('.mic span').textContent = text
+    $('.mic').classList.toggle('on', mic.active)
+    $('textarea').placeholder = mic.active ? 'Konuş, susunca gönderirim…' : HINT
+  }
+  /** Another tab is open: the microphone must not stay on. */
+  function hidden() {
+    if (!document.hidden) return
+    chatting = false
+    mic.stop()
   }
   function bindVoice() {
-    const button = $('.mic')
-    button.hidden = !mic.supported
-    button.onpointerdown = event => {
-      if (event.button !== 0) return
-      button.setPointerCapture(event.pointerId)
-      press()
-    }
-    button.onpointerup = button.onpointercancel = button.onlostpointercapture = release
-    button.oncontextmenu = event => event.preventDefault()
-    // Space talks from anywhere except a control that uses Space itself.
+    $('.mic').hidden = !mic.supported
+    $('.mic').onclick = toggleChat
+    // Space works like the button, except on a control that uses Space itself.
     dialog.addEventListener('keydown', event => {
-      if (event.code !== 'Space' || !mic.supported || $('.say').hidden) return
-      const control = event.target.closest('button, input, textarea')
-      if (control && control !== button) return
+      if (event.code !== 'Space' || !mic.supported || $('.say').hidden || event.target.closest('button, input, textarea')) return
       event.preventDefault()
-      if (!event.repeat) press()
+      if (!event.repeat) toggleChat()
     })
-    dialog.addEventListener('keyup', event => { if (event.code === 'Space') release() })
-    window.addEventListener('blur', release)
+    document.addEventListener('visibilitychange', hidden)
   }
   const showVoice = () => { $('.voice').textContent = muted ? 'Sesi aç' : 'Sesi kapat' }
 
   function leave() {
     visit++
+    chatting = false
     mic.cancel()
-    micOff()
     replay.stop()
     quiet()
   }
@@ -348,8 +358,12 @@ export function createTeacherOverlay() {
       showVoice()
       $('.say').onsubmit = event => {
         event.preventDefault()
-        spoke = false
+        if (!chatting) spoke = false
         send()
+      }
+      $('textarea').oninput = () => { // Typing takes over from the voice.
+        chatting = false
+        mic.cancel()
       }
       $('textarea').onkeydown = event => {
         if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
@@ -399,6 +413,7 @@ export function createTeacherOverlay() {
       view?.update(dt)
       replay.update(dt)
       if ($('.say').hidden || !mic.supported) return
+      showMic()
       if (!mic.levels(bars)) bars.fill(0)
       drawWave($('.wave'), bars)
     },
@@ -408,7 +423,7 @@ export function createTeacherOverlay() {
     },
     dispose() {
       leave()
-      window.removeEventListener('blur', release)
+      document.removeEventListener('visibilitychange', hidden)
       view?.dispose()
       dialog.remove()
     }

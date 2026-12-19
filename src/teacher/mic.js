@@ -1,4 +1,6 @@
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition
+const PAUSE = 2000 // Silence after speaking that ends the turn.
+const WAIT = 15000 // Silence without a word that gives up.
 const PROBLEMS = {
   'not-allowed': 'Mikrofon izni verilmedi. Yazarak da anlatabilirsin.',
   'service-not-allowed': 'Bu tarayıcı ses tanımaya izin vermiyor. Yazarak da anlatabilirsin.',
@@ -7,10 +9,11 @@ const PROBLEMS = {
 }
 
 /**
- * Push-to-talk with the browser's Turkish speech recognition and the real microphone level.
+ * Listens for one turn with the browser's Turkish speech recognition and the real
+ * microphone level. The turn ends by itself when the student stops talking.
  * @param {object} on
  * @param {(text: string) => void} on.text Live transcript
- * @param {(text: string, problem?: string) => void} on.done After release, with the final transcript
+ * @param {(text: string, problem?: string) => void} on.done After the turn, with the final transcript
  */
 export function createMic(on) {
   let session = null
@@ -33,6 +36,7 @@ export function createMic(on) {
     if (mine !== session) return
     session = null
     clearTimeout(mine.timer)
+    clearTimeout(mine.silence)
     mine.closeLevel?.()
     on.done((mine.kept + mine.heard).trim(), mine.problem)
   }
@@ -43,17 +47,32 @@ export function createMic(on) {
       if (mine !== session) return
       mine.heard = [...event.results].map(result => result[0].transcript).join('')
       on.text((mine.kept + mine.heard).trim())
+      endAfter(mine, PAUSE)
     }
     recognition.onerror = event => { mine.problem = PROBLEMS[event.error] ?? mine.problem }
     recognition.onend = () => {
       if (mine !== session) return
       if (mine.released || mine.problem) return finish(mine)
-      // Chrome stops after a silence although the button is still down.
+      // Chrome stops by itself after a short silence; keep listening until ours is over.
       if (mine.heard) mine.kept += mine.heard + ' '
       mine.heard = ''
       listen(mine)
     }
     recognition.start()
+  }
+
+  function stop() {
+    if (!session || session.released) return
+    const mine = session
+    mine.released = true
+    mine.closeLevel?.()
+    mine.closeLevel = mine.analyser = null
+    mine.recognition.stop()
+    mine.timer = setTimeout(() => finish(mine), 1500)
+  }
+  function endAfter(mine, time) {
+    clearTimeout(mine.silence)
+    mine.silence = setTimeout(stop, time)
   }
 
   return {
@@ -64,23 +83,17 @@ export function createMic(on) {
       const mine = session = { kept: '', heard: '', released: false }
       listen(mine)
       listenLevel(mine)
+      endAfter(mine, WAIT)
     },
-    /** Button released: waits briefly for the last words, then calls done. */
-    stop() {
-      if (!session || session.released) return
-      const mine = session
-      mine.released = true
-      mine.closeLevel?.()
-      mine.closeLevel = mine.analyser = null
-      mine.recognition.stop()
-      mine.timer = setTimeout(() => finish(mine), 1500)
-    },
+    /** Ends the turn now: waits briefly for the last words, then calls done. */
+    stop,
     /** Drops everything, for example when the window closes. */
     cancel() {
       const mine = session
       session = null
       if (!mine) return
       clearTimeout(mine.timer)
+      clearTimeout(mine.silence)
       mine.closeLevel?.()
       mine.recognition.abort()
     },

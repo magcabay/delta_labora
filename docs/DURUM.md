@@ -53,7 +53,7 @@ Son güncelleme: 19 Aralık 2026
 **Bitti**
 - Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
 - Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
-- Bas-konuş (düğme veya boşluk), canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
+- Sesli sohbet: tek tıkla (veya boşlukla) başlar, susunca gönderir, Can cevaplayınca yeniden dinler; canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
 - Soru, cevabı anlatma, yanlışta kısa tekrar, kanıt kartı (`questions.js`, `replay.js`, `card.js`)
 - Deney başına 2 soru ve 1 kart
 
