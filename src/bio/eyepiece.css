@@ -8,7 +8,7 @@
 @keyframes eye-in { from { opacity: 0; scale: .3 } }
 @media (prefers-reduced-motion: reduce) { .eye { animation: none } }
 /* Below the step bar, which is one line lower here (bench.css). */
-@media (max-width: 1240px) { .eye { top: calc(50% + 58px); width: min(calc(100vh - 190px), calc(100vw - 560px)) } }
+@media (max-width: 1500px) { .eye { top: calc(50% + 58px); width: min(calc(100vh - 190px), calc(100vw - 560px)) } }
 @media (max-width: 900px) { .eye { left: 50%; top: 144px; translate: -50% 0; width: min(88vw, calc(100vh - 500px)) } }
 
 .eye-focus { display: grid; gap: 8px; margin: 14px 0 4px; font-weight: 600 }

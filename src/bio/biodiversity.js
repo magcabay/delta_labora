@@ -204,6 +204,7 @@ export function createBiodiversityScene() {
       experimentId: TOPICS.biodiversity, planet: 'earth', g: 9.81,
       measurements: { plainDiversity: index('ova'), slopeDiversity: index('yamac'), forestDiversity: index('orman'), plainSpecies: richness(REGIONS.ova.counts), slopeSpecies: richness(REGIONS.yamac.counts) }, graphData: []
     }
+    pad.finish()
     bench.ctx.bus.emit('experiment:done', result)
     say('Bence hâlâ 20 ile 20 aynı şey. Beni ikna edebilir misin?', 'thinking')
     pad.sheet(`<h2>Korunacak yer: Yamaç! Puanın %${pad.score}</h2><p>İki canlı seçince farklı tür çıkma olasılığı Yamaç’ta %67, Orman’da %50, Ova’da %19. İlk tahminin “${PLACES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçümün onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
@@ -213,7 +214,7 @@ export function createBiodiversityScene() {
   }
 
   return createBench({
-    id: 'field-lab', stages: ['Tahmin', 'Kur', 'Tanı', 'Say', 'Hesapla', 'Sorgula'], theory: THEORY, slides: SURVEY_LESSON,
+    id: 'field-lab', title: 'Gizli canlıları say', stages: ['Tahmin', 'Kur', 'Tanı', 'Say', 'Hesapla', 'Sorgula'], theory: THEORY, slides: SURVEY_LESSON,
     columns: ['Bölge', ...Object.values(SPECIES).map(({ name }) => name), 'Toplam'], empty: 'Henüz sayım yok. “Say” adımında dolar.',
     where: () => 'Biyoçeşitlilik: üç bölgede fotokapanla sayım',
     build, start, run,

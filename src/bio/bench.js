@@ -20,7 +20,7 @@ const { damp, clamp } = T.MathUtils
  * brings its own things (build), its steps (run) and what moves (update).
  * @returns {import('../core/contracts.js').LabScene}
  */
-export function createBench({ id, stages, theory, columns, empty, slides, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
+export function createBench({ id, title, stages, theory, columns, empty, slides, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
   const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), things = new Map()
   let ctx, chat, stops = [], quiz = null, picking = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, fov = 50
@@ -183,7 +183,7 @@ export function createBench({ id, stages, theory, columns, empty, slides, where,
       bench.can.root.position.set(1.02, 1.42, -.95)
       group.add(bench.room.group, bench.hand.group, bench.left.group, bench.can.root)
       bench.pad = createLabPad({
-        stages, theory, columns, empty,
+        stages, theory, columns, empty, journal: { id, title },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => choose(open()[focus]),
         onStep(by) { if (open().length) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + open().length) % open().length }

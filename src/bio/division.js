@@ -335,6 +335,7 @@ export function createDivisionScene() {
       experimentId: TOPICS.division, planet: 'earth', g: 9.81,
       measurements: { interphaseCells: interfaz, metaphaseCells: metafaz, drugMetaphaseCells: SAMPLES.drug.metafaz, metaphaseMinutes: Math.round(minutes(metafaz)) }, graphData: []
     }
+    pad.finish()
     bench.ctx.bus.emit('experiment:done', result)
     say('Yine de içimde bir şüphe var. Bana kendi cümlenle anlatır mısın?', 'thinking')
     pad.sheet(`<h2>Kökü durduran evreyi buldun! Puanın %${pad.score}</h2><p>İlaç hücreleri metafazda tuttu. En çok görülen evre için tahminin “${list([SPEEDS[guess]])}” idi${guess === 1 ? ', kanıtladın' : '; sayım onu değiştirdi'}. İlaç için “${list([['İnterfazda', 'Metafazda', 'Telofazda', 'Bilmiyorum'][drugGuess]])}” demiştin. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
@@ -344,7 +345,7 @@ export function createDivisionScene() {
   }
 
   return createBench({
-    id: 'bio-lab', stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], theory: THEORY, slides: DIVISION_LESSON,
+    id: 'bio-lab', title: 'Hücre bölünmesini yakala', stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], theory: THEORY, slides: DIVISION_LESSON,
     columns: ['Evre', 'İlaçsız', 'İlaçlı'], empty: 'Henüz sayım yok. “Say” adımında dolar.',
     where: () => `Hücre bölünmesi: ${eye.open ? 'mikroskopta soğan kökü hücreleri' : 'preparat hazırlama'}`,
     build, start, run,

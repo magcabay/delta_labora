@@ -191,6 +191,7 @@ Son güncelleme: 19 Aralık 2026
 - **Hücre bölünmesi laboratuvarı** (`src/bio/division.js`, sahne `bio-lab`, kimlik `division`): hikaye → konu anlatımı → tahmin → preparatı mikroskoba koy ve netleştir → dört evreyi hücreye tıklayarak bul → 72 hücreyi say → 24 saatlik döngüyü izle → paklitakselli kökle karşılaştır → mitoz ve mayoz → Evde dene → Can'ı ikna.
 - **Biyoçeşitlilik laboratuvarı** (`src/bio/biodiversity.js`, sahne `field-lab`, kimlik `biodiversity`): kurgu gezegenin üç bölgesi masada. Fotokapanları kur → gece canlılar parlar → iki yollu tanı anahtarı → say → çeşitlilik indeksi → sıfır ne demek, ikinci gece → Evde dene → Can'ı ikna.
 - İki laboratuvarın da Can tarafı hazır: yanlış iddia, 3 kavram (özet ve örnekle), 2 soru, 1 kart, 1 kısa soru, tekrar canlandırması. Geçici bir sayfada baştan sona oynandı. Sayılar örnek modeldir, ekranda da böyle yazar. `node src/bio/cells.test.mjs` ve `node src/bio/survey.test.mjs` sayıların formülle uyuştuğunu denetler.
+- İki laboratuvar da "Defterim"e yazılır (`journal`, kimlikler `bio-lab` ve `field-lab`). Yarıda bırakılan deney baştan başlar.
 - Yeni biyoloji deneyi için ortak masa `src/bio/bench.js`: oda, eller, tablet, fare, konu anlatımı ve sorular hazır gelir.
 - Demir çivi örneği "sıralama" kavramını kendisi kanıtlıyordu; sorusu değişti.
 - Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
