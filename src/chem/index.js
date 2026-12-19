@@ -436,11 +436,10 @@ export function createChemScene() {
     view = 'dish'
     await reach([DISH.x, BENCH + .42, DISH.z + .03], [-.15, 0, 0], .8)
     for (let i = 0; i < 3; i++) {
-      water.drip(0, DISH.h + .1, .03, [.92, .95, 1], 1)
-      await timeline.wait(.28)
+      // Each drop lands a little apart, like a real hand.
+      await Promise.race([water.drop(.01 * (i - 1), DISH.h + .1, .03 + .008 * (i % 2)), timeline.wait(1.4)])
       sfx('bubble')
-      water.ripple(.3)
-      await timeline.wait(.4)
+      await timeline.wait(.3)
     }
     view = 'bench'
     await reach([x, BENCH + .4, z], [-.15, 0, 0], .7)

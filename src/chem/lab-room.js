@@ -93,6 +93,84 @@ function drawnView(view) {
   return new T.CanvasTexture(canvas)
 }
 
+// ---- Surfaces drawn here, so the room stays offline ------------------------------------------
+function painted(size, draw, repeat = [1, 1], color = true) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: size, height: size })
+  draw(canvas.getContext('2d'), size)
+  const texture = new T.CanvasTexture(canvas)
+  if (color) texture.colorSpace = T.SRGBColorSpace
+  texture.wrapS = texture.wrapT = T.RepeatWrapping
+  texture.repeat.set(...repeat)
+  texture.anisotropy = 8
+  return texture
+}
+/** Fine grain like vinyl or paint: a few thousand faint dots. */
+function grain(g, size, count, colors, alpha) {
+  let seed = 7
+  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647
+  g.globalAlpha = alpha
+  for (let i = 0; i < count; i++) {
+    g.fillStyle = colors[i % colors.length]
+    const r = .6 + random() * 1.8
+    g.fillRect(random() * size, random() * size, r, r)
+  }
+  g.globalAlpha = 1
+}
+/** Light grey vinyl tiles, 60 cm, with thin seams. */
+const floorMaps = () => [
+  painted(512, (g, n) => {
+    g.fillStyle = '#a9b1b9'
+    g.fillRect(0, 0, n, n)
+    grain(g, n, 9000, ['#8f98a1', '#c3c9cf', '#9aa3ac', '#b7bec5'], .5)
+    g.fillStyle = '#7e8790'
+    g.fillRect(0, 0, n, 3)
+    g.fillRect(0, 0, 3, n)
+  }, [12, 12]),
+  painted(512, (g, n) => {
+    g.fillStyle = '#5a5a5a'
+    g.fillRect(0, 0, n, n)
+    grain(g, n, 6000, ['#808080', '#3c3c3c'], .6)
+    g.fillStyle = '#c8c8c8'
+    g.fillRect(0, 0, 3, n)
+    g.fillRect(0, 0, n, 3)
+  }, [12, 12], false)
+]
+/** Painted wall panels, 1.2 m wide, a little darker near the floor. */
+const wallMap = () => painted(512, (g, n) => {
+  const shade = g.createLinearGradient(0, 0, 0, n)
+  shade.addColorStop(0, '#d7dbdf')
+  shade.addColorStop(1, '#c4c9ce')
+  g.fillStyle = shade
+  g.fillRect(0, 0, n, n)
+  grain(g, n, 5000, ['#b9bec3', '#e2e5e8'], .35)
+  g.fillStyle = '#b3b9bf'
+  g.fillRect(0, 0, 2, n)
+}, [6, 1])
+/** Ceiling tiles of 60 cm. */
+const ceilingMap = () => painted(256, (g, n) => {
+  g.fillStyle = '#e4e7ea'
+  g.fillRect(0, 0, n, n)
+  grain(g, n, 2500, ['#cfd3d7', '#f2f4f6'], .5)
+  g.fillStyle = '#b8bec4'
+  g.fillRect(0, 0, n, 4)
+  g.fillRect(0, 0, 4, n)
+}, [12, 12])
+/** Soft dark edge for corners and under furniture: ambient occlusion drawn by hand. */
+const shadeMap = () => painted(64, (g, n) => {
+  const fade = g.createLinearGradient(0, 0, 0, n)
+  fade.addColorStop(0, 'rgba(20,28,36,.42)')
+  fade.addColorStop(1, 'rgba(20,28,36,0)')
+  g.fillStyle = fade
+  g.fillRect(0, 0, n, n)
+}, [1, 1])
+const blobMap = () => painted(128, (g, n) => {
+  const fade = g.createRadialGradient(n / 2, n / 2, n * .18, n / 2, n / 2, n / 2)
+  fade.addColorStop(0, 'rgba(20,28,36,.5)')
+  fade.addColorStop(1, 'rgba(20,28,36,0)')
+  g.fillStyle = fade
+  g.fillRect(0, 0, n, n)
+}, [1, 1])
+
 /**
  * Clean grey and white laboratory with an orange line around the room.
  * @param {object} kit
@@ -101,7 +179,7 @@ function drawnView(view) {
 export function createLabRoom(kit, { view = 'campus' } = {}) {
   const group = new T.Group()
   const standard = (color, roughness = .6, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness })
-  const wall = standard(0xc9ced3, .75), white = standard(0xe8ebee, .35), dark = standard(0x2b343f, .5, .2), drawer = standard(0x4a5563, .55), steel = standard(0xb9c3cd, .25, .9), orange = new T.MeshStandardMaterial({ color: 0xe8762c, roughness: .5, emissive: 0xe8762c, emissiveIntensity: .25 })
+  const wall = new T.MeshStandardMaterial({ map: wallMap(), roughness: .85 }), white = standard(0xe8ebee, .35), dark = standard(0x2b343f, .5, .2), drawer = standard(0x4a5563, .55), steel = standard(0xb9c3cd, .25, .9), orange = new T.MeshStandardMaterial({ color: 0xe8762c, roughness: .5, emissive: 0xe8762c, emissiveIntensity: .25 })
   const strip = new T.MeshBasicMaterial({ color: new T.Color(1.25, 1.28, 1.32) }), teal = new T.MeshStandardMaterial({ color: 0x6fb5b2, roughness: .5, emissive: 0x4fa8a6, emissiveIntensity: .55 })
   const put = (geometry, material, x, y, z, shadow = false) => {
     const mesh = new T.Mesh(geometry, material)
@@ -113,7 +191,8 @@ export function createLabRoom(kit, { view = 'campus' } = {}) {
   }
   const box = (w, h, d, material, x, y, z, round = 0, shadow = false) => put(round ? new RoundedBoxGeometry(w, h, d, 4, round) : new T.BoxGeometry(w, h, d), material, x, y, z, shadow)
 
-  put(new T.PlaneGeometry(WIDE * 2, 7).rotateX(-Math.PI / 2), standard(0x98a2ac, .3), 0, 0, .9)
+  const [floorColor, floorRough] = floorMaps()
+  put(new T.PlaneGeometry(WIDE * 2, 7).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: floorColor, roughnessMap: floorRough, roughness: 1, metalness: 0, envMapIntensity: 1.6 }), 0, 0, .9)
   box(WIDE * 2, TALL, .1, wall, 0, TALL / 2, BACK - .05)
   for (const side of [-1, 1]) {
     box(.1, TALL, 7, wall, side * (WIDE + .05), TALL / 2, .9)
@@ -124,7 +203,30 @@ export function createLabRoom(kit, { view = 'campus' } = {}) {
   box(WIDE * 2, .045, .02, orange, 0, 2.42, BACK + .01)
   box(WIDE * 2, .34, .3, white, 0, 2.66, BACK + .15, .04)
   box(WIDE * 2, .03, .03, strip, 0, 2.5, BACK + .28)
-  put(new T.PlaneGeometry(WIDE * 2, 7).rotateX(Math.PI / 2), standard(0xb4bbc2, .8), 0, TALL, .9)
+  put(new T.PlaneGeometry(WIDE * 2, 7).rotateX(Math.PI / 2), new T.MeshStandardMaterial({ map: ceilingMap(), roughness: .9 }), 0, TALL, .9)
+  // Recessed light panels in the ceiling grid.
+  for (const x of [-2.4, 2.4]) for (const z of [-1.5, .3, 2.1]) {
+    box(.62, .02, 1.22, dark, x, TALL - .005, z)
+    box(.58, .02, 1.18, strip, x, TALL - .012, z)
+  }
+  // Dark skirting and soft shade where walls meet the floor and the ceiling.
+  const skirt = standard(0x3b444f, .6), shade = new T.MeshBasicMaterial({ map: shadeMap(), transparent: true, depthWrite: false })
+  const edge = (w, x, z, turn) => {
+    for (const [y, tilt, flip] of [[.005, -Math.PI / 2, 0], [TALL - .005, Math.PI / 2, 1]]) {
+      const plane = new T.Mesh(new T.PlaneGeometry(w, .45), shade)
+      plane.rotation.set(tilt, turn, 0, 'YXZ')
+      plane.position.set(x, y, z)
+      plane.translateY(flip ? .225 : -.225)
+      group.add(plane)
+    }
+  }
+  box(WIDE * 2, .1, .02, skirt, 0, .05, BACK + .005)
+  box(WIDE * 2, .1, .02, skirt, 0, .05, 4.395)
+  for (const side of [-1, 1]) box(.02, .1, 7, skirt, side * (WIDE - .005), .05, .9)
+  edge(WIDE * 2, 0, BACK, 0)
+  edge(WIDE * 2, 0, 4.4, Math.PI)
+  edge(7, -WIDE, .9, -Math.PI / 2)
+  edge(7, WIDE, .9, Math.PI / 2)
 
   // Big window on the right wall, like the research stations of Labster.
   const picture = VIEWS[view]
@@ -134,6 +236,8 @@ export function createLabRoom(kit, { view = 'campus' } = {}) {
   box(.08, WH + .12, WW + .12, dark, WIDE - .02, WY, WZ, .03)
   put(new T.PlaneGeometry(WW, WH).rotateY(-Math.PI / 2), new T.MeshBasicMaterial({ map: outside, toneMapped: false }), WIDE - .065, WY, WZ)
   for (const z of [-.5, .5]) box(.05, WH, .04, white, WIDE - .08, WY, WZ + z * WW / 3, .01)
+  // Glass: a faint reflection of the room over the view.
+  put(new T.PlaneGeometry(WW, WH).rotateY(-Math.PI / 2), new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .08, roughness: .05, metalness: 0, envMapIntensity: 2.5, depthWrite: false }), WIDE - .09, WY, WZ)
   box(.12, .04, WW, white, WIDE - .1, WY - WH / 2 - .01, WZ, .01)
 
   // Counter along the back wall.
@@ -192,6 +296,12 @@ export function createLabRoom(kit, { view = 'campus' } = {}) {
   box(3.3, .05, .03, dark, 0, BENCH - .09, .34)
   box(3.1, .8, 1.1, drawer, 0, .45, -.34)
   box(3.3, .03, .03, steel, 0, BENCH + .012, -.95)
+  const blob = new T.MeshBasicMaterial({ map: blobMap(), transparent: true, depthWrite: false })
+  for (const [w, d, x, z] of [[3.9, 1.8, 0, -.34], [WIDE * 2 + .4, 1.3, 0, BACK + .35]]) {
+    const under = new T.Mesh(new T.PlaneGeometry(w, d).rotateX(-Math.PI / 2), blob)
+    under.position.set(x, .004, z)
+    group.add(under)
+  }
   const mat = box(.86, .008, .74, standard(0x3a4552, .8), .16, BENCH + .004, -.04, .003)
   mat.castShadow = false
 
@@ -220,9 +330,13 @@ export function createLabRoom(kit, { view = 'campus' } = {}) {
   sun.shadow.bias = -.0005
   sun.shadow.radius = 5
   Object.assign(sun.shadow.camera, { left: -1.9, right: 1.9, top: 1.6, bottom: -1.6, near: .5, far: 7 })
-  const air = new T.HemisphereLight(0xf2f7ff, 0x8d949c, 1.35)
-  group.add(sun, sun.target, air)
-  const lamps = [[sun, 2.1], [air, 1.35]], glows = [[strip, strip.color.clone()], [teal, null]]
+  const air = new T.HemisphereLight(0xf2f7ff, 0x8d949c, 1.15)
+  // Daylight from the window: cool and soft, from the right.
+  const day = new T.DirectionalLight(view === 'space' ? 0xdfe8ff : 0xfff1dc, .7)
+  day.position.set(WIDE - .2, 2.2, WZ)
+  day.target.position.set(0, .6, -.2)
+  group.add(sun, sun.target, air, day, day.target)
+  const lamps = [[sun, 2.1], [air, 1.15], [day, .7]], glows = [[strip, strip.color.clone()], [teal, null]]
   return {
     group, faucet,
     /** Shows another picture on the wall screen; null brings the periodic table back. */

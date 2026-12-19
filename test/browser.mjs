@@ -244,7 +244,12 @@ try {
       await shot(page, 'ask')
       await page.locator('.ask header button').click()
       await page.mouse.move(5, 5)
-      for (const step of ['Su kabını', 'Suyu dök', 'Belirteç', 'Üç damla', 'Lityum', 'Suya bırak']) await select(step)
+      for (const step of ['Su kabını', 'Suyu dök', 'Belirteç', 'Üç damla', 'Lityum', 'Suya bırak']) {
+        await select(step)
+        // Liquids: the pour and a drop on its way down.
+        if (step === 'Suyu dök') await page.waitForTimeout(2400).then(() => shot(page, 'pour'))
+        if (step === 'Üç damla') await page.waitForTimeout(2300).then(() => shot(page, 'drop'))
+      }
       await title('Ne oldu')
       await page.keyboard.press('Digit1') // Wrong: the second try gives 8 points.
       await page.locator('.pd-options .wrong').waitFor()

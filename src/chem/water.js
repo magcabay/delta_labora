@@ -109,14 +109,19 @@ export function createWater() {
   rim.position.y = DISH.h - .002
   const SIZE = 192, canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE }), pen = canvas.getContext('2d'), map = new T.CanvasTexture(canvas)
   map.colorSpace = T.NoColorSpace
-  const uniforms = { dye: { value: map }, time: { value: 0 }, at: { value: new T.Vector2() }, stir: { value: 0 }, flare: { value: new T.Color(0, 0, 0) } }
+  const uniforms = { dye: { value: map }, time: { value: 0 }, at: { value: new T.Vector2() }, stir: { value: 0 }, ring: { value: new T.Vector3(0, 0, -9) }, flare: { value: new T.Color(0, 0, 0) } }
   const surface = new T.Mesh(new T.CircleGeometry(R - .006, 80).rotateX(-Math.PI / 2), new T.ShaderMaterial({
     uniforms, transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 p, w; void main() { p = position; vec4 q = modelMatrix * vec4(position, 1.); w = q.xyz; gl_Position = projectionMatrix * viewMatrix * q; }',
-    fragmentShader: `varying vec3 p, w; uniform sampler2D dye; uniform float time, stir; uniform vec2 at; uniform vec3 flare;
+    fragmentShader: `varying vec3 p, w; uniform sampler2D dye; uniform float time, stir; uniform vec2 at; uniform vec3 flare, ring;
+      // A drop: two or three rings that run outwards and fade.
+      float wave(vec2 q) {
+        float age = time - ring.z, d = length(q - ring.xy) - age * .16;
+        return .9 * sin(d * 300.) * exp(-d * d * 1400.) * exp(-age * 1.8) * step(0., age);
+      }
       float tall(vec2 q) {
         float d = length(q - at);
-        return sin(q.x * 31. + time * 1.6) * .10 + sin(q.y * 37. - time * 1.3 + q.x * 12.) * .10 + sin((q.x + q.y) * 63. + time * 2.4) * .05 + stir * sin(d * 210. - time * 26.) * exp(-d * 11.);
+        return sin(q.x * 31. + time * 1.6) * .10 + sin(q.y * 37. - time * 1.3 + q.x * 12.) * .10 + sin((q.x + q.y) * 63. + time * 2.4) * .05 + stir * sin(d * 170. - time * 22. + 1.6 * sin(atan(q.y - at.y, q.x - at.x) * 5. + time * 3.) + 2. * sin(q.x * 90. - time * 7.)) * exp(-d * 18.) + wave(q);
       }
       void main() {
         vec2 e = vec2(.002, 0.); float h = tall(p.xz);
@@ -125,7 +130,10 @@ export function createWater() {
         float edge = .03 + .5 * pow(1. - max(dot(n, v), 0.), 4.), spark = pow(max(dot(reflect(-v, n), normalize(vec3(-.25, .9, -.45))), 0.), 90.);
         float near = length(p.xz - at);
         vec3 color = mix(vec3(.34, .62, .72), vec3(.86, .03, .36), smoothstep(.02, .75, pink)) + vec3(.9) * edge * (1. - .65 * pink) + vec3(1.2) * spark + flare * exp(-near * 13.);
-        gl_FragColor = vec4(color, clamp(.34 + pink * .6 + edge * .5 + spark, 0., .96));
+        // White, broken water where the jet or the metal stirs it.
+        float foam = stir * exp(-near * 45.) * (.55 + .45 * sin(p.x * 400. + time * 9.) * sin(p.z * 380. - time * 7.));
+        color += vec3(.9) * foam;
+        gl_FragColor = vec4(color, clamp(.34 + pink * .6 + edge * .5 + spark + foam, 0., .96));
       }`
   }))
   surface.renderOrder = 2
@@ -135,10 +143,23 @@ export function createWater() {
   body.position.y = .012
   const matter = createParticles(420, false), light = createParticles(320, true)
   const flash = new T.PointLight(0xc58bff, 0, 1.6, 2)
+  const point = new T.Vector3()
   group.add(bowl, rim, surface, body, matter.points, light.points, flash)
 
+  // Real drops: one swells at the tip of the dropper, lets go, falls faster and rings the water where it lands.
+  const dropShape = new T.SphereGeometry(1, 20, 14)
+  dropShape.translate(0, -1, 0)
+  for (let i = 0; i < dropShape.attributes.position.count; i++) {
+    point.fromBufferAttribute(dropShape.attributes.position, i)
+    const up = Math.max(0, point.y + 1) // 0 at the bottom, 2 at the top: a pointed top like a tear.
+    dropShape.attributes.position.setXYZ(i, point.x * (1 - up * .3), point.y * 1.15, point.z * (1 - up * .3))
+  }
+  dropShape.computeVertexNormals()
+  const dropGlass = new T.MeshPhysicalMaterial({ color: 0xf2f8ff, roughness: .02, clearcoat: 1, transparent: true, opacity: .55, envMapIntensity: 3, depthWrite: false })
+  const drops = []
+
   // A cut piece: an icosahedron with small random dents. Melted metals become a ball.
-  const rough = new T.IcosahedronGeometry(1, 2), ball = new T.SphereGeometry(1, 32, 20), point = new T.Vector3()
+  const rough = new T.IcosahedronGeometry(1, 2), ball = new T.SphereGeometry(1, 32, 20)
   for (let i = 0; i < rough.attributes.position.count; i++) {
     point.fromBufferAttribute(rough.attributes.position, i)
     point.multiplyScalar(.86 + .22 * Math.sin(point.x * 5 + 1) * Math.cos(point.y * 6 + point.z * 4))
@@ -176,6 +197,15 @@ export function createWater() {
       return new T.Mesh(rough, new T.MeshPhysicalMaterial({ color: metal.color, metalness: .85, roughness: metal.shine, clearcoat: .3 }))
     },
     /** Drops of indicator or poured water. */
+    /** One drop from the tip at local x, y, z: swells for .35 s, falls, rings the water. Resolves when it lands. */
+    drop(x, y, z) {
+      const mesh = new T.Mesh(dropShape, dropGlass)
+      mesh.position.set(x, y, z)
+      mesh.scale.setScalar(.0001)
+      mesh.renderOrder = 5
+      group.add(mesh)
+      return new Promise(done => drops.push({ mesh, age: 0, vy: 0, done }))
+    },
     drip(x, y, z, color, amount = 1) {
       for (let i = 0; i < amount; i++) matter.add({ x: x + any(.012), y: y - Math.random() * .05, z: z + any(.012), vy: -.5, pull: 5, life: .5, size: .017, color, alpha: .8, floor: LEVEL * level })
     },
@@ -190,6 +220,7 @@ export function createWater() {
     clean() { clearing = 1.4 },
     reset() {
       run = null
+      for (const d of drops.splice(0)) group.remove(d.mesh)
       level = 0
       flash.intensity = 0
       matter.clear()
@@ -208,6 +239,30 @@ export function createWater() {
     stop() { run = null },
     update(dt) {
       time += dt
+      for (const d of [...drops]) {
+        d.age += dt
+        const r = .0045
+        if (d.age < .35) {
+          // Hangs and swells on the tip, a little longer each moment.
+          const t = d.age / .35
+          d.mesh.scale.set(r * t, r * t * (1 + .5 * t), r * t)
+          continue
+        }
+        d.vy -= 9.8 * dt
+        d.mesh.position.y += d.vy * dt
+        d.mesh.scale.set(r * .92, r * 1.25, r * .92)
+        const top = LEVEL * level
+        if (d.mesh.position.y > top) continue
+        const { x, z } = d.mesh.position
+        uniforms.ring.value.set(x, z, time)
+        for (let i = 0; i < 7; i++) {
+          const a = i / 7 * Math.PI * 2
+          matter.add({ x, y: top + .002, z, vx: Math.cos(a) * .25, vy: .45 + Math.random() * .25, vz: Math.sin(a) * .25, pull: 6, life: .28, size: .0035, color: [.92, .97, 1], alpha: .85, floor: top })
+        }
+        group.remove(d.mesh)
+        drops.splice(drops.indexOf(d), 1)
+        d.done()
+      }
       uniforms.time.value = time
       uniforms.stir.value = run ? T.MathUtils.lerp(.12, .55, Math.min(1, run.metal.speed * 2)) : T.MathUtils.damp(uniforms.stir.value, 0, 1.6, dt)
       surface.position.y = body.position.y + Math.max(.001, (LEVEL - .012) * level)
