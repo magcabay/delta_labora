@@ -148,12 +148,14 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Tüpte Ay ve Jüpiter seçimi
+1. Yerçekimi ve tüy-gülleyi de yeni tasarıma geçirmek (aynı yönlendirici, `play: 'gravity' | 'feather-ball'`)
+2. Yay ve kütle, yıldırım kafesi (AHMET.md 1–2)
 
-**Elektrik devresi bitti** (`circuit`, `src/physics/electric.js`): üçüncü masa kapının sağında. Pil (1,5/3/4,5 V), anahtar, ampul (10 Ω) ve kablo fareyle yuvalara sürüklenir; anahtar tıkla ya da Boşluk ile kapanır. Akım noktaları dolaşır, ampul sıcak ışıkla masayı aydınlatır, Can "akım ampulde harcanır" der. Ampermetre ampulden önce ve sonra takılır, ikisi de aynıdır; önceki ölçümde Akın'ın `circuit-after-bulb` hızlı sorusu açılır. Ampul yuvasına kablo takılınca kısa devre olur, sigorta atar, Can uyarır; ampul geri takılınca sigorta değiştirilir. Sonuç `{voltage, resistance, current, currentAfter}` ve I–V grafiği; her yeni pil ölçümünde `experiment:done` güncellenir, Hocaya Anlat `teacher:open` gönderir. Önceki taslaktaki "panel kendiliğinden kapanıyor" hatası bulundu: odak Deneyden Çık düğmesine düşüyor, Boşluk onu basıyordu; panel artık odağı kendisi alıyor.
+**Elektrik devresi yeni tasarımda** (`circuit`, `src/physics/circuit-lab.js`, parçalar `circuit-parts.js`): Miraç'ın `labpad`, `ask`, `hand`, `kit`, `lab-room` parçalarıyla birinci şahıs laboratuvar. `physics-lab` artık yönlendirici: `params.play` veya `params.retry` `circuit` ise (dev'de `/dev/physics?play=circuit`) yeni sahne açılır, yoksa eski salon (yerçekimi, tüy-gülle, tarayıcı testi) aynen çalışır. Eski salondaki devre masası ve `electric.js` kaldırıldı. Akış: tanıtım (duvar ekranında devre şeması) → tahmin + neden → devre kur (pil, anahtar, kablo, ampul; eldivenli el taşır) → anahtarı kapat, "Neden yandı?" → ampermetre ampulden önce ve sonra (aynı) → akım/enerji soruları → anahtarı aç, "Neden söndü?" → diğer iki pil, V–I sorusu → kısa devre tahmini, sigorta atar, "Sigorta neden attı?" → ampul geri, sigorta değişir → Evde dene (folyo devresi) → bitiş: "Can'ı ikna et" (`teacher:open`), "Deneylere dön", "Tekrar yap". `experiment:done` sonucu eskisiyle aynı biçimde (`{voltage, resistance, current, currentAfter}`, I–V noktaları). Baştan sona tarayıcıda oynandı. Kataloğa eklenecek satır Miraç'ta (aşağıda).
 3. Demo bilgisayarında sesli prova: imza an sahnede, salonun arkasından okunuyor mu?
 
 **Ekibe not**
+- Miraç için: devreyi açmak için `src/hub/experiments.js` CHOICES'a `{ id: EXPERIMENTS.circuit, to: 'physics-lab', subject: 'Fizik', ... claim: 'Akım ampulde harcanır!' }` satırı ve bir kapak görseli yeter; hub zaten `params: { play: id }` gönderiyor.
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
 - PR #2 (madde 3–6, Can'lı yerçekimi) birleşti; imza an ve Mars ışığı PR #8'de.
 - Miraç için: `npm run test:browser` şu an temiz `main`'de de (f05072d) `test/browser.mjs:186`'da düşüyor: `/dev/physics`'te tıklama sonrası `pointerLockElement` 30 s'de gelmiyor. Önceki adımlar (Dünya ve Mars ölçümü dahil) geçiyor. "Esc'den sonra fareyi bırak" değişikliğiyle ilgili olabilir.

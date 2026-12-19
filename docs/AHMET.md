@@ -68,7 +68,7 @@ Bu dosyaları değiştirmen gerekirse önce Miraç'a sor. Yeni deneyi kataloğa 
   - Sorular: Ağır kütle neden yavaş? Daha çok çekince periyot değişir mi? (Hayır.) Ay'da değişir mi? (Hayır, yalnız uzama değişir.)
   - Evde dene: lastik, poşet ve bozuk parayla salınım sayma.
 - [ ] **2. Yıldırım kafesi, yeni tasarımla:** PR 10'daki fiziği ve yıldırım efektini kullan; ekranı ve akışı yukarıdaki düzene göre baştan kur. PR 10 eski görünümle birleştirilmeyecek.
-- [ ] **3. Elektrik devresi, yeni tasarımla:** `modul-b` dalındaki devreyi aynı düzene geçir. Can'ın iddiası: "Akım ampulde harcanır!"
+- [x] **3. Elektrik devresi, yeni tasarımla:** `modul-b` dalındaki devreyi aynı düzene geçir. Can'ın iddiası: "Akım ampulde harcanır!"
 
 Her madde bitince kutuyu işaretle, aynı commit'e ekle ve PR aç. 20 Aralık 08:00'den sonra yeni özellik yok.
 
