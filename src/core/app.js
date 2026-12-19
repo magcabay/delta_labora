@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { createBus } from './bus.js'
+import { watchChallenges } from './challenge.js'
 import { hud } from './hud.js'
 import { createInput } from './input.js'
 import { createSceneManager } from './scene-manager.js'
@@ -48,6 +49,7 @@ export async function createApp({ scenes, overlays, start }) {
   store.subscribe(profile => hud.name(profile.name))
   hud.name(store.name)
 
+  watchChallenges(ctx)
   const manager = createSceneManager(ctx, { scenes, overlays })
   let last = performance.now()
   renderer.setAnimationLoop(now => {

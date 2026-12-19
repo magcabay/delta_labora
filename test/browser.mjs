@@ -54,8 +54,24 @@ try {
   await shot(game.page, 'intro')
   await game.page.waitForTimeout(5000)
   await shot(game.page, 'hub')
-  await game.page.keyboard.press('KeyA', { delay: 1000 })
-  await game.page.keyboard.down('KeyW') // No key is needed: walking into the portal is enough.
+  // Wash, dress and leave for the physics laboratory without pressing a key for anything but walking.
+  const { page: player } = game
+  await player.keyboard.press('KeyW', { delay: 1150 })
+  await player.keyboard.down('KeyA')
+  await player.locator('.hud-say', { hasText: 'Önce ellerimizi' }).waitFor()
+  await player.keyboard.up('KeyA')
+  await player.waitForTimeout(3200)
+  await shot(player, 'wash')
+  await player.locator('.hud-say', { hasText: 'Tertemiz' }).waitFor()
+  await player.keyboard.press('KeyD', { delay: 280 })
+  await player.keyboard.down('KeyS')
+  await player.locator('.hud-say', { hasText: 'Önlük!' }).waitFor()
+  await player.keyboard.up('KeyS')
+  await player.locator('.hud-say', { hasText: 'eldiven!' }).waitFor()
+  await player.waitForTimeout(1600)
+  await shot(player, 'gear')
+  await player.locator('.hud-say', { hasText: 'Harika görünüyorsun' }).waitFor()
+  await player.keyboard.down('KeyW')
   await game.page.locator('.hud-fade.on').waitFor()
   await game.page.keyboard.up('KeyW')
   await game.page.waitForTimeout(800)
@@ -94,17 +110,17 @@ try {
     }
     if (path === '/dev/hub') {
       await enterName(page)
-      await walkTo(page, 'KeyA', 'Önlük')
-      await page.keyboard.up('KeyA')
-      await page.keyboard.press('KeyE')
-      await page.waitForTimeout(700)
-      await shot(page, 'dress-flying')
-      await page.locator('.hud-say', { hasText: 'eldiven' }).waitFor()
-      await page.waitForTimeout(1600)
-      await shot(page, 'gear')
-      await page.locator('.hud-say', { hasText: 'Harika görünüyorsun' }).waitFor()
-      await shot(page, 'dressed')
-      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'planet-lab' }))
+      await page.waitForTimeout(5200)
+      await page.keyboard.press('KeyW', { delay: 3000 })
+      await page.locator('.hud-say', { hasText: 'Dur bakalım' }).waitFor() // Not washed yet.
+      assert.equal(await page.evaluate(() => document.body.dataset.scene), 'hub')
+      await page.evaluate(() => {
+        window.lab.bus.emit('experiment:done', { experimentId: 'gravity' })
+        window.lab.bus.emit('card:unlocked', { cardId: 'test' })
+      })
+      await page.locator('dialog.challenge[open]').waitFor()
+      await shot(page, 'challenge')
+      await page.getByText('Uzayda itmeyi').click()
       await inScene(page, 'planet-lab')
       const height = () => page.evaluate(() => window.lab.camera.position.y)
       const before = await height()
@@ -125,13 +141,6 @@ try {
       await page.waitForTimeout(500)
       assert(await page.evaluate(() => window.lab.camera.position.z) < z - .5, 'Held key was lost')
       assert(await page.evaluate(() => document.pointerLockElement !== null), 'Mouse look was lost')
-      await page.keyboard.up('KeyW')
-    }
-    if (path === '/dev/hub') {
-      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'hub' }))
-      await inScene(page, 'hub')
-      await page.keyboard.down('KeyW')
-      await inScene(page, 'chem-lab') // Walking straight into a portal teleports.
       await page.keyboard.up('KeyW')
     }
     if (path === '/dev/teacher') {

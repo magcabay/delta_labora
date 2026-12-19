@@ -8,7 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 export function createView(renderer, scene, camera) {
   const target = new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 })
   const composer = new EffectComposer(renderer, target)
-  const bloom = new UnrealBloomPass(new T.Vector2(1, 1), .32, .45, 1)
+  const bloom = new UnrealBloomPass(new T.Vector2(1, 1), .3, .4, 1.25)
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(bloom)
   composer.addPass(new OutputPass())

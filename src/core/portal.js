@@ -32,7 +32,8 @@ const aura = `
     float n = noise(vec2(cos(a), sin(a)) * 4. + vec2(time * .6, -time * .4));
     float arcs = smoothstep(.06, 0., abs(r - 1.36 - (n - .5) * .34)) * smoothstep(.45, .8, n);
     float halo = exp(-9. * abs(r - 1.2)) * .5;
-    gl_FragColor = vec4(color * (halo + arcs * 1.6), 1.) * (1. - smoothstep(1.55, 1.75, r));
+    float power = (halo + arcs * 1.6) * (1. - smoothstep(1.55, 1.75, r));
+    gl_FragColor = vec4(color * 1.25, min(1., power));
   }`
 
 /**
@@ -43,7 +44,7 @@ export function createPortal({ label, color, image }) {
   const root = new T.Group(), ring = new T.Group()
   ring.position.y = 1.5
   root.add(ring)
-  const metal = new T.MeshStandardMaterial({ color: 0x57677d, metalness: .75, roughness: .32 })
+  const metal = new T.MeshStandardMaterial({ color: 0xb9c6d4, metalness: .6, roughness: .32 })
   const light = new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(2) })
   const uniforms = {
     time: { value: Math.random() * 20 }, color: { value: new T.Color(color) },
@@ -64,7 +65,7 @@ export function createPortal({ label, color, image }) {
   add(ring, new T.TorusGeometry(1.17, .075, 14, 96), metal)
   add(ring, new T.TorusGeometry(1.27, .014, 8, 96), light)
   const halo = add(ring, new T.PlaneGeometry(3.6, 3.6), new T.ShaderMaterial({
-    uniforms, vertexShader, fragmentShader: aura, transparent: true, depthWrite: false, blending: T.AdditiveBlending
+    uniforms, vertexShader, fragmentShader: aura, transparent: true, depthWrite: false
   }), 0, 0, .03)
   halo.renderOrder = 1
 
@@ -88,7 +89,7 @@ export function createPortal({ label, color, image }) {
     positions.set([Math.cos(angle) * r, Math.sin(angle) * r, Math.random() * .5 - .1], i * 3)
   }
   sparks.setAttribute('position', new T.BufferAttribute(positions, 3))
-  const dust = new T.Points(sparks, new T.PointsMaterial({ color: light.color, size: .025, transparent: true, depthWrite: false, blending: T.AdditiveBlending }))
+  const dust = new T.Points(sparks, new T.PointsMaterial({ color: light.color, size: .03, transparent: true, depthWrite: false }))
   ring.add(dust)
 
   const sign = createSign(label)

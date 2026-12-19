@@ -10,7 +10,7 @@ const lathe = (points, from = 0, length = Math.PI * 2) =>
  * @returns {Record<'coat'|'goggles'|'gloves', Array<{anchor:string, mesh:T.Group, show:number[]}>>}
  */
 export function createGear() {
-  const cloth = new T.MeshPhysicalMaterial({ color: 0xe6edf5, roughness: .65, sheen: .5, side: T.DoubleSide })
+  const cloth = new T.MeshPhysicalMaterial({ color: 0xc6d0db, roughness: .65, sheen: .5, side: T.DoubleSide })
   const seam = new T.MeshStandardMaterial({ color: 0x9fb2c8, roughness: .6 })
   const blue = new T.MeshPhysicalMaterial({ color: 0x1d8fe0, roughness: .35, clearcoat: .5 })
   const rubber = new T.MeshStandardMaterial({ color: 0x1b2534, roughness: .6 })
