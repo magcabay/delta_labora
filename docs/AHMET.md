@@ -69,18 +69,26 @@ Can malzeme ister, öğrenci getirir, deneyi birlikte yaparlar. Altyapı hazır:
 - **Kronometre ve grafik:** deney sürerken canlı ilerler, sonunda donar.
 - **Tüy:** havada sağa sola savrulur, vakumda dümdüz düşer.
 
-## Şimdi öncelik: imza an (19 Aralık akşamı)
+## ŞİMDİ ÖNCELİK (19 Aralık gecesi, önceki öncelik listesinin yerine geçer)
 
-Sahne gösterisi bu ana kurulu. Sıra önemli; 1-4 bitmeden başka işe geçme.
+**Kural: bir deney böyle ilerler** (örnek kod `src/chem/index.js`, ekran parçaları `src/chem/labpad.js` ve `src/chem/ask.js`)
 
-1. **Dünya hayaleti yarışı** (`gravity.js`, `tower.js`): Mars'ta top bırakılınca yanında yarı saydam mavi bir top da düşer: `heightAt(DROP_HEIGHT, GRAVITY.earth, t)`. t = 1,429 s'de zaman 2,5 saniye donar: mavi top yerde, öğrencinin topu hâlâ 6,2 m'de. Donma anında `sfx('freeze')` ve `hud.headline('Dünya bitti. Mars hâlâ havada.', 'Aynı top, aynı yükseklik, 1,43 saniye')`; devam ederken `hud.headline('')`.
-2. **Düşüş kamerası ve ağır çekim** (`stage.js`): Kamera topu izler, görüş açısı 62'den 45'e iner. `fall.time += dt * hız`; son 2 metrede hız 0,2. Kronometre hep fizik süresini gösterir, ekranda "5× yavaş" yazar. `calm()` doğruysa ağır çekim ve sarsıntı olmaz.
-3. **Sinema modu:** Bırakınca `hud.cinema(true)`, inince `hud.cinema(false)`. Panel ve üst çubuk kendiliğinden kayar.
-4. **Ses:** `sfx('release')`, `sfx('fall', süre)`, `sfx('gate')`, `sfx('impact')` (hepsi `src/core/sfx.js` içinde hazır).
-5. **Mars ışığı** (`mars.js`): Düz gökyüzü yerine ufka doğru açılan gradyan, alçak güneş, uzun gölgeler, zeminde yumuşak doku; pikselli görünmesin.
-6. Sonra elektrik devresi (aşağıda madde 7). Yeni içerik fikri: aynı tüpte Ay ve Jüpiter seçimi; kod aynı, yalnız g değişir.
+Tanıtım → tahmin → deney (yalnız eller görünür, karakter yok) → her gözlemden sonra "Neden?" → yanlışta Can özetler ve "Hadi tekrar dene" der → Can'ı ikna et → Evde dene
 
-Güzellik kuralı: az parça, büyük an. Her yeni şey için "salonun arkasından görünüyor mu?" diye bak.
+Görünüm: aydınlık, üstte numaralı adım çubuğu, sol altta görev kartı, mavi düğmeler. `labpad`, `ask`, `kit`, `lab-room` dosyalarını içe aktarabilirsin; değiştirmek istersen önce Miraç'a sor.
+
+- [ ] **1. Biten işleri gönder.** `git pull origin main`, sonra yıldırım kafesi (PR 10) ve elektrik devresi için güncel PR. Çakışma çıkarsa kendi klasöründe çöz.
+- [ ] **2. Yeni deney: Yay ve kütle** (`src/physics/spring.js`, kimlik `spring`).
+  - Can'ın iddiası: "Ağır kütle daha hızlı sallanır!"
+  - Öğrenci yaya 100, 200, 400 g kütle asar, çeker ve bırakır; 10 salınımın süresini kendi ölçer.
+  - Formüller: uzama `x = m·g/k`, periyot `T = 2π·√(m/k)`. k = 20 N/m için T: 0,44 s, 0,63 s, 0,89 s.
+  - Kütle 4 katına çıkınca periyot 2 katına çıkar; öğrenci bunu grafikten bulur.
+  - Sorular: Neden ağır kütle yavaş? Genliği artırınca periyot değişir mi? (Hayır.) Ay'da periyot değişir mi? (Hayır, yalnız uzama değişir.)
+  - Evde dene: lastik, poşet ve bozuk parayla salınım sayma.
+- [ ] **3. Devre ve yıldırım kafesini yeni düzene taşı:** tanıtım, adım çubuğu, görev kartı, "Can'a sor". Taşınan deneyi Miraç girişteki kataloğa ekler.
+- [ ] **4. Her deney için 3 "Neden?" sorusu:** doğru cevap, her şıkkın açıklaması ve yanlışta Can'ın tek cümlelik özeti (`recap`).
+
+Her madde bitince kutuyu işaretle, aynı commit'e ekle. 20 Aralık 08:00'den sonra yeni özellik yok.
 
 ## Yapılacaklar (sırayla)
 

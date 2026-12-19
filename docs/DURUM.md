@@ -52,7 +52,15 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
 - [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
 
-**Sonra sırayla:** serbest laboratuvar (iki madde birleştir, tehlikelide Can durdurur ve nedenini anlatır; sonuçlar hazır listeden, yapay zeka uydurmaz) → yay ve kütle deneyi → uyduyu aynı düzene geçirme → soru ya da fotoğraftan deney.
+**Görev dağılımı (19 Aralık gecesi)**
+
+| Miraç | Ahmet (`docs/AHMET.md`) | Akın (`docs/AKIN.md`) |
+|---|---|---|
+| Serbest laboratuvar (bitmek üzere) | Yıldırım kafesi ve devre PR'ları | Kişisel ilerleme ekranı |
+| Yeni deney: Gezegenini şekillendir | Yeni deney: Yay ve kütle | Can'ı ikna zinciri, YKS soruları |
+| Uyduyu yeni düzene taşıma, birleştirme | İki deneyi yeni düzene taşıma | Yeni deney: Fotosentez |
+
+**Gezegenini şekillendir (Miraç):** öğrenci yıldıza uzaklığı, atmosferi ve suyu ayarlar; gezegen buz, çöl ya da okyanus olur. Görüntü için `dgreenheck/threejs-procedural-planets` (MIT), sıcaklık için gerçek formül, karşılaştırma için Venüs, Dünya ve Mars'ın gerçek değerleri. Can'ın iddiası: "Yıldıza ne kadar yakınsa o kadar sıcaktır!" (Venüs, Merkür'den sıcaktır.)
 **Onay bekleyen:** Akın'ın PR 9'u (Can'ı ikna, `GUIDES.alkali`) yalnız Miraç onaylayınca birleştirilir.
 
 ## Miraç (hub, ortak kod)

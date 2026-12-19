@@ -20,7 +20,7 @@ API anahtarı için `.env.example` dosyasını `.env` adıyla kopyala ve anahtar
 
 ## Yapay zeka aracına ilk komut (kopyala-yapıştır)
 
-> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/EKRANLAR.md ve docs/AKIN.md dosyalarını oku; docs/design içindeki 07, 09, 10 ve 11 numaralı görselleri aç. Yalnızca src/teacher klasörüne dokun ve modul-c dalında çalış. docs/AKIN.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
+> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/EKRANLAR.md ve docs/AKIN.md dosyalarını oku; docs/design içindeki 07, 09, 10 ve 11 numaralı görselleri aç. Yalnızca src/teacher ve src/bio klasörlerine dokun ve modul-c dalında çalış. docs/AKIN.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
 
 Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AKIN.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
 
@@ -30,7 +30,7 @@ Her madde bitince:
 
 ```sh
 npm run build && npm test
-git add src/teacher docs/DURUM.md
+git add src/teacher src/bio docs/DURUM.md
 git commit -m "Ne yaptığını kısaca yaz"
 git push -u origin modul-c
 ```
@@ -39,7 +39,7 @@ Ardından GitHub'da `main` için PR aç. Güncellemeleri almak için: `git pull 
 
 | Dokunabilirsin | Dokunma, önce Miraç'a sor |
 |---|---|
-| `src/teacher` | `src/core`, `scripts`, `test`, diğer modüller |
+| `src/teacher`, `src/bio` | `src/core`, `scripts`, `test`, diğer modüller |
 
 ## Görünüm
 
@@ -65,15 +65,30 @@ Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `think
 - **Ses dalgası:** öğrencinin gerçek mikrofon seviyesine göre hareket eder.
 - **Kanıt kartı:** dönerek açılır, Can kutlar.
 
-## Şimdi öncelik: ikna anı (19 Aralık akşamı)
+## ŞİMDİ ÖNCELİK (19 Aralık gecesi, önceki öncelik listesinin yerine geçer)
 
-1. **Can büyüsün** (`can-view.js`): Pencerenin yarısı Can olsun, sohbet diğer yarısı. Konuşurken öne eğilsin.
-2. **İkna anı** (`index.js`): Her doğru kavramda rozet ışıkla yansın. Üçü tamamlanınca `sfx('freeze')`, Can'ın rengi turuncudan yeşile dalga gibi dönsün, sonra `sfx('win')` ve kart.
-3. **Büyük kıyas:** Dünya 1,43 s ve Mars 2,33 s tabloda değil, grafiğin üstünde büyük yazıyla dursun.
-4. **Gerçek yapay zeka ve mikrofon:** `.env` içine anahtarı yazıp gerçek modelle ve Türkçe konuşarak dene. Anahtarı kimseye gönderme, commit'leme.
-5. **Kimya ve Biyoloji soruları:** Molekül (bağ açısı, polarlık) ve fotosentez (ışık, su) için birer yanlış iddia, 2 soru ve 1 kart.
+En önemli farkımız görüntü değil: **öğrencinin anladığını yapay zekaya kanıtlaması.** Bu senin bölümün.
 
-Güzellik kuralı: az parça, büyük an. Beyaz kutu eklemek yerine sahneyi kullan.
+**Kural: bir deney böyle ilerler** (örnek kod `src/chem/index.js`, ekran parçaları `src/chem/labpad.js` ve `src/chem/ask.js`)
+
+Tanıtım → tahmin → deney (yalnız eller görünür, karakter yok) → her gözlemden sonra "Neden?" → yanlışta Can özetler ve "Hadi tekrar dene" der → Can'ı ikna et → Evde dene
+
+Görünüm: aydınlık, üstte numaralı adım çubuğu, sol altta görev kartı, mavi düğmeler. `labpad`, `ask`, `kit`, `lab-room` dosyalarını içe aktarabilirsin; değiştirmek istersen önce Miraç'a sor.
+
+- [ ] **1. Kişisel ilerleme** (`src/teacher/progress.js`, `createProgress(ctx)` bir `<dialog>` döndürür; üst çubuktaki düğmeyi Miraç bağlar).
+  - Gösterilecekler: bitirilen deneyler, kanıtlanan kavramlar, zorlanılan kavramlar, "ilk cevabım → şimdiki açıklamam" karşılaştırması ve sıradaki öneri.
+  - Her sayı gerçek veriden gelir: `experiment:done`, `teacher:persuaded` ve Can'ın `covered` / `missing` listeleri. Veri yoksa "Henüz deney yapmadın" yazar; uydurma yüzde yok.
+  - Kayıt yalnız bu bilgisayarda durur (`localStorage`, anahtar `sanal-laboratuvar:ilerleme`). Ad değişince sıfırlanır.
+- [ ] **2. Can'ı ikna zinciri:** öğrenci anlatır → Can eksik nedeni bulur → özetler → "Hadi tekrar dene" → yeniden sorar. Aynı soruyu tekrar etmez, farklı bir örnekle sorar. Tüm deneylerde çalışır.
+- [ ] **3. YKS çıkmış soruları:** Miraç soruları gönderecek. `questions.js` içine yılı ve sınav adıyla ekle; metni ve cevabı değiştirme. Her soruya "Neden?" adımı ekle: şık yetmez, gerekçe de istenir.
+- [ ] **4. Yeni deney: Fotosentez** (`src/bio/`, kimlik `photosynthesis`; bu klasör artık senin).
+  - Can'ın iddiası: "Işığı ne kadar yaklaştırırsan bitki o kadar hızlı üretir, sınırı yok!"
+  - Öğrenci su bitkisine lambayı yaklaştırır ve dakikadaki oksijen kabarcığını sayar. Yakında sayı artmayı bırakır: sınırlayan artık ışık değil CO₂'dir. Karbonat ekleyince yeniden artar.
+  - Sorular: Kabarcık hangi gaz? Artış neden durdu? Karanlıkta bitki ne yapar?
+  - Evde dene: su bitkisi ya da ıspanak yaprağı, bir bardak su ve pencere.
+- [ ] **5. Gerçek anahtarla dene:** anahtarı yalnız kendi `.env` dosyana yaz; sesli sohbeti Chrome'da Türkçe konuşarak dene.
+
+Her madde bitince kutuyu işaretle, aynı commit'e ekle. 20 Aralık 08:00'den sonra yeni özellik yok.
 
 ## Yapılacaklar (sırayla)
 
