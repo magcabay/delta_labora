@@ -125,15 +125,15 @@ export function createRoom({ width = 14, depth = 12, height = 4, theme = 'physic
     }
   }
 
-  const sun = new T.DirectionalLight(0xfff6e8, 1.9)
-  sun.position.set(width * .25, height + 8, depth * .35)
+  const sun = new T.DirectionalLight(0xffe9c8, 2.6)
+  sun.position.set(width * .3, height + 4, -depth * .75) // Through the window, so shadows reach into the room.
   sun.castShadow = true
   sun.shadow.mapSize.set(1024, 1024)
   sun.shadow.bias = -.0004
   sun.shadow.normalBias = .03
   const reach = Math.hypot(width, depth) / 2
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, far: 40 })
-  group.add(sun, sun.target, new T.HemisphereLight(0xf2f7ff, 0x7c8794, 1.7))
+  group.add(sun, sun.target, new T.HemisphereLight(0xdcebff, 0x75808e, 1.25))
 
   return {
     group, bounds, colliders,

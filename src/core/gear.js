@@ -18,7 +18,6 @@ export function createGear() {
 
   function piece(anchor, show, ...parts) {
     const mesh = new T.Group()
-    mesh.userData.gear = true
     for (const [geometry, material, x = 0, y = 0, z = 0, edit] of parts) {
       const part = new T.Mesh(geometry, material)
       part.position.set(x, y, z)
@@ -40,7 +39,7 @@ export function createGear() {
     [new T.CylinderGeometry(.056, .064, .08, 24, 1, true), blue, 0, .06, 0],
     [new T.TorusGeometry(.064, .008, 8, 24), blue, 0, .1, 0, flat])
 
-  return {
+  const gear = {
     coat: [
       piece('torso', [0, 0, 0],
         [lathe([[.245, -.56], [.222, -.3], [.212, -.05], [.212, .06], [.188, .18], [.125, .255]], front, around), cloth, 0, 0, 0, mesh => { mesh.scale.z = .86 }],
@@ -58,4 +57,6 @@ export function createGear() {
       [new T.CylinderGeometry(.207, .207, .035, 48, 1, true), rubber, 0, .02, .005])],
     gloves: [glove('handLeft', -1), glove('handRight', 1)]
   }
+  for (const [id, pieces] of Object.entries(gear)) for (const { mesh } of pieces) mesh.userData.gear = id
+  return gear
 }

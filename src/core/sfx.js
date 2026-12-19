@@ -65,12 +65,25 @@ const SOUNDS = {
     chord([523, 659, 784, 1047, 1319], .09, { length: .9, volume: .17, type: 'triangle' })
     rush(5000, { to: 9000, length: 1.1, volume: .06, attack: .3, delay: .3 })
   },
+  // For the experiments: release() as the clamp opens, fall(seconds) at the same moment, gate() and impact() below.
+  release: () => { tone(1500, { to: 500, length: .05, volume: .2, type: 'square' }); rush(3200, { length: .05, volume: .25 }) },
+  fall: (seconds = 1.4) => rush(240, { to: 2200, length: seconds, volume: .32, attack: seconds * .85, sharp: 1.6 }),
+  gate: () => tone(1760, { length: .12, volume: .16 }),
+  impact() {
+    tone(120, { to: 42, length: .5, volume: .6 })
+    chord([523, 1245, 2093], 0, { length: .9, volume: .06, type: 'triangle' })
+    rush(180, { length: .25, volume: .6 })
+  },
+  freeze: () => { tone(1400, { to: 70, length: .7, volume: .22, type: 'triangle' }); rush(4000, { to: 300, length: .6, volume: .15 }) },
   challenge: () => chord([392, 392, 587], .13, { length: .35, volume: .18, type: 'triangle' })
 }
 
-/** @param {keyof typeof SOUNDS} name */
-export function sfx(name) {
-  if (audio?.state === 'running') SOUNDS[name]()
+/**
+ * @param {keyof typeof SOUNDS} name
+ * @param {number} [seconds] Length, for the sounds that last (fall)
+ */
+export function sfx(name, seconds) {
+  if (audio?.state === 'running') SOUNDS[name](seconds)
 }
 
 /** Called once by createApp(). */

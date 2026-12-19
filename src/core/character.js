@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { loadFigure } from './figure.js'
 import { lookOf } from './looks.js'
 import { loadStudentModel } from './student-model.js'
 
@@ -152,32 +153,50 @@ export function createCharacter() {
   }
   const left = arm(-1), right = arm(1), legLeft = leg(-1), legRight = leg(1)
 
-  // A downloaded model replaces the drawn body as soon as it is ready. The drawn
-  // groups keep moving invisibly because gear hangs on them.
+  // The body is a model (GLB) or a figure made from the drawing. The simple shapes above
+  // are the fallback; they keep moving invisibly because gear hangs on them.
   const drawn = [skin, hair, sweater, collar, trousers, shoes, sole, white, iris, pupil, shine, lips]
-  const models = new Map()
-  let chosen = null, model = null, locks = null, dressed = false
-  const load = id => {
-    if (!models.has(id)) models.set(id, loadStudentModel(id))
-    return models.get(id)
+  for (const material of drawn) material.visible = false
+  const loaded = new Map(), worn = new Set()
+  let chosen = null, model = null, figure = null, locks = null
+  function load(key, make) {
+    if (!loaded.has(key)) loaded.set(key, make().catch(error => { console.error('[character]', error); return null }))
+    return loaded.get(key)
   }
   async function refresh() {
-    const id = chosen, wanted = dressed
-    const suit = wanted ? await load(id + '-lab') : null, next = suit ?? await load(id)
-    if (id !== chosen || wanted !== dressed) return // Another choice was made meanwhile.
+    const id = chosen, whole = worn.size === 3
+    const suit = whole ? await load('lab:' + id, () => loadStudentModel(id + '-lab')) : null
+    const next = suit ?? await load('model:' + id, () => loadStudentModel(id)), shape = next ? null : await load('figure:' + id, () => loadFigure(id))
+    if (id !== chosen || whole !== (worn.size === 3)) return // Another choice was made meanwhile.
     model?.root.removeFromParent()
+    figure?.root.removeFromParent()
     model = next
-    if (model) root.add(model.root)
-    for (const material of drawn) material.visible = !model
-    // The dressed model already wears everything.
+    figure = shape
+    if (model ?? figure) root.add((model ?? figure).root)
+    figure?.wear(worn)
+    for (const material of drawn) material.visible = !model && !figure
     for (const anchor of [head, torso, left.pivot, right.pivot, left.hand, right.hand]) {
-      for (const child of anchor.children) if (child.userData.gear) child.visible = !suit
+      for (const child of anchor.children) {
+        const gear = child.userData.gear
+        if (!gear || !worn.has(gear)) continue
+        // The drawing shows coat and gloves; the goggles are fitted to its smaller head.
+        child.visible = !suit && (!figure || gear === 'goggles')
+        if (figure && gear === 'goggles') {
+          child.scale.set(.68, .68, .62)
+          child.position.set(0, -.012, -.045)
+        }
+      }
     }
   }
 
   let phase = 0, stride = 0, time = 0, hold = 0, greeting = 0
+  function pose() {
+    figure?.update({ lift: body.position.y, turn: torso.rotation.y, head, left: left.pivot, right: right.pivot, legLeft, legRight, phase, stride, hold })
+  }
   return {
     root,
+    /** Call after moving the anchors by hand. */
+    pose,
     /** Holds both arms forward, for something attached to anchors.torso. */
     carrying: false,
     anchors: { head, torso, armLeft: left.pivot, armRight: right.pivot, handLeft: left.hand, handRight: right.hand },
@@ -197,9 +216,9 @@ export function createCharacter() {
       head.add(locks)
       refresh()
     },
-    /** Switches to the model with coat, goggles and gloves, if there is one. */
-    dress() {
-      dressed = true
+    /** Puts on one piece of gear, or everything. @param {...('coat'|'goggles'|'gloves')} pieces */
+    dress(...pieces) {
+      for (const id of pieces.length ? pieces : ['coat', 'goggles', 'gloves']) worn.add(id)
       refresh()
     },
     /** Waves with the right hand. */
@@ -233,6 +252,7 @@ export function createCharacter() {
       for (const eye of eyes) eye.position.x = Math.sin(time * .6) * Math.sin(time * 1.7) * .005
       model?.update(dt, airborne ? 0 : speed, hold)
       body.position.y = Math.abs(Math.cos(phase)) * .03 * stride
+      pose()
     }
   }
 }

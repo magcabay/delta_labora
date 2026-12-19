@@ -65,6 +65,18 @@ Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `think
 - **Ses dalgası:** öğrencinin gerçek mikrofon seviyesine göre hareket eder.
 - **Kanıt kartı:** dönerek açılır, Can kutlar.
 
+## Şimdi öncelik: ikna anı (19 Aralık akşamı)
+
+1. **Okunurluk** (`teacher.css`): Öğrenci balonunun yazısı beyaz olsun; "Yükseklik (m)" etiketi y ekseninin yanına.
+2. **Can büyüsün** (`can-view.js`): Pencerenin yarısı Can olsun; sohbet diğer yarısı. Konuşurken öne eğilsin, yüzü değişsin.
+3. **İkna anı** (`index.js`): Her doğru kavramda rozet ışıkla yansın. Üçü tamamlanınca `sfx('freeze')`, Can'ın rengi turuncudan yeşile dalga gibi dönsün, sonra `sfx('win')` ve kart.
+4. **Dünya ve Mars yan yana:** Ölçüm panelinde iki süre büyük yazıyla dursun (`measurements.earthTime`, `marsTime`).
+5. **Sorular:** Her deney için 3 soru hazırla; yanlış seçenekte Can nedenini öğrencinin kendi ölçümüyle anlatsın.
+6. **Ses:** Mikrofon simgesi, konuşurken ses dalgası. Mikrofon yoksa yazı kutusu kendiliğinden öne çıksın.
+7. Sonra laboratuvar defteri (aşağıda madde 11): kazanılan kartların sergilendiği güzel bir sayfa.
+
+Güzellik kuralı: az parça, büyük an. Beyaz kutu eklemek yerine sahneyi kullan.
+
 ## Yapılacaklar (sırayla)
 
 1. **Yazılı sohbet:** `server/handler.mjs` içinde modeli bağla. `.env.example` dosyasını `.env` olarak kopyalayıp anahtarı oraya yaz. Her istekte ölçümleri modele ver. Kişilik: PROJE_BRIEF.md bölüm 6, ama adı Can.

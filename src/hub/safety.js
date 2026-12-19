@@ -70,7 +70,7 @@ export function createSafetyArea(player, can) {
     sfx('wear')
     for (const { anchor, mesh } of outfit.gear[id]) {
       player.character.anchors[anchor].attach(mesh)
-      flying.push({ mesh, t: 0, position: mesh.position.clone(), turn: mesh.quaternion.clone(), scale: mesh.scale.x })
+      flying.push({ id, mesh, t: 0, position: mesh.position.clone(), turn: mesh.quaternion.clone(), scale: mesh.scale.x })
     }
   }
   /** Puts the student on a mark and gives the camera to this module. */
@@ -133,7 +133,10 @@ export function createSafetyArea(player, can) {
         item.mesh.position.y += Math.sin(t * Math.PI) * .45
         item.mesh.quaternion.copy(item.turn).slerp(new T.Quaternion(), t)
         item.mesh.scale.setScalar(T.MathUtils.lerp(item.scale, 1, t) + Math.sin(t * Math.PI) * .15)
-        if (item.t === 1) flying.splice(i, 1)
+        if (item.t === 1) {
+          flying.splice(i, 1)
+          player.character.dress(item.id)
+        }
       }
       light.color.setRGB(.1, .55, .95).multiplyScalar(flying.length ? 3 : 1.5 + Math.sin(time * 2) * .3)
       if (shot?.kind === 'wash') {
@@ -157,6 +160,7 @@ export function createSafetyArea(player, can) {
         const { armLeft, armRight } = character.anchors, rub = progress < 1 ? Math.sin(time * 9) * .07 : 0
         armLeft.rotation.set(1.12 + rub, 0, .36)
         armRight.rotation.set(1.12 - rub, 0, -.36)
+        character.pose()
         const angle = .95 - shot.time * .05
         camera.position.set(shot.x - .25 + Math.cos(angle) * 1.5, 1.62, shot.z + Math.sin(angle) * 1.9)
         camera.lookAt(focus.set(shot.x - .4, 1.08, shot.z))

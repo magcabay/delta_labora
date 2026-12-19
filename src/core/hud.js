@@ -19,6 +19,7 @@ const markup = `
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
   <p class="hud-say panel" role="status" hidden><b>Can</b><span></span></p>
   <p class="hud-toast bubble" role="status"></p>
+  <p class="hud-headline" role="status"><strong></strong><span></span></p>
   <p class="hud-speed panel"><strong></strong><span></span></p>
   <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fareyle bak · Shift koş · Boşluk zıpla · V kamera · Esc fareyi bırakır</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
@@ -63,6 +64,17 @@ function createHud() {
         item.textContent = `${i + 1}. ${text}`
         return item
       }))
+    },
+    /** Slides the bars and every experiment panel away, for the moment that counts. */
+    cinema(on) { document.body.classList.toggle('cinema', on) },
+    /** Huge words over the scene for a frozen moment; an empty title hides them. */
+    headline(title, note = '') {
+      const box = $('.hud-headline')
+      if (title) {
+        box.children[0].textContent = title
+        box.children[1].textContent = note
+      }
+      box.classList.toggle('on', Boolean(title))
     },
     /** Switches the help line between walking and weightless flight. */
     flying(on) { root.classList.toggle('flying', on) },

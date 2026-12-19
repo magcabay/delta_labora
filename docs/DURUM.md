@@ -43,18 +43,19 @@ Son güncelleme: 19 Aralık 2026
 - Dört karakter (ikisi kız): girişte seçilir, üstteki ada tıklayınca veya P ile değişir (`src/core/looks.js`, `profile.js`). Sözleşmeye `look` alanı eklendi
 - Kart, avatar ve pencere manzaraları Gemini çizimi. Portreler: `scripts/portraits.sh`
 - Kodla üretilen ses efektleri (`src/core/sfx.js`), vinç kamera girişi, varış ışığı, yol okları, atom hologramı, konfeti
+- Laboratuvar araştırması ve sinema araçları: `hud.cinema()`, `hud.headline()`, deney sesleri; sıradaki portal büyüyüp çağırır
 - GLB yükleyici (`src/core/student-model.js`); gerçek modelle henüz denenmedi
 - Kayıtlı ses ve ElevenLabs desteği ([SES.md](SES.md)); gerçek anahtarla henüz denenmedi
 
 **Sıradaki**
-1. Öğrencinin masada görünen elleri (`src/core/hands.js`; Ahmet elektrik deneyinde kullanacak)
-1. Can'ın seslerini kaydetmek: `npm run voice`
-1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
-2. Zayıf bir dizüstünde akıcılık testi
-3. İkinci tur: Biyoloji
+1. Can'ın seslerini kaydetmek: `npm run voice` (ElevenLabs anahtarı gerekir)
+2. Kimya salonu: Gemini manzarasının önünde, elle tutulup döndürülen dev molekül (su, karbondioksit)
+3. Biyoloji salonu: büyüyen bitki; ışık ve su ayarı büyümeyi değiştirir
+4. Öğrencinin masada görünen elleri (`src/core/hands.js`, elektrik devresi için)
+5. Zayıf bir dizüstünde akıcılık testi
 
 **Bilinen eksikler**
-- Yürüyen karakterin gövdesi hâlâ kodla çizili; seçim kartındaki Gemini çizimi kadar güzel değil. GLB gelince değişir.
+- Yürüyen karakter Gemini çizimlerinden üretilir (`src/core/figure.js`, `scripts/figures.mjs`). Tam yandan bakınca başın yanında çizgiler görünür.
 - Can'ın sesi bilgisayardaki Türkçe sese bağlı. Türkçe ses yoksa yalnız altyazı çıkar.
 
 ## Ahmet (fizik)

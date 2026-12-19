@@ -100,6 +100,17 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
 .flying .fly { display: inline }
 .hud-speed { position: absolute; left: var(--edge); top: 92px; margin: 0; padding: 10px 16px; display: none }
 .flying .hud-speed { display: grid }
+.hud-top, .hud-help, dialog.lab-panel { transition: translate .5s cubic-bezier(.3, 0, .1, 1), opacity .4s }
+.hud-headline { position: absolute; inset: auto 0 14vh; margin: 0; text-align: center; color: #fff; text-shadow: 0 2px 24px #000c; opacity: 0; scale: 1.15; transition: opacity .3s, scale .6s cubic-bezier(.2, 1.2, .4, 1) }
+.hud-headline.on { opacity: 1; scale: 1 }
+.hud-headline strong { display: block; font-size: clamp(34px, 6vw, 84px); letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums }
+.hud-headline span { font-size: clamp(18px, 2vw, 28px) }
+.cinema .hud-top { translate: 0 -130%; opacity: 0 }
+.cinema .hud-help { opacity: 0 }
+.cinema dialog.lab-panel { translate: 120% 0; opacity: 0; pointer-events: none }
+body::before, body::after { content: ''; position: fixed; inset: 0 0 auto; height: 8vh; background: #05080d; z-index: 1; pointer-events: none; translate: 0 -101%; transition: translate .5s cubic-bezier(.3, 0, .1, 1) }
+body::after { inset: auto 0 0; translate: 0 101% }
+.cinema::before, .cinema::after { translate: 0 0 }
 .hud-speed strong { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--blue) }
 .hud-speed span { font-size: 14px; color: var(--muted) }
 @media (pointer: coarse) {

@@ -189,6 +189,7 @@ export function createHubScene() {
       if (intro) present(dt)
       pedestal.visible = choosing !== null
       safety.update(dt, ctx.camera)
+      portals[0].calling = safety.ready && !ctx.store.completedExperiments.includes('gravity')
       for (const portal of portals) portal.update(dt)
       sky.update(dt)
       hologram.update(dt)

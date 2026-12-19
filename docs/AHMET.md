@@ -69,6 +69,20 @@ Can malzeme ister, öğrenci getirir, deneyi birlikte yaparlar. Altyapı hazır:
 - **Kronometre ve grafik:** deney sürerken canlı ilerler, sonunda donar.
 - **Tüy:** havada sağa sola savrulur, vakumda dümdüz düşer.
 
+## Şimdi öncelik: imza an (19 Aralık akşamı)
+
+Sahne gösterisi bu ana kurulu. Sıra önemli; 1-4 bitmeden başka işe geçme.
+
+1. **Dünya hayaleti yarışı** (`gravity.js`, `tower.js`): Mars'ta top bırakılınca yanında yarı saydam mavi bir top da düşer: `heightAt(DROP_HEIGHT, GRAVITY.earth, t)`. t = 1,429 s'de zaman 2,5 saniye donar: mavi top yerde, öğrencinin topu hâlâ 6,2 m'de. Donma anında `sfx('freeze')` ve `hud.headline('Dünya bitti. Mars hâlâ havada.', 'Aynı top, aynı yükseklik, 1,43 saniye')`; devam ederken `hud.headline('')`.
+2. **Düşüş kamerası ve ağır çekim** (`stage.js`): Kamera topu izler, görüş açısı 62'den 45'e iner. `fall.time += dt * hız`; son 2 metrede hız 0,2. Kronometre hep fizik süresini gösterir, ekranda "5× yavaş" yazar. `calm()` doğruysa ağır çekim ve sarsıntı olmaz.
+3. **Sinema modu:** Bırakınca `hud.cinema(true)`, inince `hud.cinema(false)`. Panel ve üst çubuk kendiliğinden kayar.
+4. **Ses:** `sfx('release')`, `sfx('fall', süre)`, `sfx('gate')`, `sfx('impact')` (hepsi `src/core/sfx.js` içinde hazır).
+5. **Mars ışığı** (`mars.js`): Düz gökyüzü yerine ufka doğru açılan gradyan, alçak güneş, uzun gölgeler, zeminde yumuşak doku; pikselli görünmesin.
+6. **Panel sığsın:** `max-height: calc(100vh - 120px)`, "Hocaya Anlat" panelin altında sabit kalsın.
+7. Sonra elektrik devresi (aşağıda madde 7). Yeni içerik fikri: aynı tüpte Ay ve Jüpiter seçimi; kod aynı, yalnız g değişir.
+
+Güzellik kuralı: az parça, büyük an. Her yeni şey için "salonun arkasından görünüyor mu?" diye bak.
+
 ## Yapılacaklar (sırayla)
 
 0. **Tahmin (POE):** Deneyden önce öğrenci "Demir top önce düşer" veya "İkisi aynı anda düşer" seçer ve kilitler ([görsel](design/05-hizli-anlatim.jpg)).

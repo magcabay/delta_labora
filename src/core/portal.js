@@ -95,12 +95,20 @@ export function createPortal({ label, color, image }) {
   const sign = createSign(label)
   sign.position.set(0, 3.12, .1)
   root.add(sign)
+  let call = 0, time = 0
   return {
     root,
+    /** True for the portal to enter next: it grows, breathes and turns faster. */
+    calling: false,
     update(dt) {
-      uniforms.time.value += dt
-      marks.rotation.z += dt * .12
-      dust.rotation.z -= dt * .2
+      call = T.MathUtils.damp(call, this.calling ? 1 : 0, 2.5, dt)
+      time += dt
+      ring.scale.setScalar(1 + call * (.16 + Math.sin(time * 2.2) * .025))
+      sign.position.y = 3.12 + call * .4
+      sign.scale.setScalar(1 + call * .35)
+      uniforms.time.value += dt * (1 + call * 1.4)
+      marks.rotation.z += dt * (.12 + call * .5)
+      dust.rotation.z -= dt * (.2 + call * .9)
     }
   }
 }
