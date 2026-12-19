@@ -314,6 +314,9 @@ try {
       await page.keyboard.up('KeyW')
       await page.keyboard.press('Space')
       await lab.locator('tr.earth', { hasText: '9,79' }).waitFor()
+      // The row comes when the ball lands, while the close-up still hides the panel off screen.
+      // On a slow computer the close-up lasts long, so wait for the panel to slide back first.
+      await page.waitForFunction(() => !document.body.classList.contains('cinema'), null, { timeout: 90000 })
       await lab.getByText("Mars'a Işınlan").click()
       await page.locator('.hud-title', { hasText: 'Mars' }).waitFor()
       await page.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')

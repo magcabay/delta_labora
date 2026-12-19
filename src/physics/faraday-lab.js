@@ -11,11 +11,15 @@ import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
+import { drawBriefing } from '../chem/briefing.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
+import { ROOM_SPOTS, createStations } from '../chem/stations.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
 import { standard } from './circuit-parts.js'
 import { faradayResult } from './result.js'
+import { PHYSICS_TESTS } from './exam.js'
+import { examSection } from '../chem/exam.js'
 import { FARADAY_LESSON } from './lessons.js'
 
 const ID = 'faraday' // Akın's questions use this id; Miraç adds it to EXPERIMENTS with the catalog line.
@@ -36,7 +40,9 @@ const VIEWS = {
   close: { eye: [.08, 1.4, .95], look: [.16, 1.28, -.36], fov: 46 }
 }
 const SAFE = 8
-const STAGES = ['Tanıtım', 'Plastik', 'Lastikli kafes', 'Lastiksiz', 'Araba', 'Evde dene'], TASKS = 22
+const STAGES = ['Tanıtım', 'Plastik', 'Lastikli kafes', 'Lastiksiz', 'Araba', 'Evde dene'], TASKS = 23
+/** The mission on the wall screen at the start. */
+const MISSION = { from: 'Otomobil firması · Reklam', title: 'Lastikler korur mu?', goal: 'Reklam “Lastiklerimiz sizi yıldırımdan korur!” diyor. Yapay yıldırımla dene ve içeridekini neyin koruduğunu bul.', facts: ['Gerilim: 1.000.000 V', 'Sensör: içerideki alan', 'Kabin: plastik, metal, araba'] }
 /** The cabins, in order. field: what the sensor inside reads, in kV/m. */
 const ROUNDS = {
   plastic: { name: 'Plastik kabin', field: FIELD },
@@ -178,6 +184,8 @@ export function createFaradayScene() {
   let cabin = 'plastic', lift = 0, raise = 0, glow = 0, dark = 0, shake = 0, pulled = false, strike = null, moving = false
 
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
+  const stations = createStations() // A click on the wall screen or the window glides the camera there
+  let brief = null
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const step = (tick = true) => {
     pad.progress(Math.min(1, ++done / TASKS))
@@ -189,6 +197,7 @@ export function createFaradayScene() {
   // ---- The model -----------------------------------------------------------------------------
   function build(kit) {
     room = createLabRoom(kit)
+    brief = drawBriefing(MISSION)
     screen = poster()
     group.add(room.group)
     model.position.copy(MODEL)
@@ -540,6 +549,7 @@ export function createFaradayScene() {
       ['Güvenlik', 'Gerçek yıldırım öldürür. Fırtınada açık alanda, ağaç altında durma. Bu deneyi yalnız sanal laboratuvarda yapıyoruz.']
     ]
     for (const [i, [title, words]] of slides.entries()) {
+      if (i === 1) room.show(screen) // After the mission, the experiment's own picture
       pad.mission(title, words)
       say(words)
       if (await stoppable(pad.choose(i < slides.length - 1 ? 'Devam' : 'Anladım', ...i < slides.length - 1 ? ['Tanıtımı geç'] : []))) break
@@ -630,7 +640,9 @@ export function createFaradayScene() {
     await cageRound()
     stage(4, 'Arabayı koy', 'Kolu çek', 'Nedenini söyle')
     await carRound()
-    stage(5, 'Evde dene')
+    stage(5, 'Sınav', 'Evde dene')
+    await stoppable(examSection(pad, ask, PHYSICS_TESTS.faraday, say)) // Four questions; the result goes into Defterim
+    step()
     await stoppable(pad.home({
       title: 'Evde dene: folyodan kafes', safe: 'Prize ve kablolara dokunma. Folyoyu mikrodalga fırına koyma.',
       steps: ['Bir telefonu alüminyum folyoya iki kat sar ya da kapaklı metal bir kutuya koy.', 'Başka bir telefondan onu ara.', 'Folyoyu aç ve yeniden ara.'],
@@ -643,6 +655,7 @@ export function createFaradayScene() {
     const { bus } = ctx, result = faradayResult(fields)
     pad.progress(1)
     pad.stage(STAGES.length)
+    pad.finish() // Defterim: done, with the score and the time
     confetti()
     sfx('win')
     say('Tamam, ikna oldum! Yıldırımda seni lastik değil, metal kabuk koruyor.', 'convinced')
@@ -695,7 +708,10 @@ export function createFaradayScene() {
     retreat()
     turn = { x: 0, y: 0 }
     view = 'intro'
-    room.show(screen)
+    room.show(brief)
+    // Open on the window, then glide to the mission on the wall screen.
+    eye.copy(ROOM_SPOTS[1].eye)
+    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
   }
@@ -751,7 +767,10 @@ export function createFaradayScene() {
     const far = drag?.far ?? SAFE
     drag = null
     point(event)
-    if (far < SAFE) choose(under())
+    if (far >= SAFE) return
+    const id = stations.away ? null : under()
+    if (id) choose(id)
+    else stations.click(mouse, ctx.camera)
   }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
@@ -767,6 +786,7 @@ export function createFaradayScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
+        journal: { id: 'faraday-lab', title: 'Yıldırım kafesi' }, // Defterim; the id is this scene's id, so its button can open it again
         stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.',
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
@@ -788,6 +808,7 @@ export function createFaradayScene() {
       aim.set(...VIEWS.intro.look).sub(eye).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -813,6 +834,8 @@ export function createFaradayScene() {
       camera.position.set(eye.x + clamp(mouse.x, -1, 1) * .02 + (Math.random() - .5) * shake * .012, eye.y + (Math.random() - .5) * shake * .012, eye.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
+      stations.update(dt, camera, spot)
+      camera.updateMatrixWorld()
       camera.updateMatrixWorld()
 
       if (hand.goal.rest) {
@@ -842,7 +865,7 @@ export function createFaradayScene() {
 
       hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
       if (hover) focus = -1
-      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
+      ctx.renderer.domElement.style.cursor = hover || stations.hover(mouse, camera) ? 'pointer' : 'grab'
       const id = live && picking && !pad.paused ? hover ?? picking.ids[focus] : null
       if (!id) return pad.tag(null)
       box.setFromObject(items.get(id).object).getCenter(spot)
@@ -853,6 +876,7 @@ export function createFaradayScene() {
     exit() {
       stop()
       listen(false)
+    stations.unmount()
       pad.close()
       room.show(null)
       ctx.renderer.toneMappingExposure = exposure

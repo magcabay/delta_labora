@@ -6,10 +6,10 @@ Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölç�
 
 Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
 
-1. PR 13'ü `main` ile güncelle (fizik deneyleri yeni tasarımda). PR 10 PR 13'ün içindeyse kapat.
-2. `/dev/physics` tarayıcı testi "Mars'a Işınlan" adımında takılıyor; düzelt, `node test/browser.mjs` baştan sona geçsin.
-3. Her fizik deneyinin tabletine `journal: { id, title }` ekle (Defterim'e kaydetsin) ve sona `src/chem/exam.js` gibi bir YKS tarzı soru koy.
-4. Odayı yeniden yapma: `createLabRoom` kullan; pencere, duvar ekranında görev brifingi (`drawBriefing`) ve tıkla-git (`createStations`) hazır.
+1. PR 13'ü `main` ile güncelle (fizik deneyleri yeni tasarımda). PR 10 PR 13'ün içindeyse kapat. **Bitti:** PR 13 güncel; PR 10 kapatıldı (kafes `faraday-lab.js` içinde).
+2. `/dev/physics` tarayıcı testi "Mars'a Işınlan" adımında takılıyor; düzelt, `node test/browser.mjs` baştan sona geçsin. **Bitti:** iniş sonrası yakın çekimde panel ekran dışındaydı; test artık panelin geri gelmesini bekliyor.
+3. Her fizik deneyinin tabletine `journal: { id, title }` ekle (Defterim'e kaydetsin) ve sona `src/chem/exam.js` gibi bir YKS tarzı soru koy. **Bitti:** üçünde Defterim kaydı ve 4 soruluk sınav (`src/physics/exam.js`, `examSection`).
+4. Odayı yeniden yapma: `createLabRoom` kullan; pencere, duvar ekranında görev brifingi (`drawBriefing`) ve tıkla-git (`createStations`) hazır. **Bitti:** üçü de `createLabRoom`, açılışta pencere, duvarda brifing, tıkla-git.
 
 ## Başlangıç (bir kez)
 
