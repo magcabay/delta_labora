@@ -1,6 +1,6 @@
 // Shared contract from PROJE_BRIEF.md section 5. Ask the team before changing it.
 
-/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"planet-lab"|"free-lab"|"world-lab"} SceneId */
+/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"planet-lab"|"free-lab"|"world-lab"|"orbit-lab"} SceneId */
 
 /**
  * @typedef {object} ExperimentResult
@@ -73,7 +73,8 @@ export const SCENE_TITLES = {
   'bio-lab': 'Biyoloji Laboratuvarı',
   'planet-lab': 'Gezegen Laboratuvarı',
   'free-lab': 'Serbest Laboratuvar',
-  'world-lab': 'Gezegen Atölyesi'
+  'world-lab': 'Gezegen Atölyesi',
+  'orbit-lab': 'Uydu Laboratuvarı'
 }
 
 /** Every bus event. The bus warns about names that are not listed here. */

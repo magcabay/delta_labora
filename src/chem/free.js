@@ -292,7 +292,7 @@ export function createFreeScene() {
     retreat()
     turn = { x: 0, y: 0 }
     live = true
-    say(`${ctx.store.name || 'Arkadaşım'}, burada ne istersen karıştır. Tehlikeliyse ben durdururum.`)
+    say(`${ctx.store.name || 'Arkadaşım'}, bugün evde temizlik günü! Hangi maddeleri karıştırmak güvenli, hangileri asla? Ne istersen karıştır, tehlikeliyse ben durdururum.`)
     ;(async () => { for (;;) await round() })().catch(error => { if (error !== STOP) throw error })
   }
   function stop() {

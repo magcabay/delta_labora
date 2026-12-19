@@ -154,6 +154,8 @@ export function createShapeScene() {
     seen = new Set()
     step(0)
     pad.tasks([])
+    pad.mission('Görev: yaşanabilir gezegen', 'Bir uzay ajansı insanların yaşayabileceği bir gezegen tasarlamanı istiyor. Okyanusları ne donmalı ne kaynamalı.')
+    await stoppable(pad.choose('Göreve başla'))
     say(`${ctx.store.name || 'Arkadaşım'}, bence iş basit: yıldıza en yakın gezegen en sıcaktır! Hadi bir gezegen şekillendirelim, görürsün.`)
     const guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “Yıldıza en yakın gezegen en sıcaktır!” Sence doğru mu?', options: ['Evet, yakın olan hep daha sıcaktır', 'Hayır, başka şeyler de sıcaklığı değiştirir', 'Emin değilim'], open: true })
 

@@ -63,7 +63,9 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 2b. [x] **Giriş üç adım** (`src/hub/index.js`): tanıtım ve "Hadi deney yapalım" → "Seninle tanışalım" (ad) → "Merhaba …! Hangi dersi seçiyorsun?" ve kartlar. Deneyden dönünce doğrudan listeye gelir.
 2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). **Akın:** `src/teacher/card.js` kartın arkasında hâlâ "KanıtlaAI" yazıyor, "Labora" yap. `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
 2d. [ ] YKS soruları: `~/Downloads/CS_AYT_SAY_2018_2026.pdf` ve `CS_TYT_2018_2026.pdf` (MEB derlemesi). Uydu için AYT sayfa 143–145: soru 81 (2021), 82 (2024). ÖSYM hakkı: GitHub'a koymadan önce Miraç karar verecek.
-3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
+3. [x] **Uydu yeni düzende** (`src/planet/orbit-lab.js`, sahne `orbit-lab`): hikaye → tahmin → masadaki Dünya hologramına dalış → eski büyük Dünya (`orbit-game.js`, `host` kipi) → her atıştan sonra "Neden?" → yerçekimini kapat → Can'ı ikna → Evde dene (ipe bağlı top). Tam dairede altın halka ve konfeti, Dünya'nın arkasında güneş. Eski uzay salonu (`planet-lab`) duruyor ama katalogda yok.
+3b. [x] **Hikayeler:** her deneyin `story` alanı (`experiments.js`), deney sayfasında "Görevin" kutusu, Can başta söyler.
+3c. [x] Girişte ses yok: `sfx` girişte yalnız tıklama çalar, Can susar. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
 
 **Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
 
