@@ -31,7 +31,18 @@ async function shot(page, name) {
 }
 
 try {
-  if (process.argv[2] === 'lesson') {
+  if (process.argv[2] === 'opening') {
+    // The first seconds of the two space experiments: node scripts/shots.mjs opening
+    for (const [path, scene] of [['/dev/hub', 'orbit-lab'], ['/dev/world', 'world-lab']]) {
+      const page = await open(path, scene)
+      await page.waitForTimeout(1200)
+      await page.screenshot({ path: root + `artifacts/opening-${scene}-1.png` })
+      await page.waitForTimeout(6000)
+      await page.screenshot({ path: root + `artifacts/opening-${scene}-2.png` })
+      await page.close()
+    }
+    console.log('saved opening')
+  } else if (process.argv[2] === 'lesson') {
     const page = await open('/dev/hub', 'orbit-lab')
     await page.locator('dialog.lab[open]').getByRole('button', { name: 'Göreve başla' }).click()
     await page.locator('dialog.ls').waitFor()

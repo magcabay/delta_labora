@@ -11,6 +11,7 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
+import { drawBriefing } from '../chem/briefing.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -58,6 +59,9 @@ export function createShapeScene() {
   // While Can teaches the topic, the camera circles the hologram like a film.
   let touring = false, tourMix = 0, tourTime = 0
   const tourAt = new T.Vector3(), tourLook = new T.Vector3()
+  // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
+  const OPEN_FROM = new T.Vector3(-.75, 1.9, 2.5), OPEN_LOOK = new T.Vector3(-1.1, 1.65, -1.6), MISSION = { from: 'Gezegen Keşif Ekibi', title: 'Yaşanabilir gezegen', goal: 'İnsanların yaşayabileceği bir gezegen tasarla: okyanusları ne donmalı ne kaynamalı.', facts: ['Su: 0–100 °C', 'Yıldıza uzaklık', 'Sera etkisi'], accent: '#7CFFB2' }
+  let opening = 1
   async function lesson() {
     touring = true
     tourTime = 0
@@ -160,6 +164,8 @@ export function createShapeScene() {
   const until = test => stoppable(new Promise(resolve => { watch = key => { if (test(key)) { watch = null; resolve() } } }))
 
   async function run() {
+    opening = 0
+    room.show(drawBriefing(MISSION))
     Object.assign(world, WORLDS.Dünya)
     seen = new Set()
     step(0)
@@ -352,6 +358,13 @@ export function createShapeScene() {
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
       tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
+      if (opening < 1) {
+        opening = Math.min(1, opening + dt / 6.5)
+        const e = 1 - (1 - opening) ** 3
+        tourAt.copy(camera.position)
+        camera.position.lerpVectors(OPEN_FROM, tourAt, e)
+        camera.lookAt(tourLook.copy(OPEN_LOOK).lerp(spot, e))
+      }
       if (tourMix > .002) {
         tourTime += dt
         const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
@@ -396,6 +409,7 @@ export function createShapeScene() {
     },
     exit() {
       stop()
+      room.show(null)
       listen(false)
       pad.close()
       ctx.camera.fov = fov
