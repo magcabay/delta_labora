@@ -49,8 +49,20 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] Fareyle gezme: sürükle bak, zemine tıkla yürü, tekerlekle ilerle
 - [x] Giyinme: önlük kolu ve eldiven iki ele çekilerek giyilir (`hand.pull`)
 - [x] "Can'a sor": yazılı ve sesli soru, sesli komut, neden açıklaması ve anlama kontrolü (`src/chem/ask.js`, `ask-facts.js`, `POST /api/ask`)
+- [x] Serbest laboratuvar (`src/chem/free.js`, sonuçlar `mixes.js`): 8 madde, 10 keşif, tehlikede Can durdurur, keşif ancak nedeni kanıtlanınca sayılır
 - [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
 - [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
+
+**Miraç'ın sıradaki işleri (buradan devam et)**
+1. [ ] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.
+2. [ ] **Gezegenini şekillendir** (`src/planet/shape.js`, sahne `free-lab` gibi ayrı kimlik, ör. `world-lab`):
+   - Kaynak: https://github.com/dgreenheck/threejs-procedural-planets (MIT). `index.html` içindeki `terrainHeight` ve `planet-frag-shader` alınır; CREDITS.md'ye yazılır.
+   - Üç sürgü: yıldıza uzaklık (0,3–2 AB), sera etkisi, su miktarı. Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera`. Dünya: A 0,3, sera 33 K → yaklaşık 288 K. Venüs: 0,72 AB, A 0,77, sera yaklaşık 505 K → yaklaşık 737 K. Mars: 1,52 AB, A 0,25, sera yaklaşık 5 K → yaklaşık 215 K.
+   - Renkler sıcaklığa göre: donmuş, okyanuslu, çöl, erimiş. Görev: "Su sıvı kalsın" (273–373 K).
+   - Can'ın iddiası: "Yıldıza en yakın gezegen en sıcaktır!" Kanıt: Venüs, Merkür'den sıcaktır. Ekran parçaları `labpad` ve `ask`.
+3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
+
+**Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
 
 **Görev dağılımı (19 Aralık gecesi)**
 
