@@ -2,7 +2,7 @@
 import {
   Accessibility, ArrowLeft, ArrowRight, Atom, Award, Beaker, BookOpen, Box, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock,
   Copy, Dna, Eye, EyeOff, FlaskConical, Gauge, GraduationCap, Heart, House, Info, Languages, LayoutDashboard, Lightbulb, Lock, LogOut, Mail,
-  Menu, MessageCircle, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, ShieldCheck, Star, Target, Telescope,
+  Menu, MessageCircle, Music, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, ShieldCheck, Star, Target, Telescope,
   Trash2, TrendingUp, TriangleAlert, Trophy, User, Users, WifiOff, X
 } from 'lucide'
 
@@ -10,7 +10,7 @@ const ICONS = {
   access: Accessibility, left: ArrowLeft, right: ArrowRight, atom: Atom, award: Award, beaker: Beaker, book: BookOpen, box: Box, check: Check, down: ChevronDown,
   prev: ChevronLeft, next: ChevronRight, done: CircleCheck, clock: Clock, copy: Copy, dna: Dna, eye: Eye, eyeOff: EyeOff, flask: FlaskConical, gauge: Gauge,
   grade: GraduationCap, heart: Heart, home: House, info: Info, language: Languages, panel: LayoutDashboard, idea: Lightbulb, lock: Lock, logout: LogOut, mail: Mail,
-  menu: Menu, chat: MessageCircle, notebook: NotebookPen, orbit: Orbit, pause: Pause, play: Play, print: Printer, reset: RotateCcw, search: Search, send: Send,
+  menu: Menu, chat: MessageCircle, music: Music, notebook: NotebookPen, orbit: Orbit, pause: Pause, play: Play, print: Printer, reset: RotateCcw, search: Search, send: Send,
   settings: Settings, shield: ShieldCheck, star: Star, target: Target, telescope: Telescope, trash: Trash2, trend: TrendingUp, warning: TriangleAlert, trophy: Trophy,
   user: User, users: Users, offline: WifiOff, close: X
 }
