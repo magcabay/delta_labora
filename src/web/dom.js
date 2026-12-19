@@ -1,6 +1,6 @@
 // Small helpers shared by every page of the site.
 import {
-  Accessibility, ArrowLeft, ArrowRight, Atom, Award, Beaker, BookOpen, Box, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock,
+  Accessibility, ArrowLeft, ArrowRight, Atom, Award, Beaker, BookOpen, Columns3, FileText, Folder, Plus, Table2, Box, Check, ChevronDown, ChevronLeft, ChevronRight, CircleCheck, Clock,
   Copy, Dna, Eye, EyeOff, FlaskConical, Gauge, GraduationCap, Heart, House, Info, Languages, LayoutDashboard, Lightbulb, Lock, LogOut, Mail,
   Menu, MessageCircle, Moon, Music, NotebookPen, Orbit, Pause, Play, Printer, RotateCcw, Search, Send, Settings, SlidersHorizontal, ShieldCheck, Star, Sun, Target, Telescope,
   Trash2, TrendingUp, TriangleAlert, Trophy, User, Users, WifiOff, X
@@ -12,7 +12,7 @@ const ICONS = {
   grade: GraduationCap, heart: Heart, home: House, info: Info, language: Languages, panel: LayoutDashboard, idea: Lightbulb, lock: Lock, logout: LogOut, mail: Mail,
   menu: Menu, chat: MessageCircle, music: Music, notebook: NotebookPen, orbit: Orbit, pause: Pause, play: Play, print: Printer, reset: RotateCcw, search: Search, send: Send,
   filters: SlidersHorizontal, settings: Settings, shield: ShieldCheck, star: Star, target: Target, telescope: Telescope, trash: Trash2, trend: TrendingUp, warning: TriangleAlert, trophy: Trophy,
-  sun: Sun, moon: Moon, user: User, users: Users, offline: WifiOff, close: X
+  board: Columns3, table: Table2, file: FileText, folder: Folder, plus: Plus, sun: Sun, moon: Moon, user: User, users: Users, offline: WifiOff, close: X
 }
 
 /** Lucide icon as SVG markup. It is decoration: the text next to it carries the meaning. */

@@ -42,16 +42,20 @@ try {
   const student = await account('student', 'Elif', '/panel')
   await student.goto('/profil')
   for (const [i, watcher] of [teacher, parent].entries()) {
+    await watcher.click('.side-new')
     await student.fill('#p-code', await watcher.innerText('.code b'))
     await student.click('[data-form=follow] button')
     await student.locator('[data-unfollow]').nth(i).waitFor()
-    await watcher.reload()
-    if (watcher === teacher) await watcher.click('[data-who]')
+    if (watcher === teacher) {
+      await watcher.goto('/ogretmen/ogrenciler')
+      await watcher.click('.db .thing')
+      await watcher.click('.views a:last-child')
+    } else await watcher.goto('/veli/rapor')
     assert.equal(await watcher.innerText('.report header h2'), 'Elif')
     await watcher.locator('[data-print]').waitFor()
   }
   // The teacher gives an experiment; it waits on the student's own page.
-  await teacher.goto('/ogretmen/dersler')
+  await teacher.goto('/ogretmen/dersler?ders=Fizik')
   await teacher.click('[data-task=circuit]')
   await teacher.locator('[data-task=circuit][aria-pressed=true]').waitFor()
   await student.goto('/panel')

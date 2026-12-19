@@ -30,23 +30,6 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .auth-demo button:hover { border-color: var(--p); transform: translateY(-2px) }
 .auth-demo .icon { color: var(--p) }
 
-/* ——— Frame ——— */
-.site .side-main > .page-head { margin-bottom: 28px }
-.site .side-main .page-head h1 { font-size: clamp(28px, 2.6vw, 36px) }
-.side-main > :is(section, .two) { margin-top: 48px }
-.site .with-side { grid-template-columns: 216px minmax(0, 1fr); gap: 48px }
-.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 28px; padding: 8px 8px 8px 18px; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 14px; background: var(--warn-soft) }
-.demo-bar p { flex: 1 1 260px; font-size: 15px }
-.demo-bar strong { margin-right: 6px }
-.demo-bar > div, .switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft) }
-.demo-bar > div { background: var(--card) }
-.demo-bar > div button, .site .switch a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--dim); font: 550 15px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer }
-.demo-bar [aria-pressed=true] { background: var(--sky); color: var(--sky-ink) }
-.demo-bar .lb-link { padding: 0 12px }
-.site .switch { width: fit-content; max-width: 100% }
-.site .switch a:hover { color: var(--ink) }
-.site .switch a[aria-current] { background: var(--card); color: var(--ink); box-shadow: var(--shadow) }
-.side-main > .switch + * { margin-top: 24px }
 .tile { padding: 28px; border: 1px solid var(--edge-line); border-radius: var(--r-big); background: var(--card) }
 .site .tile h2 { font-size: 20px }
 .site .tile .lb-head { margin-bottom: 16px }
@@ -56,34 +39,15 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .site .source { margin-top: 18px }
 
 /* ——— Student ——— */
-.desk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px }
-.desk .go-on { display: grid; grid-template-columns: 5fr 6fr; border: 1px solid var(--edge-line); border-radius: var(--r-big); background: var(--card); color: var(--ink); overflow: hidden }
-.desk .go-on.all { grid-template-columns: 1fr }
-.site .go-on .lb-kicker { text-transform: none; letter-spacing: 0; font-size: 15px }
-.desk .go-on .lb-bar { background: var(--track) }
-.desk .go-on .lb-bar > i { background: var(--p) }
-.plan { display: flex; flex-direction: column; align-items: start; gap: 14px }
-.plan p { color: var(--dim); font-size: 15px }
-.plan .lb-btn { width: 100%; margin-top: auto }
 .levels { display: grid; gap: 8px; width: 100% }
 .levels li { display: grid; grid-template-columns: 1fr auto 48px; align-items: center; gap: 10px; font-size: 15px }
 .levels i { display: flex; gap: 3px }
 .levels u { width: 14px; height: 8px; border-radius: 2px; background: var(--track) }
 .levels i u:first-child, .levels [data-level='1'] u:nth-child(2), .levels [data-level='2'] u { background: var(--p) }
 .levels b { color: var(--dim); font-size: 14px; font-weight: 500; text-align: right }
-.site .facts { border: 0; padding: 0 !important; gap: 16px }
-.site .facts > div { padding: 18px 20px; border: 1px solid var(--edge-line); border-radius: 16px; background: var(--card) }
 .site .rows { border: 0 }
 .site .row { margin-bottom: 8px; padding: 10px 16px 10px 10px; border: 1px solid var(--edge-line); border-radius: 14px; background: var(--card) }
 .site .row:hover { border-color: var(--p) }
-.courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px }
-.course { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding: 18px; border: 1px solid var(--edge-line); border-radius: 16px; background: var(--card); color: var(--ink); text-decoration: none; transition: border-color .2s, transform .2s var(--ease) }
-.course:hover { border-color: var(--p); transform: translateY(-2px) }
-.course > span:nth-child(2) { display: grid }
-.course strong { font: 650 17px/1.3 Manrope, sans-serif }
-.course small { color: var(--dim); font-size: 14px }
-.course .lb-bar { grid-column: 1 / -1 }
-.course-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--p-soft); color: var(--p-dark) }
 .skills { display: grid; gap: 14px }
 .skills li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; font-size: 15px }
 .skills .lb-bar { grid-row: 2; grid-column: 1 / -1 }
@@ -92,26 +56,6 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .results li:last-child { border: 0 }
 .results span { flex: 1 }
 .results b { font-variant-numeric: tabular-nums }
-.lesson { padding: 8px 28px; border: 1px solid var(--edge-line); border-radius: var(--r-big); background: var(--card); scroll-margin-top: 88px }
-.site .side-main .lesson { margin-top: 24px }
-.lesson > header { display: flex; align-items: center; gap: 16px; padding: 18px 0 }
-.lesson > header > div { flex: 1 }
-.site .lesson h2 { font-size: 21px }
-.lesson > header p, .unit p { color: var(--dim); font-size: 15px }
-.lesson > header > b { color: var(--dim); font: 650 18px/1 Manrope, sans-serif }
-.unit { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 16px 0; border-top: 1px solid var(--edge-line) }
-.unit img { width: 128px; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px }
-.site .unit h3 a { color: var(--ink); text-decoration: none }
-.site .unit h3 a:hover { color: var(--p); text-decoration: underline }
-.site .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px }
-.chips span { padding: 3px 10px; border-radius: 8px; background: var(--soft); color: var(--ink); font-size: 13px }
-.unit-end { display: flex; align-items: center; justify-content: end; gap: 8px 20px }
-.unit-end .lb-btn { min-width: 112px }
-.lb-state.new, .class-state { color: var(--dim); font-size: 14px }
-.unit-end .lb-link { font-size: 15px }
-.site .sheet { background: var(--card) }
-.sheet-end { display: flex; flex-wrap: wrap; gap: 0 24px }
-.site .side-main .idea { margin-top: 64px; border: 1px solid var(--edge-line); background: var(--card) }
 [data-tone=light] .site .proofs li { background: var(--card); border: 1px solid var(--edge-line) }
 [data-tone=light] .site .proofs .won { background: var(--p-soft); color: var(--ink) }
 [data-tone=light] .site .badge.won .badge-icon { background: var(--p-soft); color: var(--p-dark) }
@@ -123,9 +67,6 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .help .icon { margin-top: 3px; color: var(--warn) }
 .help .lb-link .icon { margin: 0; color: inherit }
 .help li p { color: var(--dim); font-size: 15px }
-.site [data-live] > section { margin-top: 40px }
-.site [data-live] > section:first-child { margin-top: 0 }
-.site [data-live] > .lesson { margin-top: 24px }
 .cell-bar { display: flex; align-items: center; gap: 12px; white-space: nowrap }
 .cell-bar .lb-bar { width: 96px }
 .site .map :is(th, td) { padding: 6px 8px; border: 0; text-align: center }
@@ -136,28 +77,8 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .map [data-heat='3'] { background: #0a5f9f; color: #fff }
 .report .two h3:not(:first-child) { margin-top: 28px }
 
-@media (max-width: 1240px) {
-  .desk { grid-template-columns: minmax(0, 1fr) }
-  .unit { grid-template-columns: 104px minmax(0, 1fr) } .unit img { width: 104px }
-  .unit-end { grid-column: 1 / -1; justify-content: space-between; flex-wrap: wrap }
-}
-@media (max-width: 1000px) { .site .with-side { grid-template-columns: minmax(0, 1fr); gap: 24px } }
-@media (max-width: 760px) {
-  .desk .go-on { grid-template-columns: minmax(0, 1fr) }
-  .tile { padding: 20px } .lesson { padding: 4px 18px } .unit { grid-template-columns: 88px minmax(0, 1fr); gap: 14px } .unit img { width: 88px }
-  .site .facts { gap: 10px } .site .facts > div { padding: 14px }
-  .demo-bar { padding: 14px } .demo-bar p { flex-basis: 100% }
-}
-@media print { .demo-bar { display: none } .tile, .site .facts > div { border-color: #ccd6e0 } }
-
 /* ——— Alignment ——— */
 .site .row > .lb-state { flex: none; display: inline-flex }
-.site .side-main .lb-head.between { align-items: center }
-.side-main .two:has(> .tile) { gap: 24px }
 .site .map thead th:first-child { padding-left: 0; text-align: left }
 .report, .report .two { grid-template-columns: minmax(0, 1fr) }
 @media (min-width: 761px) { .report .two { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
-/* Inside, the footer is only a list of links. */
-.site:has(.with-side) .lb-foot { padding-top: 48px }
-.site:has(.with-side) .lb-foot > .lb-wrap { row-gap: 40px }
-.site:has(.with-side) .lb-foot-say { max-width: 30ch; font-size: 20px; line-height: 1.4; letter-spacing: -.01em }

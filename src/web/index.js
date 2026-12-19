@@ -4,6 +4,7 @@ import './pages.css'
 import './interface.css'
 import './home.css'
 import './panel.css'
+import './workspace.css'
 import { onTravel } from '../chem/study.js'
 import { createBus } from '../core/bus.js'
 import { SCENE_TITLES } from '../core/contracts.js'
@@ -18,27 +19,36 @@ import { about, missing, privacy, terms } from './about.js'
 import { forgot, login, register, startOf } from './auth.js'
 import { catalog, detail } from './catalog.js'
 import { home } from './home.js'
-import { badgesPage, courses, experiments, notebook, panel, profile } from './student.js'
-import { lessons, parent, skillMap, teacher } from './watchers.js'
+import { badgesPage, courses, experiments, notebook, panel, profile, progress, sheet } from './student.js'
+import { lessons, openInvite, parent, pupil, pupils, skillMap, teacher } from './watchers.js'
+import { frame } from './workspace.js'
 
-/** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: a personal page, drawn again when the account changes. */
+/** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: a personal page, drawn again when the account changes. shared: public, but inside the workspace of someone who is known. */
 const PAGES = [
   { pattern: '/', title: 'Sanal fen laboratuvarı', page: home },
-  { pattern: '/deneyler', title: 'Deneyler', page: catalog },
-  { pattern: '/deney/:id', title: ({ id }) => find(id)?.title, page: detail },
+  { pattern: '/deneyler', title: 'Deneyler', page: catalog, shared: true },
+  { pattern: '/deney/:id', title: ({ id }) => find(id)?.title, page: detail, shared: true },
   { pattern: '/giris', title: 'Giriş yap', page: login, bare: true },
   { pattern: '/kayit', title: 'Kayıt ol', page: register, bare: true },
   { pattern: '/sifremi-unuttum', title: 'Şifremi unuttum', page: forgot, bare: true },
   { pattern: '/panel', title: 'Panelim', page: panel, live: true },
+  { pattern: '/ilerlemem', title: 'İlerlemem', page: progress, live: true },
   { pattern: '/kurslarim', title: 'Kurslarım', page: courses, live: true },
   { pattern: '/deneylerim', title: 'Deneylerim', page: experiments, live: true },
   { pattern: '/defterim', title: 'Defterim', page: notebook, live: true },
-  { pattern: '/basarilarim', title: 'Başarılarım', page: badgesPage, live: true },
-  { pattern: '/profil', title: 'Profil ve ayarlar', page: profile, live: true },
-  { pattern: '/ogretmen', title: 'Öğretmen paneli', page: teacher, live: true },
-  { pattern: '/ogretmen/dersler', title: 'Dersler ve ödevler', page: lessons, live: true },
+  { pattern: '/defterim/:key', title: ({ key }) => findPage(key)?.title ?? 'Defter sayfası', page: sheet, live: true },
+  { pattern: '/basarilarim', title: 'Rozetler ve kartlar', page: badgesPage, live: true },
+  { pattern: '/profil', title: 'Profilim', page: profile, live: true },
+  { pattern: '/ogretmen', title: 'Panelim', page: teacher, live: true },
+  { pattern: '/ogretmen/ogrenciler', title: 'Öğrencilerim', page: pupils, live: true },
+  { pattern: '/ogretmen/ogrenci/:id', title: 'Öğrenci', page: pupil, live: true },
+  { pattern: '/ogretmen/dersler', title: 'Dersler', page: lessons, live: true },
   { pattern: '/ogretmen/beceriler', title: 'Maarif becerileri', page: skillMap, live: true },
-  { pattern: '/veli', title: 'Veli paneli', page: parent, live: true },
+  { pattern: '/veli', title: 'Panelim', page: parent.ozet, live: true },
+  { pattern: '/veli/kurslar', title: 'Kursları', page: parent.kurslar, live: true },
+  { pattern: '/veli/deneyler', title: 'Deneyleri', page: parent.deneyler, live: true },
+  { pattern: '/veli/gelisim', title: 'Gelişimi', page: parent.gelisim, live: true },
+  { pattern: '/veli/rapor', title: 'Rapor', page: parent.rapor, live: true },
   { pattern: '/hakkinda', title: 'Hakkında', page: about },
   { pattern: '/gizlilik', title: 'Gizlilik politikası', page: privacy },
   { pattern: '/kosullar', title: 'Kullanım koşulları', page: terms }
@@ -59,6 +69,7 @@ export function startSite({ createApp, scenes, overlays }) {
     <header class="lb-nav">
       <div class="lb-wrap lb-nav-row">
         <a class="lb-logo" href="${href('/')}" aria-label="Labora ana sayfa">${logo}<span>Labora</span></a>
+        <nav class="lb-crumbs" aria-label="Konum"></nav>
         <nav class="lb-menu" id="lb-menu" aria-label="Ana menü">${MENU.map(([path, text]) => `<a href="${href(path)}" data-path="${path}">${text}</a>`).join('')}<i class="lb-menu-line" aria-hidden="true"></i><div class="lb-menu-user"></div></nav>
         <button type="button" class="lb-iconbtn lb-theme"></button>
         <div class="lb-nav-user"></div>
@@ -70,7 +81,7 @@ export function startSite({ createApp, scenes, overlays }) {
       <div class="lb-wrap">
         <p class="lb-foot-say">Laboratuvarı olmayan okulun öğrencisi de gerçek deney yapsın diye.</p>
         <div class="lb-foot-links">
-          <nav aria-label="Platform"><a href="${href('/deneyler')}">Deneyler</a><a href="${href('/panel')}">Kontrol paneli</a><a href="${href('/ogretmen')}">Öğretmenler</a><a href="${href('/veli')}">Veliler</a></nav>
+          <nav aria-label="Platform"><a href="${href('/deneyler')}">Deneyler</a><a href="${href('/panel')}">Panelim</a><a href="${href('/ogretmen')}">Öğretmenler</a><a href="${href('/veli')}">Veliler</a></nav>
           <nav aria-label="Proje"><a href="${href('/hakkinda')}">Hakkında</a><a href="${href('/hakkinda#iletisim')}">İletişim</a><a href="${href('/gizlilik')}">Gizlilik</a><a href="${href('/kosullar')}">Koşullar</a><a href="https://github.com/magcabay/sanal-laboratuvar" target="_blank" rel="noopener">GitHub</a></nav>
         </div>
         <div class="lb-foot-end"><a class="lb-logo" href="${href('/')}">${logo}<span>Labora</span></a><button type="button" class="lb-motion" aria-pressed="false"></button></div>
@@ -179,6 +190,8 @@ export function startSite({ createApp, scenes, overlays }) {
   let cleanup = [], current = null
   const app = {
     bus, store, href,
+    /** Where the visitor is, in the bar of the workspace: [[path, text], …, ['', text]]. */
+    crumbs: list => { $('.lb-crumbs').innerHTML = list.map(([path, text]) => path ? `<a href="${href(path)}">${escape(text)}</a>${icon('next', 14)}` : `<span aria-current="page">${escape(text)}</span>`).join('') },
     go: (path, options) => router.go(path, options),
     /** Draws the current page again, for example after the student came back from an experiment. */
     refresh: () => show(here(), { back: true, y: scrollY, quick: true }),
@@ -235,7 +248,10 @@ export function startSite({ createApp, scenes, overlays }) {
     for (const stop of cleanup) stop?.()
     cleanup = []
     document.querySelectorAll('.lb-modal[open]').forEach(dialog => dialog.close())
-    main.innerHTML = view.html
+    main.innerHTML = found?.shared && (account.user || store.name) ? frame(account.user, '/deneyler', view.html) : view.html
+    // A personal page has its own side bar; the menu and the footer of the public site step back.
+    const inside = site.classList.toggle('inside', Boolean(main.querySelector('.with-side')))
+    app.crumbs(inside ? view.crumbs ?? [['', title]] : [])
     current = { path: place.path, live: found?.live }
     document.title = (title ?? 'Sayfa bulunamadı') + ' · Labora'
     site.dataset.bare = String(Boolean(found?.bare))
@@ -246,7 +262,7 @@ export function startSite({ createApp, scenes, overlays }) {
     if (place.anchor && !back) requestAnimationFrame(() => scrollToPart(place.anchor, true))
     else window.scrollTo(0, y)
     if (quick) return
-    if (!still()) main.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE })
+    if (!still()) (main.querySelector('.side-main') ?? main).animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE })
     if (started) {
       $('#lb-announce').textContent = document.title
       main.focus({ preventScroll: true })
@@ -273,16 +289,16 @@ export function startSite({ createApp, scenes, overlays }) {
   }
   function drawUser() {
     const { user } = account, name = user?.name || store.name, box = $('.lb-nav-user'), small = $('.lb-menu-user')
-    const home = user?.role === 'teacher' ? ['/ogretmen', 'Sınıfım'] : user?.role === 'parent' ? ['/veli', 'Çocuğum'] : ['/panel', 'Panelim']
-    const links = [home, ...(user && user.role !== 'student' ? [] : [['/kurslarim', 'Kurslarım'], ['/defterim', 'Defterim'], ['/basarilarim', 'Başarılarım']]), ['/profil', 'Profil ve ayarlar']]
-    const items = links.map(([path, text]) => `<a href="${href(path)}">${text}</a>`).join('')
+    const home = user?.role === 'teacher' ? ['/ogretmen', 'Panelim'] : user?.role === 'parent' ? ['/veli', 'Panelim'] : ['/panel', 'Panelim']
+    // Inside, the side bar has the sections; the menu keeps only the person. Outside it also leads to the panel.
+    const items = `<a class="lb-to-profile" href="${href('/profil')}">Profilim</a><a class="lb-to-panel" href="${href(home[0])}">${home[1]}</a>`
     const out = user ? `<button type="button" class="lb-logout">${icon('logout', 18)}Çıkış yap</button>` : `<a href="${href('/giris')}">Giriş yap</a>`
     if (!user && !name) {
       box.innerHTML = `<a class="lb-nav-link" href="${href('/giris')}">Giriş yap</a><a class="lb-btn small" href="${href('/kayit')}">Kayıt ol</a>`
       small.innerHTML = box.innerHTML
       return
     }
-    box.innerHTML = `<a class="lb-nav-link" href="${href(home[0])}">${home[1]}</a>${!user || user.role === 'student' ? `<a class="lb-nav-link" href="${href('/defterim')}">Defterim</a>` : ''}
+    box.innerHTML = `<a class="lb-nav-link" href="${href('/profil')}">Profilim</a>
       <div class="lb-drop"><button type="button" class="lb-avatar" aria-haspopup="true" aria-expanded="false" aria-label="Kullanıcı menüsü: ${escape(name)}"><b>${escape(name.trim()[0]?.toLocaleUpperCase('tr') ?? 'L')}</b>${icon('down', 16)}</button>
       <div class="lb-drop-menu" hidden><p><strong>${escape(name)}</strong><span>${user ? escape(user.email) : 'Misafir · bu bilgisayarda'}</span></p>${items}${out}</div></div>`
     small.innerHTML = items + out
@@ -312,6 +328,7 @@ export function startSite({ createApp, scenes, overlays }) {
   main.addEventListener('click', async event => {
     const role = event.target.closest('[data-demo-role]')?.dataset.demoRole
     if (role && role !== account.user?.role && account.demo(role)) return app.go(startOf({ role }))
+    if (event.target.closest('[data-invite]')) return openInvite(account.user)
     if (!event.target.closest('[data-demo-end]')) return
     await account.logout()
     app.labStarted ? location.assign(href('/giris')) : app.go('/giris')
