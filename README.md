@@ -26,12 +26,13 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 | `/` | Uygulamanın tamamı |
 | `/dev/hub` | Yalnız hub (A) |
 | `/dev/physics` | Yalnız fizik laboratuvarı (B) |
+| `/dev/lesson` | Can ile birlikte deney örneği |
 | `/dev/teacher` | Yalnız Can, yapay zeka arkadaş (C) |
 
 `npm run build` sonrasında `dist/index.html` internet olmadan, çift tıklayarak açılır.
 `npm test` birim testlerini, `npm run test:browser` Chrome testini çalıştırır.
 
-**Kontroller:** WASD yürü · fare bak · E kullan · Shift koş · Boşluk zıpla · V kamera
+**Kontroller:** WASD yürü · fare bak · yaklaş ya da tıkla: kullan · Shift koş · Boşluk zıpla · V kamera
 
 **Yerçekimsiz ortamda** (gezegen portalı): WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan
 
@@ -48,7 +49,7 @@ Deneyler örnek veri gönderir, hoca henüz modele bağlı değildir.
 | **Ahmet** (B) | Fizik laboratuvarı, yerçekimi, tüy-gülle, grafik | `modul-b` | `src/physics` | **[docs/AHMET.md](docs/AHMET.md)** |
 | **Akın** (C) | Can ile sesli sohbet, ikna, soru, kanıt kartı | `modul-c` | `src/teacher` | **[docs/AKIN.md](docs/AKIN.md)** |
 
-**Nerede kaldık: [docs/DURUM.md](docs/DURUM.md)** · 3B model üretme: [docs/GORSEL-URETIM.md](docs/GORSEL-URETIM.md) · Ekran ekran dağılım: [docs/EKRANLAR.md](docs/EKRANLAR.md) · Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
+**Nerede kaldık: [docs/DURUM.md](docs/DURUM.md)** · Can'ın sesi: [docs/SES.md](docs/SES.md) · 3B model üretme: [docs/GORSEL-URETIM.md](docs/GORSEL-URETIM.md) · Ekran ekran dağılım: [docs/EKRANLAR.md](docs/EKRANLAR.md) · Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
 
 ## Emeği geçenler
 

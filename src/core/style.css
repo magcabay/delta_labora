@@ -64,7 +64,7 @@ kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font:
 .hud-title { margin-left: 8px }
 .hud-steps { list-style: none; margin: 0 auto; padding: 0 }
 .hud-name { margin-left: auto; color: var(--muted) }
-.hud-prompt { position: absolute; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; gap: .7em; font-size: 18px }
+.hud-prompt { position: absolute; left: 50%; bottom: 150px; background: linear-gradient(90deg, #a8e4ff var(--progress, 0%), var(--blue) 0); transform: translateX(-50%); display: flex; gap: .7em; font-size: 18px }
 .hud-toast {
   position: absolute;
   top: 16%;

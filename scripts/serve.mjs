@@ -3,6 +3,7 @@
 import { createServer } from 'node:http'
 import { existsSync } from 'node:fs'
 import { createPage, pages, root } from './pages.mjs'
+import { synthesize, voiceReady } from './voice.mjs'
 import { handleTeacher } from '../src/teacher/server/handler.mjs'
 
 if (existsSync(root + '.env')) process.loadEnvFile(root + '.env')
@@ -17,6 +18,10 @@ function send(res, status, type, body) {
     'Cache-Control': 'no-store'
   })
   res.end(res.req.method === 'HEAD' ? undefined : body)
+}
+const binary = (res, type, data) => {
+  res.writeHead(200, { 'Content-Type': type, 'Content-Length': data.length, 'Cache-Control': 'no-store' })
+  res.end(data)
 }
 const sendJson = (res, status, value) => send(res, status, 'application/json', JSON.stringify(value))
 
@@ -35,17 +40,31 @@ async function readJson(req) {
   }
 }
 
-async function teacher(req, res) {
+async function speech({ text }, res) {
+  if (typeof text !== 'string' || !text.trim() || text.length > 600) {
+    throw Object.assign(Error('text must have 1 to 600 characters'), { status: 400 })
+  }
+  // 204 tells the page to use the computer's own voice.
+  if (!voiceReady()) return res.writeHead(204).end()
+  binary(res, 'audio/mpeg', await synthesize(text))
+}
+
+const api = {
+  '/api/teacher': async (body, res) => sendJson(res, 200, await handleTeacher(body)),
+  '/api/speech': speech
+}
+
+async function callApi(req, res, path) {
   if (req.method !== 'POST') return sendJson(res, 405, { error: 'Use POST' })
   // A JSON content type forces a CORS preflight, so other sites cannot spend our API quota.
   if (!req.headers['content-type']?.startsWith('application/json')) {
     return sendJson(res, 415, { error: 'Use application/json' })
   }
   try {
-    sendJson(res, 200, await handleTeacher(await readJson(req)))
+    await api[path](await readJson(req), res)
   } catch (error) {
-    if (!error.status) console.error('[teacher]', error)
-    sendJson(res, error.status ?? 502, { error: error.status ? error.message : 'Teacher unavailable' })
+    if (!error.status) console.error('[' + path + ']', error)
+    sendJson(res, error.status ?? 502, { error: error.status ? error.message : 'Service unavailable' })
   }
 }
 
@@ -62,7 +81,7 @@ async function page(req, res, route) {
 
 createServer((req, res) => {
   const path = req.url.split('?')[0].replace(/(?:\/index\.html|\/)$/, '') || '/'
-  if (path === '/api/teacher') return teacher(req, res)
+  if (Object.hasOwn(api, path)) return callApi(req, res, path)
   if (Object.hasOwn(pages, path)) return page(req, res, path)
   send(res, 404, 'text/plain', 'Not found')
 }).listen(port, '127.0.0.1', () => {

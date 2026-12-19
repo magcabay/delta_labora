@@ -48,6 +48,19 @@ Solda büyük 3B deney, sağda değişkenler ve grafik. İki cam tüp: Oda A hav
 - 10 m'den düşüş Dünya yerçekiminde 1,43 s sürer. Ay'da (g = 1,62) 3,51 s, Mars'ta (g = 3,7) 2,32 s olur.
 - Vakumda hız-zaman grafiği düz bir doğrudur (v = g·t). Havadaki tüyün eğrisi ise yataylaşır.
 
+## Can ile birlikte deney (önce bunu oku)
+
+Can malzeme ister, öğrenci getirir, deneyi birlikte yaparlar. Altyapı hazır: `createLesson()` (`src/core/lesson.js`).
+**Çalışan örnek:** http://localhost:4173/dev/lesson · kodu `src/dev/lesson.js`. `steps()` akışını kendi sahnene uyarla.
+
+- `lesson.say('feather-bring-ball')`: Can konuşur. Hazır cümleler `src/assets/voice/lines.json` içinde (`feather-…`, `gravity-…`).
+- `lesson.bring('ball', yer)`: turuncu ok malzemeyi gösterir; öğrenci yaklaşınca alır, masada bırakır.
+- `lesson.use({ x, z, label })`: "Bırak" gibi bir düğme; tıklama veya E bekler.
+- Malzemeler: `createBall`, `createFeather`, `createPump`, `createStopwatch` (`src/core/props.js`).
+- Dolaplar, lavabo ve aletler `createRoom({ theme: 'physics' })` ile kendiliğinden gelir.
+
+**Başlamadan önce:** `git pull origin main`
+
 ## Hareketli aletler
 
 - **Vakum pompası:** düğmeye basınca çalışır, basınç ibresi 101,3 kPa'dan 0'a iner. Oda B ancak vakum olunca hazır olur.

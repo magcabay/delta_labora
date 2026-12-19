@@ -6,6 +6,16 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 > Ben [Miraç / Ahmet / Akın]. Önce docs/DURUM.md, sonra AGENTS.md, CONTRACTS.md ve docs/EKRANLAR.md dosyalarını oku. `git log --oneline | head -20` ile son işlere bak. Benim bölümümdeki "Sıradaki" listesinin ilk maddesinden devam et. İş bitince bu dosyayı güncelle.
 
+## Hedef: 20 Aralık 2026, 12:00
+
+| Saat | Miraç | Ahmet | Akın |
+|---|---|---|---|
+| 19 Ara 20:00 | Ses kayıtları, öğrenci modeli | Tüy-gülle baştan sona | Yazılı sohbet ve ikna puanı |
+| 20 Ara 00:00 | Üç modülü birleştirme | Dünya ve Mars, grafik | Mikrofon, soru, kanıt kartı |
+| 20 Ara 04:00 | Baştan sona tur | Hata düzeltme | Hata düzeltme |
+| 20 Ara 09:00 | **Yeni özellik yok.** Demo bilgisayarında prova, yedek video | Prova | Prova |
+| 20 Ara 12:00 | Teslim | Teslim | Teslim |
+
 ## Miraç (hub, ortak kod)
 
 Son güncelleme: 19 Aralık 2026
@@ -16,8 +26,13 @@ Son güncelleme: 19 Aralık 2026
 - Güvenlik alanı: önlük, gözlük, eldiven takma sahnesi (`src/hub/safety.js`, `gear.js`)
 - Üçüncü şahıs kamera, V ile birinci şahıs
 - Yerçekimsiz gezegen turu (`src/planet`)
+- Can ile birlikte deney altyapısı (`src/core/lesson.js`, örnek `/dev/lesson`)
+- Derse göre farklı, dolaplı laboratuvarlar (`src/core/room.js`, `decor.js`)
+- Tıklamadan fare bakışı; kapı ve malzemeler E'siz çalışıyor
+- Kayıtlı ses ve ElevenLabs desteği ([SES.md](SES.md)); gerçek anahtarla henüz denenmedi
 
 **Sıradaki**
+1. Can'ın seslerini kaydetmek: `npm run voice`
 1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
 2. Zayıf bir dizüstünde akıcılık testi
 3. Ses efektleri: portal, adım, giyinme

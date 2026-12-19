@@ -51,8 +51,13 @@ Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `think
 
 ## Hazır parçalar
 
-- `narrate(can, [{ text, mood }])` ve `speak(text)` (`src/core/speech.js`): Can Türkçe konuşur, ağzı oynar, altyazı çıkar. Susturmak için `hush()`.
+- `narrate(can, [{ id, text, mood }])` ve `speak(text, id)` (`src/core/speech.js`): Can Türkçe konuşur, ağzı oynar, altyazı çıkar. Susturmak için `hush()`.
 - Altyazı açık bir `<dialog>` arkasında kalır; kendi penceresinde metni sohbet balonuna yaz ve `speak` kullan.
+
+- Can'ın hazır tepkileri: `can-retry`, `can-more`, `can-convinced`, `can-card` gibi, `src/assets/voice/lines.json` içinde.
+- Canlı cevaplarda `speak(text)` yeterli; ElevenLabs ayarlıysa doğal sesle konuşur. Ayrıntı: [SES.md](SES.md)
+
+**Başlamadan önce:** `git pull origin main`
 
 ## Hareketli olacaklar
 
