@@ -24,6 +24,11 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
+## Ses ve maskot (19 Ara gece, Miraç)
+
+- Can'ın 19 ana cümlesi kayıtlı sesle çalar (`src/assets/voice/<id>.mp3`, internetsiz). Metin `lines.json` ile aynı kalmalı: cümle değişirse eski kayıt çalmaz, tarayıcının sesi okur.
+- "Can'a sor" düğmesinin yerinde artık Can'ın kendisi var (`src/chem/ask.js`, `can-wave.webp`); basınca konuşma açılır.
+
 ## Miraç'ın kuralları (19 Ara)
 
 - Her yenilik **yeni tasarımı** (tablet, ortak laboratuvar odası, Labster düzeni) temel alır, eskisini değil.
@@ -60,7 +65,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] **Ahmet'in deneyleri:** müzik (PR 17) ve devre, yay, yıldırım kafesi (PR 13) main'de ve katalogda.
 - [ ] **İçerik (büyük):** jüri için 3 hazır deney ve ekibin deneyleri yeni tasarıma uyarlansın (Ahmet: fizik, Akın: biyoloji).
 - [ ] **Öğretmen ve veli paneli (büyük):** Akın'da (`docs/AKIN.md`).
-- [ ] **Ses (orta): ElevenLabs.** Altyapı hazır: `npm run voice` cümleleri `src/assets/voice/` içine mp3 olarak kaydeder (internetsiz çalar), `/api/speech` canlı seslendirir. `.env` içine `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` yazılınca çalışır; anahtar yalnız `.env`'de. Canlı sohbette her cümle bir kez ödenir (`.voice-cache/`), toplam `ELEVENLABS_LIVE_LIMIT` karakteri geçmez.
+- [x] **Ses: Chatterbox ile kaydedildi (ElevenLabs kullanılmıyor).** Eski not: Altyapı hazır: `npm run voice` cümleleri `src/assets/voice/` içine mp3 olarak kaydeder (internetsiz çalar), `/api/speech` canlı seslendirir. `.env` içine `ELEVENLABS_API_KEY` ve `ELEVENLABS_VOICE_ID` yazılınca çalışır; anahtar yalnız `.env`'de. Canlı sohbette her cümle bir kez ödenir (`.voice-cache/`), toplam `ELEVENLABS_LIVE_LIMIT` karakteri geçmez.
 
 ## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
 
