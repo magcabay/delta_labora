@@ -24,6 +24,12 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
+## Miraç'ın kuralları (19 Ara)
+
+- Her yenilik **yeni tasarımı** (tablet, ortak laboratuvar odası, Labster düzeni) temel alır, eskisini değil.
+- Ana mesaj **eğitimde fırsat eşitliği**: laboratuvarı olmayan okulların öğrencileri de gerçek deney yapabilsin. İlk tanıtım bölümünde öne çıkar.
+- Laboratuvar referans site (Labster) kadar **gerçekçi** olmalı; şu an o seviyede değil, bu açık plana dahil.
+
 ## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
 
 **Değişmez kurallar (Miraç'ın kararı)**
@@ -69,6 +75,8 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 3d. [x] **Giriş ürün sayfası** (`src/hub/index.js`): büyük başlık + gerçek ekran görüntüsü, rakamlar, dört özellik satırı (`src/assets/land-*.webp`, `node scripts/shots.mjs` yeniden çeker), nasıl ilerler, dersler, çağrı bandı, AEGIS'li alt bilgi. Hareketli arka plan, kayarak gelen bölümler, sayan rakamlar.
 3e. [x] **Önce konu, sonra deney** (`src/chem/lesson.js`, `lessons.js`): Can konuyu video gibi anlatır (kendiliğinden ilerler, duraklat, baştan izle, geç); uydu ve gezegende kamera hologramın çevresinde döner. Yanlış cevapta aynı konunun ilgili resmi "Konuyu hatırla" ile yeniden açılır. Alkali deneyinde giriş duvar slaytlarıdır, yanlışta kart gelir.
 3f. [x] **Ses hızı:** üst çubukta "Ses 1×" düğmesi (1 / 1,25 / 1,5 / 2), tarayıcıda saklanır. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
+3h. [x] **Defterim ve kaldığın yerden devam (19 Ara):** `src/core/journal.js`; üst çubukta “Defterim”. Hazır deneylerin tableti (`createLabPad({ journal })`) her adımı, veri satırını, kanıtlanan cevabı, puanı, süreyi ve evde gözlemi bu bilgisayara yazar; evde gözlem notu artık her deneyde ayrı. Gezegen deneyi açılınca “Kaldığın yerden devam et / Baştan başla” sorar. Gezegende sıradaki sürgü ve gezegen parlar, üstünde ne yapılacağı yazar. Uydu ve alkali için devam etme henüz yok (kayıt var).
+3i. [x] **Sunucu kontrolü (19 Ara):** bozuk JSON, boş, yanlış tipli ve çok büyük istekler 400/413 ile dönüyor; model yoksa ya da 12 sn'de cevap vermezse sayfa yazılı cevaba geçiyor. Yerel modelin (Ollama) cevapları zayıf; gerçek anahtar kararı Miraç'ta.
 3g. [ ] **En sona:** isimle girişin yerine giriş yap / üye ol ekranı (Miraç istedi, ana işler bitince).
 
 **Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.

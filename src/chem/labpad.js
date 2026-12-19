@@ -1,5 +1,6 @@
 import { sfx } from '../core/sfx.js'
 import './labpad.css'
+import { entry, save } from '../core/journal.js'
 
 const NOTE = 'sanal-laboratuvar:evde-dene'
 const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
@@ -8,8 +9,9 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6
 /**
  * Tablet of the student: mission, theory and data, questions with points, pause and the final report.
  * It stays open for the whole experiment; the laboratory behind it can be clicked.
+ * journal: { id, title } keeps every step, row, answer and note in "Defterim".
  */
-export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome }) {
+export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome, journal }) {
   const root = document.createElement('dialog')
   root.className = 'lab'
   root.setAttribute('aria-label', 'Laboratuvar tableti')
@@ -31,6 +33,9 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
   let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
   const rows = new Map()
+  let learned = [], reached = 0
+  // A page is written only once there is something in it, so opening an experiment never wipes the old one.
+  const keep = (patch = {}) => journal && (reached || rows.size || learned.length || Object.keys(patch).length) && save(journal.id, { title: journal.title, stages, columns, stage: reached, score, possible, seconds, rows: [...rows.values()], learned, done: false, ...patch })
 
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
@@ -105,7 +110,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     get score() { return points() },
     open() {
       if (!root.isConnected) document.body.append(root)
-      score = possible = seconds = 0
+      score = possible = seconds = reached = 0
+      learned = []
       rows.clear()
       drawData()
       paused = false
@@ -125,6 +131,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     progress,
     /** Marks the running stage in the bar; everything before it is done. */
     stage(current) {
+      reached = current
+      keep()
       root.querySelectorAll('.pd-bar li').forEach((item, i) => {
         item.className = i < current ? 'done' : i === current ? 'now' : ''
         item.firstElementChild.textContent = i < current ? '✓' : i + 1
@@ -194,6 +202,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
           score += POINTS[tries] ?? 2
           possible += 10
           drawStars()
+          if (!learned.includes(options[correct])) learned.push(options[correct])
+          keep()
           const next = Object.assign(document.createElement('button'), { type: 'button', className: 'pd-main', textContent: `Devam · +${POINTS[tries] ?? 2} puan` })
           next.onclick = () => resolve(first)
           page('mission').append(next)
@@ -205,6 +215,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     record(key, ...cells) {
       rows.set(key, cells)
       drawData()
+      keep()
     },
     get table() { return page('data').innerHTML },
     /** Label over an object of the laboratory. x, y in pixels; null hides it. */
@@ -221,7 +232,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     },
     /** A safe test at home. The student writes what happened now or later; the note stays on this computer. */
     home({ title, safe, steps, ask }) {
-      const saved = (() => { try { return localStorage.getItem(NOTE) ?? '' } catch { return '' } })()
+      const saved = (journal && entry(journal.id)?.note) || (() => { try { return localStorage.getItem(NOTE) ?? '' } catch { return '' } })()
       sheet.hidden = false
       sheet.innerHTML = `<h2>${title}</h2><p class="pd-safe">${safe}</p><ol>${steps.map(text => `<li>${text}</li>`).join('')}</ol><label>${ask}<textarea rows="3" maxlength="600"></textarea></label><div class="pd-actions"><button type="button" class="pd-main">Gözlemimi kaydet</button><button type="button">Sonra deneyeceğim</button></div>`
       const field = sheet.querySelector('textarea'), [save, later] = sheet.querySelectorAll('button')
@@ -229,7 +240,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       return new Promise(resolve => {
         save.onclick = () => {
           if (!field.value.trim()) return field.focus()
-          try { localStorage.setItem(NOTE, field.value.trim()) } catch { /* Private mode: the note is not kept. */ }
+          if (journal) keep({ note: field.value.trim() })
+          else try { localStorage.setItem(NOTE, field.value.trim()) } catch { /* Private mode: the note is not kept. */ }
           resolve(true)
         }
         later.onclick = () => resolve(false)
@@ -243,6 +255,19 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       sheet.querySelector('button').focus()
     },
     closeSheet() { sheet.hidden = true },
+    /** The saved page of this experiment, to go on from where the student left. */
+    get saved() { return journal ? entry(journal.id) : null },
+    /** Brings back points, time, the table and the answers of a saved page. */
+    resume(page) {
+      ({ score = 0, possible = 0, seconds = 0, learned = [] } = page)
+      reached = page.stage ?? 0
+      rows.clear()
+      for (const row of page.rows ?? []) rows.set(row[0], row)
+      drawData()
+      drawStars()
+    },
+    /** The end: the notebook marks the experiment as done. */
+    finish() { keep({ done: true, score: points(), time: clock() }) },
     dispose() {
       window.removeEventListener('keydown', keydown)
       root.remove()

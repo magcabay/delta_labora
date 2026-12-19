@@ -216,6 +216,7 @@ export function createOrbitLabScene() {
       ask: 'İpi bırakınca top nereye gitti? Uydunun hikayesinde ip neyin yerini tutuyor?'
     }))
     step(6)
+    pad.finish()
     pad.sheet(`<h2>Görev tamam! Puanın %${pad.score}</h2><p>Uydu 7,7 km/s ile 400 km yukarıda dönüyor: hep düşüyor ama yere yetişemiyor. Tahminin “${['yerçekimi yok', 'yerdekine yakın', 'çok az'][guess]}” idi${guess === 1 ? ', kanıtladın' : '; deney onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>`, [
       ['Yeniden dene', () => { pad.closeSheet(); start() }], ['Deneylere dön', () => ctx.bus.emit('scene:goto', { to: 'hub' })]
     ])
@@ -308,6 +309,7 @@ export function createOrbitLabScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
+        journal: { id: 'orbit-lab', title: 'Uyduyu yörüngeye oturt' },
         stages: STAGES, theory: THEORY, columns: ['Hız', 'Sonuç'], empty: 'Henüz atış yok. Fırlattıkça burası dolar.',
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => game.active && game.act(), onStep() {}

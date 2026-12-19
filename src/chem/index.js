@@ -299,9 +299,9 @@ export function createChemScene() {
     view = 'window'
     room.show(drawBriefing({ from: 'Okul laboratuvarı', title: 'Etiketsiz kavanozlar', goal: 'Depoda üç kavanozun etiketi düşmüş. Suya atarak hangisinin lityum, sodyum ve potasyum olduğunu bul.', facts: ['3 metal: Li, Na, K', 'Belirteç: fenolftalein', 'Önce güvenlik'], accent: '#ff9d2e' }))
     say(`${ctx.store.name || 'Arkadaşım'}, laboratuvara hoş geldin! Bugün önemli bir görevimiz var.`)
-    await stoppable(timeline.wait(2.6))
+    await timeline.wait(2.6)
     view = 'brief'
-    await stoppable(timeline.wait(3.4))
+    await timeline.wait(3.4)
     view = 'intro'
     for (const [i, { title, say: words }] of SLIDES.entries()) {
       slides.draw(i)
@@ -628,6 +628,7 @@ export function createChemScene() {
     say('Demek metaller aynı değilmiş! Elektron uzaklaştıkça daha kolay kopuyor.', 'convinced')
     bus.emit('experiment:done', { experimentId: EXPERIMENTS.alkali })
     const teacher = GUIDES[EXPERIMENTS.alkali]
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Lityumdan potasyuma inildikçe atom büyür, son elektron kolay kopar ve tepkime şiddetlenir. Tahminin “${GUESSES[guess]}” idi${guess === 2 ? ', kanıtladın' : '; deney onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: EXPERIMENTS.alkali, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
@@ -799,6 +800,7 @@ export function createChemScene() {
       ctx = context
       kit = await loadKit()
       pad = createLabPad({
+        journal: { id: 'chem-lab', title: 'Suya atılan metaller' },
         stages: STAGES, theory: THEORY, onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => choose(usable()[focus]?.id ?? goal?.id),
         onStep(by) {
