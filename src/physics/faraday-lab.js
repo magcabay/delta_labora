@@ -41,7 +41,7 @@ const VIEWS = {
 const SAFE = 8
 const STAGES = ['Tanıtım', 'Plastik', 'Lastikli kafes', 'Lastiksiz', 'Araba', 'Evde dene'], TASKS = 23
 /** The mission on the wall screen at the start. */
-const MISSION = { from: 'Yolda kalan bir aile', title: 'Arabada güvende miyiz?', goal: 'Biri “Arabada seni lastikler korur” diyor. Yapay yıldırımla dene ve içeridekini neyin koruduğunu bul.', facts: ['Gerilim: 1.000.000 V', 'Sensör: içerideki alan', 'Kabin: plastik, metal, araba'] }
+const MISSION = { from: 'Yolda kalan bir aile', title: 'Arabada güvende miyiz?', goal: 'Fırtınada yolda kalan bir aile arabada bekliyor. Biri “Lastikler korur” diyor. Yapay yıldırımla dene: aileye doğru cevabı verebilecek misin?', facts: ['Gerilim: 1.000.000 V', 'Sensör: içerideki alan', 'Kabin: plastik, metal, araba'] }
 /** The cabins, in order. field: what the sensor inside reads, in kV/m. */
 const ROUNDS = {
   plastic: { name: 'Plastik kabin', field: FIELD },
@@ -543,7 +543,7 @@ export function createFaradayScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Yıldırım kafesi', 'Fırtınada yolda kalan bir aile soruyor: arabada kalsak güvende miyiz? Biri lastiklerin koruduğunu söylüyor. 1 milyon voltluk yapay yıldırımla dene ve gerçeği bul.'],
+      ['Yıldırım kafesi', 'Fırtınada yolda kalan bir aile soruyor: arabada kalsak güvende miyiz? Biri lastiklerin koruduğunu söylüyor. Cevap için yıldırımda içeridekini neyin koruduğunu bilmemiz gerek. 1 milyon voltluk yapay yıldırımla dene. Aileye doğru cevabı verebilecek misin?'],
       ['Düzenek', 'Tezgâhta yüksek gerilim küresinin küçük bir modeli var. Altına koyduğumuz kabinin içinde elektrik alanını ölçen bir sensör duruyor. Ekran kontrol kutusunda.'],
       ['Güvenlik', 'Gerçek yıldırım öldürür. Fırtınada açık alanda, ağaç altında durma. Bu deneyi yalnız sanal laboratuvarda yapıyoruz.']
     ]

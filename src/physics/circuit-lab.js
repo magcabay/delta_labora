@@ -43,7 +43,7 @@ const PROBES = { before: { x: .3, z: LOOP.back, label: 'Ampulden önce' }, after
 const FUSE = { x: LOOP.left, z: (LOOP.back + LOOP.front) / 2 }
 const STAGES = ['Tanıtım', 'Devre kur', 'Ölç', 'Pil değiştir', 'Kısa devre', 'Evde dene'], TASKS = 23
 /** The mission on the wall screen at the start. */
-const MISSION = { from: 'Okul tiyatrosu · Işık ekibi', title: 'Akım ampulde biter mi?', goal: 'Sahne ışığı sönük yanıyor. Devreyi kur, akımı ampulden önce ve sonra ölç; ampulün akımı harcayıp harcamadığını kanıtla.', facts: ['Pil: 1,5 / 3 / 4,5 V', 'Ampul: 10 Ω', 'Ölçü: ampermetre'] }
+const MISSION = { from: 'Okul tiyatrosu · Işık ekibi', title: 'Akım ampulde biter mi?', goal: 'Yarın gösteri var, sahne ışığı sönük. Herkes akımın ampulde bittiğini söylüyor. Akımı ampulden önce ve sonra ölç: ışığı geri getirebilecek misin?', facts: ['Pil: 1,5 / 3 / 4,5 V', 'Ampul: 10 Ω', 'Ölçü: ampermetre'] }
 const GUESSES = ['Öncekinden az', 'Öncekiyle aynı', 'Sıfır olur']
 const THEORY = `<h3>Basit elektrik devresi</h3><p>Pil, anahtar, ampul ve kablolar kesintisiz bir yol kurarsa devre kapalıdır ve akım dolaşır. Yol bir yerden kopunca akım her yerde durur.</p>
   <h3>Ohm yasası</h3><p>I = V / R. Akım (amper) gerilimle (volt) artar, dirençle (ohm) azalır. Ampulün direnci 10 Ω.</p>
@@ -366,7 +366,7 @@ export function createCircuitScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Elektrik devresi', 'Okul tiyatrosunun sahne ışığı sönük yanıyor. Herkes akımın ampulde bittiğini söylüyor. Devreyi kur, akımı iki yerden ölç ve doğrusunu sen bul.'],
+      ['Elektrik devresi', 'Okul tiyatrosu yarın gösteri yapacak ama sahne ışığı sönük yanıyor. Herkes akımın ampulde bittiğini söylüyor. Işığı düzeltmek için akımın devrede nasıl dolaştığını bilmemiz gerek. Devreyi kur, akımı iki yerden ölç. Işığı geri getirebilecek misin?'],
       ['Devre', 'Pil, anahtar, ampul ve kabloyla bir devre kuracağız. Duvardaki ekranda devrenin şeması var.'],
       ['Ampermetre', 'Sarı alet ampermetre. Akımı ölçer. Onu ampulün önüne ve arkasına takıp akımı karşılaştıracağız.'],
       ['Güvenlik', 'Biz yalnız düşük gerilimli pil kullanırız. Prizdeki elektrik öldürür: prizle asla deneme yapma!']
