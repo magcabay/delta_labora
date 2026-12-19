@@ -3,7 +3,7 @@ import { createCharacter } from './character.js'
 import { hud } from './hud.js'
 
 const THRUST = 5, DRIFT = .35
-const RADIUS = .35, WALK = 3.2, RUN = 5.2, JUMP = 3.2
+const RADIUS = .35, WALK = 4, RUN = 7, JUMP = 3.2
 const SENSITIVITY = .0024, PIVOT_HEIGHT = 1.5, EYE_HEIGHT = 1.6, DISTANCE = 3
 const { clamp, damp } = T.MathUtils
 const players = new WeakMap()
@@ -50,7 +50,7 @@ function createPlayer({ scene, camera, input }) {
   const character = createCharacter()
   const position = new T.Vector3(), velocity = new T.Vector3()
   const push = new T.Vector3(), pivot = new T.Vector3(), back = new T.Vector3()
-  let area = null, yaw = 0, pitch = 0, distance = DISTANCE, firstPerson = true
+  let area = null, stride = 0, yaw = 0, pitch = 0, distance = DISTANCE, firstPerson = false
 
   /**
    * Call from scene.enter().
@@ -65,7 +65,7 @@ function createPlayer({ scene, camera, input }) {
     position.set(spawn.x, spawn.y ?? 0, spawn.z)
     velocity.set(0, 0, 0)
     yaw = spawn.yaw ?? 0
-    pitch = -.02
+    pitch = -.1
     distance = DISTANCE
     character.root.rotation.y = yaw
     scene.add(character.root)
@@ -110,7 +110,11 @@ function createPlayer({ scene, camera, input }) {
     camera.rotation.set(pitch, yaw, 0, 'YXZ')
     if (firstPerson) {
       character.root.visible = false
-      camera.position.set(position.x, position.y + EYE_HEIGHT, position.z)
+      const speed = Math.hypot(velocity.x, velocity.z)
+      const walking = area.gravity > 0 && position.y === 0
+      if (walking) stride += speed * dt * 2.6
+      const bob = walking ? Math.sin(stride) * .022 * Math.min(1, speed / WALK) : 0
+      camera.position.set(position.x, position.y + EYE_HEIGHT + bob, position.z)
       return
     }
     // Step back from the shoulder until a wall, the floor or furniture is in the way.

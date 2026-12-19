@@ -1,0 +1,25 @@
+.welcome {
+  width: min(760px, calc(100vw - 32px));
+  padding: 44px 48px;
+  text-align: center;
+  background: #0e1828e0;
+  box-shadow: 0 0 90px #45bdf733;
+}
+.welcome::backdrop { background: radial-gradient(#0a111f66, #060a18f2) }
+.welcome h2 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em }
+.welcome h2 em { font-style: normal; color: var(--blue) }
+.welcome p { color: var(--muted); font-size: 18px; margin-bottom: 28px }
+.welcome form { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap }
+.welcome input {
+  flex: 1 1 240px;
+  max-width: 320px;
+  padding: .75em 1em;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #ffffff12;
+  color: var(--text);
+  font: inherit;
+  font-size: 18px;
+}
+.welcome input::placeholder { color: var(--muted) }
+.welcome .btn { font-size: 18px }

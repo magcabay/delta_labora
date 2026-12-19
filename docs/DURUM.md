@@ -1,0 +1,36 @@
+# Nerede kaldık?
+
+Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herkes yalnız kendi bölümünü günceller.
+
+**Yeni bir yapay zekaya yapıştır:**
+
+> Ben [Miraç / Ahmet / Akın]. Önce docs/DURUM.md, sonra AGENTS.md, CONTRACTS.md ve docs/EKRANLAR.md dosyalarını oku. `git log --oneline | head -20` ile son işlere bak. Benim bölümümdeki "Sıradaki" listesinin ilk maddesinden devam et. İş bitince bu dosyayı güncelle.
+
+## Miraç (hub, ortak kod)
+
+Son güncelleme: 19 Aralık 2026
+
+**Bitti**
+- Karşılama ekranı, isim girişi, Can'ın sesli karşılaması (`src/hub/welcome.js`, `src/core/speech.js`)
+- Portal salonu; portala yürüyünce ışınlanma
+- Güvenlik alanı: önlük, gözlük, eldiven takma sahnesi (`src/hub/safety.js`, `gear.js`)
+- Üçüncü şahıs kamera, V ile birinci şahıs
+- Yerçekimsiz gezegen turu (`src/planet`)
+
+**Sıradaki**
+1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
+2. Zayıf bir dizüstünde akıcılık testi
+3. Ses efektleri: portal, adım, giyinme
+4. İkinci tur: Biyoloji
+
+**Bilinen eksikler**
+- Karakter ve aletler şu an kodla çizili, hazır model değil.
+- Can'ın sesi bilgisayardaki Türkçe sese bağlı. Türkçe ses yoksa yalnız altyazı çıkar.
+
+## Ahmet (fizik)
+
+**Bitti:** henüz yok · **Sıradaki:** [AHMET.md](AHMET.md) listesinin ilk maddesi
+
+## Akın (Can ile sohbet)
+
+**Bitti:** henüz yok · **Sıradaki:** [AKIN.md](AKIN.md) listesinin ilk maddesi

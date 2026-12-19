@@ -1,9 +1,9 @@
 // Keyboard, mouse and touch. Scenes poll it from update().
 const MOVE = {
   KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1],
-  KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0]
+  KeyA: [-1, 0], KeyD: [1, 0]
 }
-const STICK_RADIUS = 55
+const STICK_RADIUS = 55, TURN = 900 // Arrow keys turn like this many mouse pixels per second.
 
 export function createInput(canvas) {
   const held = new Set(), pressed = new Set()
@@ -12,7 +12,8 @@ export function createInput(canvas) {
 
   const typing = target => target instanceof Element && target.closest('input, textarea, select, [contenteditable]')
   // Any open <dialog> (teacher, about, name entry) pauses walking automatically.
-  const blocked = () => !enabled || document.querySelector('dialog[open]') !== null
+  const dialogOpen = () => document.querySelector('dialog[open]') !== null
+  const blocked = () => !enabled || dialogOpen()
 
   function clear() {
     held.clear()
@@ -21,11 +22,12 @@ export function createInput(canvas) {
     move.x = move.y = look.x = look.y = 0
   }
   function keydown(event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || blocked() || typing(event.target)) return
+    if (event.altKey || event.ctrlKey || event.metaKey || dialogOpen() || typing(event.target)) return
     const focused = document.activeElement
     if (event.code in MOVE && focused instanceof HTMLButtonElement) focused.blur()
     if (event.code.startsWith('Arrow') || (event.code === 'Space' && focused === document.body)) event.preventDefault()
-    if (!event.repeat) pressed.add(event.code)
+    // Keys held during a teleport keep working on arrival.
+    if (!event.repeat && enabled) pressed.add(event.code)
     held.add(event.code)
   }
   function pointerdown(event) {
@@ -81,12 +83,18 @@ export function createInput(canvas) {
     press: code => { if (!blocked()) pressed.add(code) },
     get blocked() { return blocked() },
     set enabled(value) { enabled = value },
-    beginFrame() {
-      if (blocked()) {
+    beginFrame(dt) {
+      if (dialogOpen()) {
         clear()
         if (document.pointerLockElement === canvas) document.exitPointerLock()
         return
       }
+      if (!enabled) {
+        pressed.clear()
+        move.x = move.y = look.x = look.y = 0
+        return
+      }
+      look.x += (held.has('ArrowRight') - held.has('ArrowLeft')) * TURN * dt
       let x = 0, y = 0
       for (const [code, [dx, dy]] of Object.entries(MOVE)) {
         if (held.has(code)) { x += dx; y += dy }

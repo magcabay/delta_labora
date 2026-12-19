@@ -20,7 +20,7 @@ API anahtarı için `.env.example` dosyasını `.env` adıyla kopyala ve anahtar
 
 ## Yapay zeka aracına ilk komut (kopyala-yapıştır)
 
-> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md ve docs/AKIN.md dosyalarını oku; docs/design içindeki 07, 09, 10 ve 11 numaralı görselleri aç. Yalnızca src/teacher klasörüne dokun ve modul-c dalında çalış. docs/AKIN.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
+> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/EKRANLAR.md ve docs/AKIN.md dosyalarını oku; docs/design içindeki 07, 09, 10 ve 11 numaralı görselleri aç. Yalnızca src/teacher klasörüne dokun ve modul-c dalında çalış. docs/AKIN.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
 
 Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AKIN.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
 
@@ -30,7 +30,7 @@ Her madde bitince:
 
 ```sh
 npm run build && npm test
-git add src/teacher
+git add src/teacher docs/DURUM.md
 git commit -m "Ne yaptığını kısaca yaz"
 git push -u origin modul-c
 ```
@@ -48,6 +48,17 @@ Hoca artık **Can** adlı robot arkadaş. Yanlış bir iddiada inat eder ("Ağı
 Hazır 3B robot: `createCan()` (`src/core/can.js`), duygular: `stubborn`, `thinking`, `surprised`, `convinced`.
 
 **Karttaki puanlar gerçek olmalı.** Yüzdeleri kapsanan kavramlardan hesapla; hesaplanmayan puanı gösterme.
+
+## Hazır parçalar
+
+- `narrate(can, [{ text, mood }])` ve `speak(text)` (`src/core/speech.js`): Can Türkçe konuşur, ağzı oynar, altyazı çıkar. Susturmak için `hush()`.
+- Altyazı açık bir `<dialog>` arkasında kalır; kendi penceresinde metni sohbet balonuna yaz ve `speak` kullan.
+
+## Hareketli olacaklar
+
+- **Can:** her cevapta duygusu değişir, konuşurken ağzı oynar (`can.talking = true`).
+- **Ses dalgası:** öğrencinin gerçek mikrofon seviyesine göre hareket eder.
+- **Kanıt kartı:** dönerek açılır, Can kutlar.
 
 ## Yapılacaklar (sırayla)
 

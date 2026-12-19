@@ -1,6 +1,7 @@
 # Ajan kuralları
 
-1. Önce PROJE_BRIEF.md, CONTRACTS.md ve docs/DESIGN.md dosyalarını oku, kendi ekranlarının görsellerini aç.
+0. **Önce docs/DURUM.md dosyasını oku.** Nerede kalındığı orada. Her iş bitince kendi bölümünü güncelle ve aynı commit'e ekle.
+1. Sonra PROJE_BRIEF.md, CONTRACTS.md ve docs/DESIGN.md dosyalarını oku, kendi ekranlarının görsellerini aç.
 2. Kullanıcının kim olduğunu öğren: adını yazmadıysa dal adına bak, o da belirsizse sor. Yalnızca onun klasörüne dokun:
    - Miraç (A): `modul-a`, `src/hub`, `src/planet` ve ortak kod
    - Ahmet (B): `modul-b`, `src/physics`, talimat `docs/AHMET.md`

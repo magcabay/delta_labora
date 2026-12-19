@@ -27,9 +27,14 @@ async function open(address, offline) {
 }
 const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.scene === id &&
   getComputedStyle(document.querySelector('.hud-fade')).opacity === '0', id)
+async function enterName(page) {
+  await page.getByLabel('Adın').fill('Elif')
+  await page.keyboard.press('Enter')
+  await page.locator('.hud-say', { hasText: 'Hoş geldin Elif' }).waitFor()
+}
 const shot = (page, name) => page.screenshot({ path: out + name + '.png' })
-async function walkTo(page, key, label, sideways) {
-  if (sideways) await page.keyboard.press(sideways, { delay: 1150 })
+async function walkTo(page, key, label, sideways, sideTime = 900) {
+  if (sideways) await page.keyboard.press(sideways, { delay: sideTime })
   await page.keyboard.down(key)
   await page.locator('.hud-prompt:not([hidden])', { hasText: label }).waitFor()
   await page.keyboard.up(key)
@@ -43,9 +48,13 @@ try {
 
   const game = await open(pathToFileURL(root + 'dist/index.html').href, true)
   await inScene(game.page, 'hub')
-  await game.page.waitForTimeout(900)
+  await shot(game.page, 'welcome')
+  await enterName(game.page)
+  await game.page.waitForTimeout(700)
+  await shot(game.page, 'intro')
+  await game.page.waitForTimeout(5000)
   await shot(game.page, 'hub')
-  await walkTo(game.page, 'KeyW', 'Fizik', 'KeyA')
+  await walkTo(game.page, 'KeyW', 'Fizik', 'KeyA', 1000)
   await shot(game.page, 'portal')
   await game.page.keyboard.press('KeyE')
   await game.page.waitForTimeout(800)
@@ -73,6 +82,17 @@ try {
     const { page, errors } = await open(url + path)
     await inScene(page, scene)
     if (path === '/dev/hub') {
+      await enterName(page)
+      await walkTo(page, 'KeyA', 'Önlük')
+      await page.keyboard.up('KeyA')
+      await page.keyboard.press('KeyE')
+      await page.waitForTimeout(700)
+      await shot(page, 'dress-flying')
+      await page.locator('.hud-say', { hasText: 'eldiven' }).waitFor()
+      await page.waitForTimeout(1600)
+      await shot(page, 'gear')
+      await page.locator('.hud-say', { hasText: 'Harika görünüyorsun' }).waitFor()
+      await shot(page, 'dressed')
       await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'planet-lab' }))
       await inScene(page, 'planet-lab')
       const height = () => page.evaluate(() => window.lab.camera.position.y)
@@ -81,6 +101,26 @@ try {
       await page.waitForTimeout(600)
       assert(await height() > before + 1, 'Thrust should lift the weightless student')
       await shot(page, 'planets')
+    }
+    if (path === '/dev/physics') {
+      // Mouse look and a held key must survive a teleport.
+      await page.mouse.click(400, 500)
+      await page.waitForFunction(() => document.pointerLockElement)
+      await page.keyboard.down('KeyW')
+      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'chem-lab' }))
+      await inScene(page, 'chem-lab')
+      const z = await page.evaluate(() => window.lab.camera.position.z)
+      await page.waitForTimeout(500)
+      assert(await page.evaluate(() => window.lab.camera.position.z) < z - .5, 'Held key was lost')
+      assert(await page.evaluate(() => document.pointerLockElement !== null), 'Mouse look was lost')
+      await page.keyboard.up('KeyW')
+    }
+    if (path === '/dev/hub') {
+      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'hub' }))
+      await inScene(page, 'hub')
+      await page.keyboard.down('KeyW')
+      await inScene(page, 'chem-lab') // Walking straight into a portal teleports.
+      await page.keyboard.up('KeyW')
     }
     if (path === '/dev/teacher') {
       await page.getByText('Hocayı aç: gravity').click()

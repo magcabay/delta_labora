@@ -48,7 +48,7 @@ Deneyler örnek veri gönderir, hoca henüz modele bağlı değildir.
 | **Ahmet** (B) | Fizik laboratuvarı, yerçekimi, tüy-gülle, grafik | `modul-b` | `src/physics` | **[docs/AHMET.md](docs/AHMET.md)** |
 | **Akın** (C) | Can ile sesli sohbet, ikna, soru, kanıt kartı | `modul-c` | `src/teacher` | **[docs/AKIN.md](docs/AKIN.md)** |
 
-Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
+**Nerede kaldık: [docs/DURUM.md](docs/DURUM.md)** · 3B model üretme: [docs/GORSEL-URETIM.md](docs/GORSEL-URETIM.md) · Ekran ekran dağılım: [docs/EKRANLAR.md](docs/EKRANLAR.md) · Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
 
 ## Emeği geçenler
 
