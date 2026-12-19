@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import campus from '../assets/window-campus.webp'
 import space from '../assets/window-space.webp'
 
 /** Middle of the wash basin. */
@@ -39,7 +40,7 @@ function periodicTable() {
 }
 
 // Pictures for the big window, by view name. A view without a picture is drawn.
-const VIEWS = { space }
+const VIEWS = { campus, space }
 
 /** A drawn view for when there is no picture: a sky over hills, or Earth seen from orbit. */
 function drawnView(view) {
