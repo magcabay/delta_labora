@@ -1,5 +1,7 @@
 import './teacher.css'
 import { EXPERIMENTS } from '../core/contracts.js'
+import { confetti } from '../core/confetti.js'
+import { calm } from '../core/motion.js'
 import { sfx } from '../core/sfx.js'
 import { hush, speak } from '../core/speech.js'
 import { createCanView } from './can-view.js'
@@ -17,6 +19,7 @@ import { OWN_EXPERIMENT, STEPS as OWN_STEPS, openQuestion, ownExample, readScena
 const TIMEOUT = 12000
 const MAX_EXPLANATIONS = 3 // After this many tries at one question the experiment is repeated.
 const LETTERS = 'ABCDE'
+const BADGE = 450 // ms from one new badge to the next
 const TALK = 'Sesli sohbet'
 const HINT = 'veya yazarak anlat…'
 const IN_LAB = [EXPERIMENTS.gravity, EXPERIMENTS.featherBall] // The physics laboratory can repeat these by itself.
@@ -164,14 +167,23 @@ export function createTeacherOverlay() {
     $(mic.supported && spoke ? '.mic' : 'textarea').focus()
   }
   /** A newly proven concept lights up. */
+  /** New badges light up one after another, each with a sound. Returns how long that takes in ms. */
   function showProofs(covered, before = covered) {
-    const concepts = required(result, phase === 'persuade' ? null : question)
+    const concepts = required(result, phase === 'persuade' ? null : question), current = visit
+    let fresh = 0
     $('.proofs').replaceChildren(...concepts.map(({ id, topic }) => {
       const item = document.createElement('li'), done = covered.includes(id)
       item.className = !done ? 'pill' : before.includes(id) ? 'pill done' : 'pill done lit'
       item.textContent = done ? topic + ' ✓' : topic
+      if (done && !before.includes(id)) {
+        const wait = calm() ? 0 : fresh * BADGE
+        item.style.animationDelay = wait + 'ms'
+        setTimeout(() => { if (current === visit) sfx('gate') }, wait)
+        fresh++
+      }
       return item
     }))
+    return calm() ? 0 : fresh * BADGE
   }
   function showEvidence() {
     fillEvidence($('.evidence'), result)
@@ -226,23 +238,27 @@ export function createTeacherOverlay() {
     dialog.close()
     ctx.bus.emit('scene:goto', { to: 'physics-lab', params: { retry: experimentId } })
   }
-  /** The big moment: time stops, Can turns green, then he admits it. */
-  function convince(mood, then) {
+  /** The big moment: the badges light up one by one, time stops, Can turns green, then he admits it. */
+  function convince(mood, covered, then) {
     const current = visit
     const done = () => {
       if (current !== visit) return
       delete dialog.dataset.moment
       busy = false
       sfx('win')
+      confetti()
       view?.celebrate()
       then()
     }
     busy = true // Nothing is sent or heard meanwhile.
     setMood(mood)
     dialog.dataset.moment = ''
-    sfx('freeze')
-    if (view) view.convince(done)
-    else done()
+    setTimeout(() => {
+      if (current !== visit) return
+      sfx('freeze')
+      if (view) view.convince(done)
+      else done()
+    }, showProofs(covered, []))
   }
   function win() {
     ctx.bus.emit('teacher:persuaded', { experimentId: result.experimentId, questionId: question.id })
@@ -334,13 +350,12 @@ export function createTeacherOverlay() {
 
     const { covered, persuaded } = score(required(result, explaining ? question : null), answer.covered)
     const progress = covered.some(id => !before.includes(id))
-    showProofs(covered, before)
-    if (progress) sfx('gate')
+    if (!persuaded) showProofs(covered, before)
     if (explaining && !persuaded && ++tries >= MAX_EXPLANATIONS) {
       return startReplay('Beni henüz ikna edemedin, {ad}. Deneyi bir daha izleyelim, sonra soruya dönelim.')
     }
     if (persuaded) {
-      return convince(explaining ? 'surprised' : 'shy', () => {
+      return convince(explaining ? 'surprised' : 'shy', covered, () => {
         canSays(answer.reply, 'convinced', covered)
         if (explaining) win()
         else offer('Soruya geç', startQuestion)

@@ -126,6 +126,10 @@ Son güncelleme: 19 Aralık 2026
 - Jüri notları (`docs/JURI.md`): öğrenci balonu mavi üstüne beyaz, "Yükseklik (m)" y ekseninin yanında, sesli sohbet düğmesinde mikrofon simgesi, Dünya ve Mars (tüy deneyinde hava var ve hava yok) yan yana
 - Can'ın sahnesi: ikna ve kendi deneyin ekranlarında pencerenin sol yarısı Can'dır; soru, tekrar ve kart ekranlarında sohbetin üstüne geçer. Konuşurken öne eğilir (`can-view.js`)
 - İkna anı: yeni kanıtlanan kavramın rozeti parlar. Hepsi tamamlanınca `sfx('freeze')`, ışıklar kısılır, Can turuncudan yeşile aşağıdan yukarı döner, sonra `sfx('win')`. Aynı an sorunun açıklaması kabul edilince de olur; kart oradan sonra gelir.
+- İkna anında kanıtlanan bütün rozetler sırayla, her biri kendi sesiyle yanar; Can yeşile dönünce ekranı konfeti kaplar (`convince`, `showProofs`)
+- Uydu oyununun gerçek ölçüm adları okunur: `speed`, `circleSpeed`, `escapeSpeed`, `period` (PR #9'da yazan `orbitSpeed` artık yok)
+- 3 dakikalık sunum metni yeni lobiye göre yazıldı ([DEMO.md](DEMO.md)). Süreler plandır, provada ölçülmedi.
+- Yarım: Qwen 15 öğrenci cümlesiyle henüz değerlendirilmedi. Can'ın sesi seçilmedi: `src/core/speech.js` ortak kod olduğu için Miraç'ın onayı gerekiyor.
 - Büyük kıyas: iki önemli sayı grafiğin üstünde büyük yazıyla durur (Dünya 1,43 s, Mars 2,33 s)
 - Yeni üç deneyin Can tarafı: `faraday` (yıldırım kafesi), `orbit` (uydu), `alkali` (suda metaller). Her biri için yanlış iddia, 3 kavram, 2 soru, 1 kart, deney sırasında 1 kısa soru ve kısa tekrar canlandırması. Sahneler hazır olmadığı için elle yazılmış örnek sonuçlarla baştan sona denendi. Molekül ve fotosentez kaldırıldı.
 - Can kısa cevabı son sözüyle birlikte okur: g'yi sorduysa "mars düşük dünya yüksek" veya "Mars 3,7 Dünya 9,8" kabul edilir. Aynı ipucu art arda gelmez.

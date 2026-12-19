@@ -13,7 +13,7 @@ const RESULTS = {
   ...SAMPLE_RESULTS,
   circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] },
   faraday: { experimentId: 'faraday', planet: 'earth', g: 9.8, measurements: { plasticField: 320, tyreField: 0, cageField: 0 }, graphData: [] },
-  orbit: { experimentId: 'orbit', planet: 'earth', g: 9.8, measurements: { orbitSpeed: 7.9, escapeSpeed: 11.2 }, graphData: [] },
+  orbit: { experimentId: 'orbit', planet: 'earth', g: 8.7, measurements: { height: 400, speed: 7.9, circleSpeed: 7.67, escapeSpeed: 10.85, period: 99 }, graphData: [] },
   alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })

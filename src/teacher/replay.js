@@ -151,9 +151,9 @@ function createCages(root) {
 
 /** Newton's cannon: three sideways throws from one mountain, worked out with the real law of gravity. */
 function createOrbits(root, result) {
-  const { orbitSpeed, escapeSpeed } = result.measurements ?? {}
+  const { circleSpeed, escapeSpeed } = result.measurements ?? {}
   const X = 210, Y = 138, EARTH = 78, SURFACE = 7.9, DT = .004 // Units: Earth's radius and the orbital speed at its surface.
-  const shots = [5, orbitSpeed > 0 ? orbitSpeed : 7.9, escapeSpeed > 0 ? escapeSpeed : 11.2].map((speed, i) => {
+  const shots = [5, circleSpeed > 0 ? circleSpeed : 7.9, escapeSpeed > 0 ? escapeSpeed : 11.2].map((speed, i) => {
     let x = 0, y = 1.12, vx = speed / SURFACE, vy = 0, turned = 0
     const path = [[x, y]]
     while (path.length < 4000 && Math.hypot(x, y) > 1 && Math.hypot(x, y) < 5 && turned < Math.PI * 2) {

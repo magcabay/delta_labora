@@ -8,7 +8,7 @@ const MEASUREMENTS = {
   voltage: ['Pilin gerilimi', 'V'], resistance: ['Ampulün direnci', 'Ω'],
   current: ['Ampulden önceki akım', 'A'], currentAfter: ['Ampulden sonraki akım', 'A'],
   plasticField: ['Plastik kabinin içi', 'kV/m'], tyreField: ['Lastikli metal kafesin içi', 'kV/m'], cageField: ['Lastiksiz metal kafesin içi', 'kV/m'],
-  orbitSpeed: ['Yörünge hızı', 'km/s'], escapeSpeed: ['Kaçış hızı', 'km/s'],
+  speed: ['Senin uydunun hızı', 'km/s'], circleSpeed: ['Tam daire için hız', 'km/s'], period: ['Bir tur', 'dakika'], escapeSpeed: ['Kaçış hızı', 'km/s'],
   lithiumTime: ['Lityumun tepkime süresi', 's'], sodiumTime: ['Sodyumun tepkime süresi', 's'], potassiumTime: ['Potasyumun tepkime süresi', 's']
 }
 
@@ -44,8 +44,8 @@ export function keyNumbers({ experimentId, planet, g, measurements: m = {} }) {
     return pair('Kabinin içindeki elektrik alanı', ['Plastik', field(m.plasticField)],
       ...all(m.tyreField) ? [['Lastikli metal', field(m.tyreField)]] : [], ['Lastiksiz metal', field(m.cageField)])
   }
-  if (experimentId === TOPICS.orbit && all(m.orbitSpeed, m.escapeSpeed)) {
-    return pair('Fırlatma hızı', ['Yörüngede kaldı', number(m.orbitSpeed) + ' km/s'], ['Dünya\'dan kaçtı', number(m.escapeSpeed) + ' km/s'])
+  if (experimentId === TOPICS.orbit && all(m.speed, m.escapeSpeed)) {
+    return pair('Fırlatma hızı', ['Yörüngede kaldı', number(m.speed) + ' km/s'], ['Kaçış hızı', number(m.escapeSpeed) + ' km/s'])
   }
   if (experimentId === TOPICS.alkali && all(m.lithiumTime, m.sodiumTime, m.potassiumTime)) {
     return pair('Suda tepkime süresi', ['Lityum', number(m.lithiumTime) + ' s'], ['Sodyum', number(m.sodiumTime) + ' s'], ['Potasyum', number(m.potassiumTime) + ' s'])

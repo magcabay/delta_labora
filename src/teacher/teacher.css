@@ -74,8 +74,8 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher .proofs { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: 0; padding: 0; list-style: none }
 .teacher .proofs .pill { background: var(--panel-solid) }
 .teacher .proofs .done { background: var(--green); box-shadow: 0 0 14px color-mix(in srgb, var(--green) 65%, transparent) }
-.teacher .proofs .lit { animation: lit .8s ease-out }
-@keyframes lit { from { scale: .8; background: var(--panel-solid); box-shadow: none } 35% { scale: 1.18; background: #fff; color: var(--green); box-shadow: 0 0 46px 14px #ffe08a } }
+.teacher .proofs .lit { animation: lit .8s ease-out backwards }
+@keyframes lit { from { scale: .9; background: var(--panel-solid); color: var(--muted); box-shadow: none } 35% { scale: 1.18; background: #fff; color: var(--green); box-shadow: 0 0 46px 14px #ffe08a } }
 @media (prefers-reduced-motion: reduce) { .teacher .proofs .lit { animation: none } }
 .teacher .log { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px }
 .teacher .log > :first-child { margin-top: auto }
