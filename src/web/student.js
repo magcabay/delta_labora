@@ -4,7 +4,7 @@ import { LEVELS } from '../chem/study-plan.js'
 import { openReport } from '../chem/report.js'
 import { entry, save } from '../core/journal.js'
 import { CARDS } from '../teacher/questions.js'
-import { liveCards } from './cards.js'
+import { card, liveCards } from './cards.js'
 import { EXPERIMENTS, findPage } from './catalog-data.js'
 import { darkTheme, escape, icon, modal, motionOff, setMotion, setTheme, toast } from './dom.js'
 import { studyOf } from './learning.js'
@@ -26,7 +26,9 @@ function study(app, open) {
   document.querySelector('dialog.study')?.addEventListener('close', () => { app.account.push(); if (document.body.classList.contains('on-site')) app.refresh() }, { once: true })
 }
 function live(root, app) {
-  liveCards(root, app)
+  // Taking a heart off removes the card from Favorilerim.
+  liveCards(root, app, (id, on) => { if (!on) root.querySelector(`.lb-grid [data-id="${id}"]`)?.remove() })
+  for (const row of root.querySelectorAll('a[data-start]')) row.addEventListener('click', event => event.preventDefault())
   for (const button of root.querySelectorAll('[data-plan]')) button.onclick = () => study(app, () => openPlan(visit(app)))
   for (const button of root.querySelectorAll('[data-study]')) button.onclick = () => study(app, () => openStudy(button.dataset.study))
 }
@@ -52,11 +54,13 @@ export function panel(app) {
   const away = elsewhere(app)
   if (away) return away
   const data = snapshot(), { list, done, open, pages, next, courses, average, seconds } = summary(data), { user } = app.account, { plan } = studentSummary(), all = badges(EXPERIMENTS, data)
-  const today = plan.find(step => !step.done), now = open[0] ?? (today && list.find(item => pageId(item) === today.id)) ?? next[0], given = tasksOf(user, list).filter(({ item }) => item.state.status !== 'done'), from = open[0] && given.find(({ item }) => item === open[0])?.teacher, tasks = given.filter(({ item }) => item !== open[0])
+  const today = plan.find(step => !step.done), now = open[0] ?? (today && list.find(item => pageId(item) === today.id)) ?? next[0], given = tasksOf(user, list).filter(({ item }) => item.state.status !== 'done'), from = open[0] && given.find(({ item }) => item === open[0])?.teacher, tasks = given.filter(({ item }) => item !== open[0]), favorites = list.filter(item => item.favorite)
   return {
     html: frame(user, '/panel', `<div class="page-head"><h1>Panelim</h1></div>
       ${user ? '' : `<p class="lb-note">${icon('info', 18)}<span>Çalışman yalnız bu bilgisayarda. <a href="${href('/kayit')}">Hesap aç</a></span></p>`}
       ${now ? `<section class="now"><img src="${now.image}" alt=""><div><small>${open[0] ? 'Kaldığın yer' : 'Sıradaki deney'}${from ? ` · ${escape(from)} verdi` : ''}</small><h2>${escape(now.title)}</h2></div>${open[0] ? `<span class="now-step">${escape(now.state.note)}<i class="lb-bar"><i style="--share:${now.state.share}"></i></i></span>` : ''}<button type="button" class="lb-btn" data-start="${now.id}">${GO[now.state.status]} ${icon('right', 18)}</button></section>` : ''}
+      ${open.length > 1 ? `<section><h2>Yarım kalan deneylerim</h2><div class="rows">${open.slice(1).map(item => `<a class="row" href="${href('/laboratuvar/' + item.id)}" data-start="${item.id}"><img src="${item.image}" alt=""><span><strong>${escape(item.title)}</strong><small>${escape(item.subject)}</small></span>${pill(item.state)}${icon('next')}</a>`).join('')}</div></section>` : ''}
+      ${favorites.length ? `<section><h2>Favorilerim</h2><div class="lb-grid">${favorites.map(item => card(item)).join('')}</div></section>` : ''}
       ${tasks.length ? `<section><h2>Öğretmenimden</h2><div class="rows">${tasks.map(({ teacher, item }) => `<a class="row" href="${href('/deney/' + item.id)}"><img src="${item.image}" alt=""><span><strong>${escape(item.title)}</strong><small>${escape(teacher)}</small></span>${pill(item.state)}${icon('next')}</a>`).join('')}</div></section>` : ''}
       ${factRow([['done', `${done.length}/${list.length}`, 'Deney'], ['target', average === null ? '–' : `%${average}`, 'Ortalama'], ['clock', spent(seconds), 'Süre'], ['trophy', `${all.filter(({ won }) => won).length}/${all.length}`, 'Rozet']])}
       <section><h2>Kurslarım</h2><div class="folders">${courses.map(course => folder({ ...course, path: folderPath(course) })).join('')}</div></section>
