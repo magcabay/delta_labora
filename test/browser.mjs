@@ -127,7 +127,7 @@ try {
   assert.deepEqual(offlineErrors, [])
   await game.page.context().close()
 
-  for (const [path, scene] of [['/', 'hub'], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/teacher', 'hub'], ['/dev/lesson', 'physics-lab']]) {
+  for (const [path, scene] of [['/', 'hub'], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/chem', 'chem-lab'], ['/dev/teacher', 'hub'], ['/dev/lesson', 'physics-lab']]) {
     const { page, errors } = await open(url + path)
     await inScene(page, scene)
     if (path === '/dev/lesson') {
@@ -186,6 +186,55 @@ try {
       await page.keyboard.press('KeyH')
       await inScene(page, 'hub')
     }
+    if (path === '/dev/chem') {
+      // The whole experiment with the keyboard: pour, drip, three metals, three electrons.
+      const title = text => page.locator('.lp-page h2', { hasText: text }).waitFor({ timeout: 60000 })
+      const ready = async () => {
+        await page.locator('.lp-tag.goal:not([hidden])').waitFor()
+        await page.evaluate(() => document.activeElement?.blur())
+      }
+      const select = async text => {
+        await title(text)
+        await ready()
+        await page.keyboard.press('Enter')
+      }
+      const next = page.locator('.lp-page > .lp-main')
+      await page.locator('.lp-sheet .lp-main').click()
+      await page.keyboard.press('Digit3')
+      await title('Kabı suyla')
+      await page.keyboard.press('Escape')
+      await page.getByText('Duraklatıldı').waitFor()
+      await page.keyboard.press('Escape')
+      for (const step of ['Kabı suyla', 'Suyu dök', 'Belirteç', 'Üç damla', 'Lityum', 'Suya bırak']) await select(step)
+      await title('Ne oldu')
+      await page.keyboard.press('Digit1') // Wrong: the second try gives 8 points.
+      await page.locator('.lp-options .wrong').waitFor()
+      await page.keyboard.press('Digit1') // The numbers count the answers that are left.
+      await next.click()
+      for (const step of ['Sodyum', 'Suya bırak']) await select(step)
+      await title('Hangi gaz')
+      await shot(page, 'chemistry')
+      await page.keyboard.press('Digit3')
+      await next.click()
+      for (const step of ['Potasyum', 'Suya bırak']) await select(step)
+      await page.waitForTimeout(2500)
+      await shot(page, 'potassium')
+      await title('Elektronu')
+      for (const name of ['Lityum', 'Sodyum', 'Potasyum']) {
+        await page.locator('.lp-page', { hasText: name + ' atomunun' }).waitFor({ timeout: 60000 })
+        await ready()
+        await page.keyboard.down('Enter')
+        await page.locator('[data-page=data]', { hasText: new RegExp(name + '\\d+ kJ') }).waitFor({ state: 'attached', timeout: 60000 })
+        await page.keyboard.up('Enter')
+      }
+      await title('Neden')
+      await page.keyboard.press('Digit1')
+      await next.click()
+      await page.locator('.lp-sheet h2', { hasText: 'Puanın %93' }).waitFor()
+      await shot(page, 'chemistry-end')
+      await page.getByText('Ana salona dön').click()
+      await inScene(page, 'hub')
+    }
     if (path === '/dev/physics') {
       // Can's challenge: the mark that hits on Earth misses on Mars.
       await page.keyboard.down('KeyW')
@@ -226,9 +275,8 @@ try {
       }
       assert(await page.evaluate(() => document.pointerLockElement !== null), 'The scene should capture the mouse')
       await page.keyboard.down('KeyW')
-      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'chem-lab' }))
-      await inScene(page, 'chem-lab')
-      await shot(page, 'chemistry')
+      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'bio-lab' }))
+      await inScene(page, 'bio-lab')
       const z = await page.evaluate(() => window.lab.camera.position.z)
       await page.waitForTimeout(500)
       assert(await page.evaluate(() => window.lab.camera.position.z) < z - .5, 'Held key was lost')

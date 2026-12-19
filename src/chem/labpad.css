@@ -1,0 +1,67 @@
+dialog.lab { position: fixed; inset: 0; z-index: 2; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: #14202e; pointer-events: none }
+dialog.lab:not([open]) { display: none }
+dialog.lab button { font: inherit; cursor: pointer; pointer-events: auto }
+dialog.lab button:focus-visible { outline: 3px solid #2f7fe0; outline-offset: 2px }
+dialog.lab kbd { font: 600 12px/1 Inter, sans-serif; padding: 4px 7px; border-radius: 6px; border: 1px solid #0002; background: #14202e14; color: inherit }
+
+.labpad { position: absolute; left: 24px; bottom: 24px; width: 372px; padding: 14px; border-radius: 30px; background: #1b2531; box-shadow: 0 24px 60px #0b152540, inset 0 0 0 2px #46566a; pointer-events: auto; transition: transform .35s cubic-bezier(.2, .8, .2, 1) }
+.labpad::after { content: ''; position: absolute; left: 50%; top: 6px; width: 5px; height: 5px; border-radius: 9px; background: #5c6d82 }
+.lab.down .labpad, .lab:has(.lp-sheet:not([hidden])) .labpad { transform: translateY(calc(100% - 92px)) }
+.labpad header { display: flex; justify-content: space-between; padding: 14px 14px 12px; border-radius: 20px 20px 0 0; background: #fff }
+.lp-ring { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.15; color: #5a6878 }
+.lp-ring b { display: block; font-size: 16px; color: #14202e; font-variant-numeric: tabular-nums }
+.lp-ring svg { width: 36px; rotate: -90deg }
+.lp-ring circle { fill: none; stroke: #dde4ec; stroke-width: 3.4 }
+.lp-ring circle:last-child { stroke: #14202e; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .5s }
+.lp-ring[data-ring=progress] circle:last-child { stroke: #1fa463 }
+.lp-ring[data-ring=score] circle:last-child { stroke: #2f7fe0 }
+.labpad nav { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; border-bottom: 1px solid #dfe6ee }
+.labpad nav button { padding: 10px 0; border: 0; border-bottom: 3px solid #0000; border-radius: 0; background: none; color: #5a6878; font-weight: 600 }
+.labpad nav .on { color: #1c64c4; border-color: #2f7fe0 }
+.lp-page { max-height: min(440px, calc(100vh - 250px)); overflow: auto; padding: 18px 20px 20px; background: #fff; border-radius: 0 0 20px 20px; font-size: 17px }
+.lp-page h2 { margin: 0 0 8px; font-size: 23px; line-height: 1.2; letter-spacing: -.015em }
+.lp-page h3 { margin: 14px 0 4px; font-size: 17px }
+.lp-page p { margin: 0 0 12px }
+.lp-page .lp-hint { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fff3dd; color: #6b4200 }
+.lp-page .lp-small { margin: 10px 0 0; font-size: 14px; color: #5a6878 }
+.lp-options { display: grid; gap: 8px }
+.lp-options button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1.5px solid #cdd8e4; border-radius: 13px; background: #fff; color: #14202e; text-align: left; line-height: 1.3 }
+.lp-options button:hover:not(:disabled) { border-color: #2f7fe0; background: #f1f7ff }
+.lp-options button:disabled { cursor: default; opacity: .55 }
+.lp-options .right, .lp-options .right:disabled { opacity: 1; border-color: #1fa463; background: #e6f7ee }
+.lp-options .wrong, .lp-options .wrong:disabled { opacity: .8; border-color: #d5485a; background: #fdecee }
+.lp-options .picked:disabled { opacity: 1; border-color: #2f7fe0; background: #e9f2ff }
+.lp-page .lp-why { margin: 12px 0 0 }
+dialog.lab .lp-main { border: 0; border-radius: 13px; padding: 13px 22px; background: #14202e; color: #fff; font-weight: 600 }
+.lp-page > .lp-main { width: 100%; margin-top: 14px }
+.lp-page table, .lp-sheet table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums }
+.lab th { text-align: left; font-size: 14px; color: #5a6878; font-weight: 600 }
+.lab td, .lab th { padding: 8px 6px; border-bottom: 1px solid #e4eaf1 }
+.lp-lift { position: absolute; left: 50%; bottom: -2px; translate: -50% 0; width: 90px; height: 16px; border: 0; background: none }
+.lp-lift span { display: block; width: 44px; height: 4px; margin: 0 auto; border-radius: 9px; background: #73859a }
+
+.lp-tag { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 9px; padding: 8px 13px; border-radius: 11px; background: #14202eee; color: #fff; font-weight: 600; white-space: nowrap }
+.lp-tag::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 13px; height: 13px; margin-left: -6px; background: inherit; rotate: 45deg; border-radius: 2px }
+.lp-tag.goal { background: #1c64c4 }
+.lab .lp-tag kbd { display: none; background: #fff3; border-color: #fff5 }
+.lab .lp-tag.goal kbd { display: inline }
+.lp-held { position: absolute; right: 26px; bottom: 26px; margin: 0; padding: 9px 16px; border-radius: 99px; background: #ffffffe8; font-weight: 600 }
+.lp-tools { position: absolute; right: 24px; top: 92px; display: grid; gap: 10px }
+.lp-tools button { display: grid; grid-auto-flow: column; place-content: center; gap: 5px; width: 48px; height: 48px; border: 0; border-radius: 50%; background: #14202ed9; color: #fff; font-size: 22px; font-weight: 700 }
+.lp-tools i { width: 5px; height: 17px; border-radius: 2px; background: #fff }
+.lp-sheet { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(560px, calc(100vw - 40px)); max-height: calc(100vh - 40px); overflow: auto; padding: 32px 34px; border-radius: 26px; background: #fff; box-shadow: 0 30px 90px #0b152566; pointer-events: auto; font-size: 18px }
+.lp-sheet h2 { margin: 0 0 8px; font-size: 34px; line-height: 1.12; letter-spacing: -.025em }
+.lp-sheet p { margin: 0 0 14px }
+.lp-sheet ul { margin: 0 0 18px; padding-left: 22px }
+.lp-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
+.lp-actions button { padding: 13px 22px; border-radius: 13px; border: 1.5px solid #cdd8e4; background: #fff; color: #14202e; font-weight: 600 }
+body:has(.lp-sheet:not([hidden])) .hud-say { display: none }
+body:has(dialog.lab[open]) .hud-help { visibility: hidden }
+body:has(dialog.lab[open]) .hud-say { bottom: 30px; left: calc(50% + 190px) }
+@media (max-width: 760px) {
+  .labpad { left: 8px; right: 8px; bottom: 8px; width: auto }
+  .lp-page { max-height: 34vh; font-size: 16px }
+  .lp-held { bottom: auto; top: 92px; right: 84px }
+  body:has(dialog.lab[open]) .hud-say { left: 50%; bottom: auto; top: 150px }
+}
+@media (prefers-reduced-motion: reduce) { .labpad { transition: none } }

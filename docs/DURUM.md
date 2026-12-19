@@ -28,11 +28,12 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 **19 Aralık akşamı**
 - Ana salon artık aydınlık bir uzay istasyonu (`src/hub/station.js`): dev pencerede Dünya, önünde üç deney ekranı. Kapılar ve uçan adalar kaldırıldı, ekip beğenmedi. Ekrana yaklaşınca seçim açılır (`picker.js`), seçilen deneyin başına ışınlanılır: `scene:goto { to, params: { play: experimentId } }`. El yıkama ve giyinme ilk seçimde kendiliğinden oynar.
+- **Kimya deneyi** (`src/chem/`, deneme sayfası `/dev/chem`): Labster tarzı, birinci şahıs. Li, Na, K suya bırakılır; görev tableti (`labpad.js`: Görev / Teori / Veri, süre, ilerleme, puan), eldivenli el (`hand.js`), su ve alev (`water.js`), atomdan elektron koparma (`atoms.js`). Fareyle ya da Enter, oklar, 1-4, Boşluk, Esc ile oynanır. `GUIDES.alkali` gelince (Akın, PR 9) sonda "Can'ı ikna et" çıkar.
 - Yeni deney eklemek için: `src/hub/experiments.js` içine bir satır ve bir resim, sahnenin `enter(params)` içinde `params.play` karşılığı.
 - Uydu oyunu (`src/planet/orbit-game.js`, `orbits.js`, `earth.js`): uzay salonunda sarı halka. Yörünge → tam daire → yerçekimini kapatma. `orbit` içeriği `GUIDES` içine gelince bitişte "Can'ı ikna et" düğmesi kendiliğinden çıkar.
 - Üst çubuk küçük cam kapsüllere bölündü (`src/core/topbar.css`). `sfx('thunder')` eklendi.
 - Can, anahtar yokken bilgisayardaki Ollama modeliyle konuşur: `.env` içinde `TEACHER_LOCAL_MODEL=qwen2.5vl:7b`. Ollama kapalıysa yazılı cevaplara döner. Cevap 4-6 s sürüyor.
-- Sıradaki: kimya şovu (`alkali`), Can'ın sesi, prova.
+- Sıradaki: yay ve kütle deneyi (aynı tabletle), soru yazınca deney kuran bölüm, prova.
 
 Son güncelleme: 19 Aralık 2026
 
