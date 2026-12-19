@@ -14,7 +14,8 @@ const RESULTS = {
   circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] },
   faraday: { experimentId: 'faraday', planet: 'earth', g: 9.8, measurements: { plasticField: 320, tyreField: 0, cageField: 0 }, graphData: [] },
   orbit: { experimentId: 'orbit', planet: 'earth', g: 8.7, measurements: { height: 400, speed: 7.9, circleSpeed: 7.67, escapeSpeed: 10.85, period: 99 }, graphData: [] },
-  alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] }
+  alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] },
+  division: { experimentId: 'division', planet: 'earth', g: 9.8, measurements: { interphaseCells: 54, metaphaseCells: 4, drugMetaphaseCells: 18, metaphaseMinutes: 80 }, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
@@ -50,6 +51,19 @@ for (const [id, text, expected] of [
   ['alkali', 'Potasyumdan lityuma doğru şiddet artar', []],
   ['alkali', 'Son elektron çekirdekten uzak olunca kolay kopar', ['elektron_uzak']],
   ['alkali', 'Lityumun elektronu daha kolay kopar', []],
+  ['division', 'İnterfaz uzun sürdüğü için çok hücre görüyoruz', ['cok_uzun']],
+  ['division', 'cok gorulen evre daha uzun surer', ['cok_uzun']],
+  ['division', 'Metafaz kısa sürüyor, o yüzden az gördük', ['cok_uzun']],
+  ['division', 'İnterfaz en hızlı evredir', []],
+  ['division', 'İnterfaz uzun değil', []],
+  ['division', 'Metafaz çok uzun sürer', []],
+  ['division', 'İlaçlı kökte hücreler metafazda takıldı', ['metafazda_kalir']],
+  ['division', 'Kromatitler ayrılamadı', ['metafazda_kalir']],
+  ['division', 'İlaç hücreleri öldürdü', []],
+  ['division', 'Mitozda aynı kalır, mayozda yarıya iner', ['yariya_iner']],
+  ['division', 'mitozda 8 mayozda 4 olur', ['yariya_iner']],
+  ['division', 'Mitozda 4, mayozda 8 olur', []],
+  ['division', 'Mayozda yarıya iner', []],
   ['gravity', 'Yerçekimi artınca süre azalır', ['sure_g_ile_ilgili']],
   ['gravity', 'Yerçekimi artınca süre uzar', []],
   ['gravity', 'mars düşük dünya yüksek', []],
@@ -155,6 +169,9 @@ for (const [id, text, persuaded] of [
   ['alkali-order', 'K > Na > Li', false],
   ['alkali-order', 'Potasyum alev aldı, lityum yavaş köpürdü', true],
   ['alkali-reason', 'Atom büyüyünce son elektron uzaklaşır ve kolay kopar', true],
+  ['division-time', 'Uzun süren evrede daha çok hücre yakalarız', true],
+  ['division-count', '8 ve 4', false],
+  ['division-count', 'Mitoz sayıyı aynı tutar, mayoz yarıya indirir', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır', false],
   ['circuit-battery', 'Akım harcanmaz, pilin enerjisi ışığa dönüşür', true],
@@ -297,20 +314,23 @@ console.log('Teacher checks passed.')
 
 // A missing reason: Can sums up the idea, says "try again" and asks about another case.
 {
-  const { concepts } = GUIDES.alkali, turn = (text, covered) => ({ role: 'can', text, covered })
+  const turn = (text, covered) => ({ role: 'can', text, covered })
   const answers = {
     ayni_degil: [['Hayır alev almaz, paslanır', true], ['Evet alev alır', false], ['bilmiyorum', false]],
     siralama: [['Daha şiddetli çünkü grupta aşağı inince artıyor', true], ['Daha şiddetli', false], ['Daha sakin olurdu çünkü altında', false]],
-    elektron_uzak: [['Uzakken rahat ayrılır, potasyumun elektronu da uzakta kolay kopar', true], ['Yakınken rahat ayrılır, potasyumun elektronu da öyle', false], ['Uzakken', false]]
+    elektron_uzak: [['Uzakken rahat ayrılır, potasyumun elektronu da uzakta kolay kopar', true], ['Yakınken rahat ayrılır, potasyumun elektronu da öyle', false], ['Uzakken', false]],
+    cok_uzun: [['Kırmızı daha uzun yanıyor', true], ['Kırmızı hızlı geçiyor', false], ['bilmiyorum', false]],
+    metafazda_kalir: [['Hücreler metafazda takılıyor, anafaza geçemiyor', true], ['Asansör bozuk', false]],
+    yariya_iner: [['Deride 46, yumurtada 23', true], ['Deride 23, yumurtada 46', false], ['İkisinde de 46', false]]
   }
-  concepts.forEach(({ id, recap, example }, i) => {
+  for (const guide of ['alkali', 'division']) GUIDES[guide].concepts.forEach(({ id, recap, example }, i, concepts) => {
     const before = concepts.slice(0, i).map(concept => concept.id)
-    const first = answerLocally(ask('alkali', 'metal işte bilmiyorum', [turn('Anlat bakalım.', before)]))
+    const first = answerLocally(ask(guide, 'metal işte, hücre işte bilmiyorum', [turn('Anlat bakalım.', before)]))
     for (const part of [recap, 'Hadi tekrar dene!', example.ask]) assert(first.reply.includes(part), id)
     assert.deepEqual(first.covered, before)
     // Neither the summary nor the question gives the answer away.
-    for (const text of [recap, example.ask]) assert(!answerLocally(ask('alkali', text, [turn('Anlat bakalım.', before)])).covered.includes(id), text)
-    for (const [text, right] of answers[id]) assert.equal(answerLocally(ask('alkali', text, [turn(first.reply, before)])).covered.includes(id), right, text)
+    for (const text of [recap, example.ask]) assert(!answerLocally(ask(guide, text, [turn('Anlat bakalım.', before)])).covered.includes(id), text)
+    for (const [text, right] of answers[id]) assert.equal(answerLocally(ask(guide, text, [turn(first.reply, before)])).covered.includes(id), right, text)
   })
   assert(!answerLocally(ask('alkali', 'selam nasılsın')).reply.includes('Hadi tekrar dene'))
 }

@@ -1,0 +1,245 @@
+import * as T from 'three'
+import { createAsk } from '../chem/ask.js'
+import { createHand } from '../chem/hand.js'
+import { STOP, createTimeline, loadKit } from '../chem/kit.js'
+import { createLabPad } from '../chem/labpad.js'
+import { createLabRoom } from '../chem/lab-room.js'
+import { createCan } from '../core/can.js'
+import { disposeTree } from '../core/room.js'
+import { hush, narrate } from '../core/speech.js'
+import { fold } from '../teacher/concepts.js'
+
+export const BENCH = .92
+const SAFE = 8, EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.28, 1.08, -.3), FOV = 50
+const { damp, clamp } = T.MathUtils
+
+/**
+ * The student's place at the laboratory bench: room, hands, tablet, Can, mouse and keys. A biology experiment
+ * brings its own things (build), its steps (run) and what moves (update).
+ * @returns {import('../core/contracts.js').LabScene}
+ */
+export function createBench({ id, stages, theory, columns, empty, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
+  const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
+  const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), things = new Map()
+  let ctx, chat, stops = [], quiz = null, picking = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, fov = 50
+
+  const open = () => picking ? picking.ids : []
+  function choose(key) {
+    if (!picking || bench.pad.paused || !picking.ids.includes(key)) return false
+    const { resolve } = picking
+    picking = null
+    focus = -1
+    resolve(key)
+    return true
+  }
+  const bench = {
+    group, timeline, things, BENCH,
+    get ctx() { return ctx },
+    /** Where the student looks: a point and a field of view; null is the whole bench. */
+    view: null,
+    say: (text, mood = 'happy') => narrate(bench.can, [{ text, mood }]),
+    // Questions and buttons wait for the student; leaving the scene ends them with the timeline.
+    stoppable: promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))]),
+    step(n) {
+      bench.pad.stage(n)
+      bench.pad.progress(n / stages.length)
+    },
+    /** The right option stands first in the list of every question; here it moves. Resolves with the first choice. */
+    async ask(question) {
+      quiz = question
+      try {
+        const order = question.options.map((_, i) => i)
+        if (!question.open) order.sort(() => Math.random() - .5)
+        const answer = await bench.stoppable(bench.pad.ask({
+          ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
+          onWrong: () => bench.say(question.recap + ' Hadi tekrar dene!', 'thinking')
+        }))
+        return order[answer]
+      } finally { quiz = null }
+    },
+    /** Registers something the student can take. height: where its label floats. */
+    thing(key, object, name, height = .1) { things.set(key, { object, name, height }) },
+    /** Waits until the student clicks one of these things. */
+    pick: (...ids) => new Promise((resolve, reject) => { picking = { ids, resolve, reject } }),
+    async reach(x, y, z, seconds = .55, roll = 0) {
+      bench.hand.goal.rest = false
+      bench.hand.goal.at.set(x, y, z)
+      bench.hand.goal.turn = [0, .1, roll]
+      await timeline.wait(seconds)
+    }
+  }
+
+  function begin() {
+    stop()
+    bench.pad.open()
+    chat.reset()
+    bench.pad.held(null)
+    bench.pad.tasks([])
+    bench.hand.pose('relaxed')
+    bench.hand.goal.rest = true
+    bench.view = null
+    turn = { x: 0, y: 0 }
+    start(bench)
+    run(bench).catch(error => { if (error !== STOP) throw error })
+  }
+  bench.restart = () => {
+    bench.pad.closeSheet()
+    begin()
+  }
+  function stop() {
+    timeline.clear()
+    for (const reject of stops) reject(STOP)
+    stops = []
+    picking?.reject(STOP)
+    picking = null
+    ended(bench)
+    hush()
+  }
+  /** "metafaz", "ikinci", "devam": the words do what a click does. */
+  function command(text) {
+    const said = fold(text), options = bench.pad.root.querySelectorAll('.pd-options button:not(:disabled)')
+    if (text.includes('?') || / (neden|niye|nasil|nedir|mi|mu|ne olur) /.test(said)) return null
+    if (options.length) {
+      const index = [/ (a|birinci|ilk) /, / (b|ikinci) /, / (c|ucuncu) /, / (d|dorduncu) /].findIndex(pattern => pattern.test(said))
+      const option = [...options].find(item => said.includes(fold(item.lastChild.textContent))) ?? options[index]
+      option?.click()
+      return option ? 'Seçtim.' : null
+    }
+    const button = bench.pad.root.querySelector('.pd-row .pd-main, .pd-sheet:not([hidden]) .pd-main, .pd-options ~ .pd-main')
+    if (button && / (devam|tamam|anladim|basla) /.test(said)) {
+      button.click()
+      return 'Devam!'
+    }
+    const key = open().find(key => said.includes(fold(things.get(key).name).trimEnd()))
+    return key && choose(key) ? things.get(key).name + ' geliyor.' : words(said)
+  }
+
+  // ---- Mouse --------------------------------------------------------------------------------
+  const pointer = event => mouse.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2)
+  function under() {
+    ray.setFromCamera(mouse, ctx.camera)
+    let best = null, near = Infinity
+    for (const key of open()) {
+      const hit = ray.ray.intersectBox(box.setFromObject(things.get(key).object).expandByScalar(.014), spot), distance = hit ? hit.distanceTo(ctx.camera.position) : Infinity
+      if (distance < near) [best, near] = [key, distance]
+    }
+    return best
+  }
+  function pointerdown(event) {
+    pointer(event)
+    drag = { x: event.clientX, y: event.clientY, far: 0 }
+  }
+  function pointermove(event) {
+    pointer(event)
+    if (!drag) return
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y
+    Object.assign(drag, { x: event.clientX, y: event.clientY, far: drag.far + Math.hypot(dx, dy) })
+    if (drag.far < SAFE || bench.pad.paused) return
+    turn.x = clamp(turn.x + dx * .0044, -2.8, 2.8)
+    turn.y = clamp(turn.y + dy * .0036, -.6, .6)
+  }
+  function pointerup(event) {
+    const far = drag?.far ?? SAFE
+    drag = null
+    pointer(event)
+    if (far < SAFE) choose(under())
+  }
+  function listen(on) {
+    const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
+    canvas[change]('pointerdown', pointerdown)
+    window[change]('pointermove', pointermove)
+    window[change]('pointerup', pointerup)
+    if (!on) canvas.style.cursor = ''
+  }
+
+  return {
+    id,
+    async init(context) {
+      ctx = context
+      const kit = await loadKit()
+      bench.room = createLabRoom(kit)
+      bench.hand = createHand(kit.hand)
+      bench.left = createHand(kit.hand, -1)
+      for (const side of [bench.hand, bench.left]) side.wear(true, true)
+      bench.can = createCan()
+      bench.can.root.scale.setScalar(.42)
+      bench.can.root.position.set(1.02, 1.42, -.95)
+      group.add(bench.room.group, bench.hand.group, bench.left.group, bench.can.root)
+      bench.pad = createLabPad({
+        stages, theory, columns, empty,
+        onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
+        onSelect: () => choose(open()[focus]),
+        onStep(by) { if (open().length) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + open().length) % open().length }
+      })
+      build(bench, kit)
+      chat = createAsk({
+        root: bench.pad.root, command, quiet: hush, say: text => bench.say(text, 'thinking'),
+        context: () => ({ step: where(bench), quiz })
+      })
+    },
+    enter() {
+      ctx.scene.add(group)
+      ctx.scene.background = new T.Color(0xc9ced3)
+      fov = ctx.camera.fov
+      ctx.camera.fov = FOV
+      ctx.camera.updateProjectionMatrix()
+      aim.subVectors(LOOK, EYE).normalize()
+      document.exitPointerLock?.()
+      listen(true)
+      begin()
+    },
+    update(dt) {
+      const { camera } = ctx, { pad, hand, left, can } = bench, time = performance.now() / 1000
+      if (!pad.paused) {
+        timeline.update(dt)
+        chat.update()
+        pad.update(dt)
+      }
+      const wide = bench.view?.fov ?? FOV
+      if (Math.abs(camera.fov - wide) > .05) {
+        camera.fov = damp(camera.fov, wide, 2.5, dt)
+        camera.updateProjectionMatrix()
+      }
+      look.subVectors(bench.view?.at ?? LOOK, EYE).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
+      look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
+      aim.lerp(look.normalize(), 1 - Math.exp(-(drag ? 16 : 4) * dt)).normalize()
+      camera.position.set(EYE.x + clamp(mouse.x, -1, 1) * .02, EYE.y, EYE.z)
+      camera.up.set(0, 1, 0)
+      camera.lookAt(spot.copy(camera.position).add(aim))
+      camera.updateMatrixWorld()
+      if (hand.goal.rest) {
+        hand.goal.turn = [0, .1, 0]
+        hand.goal.at.set(.3, -.28 + Math.sin(time * 1.4) * .004, -.56).applyMatrix4(camera.matrixWorld)
+      }
+      left.goal.at.set(-.3, -.75, -.4).applyMatrix4(camera.matrixWorld)
+      hand.update(dt, camera)
+      left.update(dt, camera)
+      can.root.position.y = 1.42 + Math.sin(time) * .01
+      can.update(dt, camera.position)
+      update(bench, dt, time)
+
+      const hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
+      if (hover) focus = -1
+      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
+      const key = pad.paused ? null : hover ?? open()[focus]
+      if (!key) return pad.tag(null)
+      const { object, name, height } = things.get(key)
+      object.getWorldPosition(spot)
+      spot.y += height
+      spot.project(camera)
+      pad.tag(name, (spot.x + 1) / 2 * innerWidth, (1 - spot.y) / 2 * innerHeight, true)
+    },
+    exit() {
+      stop()
+      listen(false)
+      bench.pad.close()
+      ctx.camera.fov = fov
+      ctx.camera.updateProjectionMatrix()
+      group.removeFromParent()
+    },
+    dispose() {
+      bench.pad.dispose()
+      disposeTree(group)
+    }
+  }
+}

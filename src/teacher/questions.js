@@ -197,6 +197,26 @@ export const QUESTIONS = [
     conceptIds: ['elektron_uzak'],
     convinced: 'İkna oldum! Atom büyüdükçe son elektron uzaklaşıyor, kopması da kolaylaşıyor.',
     doubt: 'Hmm, elektron çekirdekten uzaklaşınca daha mı sıkı tutulur? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'division-time',
+    experimentId: TOPICS.division,
+    stem: 'Aynı kökten alınan 200 hücrenin 150’si interfazda, 10’u metafazda sayılıyor. Yalnız bu sayıma dayanarak hangisi söylenebilir?',
+    options: ['İnterfaz en hızlı evredir.', 'Metafaz interfazdan uzun sürer.', 'İnterfaz döngünün büyük bölümünü kaplıyor olabilir.', 'Metafazdaki hücreler ölmüştür.', 'Bütün evreler eşit sürer.'],
+    correct: 2,
+    conceptIds: ['cok_uzun'],
+    convinced: 'Tamam, ikna oldum! Uzun süren evrede daha çok hücre yakalanıyor. Kesin süre için de saat tutmak gerekiyor.',
+    doubt: 'Hmm, kısa süren bir şeyi fotoğrafta yakalamak kolay mı? Döngüyü bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'division-count',
+    experimentId: TOPICS.division,
+    stem: '2n = 8 kromozomlu bir hücre mitoz, aynı canlının başka bir hücresi mayoz geçiriyor. Oluşan her bir hücredeki kromozom sayısı sırasıyla kaçtır?',
+    options: ['4 ve 8', '8 ve 4', '8 ve 8', '4 ve 4', '16 ve 8'],
+    correct: 1,
+    conceptIds: ['yariya_iner'],
+    convinced: 'İkna oldum! Mitoz kopyalıyor, mayoz ise yarıya indiriyor.',
+    doubt: 'Hmm, kök hücresi kromozomlarının yarısını kaybederse ne olurdu? Deneye bir daha bakalım, sonra yeniden çöz.'
   }
 ]
 
@@ -249,6 +269,14 @@ export const CARDS = {
     myth: 'Bütün metaller suda aynı davranır.',
     truth: 'Lityum, sodyum, potasyum sırasıyla tepkime şiddetlenir; son elektron giderek kolay kopar.',
     life: 'Bu metaller suya değmesin diye yağda saklanır. Evde asla denenmez.'
+  },
+  [TOPICS.division]: {
+    id: 'card-division',
+    title: 'Hücre Bölünmesi',
+    formula: 'Mitoz: 2n → 2n · Mayoz: 2n → n',
+    myth: 'Mikroskopta en çok görülen evre en hızlı evredir.',
+    truth: 'Uzun süren evrede daha çok hücre görülür. İplikler çalışmazsa hücre metafazda takılır.',
+    life: 'Paklitaksel bazı kanserlerin tedavisinde kullanılır: hızla bölünen hücreleri durdurur.'
   }
 }
 

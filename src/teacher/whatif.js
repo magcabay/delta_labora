@@ -106,10 +106,18 @@ function readAlkali(text, said) {
   return null
 }
 
-const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali }
+function readDivision(text, said) {
+  if (/ (ilac|paklitaksel)\S* /.test(said)) return { facts: 'Paklitaksel iğ ipliklerini dondurur. İplikler kısalamayınca kardeş kromatitler ayrılamaz ve hücre metafazda bekler. İlaç kullanmaya yalnız doktor karar verir.' }
+  if (/ (sac|deri|tirnak)\S* /.test(said)) return { facts: 'Saç kökü ve deri hücreleri sık bölünür. Bu yüzden bölünmeyi durduran kanser ilaçları saçı da dökebilir.' }
+  if (/ (yaprak|yaprag|govde)\S* /.test(said)) return { facts: 'Olgun yaprakta bölünen hücre azdır. Bu yüzden mikroskopta neredeyse hep interfaz görürsün; kök ucu bunun için seçilir.' }
+  if (/ (mayoz|yumurta|sperm|polen)\S* /.test(said)) return { facts: 'Mayozda hücre iki kez bölünür: 8 kromozomlu bir hücreden, her birinde 4 kromozom olan dört hücre çıkar.' }
+  return null
+}
+
+const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision }
 const EXAMPLES = {
   [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.faraday]: 'Yıldırım uçağa düşse ne olur?',
-  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?'
+  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?', [TOPICS.division]: 'Yaprağa baksak ne olur?'
 }
 /** A question that Can can always answer. */
 export const ownExample = ({ experimentId }) => EXAMPLES[experimentId] ?? 'Ay\'da denesek ne olur?'

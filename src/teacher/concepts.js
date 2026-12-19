@@ -1,7 +1,7 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 
 /** New experiments. Their scenes are not built yet, so these ids are not in the shared contract. */
-export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali' }
+export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali', division: 'division' }
 
 /** Lower case, no Turkish accents, no punctuation, one space around every word. */
 export function fold(text) {
@@ -267,7 +267,7 @@ export const GUIDES = {
         hints: ['Üç metali suya attın. Üçünde de aynı şeyi mi gördün?', 'Lityumla potasyumu karşılaştır. Suda ne yaptılar?'],
         recap: 'Kardeşlerin soyadı birdir, huyları değil. Bir maddenin huyu da ancak denenerek anlaşılır.',
         example: {
-          ask: 'Demir çivi de metal. Onu suya atsan potasyum gibi alev alır mı, ne olur?',
+          ask: 'Demir çivi de metal. Onu suya atsan alev alır mıydı, ne olurdu?',
           says: text => / (almaz|almiyor|yanmaz|yanmiyor|olmaz|vermez|paslan|batar|sakin)/.test(text) && !/ (evet|ayni sekilde|ayni sey)/.test(text)
         },
         says: text => !/ farkli (degil|davranma)/.test(text) &&
@@ -305,6 +305,53 @@ export const GUIDES = {
           if (far && near) return lithium && potassium && / (lityum((?! potasyum).)* (zor|yakin|kucuk)|potasyum((?! lityum).)* (uzak|kolay|buyuk))/.test(text)
           return near ? lithium && !potassium : far && (!lithium || potassium)
         }
+      }
+    ]
+  },
+  [TOPICS.division]: {
+    about: / (hucre\S*|evre\S*|metafaz\S*|anafaz\S*|interfaz\S*|profaz\S*|telofaz\S*|kromozom\S*|kromatit\S*|mitoz\S*|mayoz\S*|ilac\S*|kok\S*|uzun|kisa|hizli|yavas|sure\S*|iplik\S*|yari\S*|cekirdek\S*) /,
+    claim: 'Mikroskopta en çok interfaz gördüm, demek ki en hızlı evre o! İlaç da bütün hücreleri öldürmüş olmalı. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Çok görülen evre uzun sürüyormuş. İlaç hücreleri metafazda tutmuş, mayoz da kromozomu yarıya indiriyormuş.',
+    concepts: [
+      {
+        id: 'cok_uzun',
+        topic: 'Evrelerin süresi',
+        meaning: 'Bir evrede çok hücre görülmesi o evrenin hızlı değil, uzun sürdüğünü düşündürür.',
+        hints: ['Sayımına bak: hangi evrede en çok hücre vardı? 24 saatlik halkada o evre ne kadar yer tuttu?', 'Metafazda az hücre bulduk. Döngüyü izlerken metafaz nasıl geçti?'],
+        recap: 'Bir fotoğraf tek bir anı gösterir. O anda kimi yakalayacağın, kimin orada ne kadar kaldığına bağlıdır.',
+        example: {
+          ask: 'Trafik ışığına rastgele 20 kez baktın, 14’ünde kırmızıydı. Kırmızı için ne söylersin, neden?',
+          says: text => / (uzun|daha cok yan|fazla yan|cok kal)/.test(text) && !/ (hizli|kisa)/.test(text)
+        },
+        says: text => !/ (uzun|yavas) (degil|surme[zd])/.test(text) && (
+          (/ (uzun|yavas|cok kal|fazla kal)/.test(text) && / (interfaz|cok|fazla|evre)/.test(text) && !/ (metafaz|anafaz)\S*( \S+){0,2} (uzun|yavas)/.test(text)) ||
+          / (az|nadir)\S* .*(kisa|hizli|cabuk)/.test(text) || / (metafaz|anafaz)\S*( \S+){0,3} (kisa|hizli|cabuk)/.test(text))
+      },
+      {
+        id: 'metafazda_kalir',
+        topic: 'İlacın etkisi',
+        meaning: 'Paklitaksel kardeş kromatitlerin ayrılmasını engeller; hücreler metafazda birikir.',
+        hints: ['İlaçlı kökte hangi evrenin sayısı arttı, hangileri sıfıra indi?', 'Hücreler anafaza geçemedi. Anafazda ne olması gerekirdi?'],
+        recap: 'İğ iplikleri çalışan halatlar gibidir: kısalmaları gerekir. İlaç bu halatları dondurur.',
+        example: {
+          ask: 'Bir asansör hep 3. katta bekliyor ve 4. katta hiç kimse yok. Sorun nerede olabilir? Bunu ilaçlı hücrelere uygula.',
+          says: text => / (metafaz\S*|anafaz\S*|kromatit\S*|ayril\S*|ortada)/.test(text) && / (takil|kal|bekl|birik|gecem|gecme|ayrilam|ayrilma|cikam|dur)/.test(text)
+        },
+        says: text => (/ metafaz\S*/.test(text) && / (kal|takil|birik|bekl|dur|art|cogal|ilerleyem|gecem)/.test(text) && !/ (kalma[zd]|takilma[zd]|birikme[zd]|azal)/.test(text)) ||
+          / (kromatit|kromozom|kopya)\S* .*(ayrilam|ayrilma[zd]|ayrilmiyor|ayrilmasi\S* (engel|onle|dur)|cekilem)/.test(text) || / anafaz\S* .*(gecem|gecilem|gecme[zd])/.test(text)
+      },
+      {
+        id: 'yariya_iner',
+        topic: 'Mitoz ve mayoz',
+        meaning: 'Mitozda kromozom sayısı korunur, mayozda yarıya iner.',
+        hints: ['8 kromozomlu hücre mitoz geçirirse yeni hücrede kaç kromozom olur? Mayoz geçirirse?', 'Yan yana çizimi düşün: iki hücre mi dört hücre mi, içlerinde kaçar kromozom vardı?'],
+        recap: 'Kök uzarken yeni hücre eskisinin işini yapar. Yumurta ve sperm ise birleşince tam takım olur.',
+        example: {
+          ask: 'İnsanda vücut hücresi 46 kromozomludur. Derin yenilenirken ve yumurta hücresi oluşurken yeni hücrede kaçar kromozom olur?',
+          says: text => / 46 /.test(text) && / 23 /.test(text) && !/ (deri\S*|mitoz\S*)( (?!yumurta|mayoz|46)\S+){0,2} 23 /.test(text) && !/ (yumurta\S*|mayoz\S*)( (?!deri|mitoz|23)\S+){0,2} 46 /.test(text)
+        },
+        says: text => !/ mitoz\S*( (?!mayoz)\S+){0,3} (yari\S*|4|23) /.test(text) && !/ mayoz\S*( (?!mitoz)\S+){0,3} (ayni|8|46|degisme\S*|korun\S*) /.test(text) &&
+          / mayoz\S* .*(yari|4 |23 )/.test(text) && / mitoz\S* .*(ayni|8 |46 |degisme|korun|sabit)/.test(text)
       }
     ]
   }

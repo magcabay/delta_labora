@@ -1,4 +1,5 @@
 import { EXPERIMENTS } from '../core/contracts.js'
+import { HOURS, PHASES, drawHour } from '../bio/cells.js'
 import { TOPICS } from './concepts.js'
 import { number } from './results.js'
 
@@ -226,7 +227,35 @@ function createMetals(root) {
   }
 }
 
-const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals }
+/** One cell through its whole cycle; the bar below shows how long every phase takes. */
+function createCycle(root) {
+  root.innerHTML = '<canvas width="840" height="524" role="img" aria-label="Hücre döngüsü canlandırması" style="display:block;width:100%"></canvas>'
+  const pen = root.firstElementChild.getContext('2d')
+  return {
+    end: 14, slow: 1,
+    note: 'Model canlandırması. Şeridin uzunluğu evrenin süresidir: 24 saatin 18 saati interfaz.',
+    draw(time) {
+      const hour = Math.min(HOURS, time / 13 * HOURS), X = 40, LONG = 760
+      pen.clearRect(0, 0, 840, 524)
+      pen.save()
+      pen.translate(420, 200)
+      const phase = drawHour(pen, hour, 440, 346)
+      pen.restore()
+      for (const { color, from, to } of Object.values(PHASES)) {
+        pen.fillStyle = color
+        pen.fillRect(X + from / HOURS * LONG, 452, (to - from) / HOURS * LONG, 26)
+      }
+      pen.fillStyle = '#14202e'
+      pen.fillRect(X + hour / HOURS * LONG - 3, 442, 6, 46)
+      pen.textAlign = 'center'
+      pen.font = '700 30px Inter, sans-serif'
+      pen.fillStyle = PHASES[phase].color
+      pen.fillText(`${PHASES[phase].name} · ${Math.floor(hour)}. saat`, 420, 424)
+    }
+  }
+}
+
+const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle }
 
 /** The short repeat of the experiment: a calculated animation, at most 30 seconds. */
 export function createReplay(root, onEnd) {

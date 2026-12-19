@@ -56,6 +56,12 @@ export const QUICK = [
     stem: 'Lityumdan sonra potasyumu suya atacağız. Sence tepkime nasıl olur?',
     options: ['Aynı olur', 'Daha şiddetli olur'],
     words: [/ (ayni|degismez|esit)/, / (siddet|hizli|guclu|patla|alev)/]
+  },
+  {
+    id: 'division-drug', experimentId: TOPICS.division, correct: 1,
+    stem: 'İlaç iğ ipliklerini dondurursa sence metafazdaki hücre sayısı nasıl değişir?',
+    options: ['Azalır', 'Artar'],
+    words: [/ (azal|duser|dusuk)/, / (artar|cogal|fazla|birik)/]
   }
 ]
 

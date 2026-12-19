@@ -9,7 +9,8 @@ const MEASUREMENTS = {
   current: ['Ampulden önceki akım', 'A'], currentAfter: ['Ampulden sonraki akım', 'A'],
   plasticField: ['Plastik kabinin içi', 'kV/m'], tyreField: ['Lastikli metal kafesin içi', 'kV/m'], cageField: ['Lastiksiz metal kafesin içi', 'kV/m'],
   speed: ['Senin uydunun hızı', 'km/s'], circleSpeed: ['Tam daire için hız', 'km/s'], period: ['Bir tur', 'dakika'], escapeSpeed: ['Kaçış hızı', 'km/s'],
-  lithiumTime: ['Lityumun tepkime süresi', 's'], sodiumTime: ['Sodyumun tepkime süresi', 's'], potassiumTime: ['Potasyumun tepkime süresi', 's']
+  lithiumTime: ['Lityumun tepkime süresi', 's'], sodiumTime: ['Sodyumun tepkime süresi', 's'], potassiumTime: ['Potasyumun tepkime süresi', 's'],
+  interphaseCells: ['İlaçsız kökte interfaz', 'hücre'], metaphaseCells: ['İlaçsız kökte metafaz', 'hücre'], drugMetaphaseCells: ['İlaçlı kökte metafaz', 'hücre'], metaphaseMinutes: ['Metafazın süresi', 'dakika']
 }
 
 export const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
@@ -59,6 +60,9 @@ export function keyNumbers({ experimentId, planet, g, measurements: m = {} }) {
   }
   if (experimentId === TOPICS.alkali && all(m.lithiumTime, m.sodiumTime, m.potassiumTime)) {
     return pair('Suda tepkime süresi', ['Lityum', number(m.lithiumTime) + ' s'], ['Sodyum', number(m.sodiumTime) + ' s'], ['Potasyum', number(m.potassiumTime) + ' s'])
+  }
+  if (experimentId === TOPICS.division && all(m.metaphaseCells, m.drugMetaphaseCells)) {
+    return pair('72 hücrede metafaz', ['İlaçsız kök', number(m.metaphaseCells) + ' hücre'], ['İlaçlı kök', number(m.drugMetaphaseCells) + ' hücre'])
   }
   return null
 }
