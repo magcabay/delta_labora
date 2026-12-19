@@ -13,15 +13,19 @@ import venus from '../assets/land-venus.webp'
 import why from '../assets/land-why.webp'
 import './catalog.css'
 
-const shots = { orbit }
-// Floating atoms, stars and bubbles behind the hero.
-const SPARKS = Array.from({ length: 18 }, (_, i) => `<b style="--x:${(i * 37) % 100}%;--y:${(i * 53) % 100}%;--s:${6 + (i * 7) % 14}px;--d:${-(i * 1.3).toFixed(1)}s"></b>`).join('')
+// The hero film: real screenshots of the experiments, one after another.
+const FILM = [
+  { image: orbit, text: 'Uydu deneyi' },
+  { image: venus, text: 'Gezegen atölyesi' },
+  { image: why, text: 'Serbest laboratuvar' },
+  { image: danger, text: 'Can seni durdurur' }
+]
 /** What makes the lab different, each with a real screenshot. */
 const FEATURES = [
-  { tag: 'Sorgulama', title: 'Her gözlemden sonra: “Neden?”', image: why, text: 'Sirkeyle karbonat köpürdü. Peki karbondioksitin karbonu nereden geldi? Cevabı seçmek yetmez, nedenini bulursun. Yanlışta Can konuyu özetler ve “Hadi tekrar dene!” der.' },
-  { tag: 'Güvenlik', title: 'Tehlikeliyse Can durdurur', image: danger, text: 'Serbest laboratuvarda istediğini karıştırırsın. Çamaşır suyu ile limon suyu gibi gerçek hayatta zehirli gaz çıkaran bir çift seçersen Can seni durdurur ve nedenini anlatır.' },
-  { tag: 'Yapay zekâ', title: 'Takıldığın yerde Can’a sor', image: chat, text: 'Yazarak ya da sesle sorarsın. Can cevabı hemen vermez: nedenini anlatır, sonra sana küçük bir soru sorar. Anladığını göstermeden geçemezsin.' },
-  { tag: 'Gerçek veri', title: 'Gerçek değerler, gerçek bilim', image: venus, text: 'Gezegenini kendin şekillendirirsin: yıldıza uzaklık, sera etkisi, su. Sıcaklık gerçek formülle hesaplanır; Merkür, Venüs, Dünya ve Mars’ı karşılaştırırsın.' }
+  { tag: 'Sorgulama', stat: 'Her gözlemden sonra bir “Neden?” sorusu', tint: 'cream', title: 'Her gözlemden sonra: “Neden?”', image: why, text: 'Sirkeyle karbonat köpürdü. Peki karbondioksitin karbonu nereden geldi? Cevabı seçmek yetmez, nedenini bulursun. Yanlışta Can konuyu özetler ve “Hadi tekrar dene!” der.' },
+  { tag: 'Güvenlik', stat: 'Tehlikeli karışımda deney anında durur', tint: 'sand', title: 'Tehlikeliyse Can durdurur', image: danger, text: 'Serbest laboratuvarda istediğini karıştırırsın. Çamaşır suyu ile limon suyu gibi gerçek hayatta zehirli gaz çıkaran bir çift seçersen Can seni durdurur ve nedenini anlatır.' },
+  { tag: 'Yapay zekâ', stat: 'Yazarak ya da sesle, Türkçe', tint: 'mint', title: 'Takıldığın yerde Can’a sor', image: chat, text: 'Yazarak ya da sesle sorarsın. Can cevabı hemen vermez: nedenini anlatır, sonra sana küçük bir soru sorar. Anladığını göstermeden geçemezsin.' },
+  { tag: 'Gerçek veri', stat: 'Venüs 459 °C · Dünya 15 °C · Mars −58 °C', tint: 'sky', title: 'Gerçek değerler, gerçek bilim', image: venus, text: 'Gezegenini kendin şekillendirirsin: yıldıza uzaklık, sera etkisi, su. Sıcaklık gerçek formülle hesaplanır; Merkür, Venüs, Dünya ve Mars’ı karşılaştırırsın.' }
 ]
 const FOV = 46, EYE = [-.5, 1.62, 1.45], LOOK = [-.5, 1.06, -.3]
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>'
@@ -37,20 +41,25 @@ export function createHubScene() {
   page.innerHTML = `
     <div class="land">
       <section class="land-hero">
-        <div class="land-sky" aria-hidden="true"><i></i><i></i><i></i>${SPARKS}</div>
+        <div class="land-sky" aria-hidden="true"><i></i><i></i></div>
         <div class="land-copy">
           <p class="land-kicker">Türkçe sanal fen laboratuvarı</p>
-          <h1>Deneyi sen yap.<br><em>Nedenini sen kanıtla.</em></h1>
+          <h1>Deneyi sen yap. Nedenini sen kanıtla.</h1>
           <p class="land-sub">Okulda yapılamayan deneyleri kendi ellerinle yap. Her gözlemden sonra “Neden?” sorusunu cevapla, sonra yapay zekâ arkadaşın Can'ı ikna et.</p>
-          <div class="land-cta"><button type="button" class="cat-start">Hadi deney yapalım</button><a class="land-ghost" href="#land-how">Nasıl çalışır?</a></div>
+          <div class="land-cta"><button type="button" class="cat-start">Hadi deney yapalım</button><a class="land-ghost" href="#land-how">Nasıl çalışır? →</a></div>
           <ul class="land-checks"><li>Kayıt gerekmez</li><li>İnternetsiz çalışır</li><li>Sesle de konuşabilirsin</li></ul>
         </div>
-        <figure class="land-shot"><img src="${shots.orbit}" alt="Uydu deneyi: Dünya'nın çevresinde tam daire yörünge ve tablette Neden sorusu"><figcaption><b>Can</b>“Uzayda yerçekimi yok!” Gerçekten mi? Uyduyu fırlat ve kanıtla.</figcaption></figure>
+        <figure class="land-shot">${FILM.map(({ image, text }, i) => `<img src="${image}" alt="${text}" style="--i:${i}">`).join('')}<figcaption>${FILM.map(({ text }, i) => `<span style="--i:${i}">${text}</span>`).join('')}</figcaption></figure>
+      </section>
+      <section class="land-intro">
+        <h2>Fen, deneyince anlaşılır</h2>
+        <p>Labora, okulda yapılamayan deneyleri gerçekçi bir laboratuvara taşır. Öğrenci gözlem yapar, nedenini kanıtlar ve öğrendiğini evde güvenle dener.</p>
+        <div class="land-cta"><button type="button" class="cat-start">Deneylere göz at</button><a class="land-soft" href="#land-how">Bir deney nasıl ilerler?</a></div>
       </section>
       <section class="land-stats" aria-label="Rakamlarla">
         <p><b data-count="${CHOICES.length}">0</b>deney</p><p><b data-count="10">0</b>keşif</p><p><b data-count="${STEPS.length}">0</b>adımda kanıt</p><p><b data-count="100" data-pre="%">0</b>Türkçe</p>
       </section>
-      ${FEATURES.map(({ title, text, image, tag }, i) => `<section class="land-row${i % 2 ? ' flip' : ''}"><div><p class="land-tag">${tag}</p><h2>${title}</h2><p>${text}</p></div><img src="${image}" alt="" loading="lazy"></section>`).join('')}
+      <section class="land-cards">${FEATURES.map(({ title, text, image, tag, stat, tint }, i) => `<article class="land-card ${tint}" style="--i:${i}"><div><p class="land-tag">${tag}</p><h2>${title}</h2><p class="land-stat">${stat}</p><p>${text}</p></div><img src="${image}" alt="" loading="lazy"></article>`).join('')}</section>
       <section class="cat-how" id="land-how">
         <h2>Bir deney nasıl ilerler?</h2>
         <ol>${STEPS.map(({ title, text, image }, i) => `<li><img src="${image}" alt="" loading="lazy"><h3><b>${i + 1}</b>${title}</h3><p>${text}</p></li>`).join('')}</ol>
@@ -159,10 +168,10 @@ export function createHubScene() {
     page.querySelectorAll('.land > :not(.land-hero)').forEach(section => { section.classList.remove('seen'); watcher.observe(section) })
   }
   page.querySelectorAll('.cat-start').forEach(button => { button.onclick = () => step('name') })
-  page.querySelector('.land-ghost').onclick = event => {
+  page.querySelectorAll('.land-ghost, .land-soft').forEach(link => { link.onclick = event => {
     event.preventDefault()
     page.querySelector('#land-how').scrollIntoView({ behavior: 'smooth' })
-  }
+  } })
   // A subject card leads through the name to that subject.
   page.querySelectorAll('.land-subject').forEach(card => { card.onclick = () => { wanted = card.dataset.subject; step('name') } })
   page.querySelector('.cat-name form').onsubmit = event => {
