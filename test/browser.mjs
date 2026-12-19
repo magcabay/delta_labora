@@ -206,7 +206,7 @@ try {
       }
       const next = page.locator('.pd-page > .pd-main')
       // Options are shuffled: answer by the words of the right one.
-      const right = text => page.locator('.pd-options button:not(:disabled)', { hasText: text }).first().click()
+      const right = text => page.locator('.pd-options button:not(:disabled)').filter({ hasText: new RegExp('^\\d' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click()
       await page.mouse.move(5, 5) // A pointed object shows its own name instead of the next step.
       for (const slide of ['Görev: etiketsiz', 'Aynı aile', 'Belirteç', 'Planımız']) {
         await title(slide)
