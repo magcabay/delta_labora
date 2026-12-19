@@ -28,7 +28,7 @@ function fallLanes({ experimentId, g, planet }) {
     return places.map(([name, value]) => ({ name: `${name} · g = ${number(value)}`, items: [{ name: 'Bilye', shape: 'ball', g: value }] }))
   }
   return [['Hava var', 1], ['Hava yok', 0]].map(([name, air]) => ({
-    name, items: [{ name: 'Gülle', shape: 'ball', g, terminal: air * 60 }, { name: 'Tüy', shape: 'feather', g, terminal: air * 1.2 }]
+    name, items: [{ name: 'Gülle', shape: 'ball', g, terminal: air * 95 }, { name: 'Tüy', shape: 'feather', g, terminal: air * 1.2 }]
   }))
 }
 

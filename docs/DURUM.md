@@ -97,6 +97,7 @@ Son güncelleme: 19 Aralık 2026
 - Fareyle veya ok tuşlarıyla dönen 3B kanıt kartı; kart deftere uçar (`card.js`)
 - Laboratuvar Defteri: kartlar, ölçümler ve grafikler (`notebook.js`)
 - Kendi deneyin: öğrenci sorar, Can önce tahmin ister, sonra hesabı anlatır (`whatif.js`)
+- Ahmet'in gerçek sonuçları: tabloda Dünya ve havadaki süreler de var; grafik adları üstteki satırda durur, taşmaz. Yerçekimi deneyi oynanıp "Hocaya Anlat" ile kanıt kartına kadar denendi. Tüy deneyi `result.js` çıktısıyla denendi, sahnede oynanmadı.
 
 **Ahmet için**
 - Soru balonu: `const answer = await askQuick(ctx, { experimentId, questionId })`. Cevap `{ questionId, choice, text, correct }`, öğrenci geçerse `null` olur. `questionId` yazılmazsa deneyin ilk sorusu gelir.
@@ -106,12 +107,12 @@ Son güncelleme: 19 Aralık 2026
 **Miraç için**
 - Defter şu an yalnızca Can'ın penceresinden açılır. Üst çubuğa düğme istersen `openNotebook(ctx)` hazır.
 - `SAMPLE_RESULTS` içinde devre örneği yok, bu yüzden `/dev/teacher` sayfasında devre düğmesi de yok.
-- `npm run test:browser` Akın'ın bilgisayarında `/dev/physics` adımında fare kilidini beklerken düşüyor (`test/browser.mjs:148`). `/dev/teacher` adımı tek başına geçiyor.
+- `npm run test:browser` Akın'ın bilgisayarında `/dev/physics` adımında fare kilidini beklerken düşüyor (`test/browser.mjs:177`). `/dev/teacher` adımı tek başına geçiyor.
 
 **Sıradaki**
 1. `.env` içine anahtar yazıp gerçek modelle denemek
 2. Gerçek mikrofonla Türkçe konuşarak denemek
-3. Ahmet'in gerçek ölçümleriyle uçtan uca denemek
+3. 30 saniyelik tekrarı Ahmet ile fizik sahnesine taşımak (`scene:goto` ve `params: { retry }`)
 4. İkinci tur: Kimya ve Biyoloji soruları
 
 **Bilinen eksikler**

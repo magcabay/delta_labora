@@ -1,7 +1,8 @@
 import { isCircuit } from './results.js'
 
-const W = 420, H = 210, LEFT = 46, RIGHT = 14, TOP = 14, BOTTOM = 40
-const COLORS = ['var(--blue)', 'var(--amber)', 'var(--green)']
+const W = 420, H = 210, LEFT = 46, RIGHT = 14, TOP = 34, BOTTOM = 40
+const COLORS = ['var(--blue)', 'var(--amber)', 'var(--green)', 'var(--text)']
+const DASHES = ['', '8 5', '2 5', '12 4 2 4'] // Lines that lie on each other stay visible.
 const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
 const escape = text => text.replace(/[&<>"]/g, letter => `&#${letter.charCodeAt(0)};`)
 
@@ -24,10 +25,12 @@ export function drawGraph(result) {
     <line x1="${LEFT}" x2="${W - RIGHT}" y1="${py(maxY * part)}" y2="${py(maxY * part)}" class="grid"/>
     <text x="${LEFT - 8}" y="${py(maxY * part) + 4}" text-anchor="end">${number(maxY * part)}</text>
     <text x="${px(maxX * part)}" y="${H - BOTTOM + 17}" text-anchor="${part === 1 ? 'end' : 'middle'}">${number(maxX * part)}</text>`)
-  const lines = [...Map.groupBy(valid, point => point.label ?? '')].map(([label, line], i) => {
-    const color = COLORS[i % COLORS.length], last = line.at(-1)
-    return `<polyline points="${line.map(({ x, y }) => px(x) + ',' + py(y)).join(' ')}" style="stroke:${color}"/>
-      <text x="${px(last.x) - 6}" y="${py(last.y) - 8 - i * 15}" text-anchor="end" style="fill:${color}">${escape(String(label))}</text>`
+  const groups = [...Map.groupBy(valid, point => point.label ?? '')]
+  const lines = groups.map(([label, line], i) => {
+    const style = `stroke:${COLORS[i % COLORS.length]};stroke-dasharray:${DASHES[i % DASHES.length] || 'none'}`
+    const x = 8 + i * (W - 12) / Math.max(3, groups.length)
+    return `<polyline points="${line.map(({ x, y }) => px(x) + ',' + py(y)).join(' ')}" style="${style}"/>` + (label === '' ? '' : `
+      <path d="M${x} 12h20" class="key" style="${style}"/><text x="${x + 25}" y="16">${escape(String(label))}</text>`)
   })
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${axisY}, ${axisX} grafiği">${ticks.join('')}${lines.join('')}
     <text x="${W - RIGHT}" y="${H - 5}" text-anchor="end">${axisX}</text><text x="4" y="${H - 5}">${axisY}</text></svg>`

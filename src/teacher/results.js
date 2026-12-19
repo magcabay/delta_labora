@@ -3,7 +3,9 @@ import { EXPERIMENTS } from '../core/contracts.js'
 const PLACES = { earth: 'Dünya', mars: 'Mars', vacuum: 'Vakum odası' }
 const MEASUREMENTS = {
   height: ['Yükseklik', 'm'], fallTime: ['Düşme süresi', 's'],
+  earthG: ['Dünya\'da yerçekimi ivmesi', 'm/s²'], earthTime: ['Dünya\'da düşme süresi', 's'],
   ballTime: ['Güllenin düşme süresi', 's'], featherTime: ['Tüyün düşme süresi', 's'],
+  airBallTime: ['Havada gülle', 's'], airFeatherTime: ['Havada tüy', 's'],
   voltage: ['Pilin gerilimi', 'V'], resistance: ['Ampulün direnci', 'Ω'],
   current: ['Ampulden önceki akım', 'A'], currentAfter: ['Ampulden sonraki akım', 'A']
 }
