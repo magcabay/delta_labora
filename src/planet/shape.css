@@ -1,0 +1,9 @@
+.wd-sliders { display: grid; gap: .55rem; margin: .6rem 0; }
+.wd-sliders label { display: grid; grid-template-columns: 1fr auto; gap: .15rem .6rem; font-size: .86rem; font-weight: 600; }
+.wd-sliders input { grid-column: 1 / -1; width: 100%; accent-color: #2f7df6; }
+.wd-sliders output { font-variant-numeric: tabular-nums; color: #2f7df6; }
+.wd-temp { display: flex; align-items: baseline; gap: .6rem; margin: .2rem 0 0; padding: .5rem .7rem; border-radius: .6rem; background: color-mix(in srgb, #e8762c 14%, transparent); }
+.wd-temp b { font-size: 1.4rem; }
+.wd-temp.good { background: color-mix(in srgb, #1f9d63 18%, transparent); }
+.wd-worlds { flex-wrap: wrap; }
+.wd-worlds button.on { outline: 2px solid #2f7df6; }

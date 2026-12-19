@@ -55,11 +55,11 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 **Miraç'ın sıradaki işleri (buradan devam et)**
 1. [x] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.
-2. [ ] **Gezegenini şekillendir** (`src/planet/shape.js`, sahne `free-lab` gibi ayrı kimlik, ör. `world-lab`):
-   - Kaynak: https://github.com/dgreenheck/threejs-procedural-planets (MIT). `index.html` içindeki `terrainHeight` ve `planet-frag-shader` alınır; CREDITS.md'ye yazılır.
-   - Üç sürgü: yıldıza uzaklık (0,3–2 AB), sera etkisi, su miktarı. Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera`. Dünya: A 0,3, sera 33 K → yaklaşık 288 K. Venüs: 0,72 AB, A 0,77, sera yaklaşık 505 K → yaklaşık 737 K. Mars: 1,52 AB, A 0,25, sera yaklaşık 5 K → yaklaşık 215 K.
-   - Renkler sıcaklığa göre: donmuş, okyanuslu, çöl, erimiş. Görev: "Su sıvı kalsın" (273–373 K).
-   - Can'ın iddiası: "Yıldıza en yakın gezegen en sıcaktır!" Kanıt: Venüs, Merkür'den sıcaktır. Ekran parçaları `labpad` ve `ask`.
+2. [x] **Gezegenini şekillendir** (`src/planet/shape.js`, sahne `world-lab`, deneme sayfası `/dev/world`, katalogda Uzay):
+   - Tahmin → Şekillendir (üç sürgü: uzaklık, sera, su; görev "Su sıvı kalsın") → iki "Neden?" → Karşılaştır (Merkür, Venüs, Dünya, Mars gerçek değerlerle, "Veri" tablosu) → "Venüs neden Merkür'den sıcak?" → Can'ı ikna (Mars'ı ısıtma sorusu) → Evde dene (bardakta sera etkisi).
+   - Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera` (`kelvin`, `WORLDS`). Gezegen donmuş, okyanuslu, çöl ya da erimiş görünür; Venüs sarı ve puslu.
+   - Görüntü için dgreenheck kodu alınmadı, var olan `src/core/noise.js` yetti; CREDITS'e ekleme gerekmedi.
+   - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
 3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
 
 **Bilmen gerekenler:** Küçük yerel model (qwen) zayıf; deneyde hazır bilgi (`ask-facts.js`) önce gelir, "anladın" kararını küçük model vermez. API anahtarını Miraç sonra bağlayacak. Tam tarayıcı testi (`node test/browser.mjs`) yaklaşık 5 dakika sürer. `src/core/room.js`, `src/core/style.css`, `src/physics/panel.css`, `src/teacher/teacher.css` içinde Miraç'ın bilgisayarında Gemini'den kalan, gönderilmemiş değişiklikler var; onları silme.
