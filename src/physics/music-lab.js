@@ -547,6 +547,14 @@ export function createMusicScene() {
     sfx('win')
     confetti()
     say('İkna oldum! Ses yükselince incelmez. Teli sen akort ettin, konser kurtuldu!')
+    await timeline.wait(1.4)
+    // Written by us in the style of YKS, like src/chem/exam.js.
+    await ask({
+      title: 'YKS tarzı soru', stem: 'Boyları ve gerginlikleri eşit K ve L tellerinden K’nin birim uzunluğunun kütlesi L’ninkinin 4 katıdır. Tellerin temel titreşim frekansları f_K ve f_L olduğuna göre f_K / f_L oranı kaçtır?',
+      options: ['1/2', '1/4', '1', '2', '4'],
+      why: ['Doğru! f, 1/√μ ile orantılı: μ 4 katına çıkınca f yarıya iner. Kalın teller bu yüzden pes ses verir.', 'Frekans μ ile değil, √μ ile ters orantılı.', 'Boy ve gerginlik aynı, ama kütle farkı frekansı değiştirir.', 'Ağır tel daha yavaş titreşir; frekansı büyümez, küçülür.', 'Ağır tel daha yavaş titreşir; oran 1’den küçük olmalı.'],
+      recap: 'f = 1/(2L)·√(T/μ). Boy ve gerginlik aynıysa frekans √μ ile ters orantılıdır: μ 4 kat, f yarı.'
+    })
 
     step(6)
     const tried = await stoppable(pad.home({
