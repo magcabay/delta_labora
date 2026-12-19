@@ -19,7 +19,7 @@ const field = ({ name, label, type = 'text', complete, check = name, hint = '' }
   ${type === 'password' ? `<button type="button" class="lb-eye" aria-label="Şifreyi göster" aria-pressed="false">${icon('eye')}</button>` : ''}</div><p class="lb-error" id="e-${name}" role="alert">${hint}</p></div>`
 
 const frame = (app, inside) => `<div class="auth">
-  <section class="auth-side" aria-hidden="true">${sky()}<img class="lb-still" src="${orbitCover}" alt=""><div class="auth-stage"></div><div><strong>Merak et, dene, kanıtla.</strong><p>Laboratuvarın seni bekliyor. Kaldığın yer burada saklanır.</p></div></section>
+  <section class="auth-side night" aria-hidden="true">${sky()}<img class="lb-still" src="${orbitCover}" alt=""><div class="auth-stage"></div><div><strong>Merak et, dene, kanıtla.</strong><p>Laboratuvarın seni bekliyor. Kaldığın yer burada saklanır.</p></div></section>
   <section class="auth-main"><div class="auth-box">${inside}</div></section></div>`
 
 const others = `<div class="auth-or"><span>ya da</span></div>

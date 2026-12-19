@@ -94,7 +94,7 @@
 .why-view { position: sticky; top: calc(50vh - 230px); height: 460px } .why-view > div { position: absolute; inset: 0; display: grid; align-content: center; opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .5s, transform .6s var(--ease), visibility .5s } .why-view > .on { opacity: 1; visibility: visible; transform: none }
 .why-shot { transition: transform .25s var(--ease) } .why-shot img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 12px }
 .why-offline td span { display: inline-flex; align-items: center; gap: 6px; color: var(--dim) } .why-offline td .ok { color: var(--good) } .why-net { margin-bottom: 12px !important; font-weight: 600 }
-.call { padding: 96px 0 150px; background: radial-gradient(ellipse 60% 70% at 50% 110%, #0c4a63, transparent) } .call .lb-wrap { display: grid; justify-items: center; gap: 32px; text-align: center }
+.call { padding: 96px 0 150px; background: radial-gradient(ellipse 60% 70% at 50% 110%, var(--glow), transparent) } .call .lb-wrap { display: grid; justify-items: center; gap: 32px; text-align: center }
 
 @media (max-width: 1000px) {
   .site .lb-burger i { background: var(--ink) }

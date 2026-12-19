@@ -29,7 +29,7 @@ export function home(app) {
   const known = app.account.user || app.store.name
   return {
     html: `
-    <section class="journey"><i id="nasil" aria-hidden="true"></i><div class="journey-view">
+    <section class="journey night"><i id="nasil" aria-hidden="true"></i><div class="journey-view">
       <div class="showcase">
         <div class="hero-stage" role="group" tabindex="0" aria-label="Deney haritası. Dünya’yı sürükle veya yön tuşlarıyla döndür.">
           <img class="lb-still" src="${orbitCover}" alt="Dünya">
@@ -60,7 +60,7 @@ export function home(app) {
       ${labHtml}
     </div></section>
 
-    <section class="collection carousel" aria-labelledby="collection-title">
+    <section class="collection carousel night" aria-labelledby="collection-title">
       <div class="lb-wrap collection-head"><h2 id="collection-title">Başka bir deney seç</h2><div class="lb-row"><a class="lb-link" href="${href('/deneyler')}">Tüm deneyler ${icon('right', 18)}</a>
         <button type="button" class="lb-iconbtn" data-pause></button><button type="button" class="lb-iconbtn" data-prev aria-label="Önceki deney">${icon('left')}</button><button type="button" class="lb-iconbtn" data-next aria-label="Sonraki deney">${icon('right')}</button></div></div>
       <div class="lb-rail"><div class="lb-track">${withState().map(cover).join('')}</div></div>
@@ -145,7 +145,7 @@ function openFilm(app) {
   let at = 0, used = 0, last = performance.now(), playing = true, raf = 0
   const dialog = modal(`<div class="lb-film"><div class="lb-film-view">${FILM.map(({ image }) => `<img src="${image}" alt="">`).join('')}<p class="lb-film-text" role="status"></p></div>
     <div class="lb-film-bar"><button type="button" class="lb-iconbtn" data-play></button><div class="lb-film-parts">${FILM.map((_, i) => `<button type="button" aria-label="${i + 1}. bölüm"><i></i></button>`).join('')}</div><button type="button" class="lb-btn small" data-begin>Deneylere git</button></div></div>`,
-  { label: 'Labora tanıtımı', className: 'film', onClose: () => cancelAnimationFrame(raf) })
+  { label: 'Labora tanıtımı', className: 'film night', onClose: () => cancelAnimationFrame(raf) })
   const images = [...dialog.querySelectorAll('img')], parts = [...dialog.querySelectorAll('.lb-film-parts button')], text = dialog.querySelector('.lb-film-text'), play = dialog.querySelector('[data-play]')
   const over = () => at === FILM.length - 1 && used >= PART
   function drawPlay() {

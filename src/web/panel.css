@@ -1,12 +1,12 @@
-/* Personal pages: the day theme, with the colours of the laboratory (src/core/style.css), and the parts of the panels. */
-body[data-tone=light] > :is(.site, .lb-modal, .lb-toast, .lb-loader) {
+/* The light theme (the usual one; dark is a choice in the bar), with the colours of the laboratory (src/core/style.css), and the parts of the panels. */
+body[data-tone=light] > :is(.site, .lb-modal, .lb-toast, .lb-loader):not(.night) {
   color-scheme: light;
   --white: #f1f6fb; --soft: #e6eff8; --card: #fff;
   --ink: #10233a; --dim: #4b6077; --edge-line: #d3e0ec; --field: #8296aa;
   --p: #0a6cb8; --p-dark: #084f88; --p-soft: #dcecfa; --on-p: #fff;
   --sky: #0a6cb8; --sky-hover: #085793; --sky-ink: #fff;
   --navy: #10233a; --navy-2: #1b3653; --cyan: #7fd0ff;
-  --ghost: #fff; --off: #d3dee8; --off-ink: #506377; --track: #d8e4ef; --bad-soft: #fdeceb; --warn-soft: #fdf3e2;
+  --glow: #bfe0fa; --ghost: #fff; --off: #d3dee8; --off-ink: #506377; --track: #d8e4ef; --bad-soft: #fdeceb; --warn-soft: #fdf3e2;
   --good: #0b6b49; --bad: #b3261e; --warn: #8a4b00;
   --shadow: 0 1px 2px #10233a14, 0 4px 14px #10233a0f;
   --shadow-big: 0 12px 32px #10233a24;
@@ -35,13 +35,13 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .site .side-main .page-head h1 { font-size: clamp(28px, 2.6vw, 36px) }
 .side-main > :is(section, .two) { margin-top: 48px }
 .site .with-side { grid-template-columns: 216px minmax(0, 1fr); gap: 48px }
-.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 28px; padding: 8px 8px 8px 18px; border: 1px solid #e3c793; border-radius: 14px; background: var(--warn-soft) }
+.demo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 28px; padding: 8px 8px 8px 18px; border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: 14px; background: var(--warn-soft) }
 .demo-bar p { flex: 1 1 260px; font-size: 15px }
 .demo-bar strong { margin-right: 6px }
 .demo-bar > div, .switch { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--soft) }
-.demo-bar > div { background: #fff }
+.demo-bar > div { background: var(--card) }
 .demo-bar > div button, .site .switch a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: none; color: var(--dim); font: 550 15px/1.2 Inter, sans-serif; text-decoration: none; cursor: pointer }
-.demo-bar [aria-pressed=true] { background: var(--navy); color: #fff }
+.demo-bar [aria-pressed=true] { background: var(--sky); color: var(--sky-ink) }
 .demo-bar .lb-link { padding: 0 12px }
 .site .switch { width: fit-content; max-width: 100% }
 .site .switch a:hover { color: var(--ink) }
@@ -158,6 +158,6 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .report, .report .two { grid-template-columns: minmax(0, 1fr) }
 @media (min-width: 761px) { .report .two { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
 /* Inside, the footer is only a list of links. */
-[data-tone=light] .site .lb-foot { padding-top: 48px }
-[data-tone=light] .site .lb-foot > .lb-wrap { row-gap: 40px }
-[data-tone=light] .site .lb-foot-say { max-width: 30ch; font-size: 20px; line-height: 1.4; letter-spacing: -.01em }
+.site:has(.with-side) .lb-foot { padding-top: 48px }
+.site:has(.with-side) .lb-foot > .lb-wrap { row-gap: 40px }
+.site:has(.with-side) .lb-foot-say { max-width: 30ch; font-size: 20px; line-height: 1.4; letter-spacing: -.01em }

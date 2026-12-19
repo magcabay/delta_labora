@@ -137,7 +137,15 @@ try {
   await click('[data-demo-end]')
   await page.waitForSelector('[data-demo]')
   assert.equal(await mine(), before)
-  assert.equal(await page.evaluate(() => document.body.dataset.tone), 'dark')
+  // Light is the usual theme; the choice stays after a reload.
+  const tone = () => page.evaluate(() => document.body.dataset.tone)
+  assert.equal(await tone(), 'light')
+  await click('.lb-theme')
+  await page.reload()
+  await page.waitForSelector('[data-demo]')
+  assert.equal(await tone(), 'dark')
+  await click('.lb-theme')
+  assert.equal(await tone(), 'light')
   assert.deepEqual(errors,[])
   console.log('Menu, filters, favorites, search, demo accounts and panels passed')
 } finally { await browser.close() }
