@@ -325,7 +325,7 @@ export function createFaradayExperiment({ at, stage, renderer, report }) {
     else waiting.push({ test, resolve })
   })
 
-  const reading = value => decimal(value, 1)
+  const reading = value => decimal(value, 0)
 
   function hint() {
     const { id } = round(), done = Number.isFinite(fields[id])
