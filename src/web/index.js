@@ -19,7 +19,7 @@ import { about, missing, privacy, terms } from './about.js'
 import { forgot, login, register, startOf } from './auth.js'
 import { catalog, detail } from './catalog.js'
 import { home } from './home.js'
-import { badgesPage, courses, experiments, notebook, panel, profile, sheet } from './student.js'
+import { badgesPage, courses, experiments, notebook, panel, profile, progress, sheet } from './student.js'
 import { lessons, parent, skillMap, teacher } from './watchers.js'
 import { frame } from './workspace.js'
 
@@ -31,12 +31,13 @@ const PAGES = [
   { pattern: '/giris', title: 'Giriş yap', page: login, bare: true },
   { pattern: '/kayit', title: 'Kayıt ol', page: register, bare: true },
   { pattern: '/sifremi-unuttum', title: 'Şifremi unuttum', page: forgot, bare: true },
-  { pattern: '/panel', title: 'İlerlemem', page: panel, live: true },
+  { pattern: '/panel', title: 'Panelim', page: panel, live: true },
+  { pattern: '/ilerlemem', title: 'İlerlemem', page: progress, live: true },
   { pattern: '/kurslarim', title: 'Kurslarım', page: courses, live: true },
   { pattern: '/deneylerim', title: 'Deneylerim', page: experiments, live: true },
   { pattern: '/defterim', title: 'Defterim', page: notebook, live: true },
   { pattern: '/defterim/:key', title: ({ key }) => findPage(key)?.title ?? 'Defter sayfası', page: sheet, live: true },
-  { pattern: '/basarilarim', title: 'Başarılarım', page: badgesPage, live: true },
+  { pattern: '/basarilarim', title: 'Rozetler ve kartlar', page: badgesPage, live: true },
   { pattern: '/profil', title: 'Profilim', page: profile, live: true },
   { pattern: '/ogretmen', title: 'Sınıfım', page: teacher, live: true },
   { pattern: '/ogretmen/dersler', title: 'Dersler ve ödevler', page: lessons, live: true },
@@ -74,7 +75,7 @@ export function startSite({ createApp, scenes, overlays }) {
       <div class="lb-wrap">
         <p class="lb-foot-say">Laboratuvarı olmayan okulun öğrencisi de gerçek deney yapsın diye.</p>
         <div class="lb-foot-links">
-          <nav aria-label="Platform"><a href="${href('/deneyler')}">Deneyler</a><a href="${href('/defterim')}">Defterim</a><a href="${href('/ogretmen')}">Öğretmenler</a><a href="${href('/veli')}">Veliler</a></nav>
+          <nav aria-label="Platform"><a href="${href('/deneyler')}">Deneyler</a><a href="${href('/panel')}">Panelim</a><a href="${href('/ogretmen')}">Öğretmenler</a><a href="${href('/veli')}">Veliler</a></nav>
           <nav aria-label="Proje"><a href="${href('/hakkinda')}">Hakkında</a><a href="${href('/hakkinda#iletisim')}">İletişim</a><a href="${href('/gizlilik')}">Gizlilik</a><a href="${href('/kosullar')}">Koşullar</a><a href="https://github.com/magcabay/sanal-laboratuvar" target="_blank" rel="noopener">GitHub</a></nav>
         </div>
         <div class="lb-foot-end"><a class="lb-logo" href="${href('/')}">${logo}<span>Labora</span></a><button type="button" class="lb-motion" aria-pressed="false"></button></div>
@@ -280,9 +281,9 @@ export function startSite({ createApp, scenes, overlays }) {
   }
   function drawUser() {
     const { user } = account, name = user?.name || store.name, box = $('.lb-nav-user'), small = $('.lb-menu-user')
-    const home = user?.role === 'teacher' ? ['/ogretmen', 'Sınıfım'] : user?.role === 'parent' ? ['/veli', 'Çocuğum'] : ['/defterim', 'Defterim']
-    const links = [['/profil', 'Profilim'], home, ...(user && user.role !== 'student' ? [] : [['/kurslarim', 'Kurslarım'], ['/deneylerim', 'Deneylerim'], ['/panel', 'İlerlemem']])]
-    const items = links.map(([path, text]) => `<a href="${href(path)}">${text}</a>`).join('')
+    const home = user?.role === 'teacher' ? ['/ogretmen', 'Sınıfım'] : user?.role === 'parent' ? ['/veli', 'Çocuğum'] : ['/panel', 'Panelim']
+    // Inside, the side bar has the sections; the menu keeps only the person. Outside it also leads to the panel.
+    const items = `<a class="lb-to-profile" href="${href('/profil')}">Profilim</a><a class="lb-to-panel" href="${href(home[0])}">${home[1]}</a>`
     const out = user ? `<button type="button" class="lb-logout">${icon('logout', 18)}Çıkış yap</button>` : `<a href="${href('/giris')}">Giriş yap</a>`
     if (!user && !name) {
       box.innerHTML = `<a class="lb-nav-link" href="${href('/giris')}">Giriş yap</a><a class="lb-btn small" href="${href('/kayit')}">Kayıt ol</a>`

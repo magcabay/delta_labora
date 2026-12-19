@@ -26,7 +26,7 @@ Bütün site açık temayla açılır; renkler deney salonunun renkleridir (`src
 
 - **Demo hesap:** `/giris` sayfasında "Demo öğrenci", "Demo öğretmen", "Demo veli". Şifre ve sunucu gerekmez, dosyadan açınca da çalışır. Veriler `demo.js` içinde uydurulmuştur; her sayfada "Demo hesap" şeridi bunu söyler. Ziyaretçinin kendi çalışması `labora-demo` kaydında bekler ve demodan çıkınca geri gelir.
 - **Çalışma alanı:** Giriş yapan kişi solda sabit menüsü, üstte konum satırı olan bir panel görür; tanıtım menüsü ve alt bilgi gizlenir (`workspace.js`, `workspace.css`). Katalog ve deney sayfaları da bu panelin içinde açılır.
-- **Öğrenci:** Girişte `/defterim` açılır: kaldığı deney, ders klasörleri ve defter sayfaları. Kurslarım klasör (ders ya da Maarif becerisi), Deneylerim pano ya da tablo, her deneyin kendi sayfası `/defterim/:deney`, sayılar İlerlemem (`/panel`) sayfasında.
+- **Öğrenci:** Girişte `/panel` (Panelim) açılır: kaldığı deney, sayılar, ders klasörleri ve son sayfalar. Ders klasörleri sol menüde Kurslarım'ın altındadır. Kurslarım klasör (ders ya da Maarif becerisi), Deneylerim pano ya da tablo, her deneyin kendi sayfası `/defterim/:deney`, dersler, beceriler, testler ve rozetler İlerlemem (`/ilerlemem`) sayfasında.
 - **Öğretmen:** Sınıfım (önce kime bakmalı), Dersler ve ödevler ("Sınıfa ver" düğmesi, `POST /api/account/task`), Maarif becerileri (öğrenci × beceri tablosu).
 - **Veli:** takıldığı yer, dersler, beceriler, seviye ve test sonuçları, sonraki adım, yazdırılabilir özet.
 - Ders ve beceri hesabı `learning.js` içindedir. Becerilerin deneylerle eşleştirmesi ekibindir, Bakanlık onayı değildir; ekranda da böyle yazar.

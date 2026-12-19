@@ -39,6 +39,7 @@ export const levelList = levels => `<ul class="levels">${Object.entries(levels).
 /** Experiments that the student's teachers gave to the class. */
 const tasksOf = (user, list) => (user?.watchers ?? []).flatMap(({ name, tasks = [] }) => tasks.map(({ id }) => ({ teacher: name, item: list.find(item => item.id === id) }))).filter(({ item }) => item)
 
+export const factRow = facts => `<dl class="facts no-print">${facts.map(([image, value, text]) => `<div>${icon(image, 20)}<dt>${text}</dt><dd>${value}</dd></div>`).join('')}</dl>`
 const GO = { open: 'Devam et', done: 'Yeniden yap', new: 'Başla' }
 const startButton = item => `<button type="button" class="lb-btn small ghost" data-start="${item.id}" aria-label="${escape(item.title)}: ${GO[item.state.status]}">${GO[item.state.status]}</button>`
 const scoreOf = ({ score }) => score === undefined ? '–' : `%${score}`
@@ -46,23 +47,36 @@ const stepOf = page => ({ status: page.done ? 'done' : 'open', note: `${page.sta
 /** Where an experiment leads: to its page in the notebook, or to its introduction. */
 const pathOf = (item, pages) => pages.some(({ key }) => key === pageId(item)) ? pagePath(item) : '/deney/' + item.id
 
-/** The first page after signing in: what is open now, the course folders and the pages of the notebook. */
-export function notebook(app) {
+/** The first page after signing in: what is open now, the numbers, the course folders and the latest pages. */
+export function panel(app) {
   const away = elsewhere(app)
   if (away) return away
-  const { list, done, open, pages, next, courses } = summary(snapshot()), { user } = app.account, { plan } = studentSummary()
+  const data = snapshot(), { list, done, open, pages, next, courses, average, seconds } = summary(data), { user } = app.account, { plan } = studentSummary(), all = badges(EXPERIMENTS, data)
   const today = plan.find(step => !step.done), now = open[0] ?? (today && list.find(item => pageId(item) === today.id)) ?? next[0], given = tasksOf(user, list).filter(({ item }) => item.state.status !== 'done'), from = open[0] && given.find(({ item }) => item === open[0])?.teacher, tasks = given.filter(({ item }) => item !== open[0])
   return {
-    html: frame(user, '/defterim', `<div class="page-head"><h1>Defterim</h1><a class="lb-btn small" href="${href('/deneyler')}">${icon('plus', 18)}Yeni deney</a></div>
+    html: frame(user, '/panel', `<div class="page-head"><h1>Panelim</h1></div>
       ${user ? '' : `<p class="lb-note">${icon('info', 18)}<span>Çalışman yalnız bu bilgisayarda. <a href="${href('/kayit')}">Hesap aç</a></span></p>`}
       ${now ? `<section class="now"><img src="${now.image}" alt=""><div><small>${open[0] ? 'Kaldığın yer' : 'Sıradaki deney'}${from ? ` · ${escape(from)} verdi` : ''}</small><h2>${escape(now.title)}</h2></div>${open[0] ? `<span class="now-step">${escape(now.state.note)}<i class="lb-bar"><i style="--share:${now.state.share}"></i></i></span>` : ''}<button type="button" class="lb-btn" data-start="${now.id}">${GO[now.state.status]} ${icon('right', 18)}</button></section>` : ''}
       ${tasks.length ? `<section><h2>Öğretmenimden</h2><div class="rows">${tasks.map(({ teacher, item }) => `<a class="row" href="${href('/deney/' + item.id)}"><img src="${item.image}" alt=""><span><strong>${escape(item.title)}</strong><small>${escape(teacher)}</small></span>${pill(item.state)}${icon('next')}</a>`).join('')}</div></section>` : ''}
-      <section><h2>Klasörler</h2><div class="folders">${courses.map(course => folder({ ...course, path: folderPath(course) })).join('')}</div></section>
-      <section><h2>Sayfalar</h2>${pages.length ? table(['Sayfa', 'Ders', 'Durum', 'Puan', 'Tarih'], pages.map(page => [
-        `<a class="thing" href="${href('/defterim/' + encodeURIComponent(page.key))}">${page.choice ? `<img src="${page.choice.image}" alt="">` : icon('file')}<strong>${escape(page.choice?.title ?? page.title)}</strong></a>`,
-        page.choice ? tag(page.choice.subject) : '–', pill(stepOf(page)), page.done ? scoreOf(page) : '–', day(page.date)]))
-        : empty('notebook', 'Defterin boş', done.length ? 'Yeni deneylerin burada sayfa olur.' : 'Yaptığın her deney burada bir sayfa olur.')}</section>`),
+      ${factRow([['done', `${done.length}/${list.length}`, 'Deney'], ['target', average === null ? '–' : `%${average}`, 'Ortalama'], ['clock', spent(seconds), 'Süre'], ['trophy', `${all.filter(({ won }) => won).length}/${all.length}`, 'Rozet']])}
+      <section><h2>Kurslarım</h2><div class="folders">${courses.map(course => folder({ ...course, path: folderPath(course) })).join('')}</div></section>
+      ${pages.length ? `<section><h2>Son sayfalar</h2>${pageTable(pages.slice(0, 4))}</section>` : ''}`),
     mount: root => live(root, app)
+  }
+}
+
+const pageTable = pages => table(['Sayfa', 'Ders', 'Durum', 'Puan', 'Tarih'], pages.map(page => [
+  `<a class="thing" href="${href('/defterim/' + encodeURIComponent(page.key))}">${page.choice ? `<img src="${page.choice.image}" alt="">` : icon('file')}<strong>${escape(page.choice?.title ?? page.title)}</strong></a>`,
+  page.choice ? tag(page.choice.subject) : '–', pill(stepOf(page)), page.done ? scoreOf(page) : '–', day(page.date)]))
+
+/** Every page of the notebook, newest first. */
+export function notebook(app) {
+  const away = elsewhere(app)
+  if (away) return away
+  const { pages } = summary(snapshot())
+  return {
+    html: frame(app.account.user, '/defterim', `<div class="page-head"><h1>Defterim</h1>${pages.length ? `<b class="count">${pages.length} sayfa</b>` : ''}</div>
+      ${pages.length ? pageTable(pages) : empty('notebook', 'Defterin boş', 'Yaptığın her deney burada bir sayfa olur.')}`)
   }
 }
 
@@ -146,7 +160,7 @@ export function experiments(app, { query }) {
           <p class="lb-error" role="alert"></p><button class="lb-btn">Kaydet</button></form></section>`
   }[at]()
   return {
-    html: frame(app.account.user, '/deneylerim', `<div class="page-head"><h1>Deneylerim</h1><a class="lb-btn small" href="${href('/deneyler')}">${icon('plus', 18)}Yeni deney</a></div>${views('Görünüm', tabs, at)}${inside}`),
+    html: frame(app.account.user, '/deneylerim', `<div class="page-head"><h1>Deneylerim</h1></div>${views('Görünüm', tabs, at)}${inside}`),
     mount(root) {
       live(root, app)
       const box = root.querySelector('.idea-list'), form = root.querySelector('.idea form')
@@ -175,16 +189,15 @@ export function experiments(app, { query }) {
   }
 }
 
-export const factRow = facts => `<dl class="facts no-print">${facts.map(([image, value, text]) => `<div>${icon(image, 20)}<dt>${text}</dt><dd>${value}</dd></div>`).join('')}</dl>`
+const progressViews = at => views('İlerleme', [['sayilar', '/ilerlemem', 'trend', 'Dersler ve beceriler'], ['rozetler', '/basarilarim', 'trophy', 'Rozetler ve kartlar']], at)
 
-/** Numbers of the student: lessons, skills, levels and tests. */
-export function panel(app) {
+/** Progress of the student: lessons, skills, levels and tests. */
+export function progress(app) {
   const away = elsewhere(app)
   if (away) return away
-  const data = snapshot(), { list, done, average, seconds, courses, skills } = summary(data), { levels, tests } = studentSummary(), all = badges(EXPERIMENTS, data)
+  const { courses, skills } = summary(snapshot()), { levels, tests } = studentSummary()
   return {
-    html: frame(app.account.user, '/panel', `<div class="page-head"><h1>İlerlemem</h1></div>
-      ${factRow([['done', `${done.length}/${list.length}`, 'Deney'], ['target', average === null ? '–' : `%${average}`, 'Ortalama'], ['clock', spent(seconds), 'Süre'], ['trophy', `${all.filter(({ won }) => won).length}/${all.length}`, 'Rozet']])}
+    html: frame(app.account.user, '/ilerlemem', `<div class="page-head"><h1>İlerlemem</h1></div>${progressViews('sayilar')}
       <div class="tiles"><section class="tile"><h2>Dersler</h2>${skillList(courses)}</section>
         <section class="tile"><h2>Seviyem</h2>${levels ? levelList(levels) : '<p>On kısa soru, not yok.</p>'}<button type="button" class="lb-btn small ghost" data-plan>${levels ? 'Çalışma planım' : 'Seviye testine başla'}</button></section>
         <section class="tile"><h2>Maarif becerileri</h2>${skillList(skills.slice(0, 6))}${MAARIF}</section>
@@ -198,7 +211,7 @@ export function badgesPage(app) {
   if (away) return away
   const data = snapshot(), all = badges(EXPERIMENTS, data), won = all.filter(badge => badge.won), cards = Object.values(CARDS).map(item => ({ ...item, won: data.profile.cards?.includes(item.id) }))
   return {
-    html: frame(app.account.user, '/basarilarim', `<div class="page-head"><h1>Başarılarım</h1><b class="count">${won.length}/${all.length}</b></div>
+    html: frame(app.account.user, '/ilerlemem', `<div class="page-head"><h1>İlerlemem</h1><b class="count">${won.length}/${all.length} rozet</b></div>${progressViews('rozetler')}
       <ul class="badges">${all.map(badgeRow).join('')}</ul>
       <section><h2>Kanıt kartları</h2>
         <ul class="proofs">${cards.map(item => `<li class="${item.won ? 'won' : ''}"><h3>${escape(item.title)}</h3>${item.won ? `<b>${escape(item.formula)}</b><p>${escape(item.truth)}</p><small>${escape(item.life)}</small>` : `<p class="myth">Can diyor ki: “${escape(item.myth)}”</p><small>${icon('lock', 16)}Aksini kanıtla, kartı kazan.</small>`}</li>`).join('')}</ul></section>`)

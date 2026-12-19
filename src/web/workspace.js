@@ -5,7 +5,7 @@ import { summary } from './report.js'
 import { href } from './router.js'
 
 const SIDES = {
-  student: [['/defterim', 'notebook', 'Defterim'], ['/kurslarim', 'folder', 'Kurslarım'], ['/deneylerim', 'board', 'Deneylerim'], ['/panel', 'trend', 'İlerlemem'], ['/basarilarim', 'trophy', 'Başarılarım'], ['/deneyler', 'search', 'Deney bul']],
+  student: [['/panel', 'panel', 'Panelim'], ['/kurslarim', 'grade', 'Kurslarım'], ['/deneylerim', 'flask', 'Deneylerim'], ['/defterim', 'notebook', 'Defterim'], ['/ilerlemem', 'trend', 'İlerlemem']],
   teacher: [['/ogretmen', 'users', 'Sınıfım'], ['/ogretmen/dersler', 'folder', 'Dersler ve ödevler'], ['/ogretmen/beceriler', 'target', 'Maarif becerileri'], ['/deneyler', 'search', 'Deney bul']],
   parent: [['/veli', 'home', 'Çocuğum'], ['/deneyler', 'search', 'Deney bul']]
 }
@@ -16,13 +16,14 @@ const demoBar = user => user?.demo ? `<div class="demo-bar"><p><strong>Demo</str
 export const folderPath = course => '/kurslarim?ders=' + encodeURIComponent(course.subject)
 const link = (path, at, inside) => `<a href="${href(path)}" ${path === at ? 'aria-current="page"' : ''}>${inside}</a>`
 
-/** at: the address of the section that is open. The course folders are in the side bar too. */
+/** at: the address of the section that is open. The course folders hang under Kurslarım. */
 export const frame = (user, at, inside) => {
   const role = user?.role ?? 'student', folders = role === 'student' ? summary(snapshot()).courses : []
+  const tree = `<div class="side-tree">${folders.map(course => link(folderPath(course), at, `<i class="mini" data-subject="${course.subject}">${icon('folder', 16)}</i>${course.name}<small>${course.done}/${course.items.length}</small>`)).join('')}</div>`
   return `<div class="with-side"><aside class="side">
       <a class="lb-logo" href="${href('/')}" aria-label="Labora ana sayfa">${logo}<span>Labora</span></a>
-      <nav aria-label="Bölümler">${SIDES[role].map(([path, image, text]) => link(path, at, icon(image, 18) + text)).join('')}</nav>
-      ${folders.length ? `<nav class="side-tree" aria-label="Ders klasörleri"><p>Klasörler</p>${folders.map(course => link(folderPath(course), at, `<i class="mini" data-subject="${course.subject}">${icon('folder', 18)}</i>${course.name}<small>${course.done}/${course.items.length}</small>`)).join('')}</nav>` : ''}
+      ${role === 'student' ? `<a class="lb-btn small side-new" href="${href('/deneyler')}">${icon('plus', 18)}Yeni deney</a>` : ''}
+      <nav aria-label="Bölümler">${SIDES[role].map(([path, image, text]) => link(path, at, icon(image, 18) + text) + (path === '/kurslarim' ? tree : '')).join('')}</nav>
       <div class="side-end">${demoBar(user)}<nav aria-label="Hesap">${link('/profil', at, icon('user', 18) + 'Profilim')}${link('/hakkinda', at, icon('info', 18) + 'Hakkında')}</nav></div>
     </aside><div class="side-main">${inside}</div></div>`
 }

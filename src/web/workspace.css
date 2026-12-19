@@ -11,7 +11,10 @@
 .site .side nav a:hover { background: var(--p-soft); color: var(--ink) }
 .site .side nav a[aria-current] { background: var(--p-soft); color: var(--ink); font-weight: 600 }
 .side nav small { margin-left: auto; color: var(--dim); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums }
-.side-tree p { padding: 0 10px 4px; color: var(--dim); font-size: 13px; font-weight: 600 }
+.side-tree { display: grid; gap: 1px; margin: 2px 0 8px 18px; padding-left: 8px; border-left: 1px solid var(--line) }
+.site .side .side-tree a { min-height: 32px; gap: 8px; padding: 0 10px 0 8px; font-size: 14px }
+.site .side .side-new { justify-content: center; min-height: 40px; color: var(--sky-ink) !important; font-size: 15px; font-weight: 600 }
+.site .side .side-new:hover { background: var(--sky-hover); color: var(--sky-ink) !important }
 .mini { display: inline-flex; color: var(--tint) } .mini .icon { fill: color-mix(in srgb, var(--tint) 28%, transparent) }
 .demo-bar { display: grid; gap: 8px; padding: 10px; border-radius: 10px; background: var(--warn-soft); font-size: 13px }
 .demo-bar p { display: flex; gap: 6px; align-items: center } .demo-bar strong { color: var(--warn) }
@@ -20,7 +23,7 @@
 .demo-bar > div { display: grid; grid-template-columns: repeat(3, auto); padding: 3px; border-radius: 9px; background: var(--card) }
 .demo-bar [aria-pressed=true] { background: var(--sky); color: var(--sky-ink) }
 .lb-crumbs { display: none }
-.inside .lb-foot, .inside .lb-menu-line, .inside .lb-nav-user:has(.lb-avatar) .lb-nav-link, .inside .crumbs { display: none }
+.inside .lb-to-panel, .inside .lb-foot, .inside .lb-menu-line, .inside .lb-nav-user:has(.lb-avatar) .lb-nav-link, .inside .crumbs { display: none }
 
 @media (min-width: 1001px) {
   .inside .lb-nav { margin-left: 248px; background: var(--white); border-bottom: 1px solid var(--line); animation: none }
@@ -31,7 +34,7 @@
   .site .side { position: fixed; z-index: 5; inset: 0 auto 0 0; display: flex; flex-direction: column; width: 248px; height: 100vh; max-height: none; margin: 0; padding: 14px 12px; overflow-y: auto; border-right: 1px solid var(--line); background: var(--soft) }
   .site .side .lb-logo { font-weight: 700; display: inline-flex; align-self: start; padding: 0 8px; font-size: 21px } .site .side .lb-logo svg { width: 28px; height: 28px; color: var(--p) }
   .side-end { display: grid; gap: 12px; margin-top: auto }
-  .side-main { max-width: 1240px; margin: 0 auto 0; padding: 36px 40px 80px }
+  .side-main { max-width: 1660px; margin: 0 auto; padding: 36px 40px 80px }
   .with-side { padding-left: 248px }
   .site.inside .side-main > .page { width: auto; max-width: none; margin: 0; padding: 0 }
 }
@@ -131,7 +134,7 @@
 
 @media (max-width: 1180px) { .folders { grid-template-columns: repeat(3, minmax(0, 1fr)) } .admin { grid-template-columns: minmax(0, 1fr) } }
 @media (max-width: 1000px) {
-  .site .with-side { padding: 16px 20px 64px } .site .side { display: grid; margin: 0 0 24px; padding: 0; overflow: visible } .side .lb-logo, .side-tree { display: none }
+  .site .with-side { padding: 16px 20px 64px } .site .side { display: grid; margin: 0 0 24px; padding: 0; overflow: visible } .side .lb-logo, .side-tree, .side-new { display: none }
   .site .side nav { display: flex; overflow-x: auto } .site .side nav a { flex: none; min-height: 44px } .site .side-main > .page { padding: 0 } .side-main { min-width: 0 }
 }
 @media (max-width: 700px) {
@@ -151,3 +154,7 @@
 .site .side-main .me h1 { font-size: 28px; letter-spacing: -.03em }
 .me ul { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px !important } .me li { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 8px; background: var(--p-soft); color: var(--p-dark); font-size: 13px; font-weight: 550 }
 .me dl { display: flex; gap: 32px } .me dl div { display: grid } .me dd { font: 650 24px/1.2 Manrope, sans-serif; font-variant-numeric: tabular-nums } .me dt { order: 2; color: var(--dim); font-size: 14px }
+.site .side-main > .facts, .site [data-live] > .facts { margin-block: 20px 0 }
+/* Room for the "Kolay erişim" button (src/core/ease.js) below the last links. */
+@media (min-width: 1001px) { .site .side { padding-bottom: 80px } }
+.site:not(.inside) .lb-drop-menu .lb-to-profile { display: none }

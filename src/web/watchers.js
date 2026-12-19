@@ -88,7 +88,7 @@ const mean = values => values.length ? Math.round(values.reduce((a, b) => a + b)
 
 /** The three teacher pages share the same door. Returns what to show instead, or null. */
 function notTeacher({ account: { user } }) {
-  if (user?.role === 'student') return { html: `<div class="lb-wrap page">${empty('lock', 'Bu bölüm öğretmenler için', 'Sen öğrenci hesabıyla giriş yaptın.', `<a class="lb-btn" href="${href('/defterim')}">Defterime git</a>`)}</div>` }
+  if (user?.role === 'student') return { html: `<div class="lb-wrap page">${empty('lock', 'Bu bölüm öğretmenler için', 'Sen öğrenci hesabıyla giriş yaptın.', `<a class="lb-btn" href="${href('/panel')}">Panelime git</a>`)}</div>` }
   if (user?.role === 'parent') return { redirect: '/veli' }
   if (!user) return invite('Öğretmen paneli', 'Sınıfının hangi deneyde, hangi soruda takıldığını tek sayfada gör.', [
     ['users', 'Kodunu paylaş', 'Öğretmen hesabına 6 karakterlik bir kod verilir. Öğrenci kodu kendi profiline yazar.'],

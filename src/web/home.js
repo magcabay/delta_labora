@@ -47,7 +47,7 @@ export function home(app) {
           <h1>Dünya senin laboratuvarın.</h1>
           <p>Bir şehir seç, deneyini yap ve bulgularını Can’la tartış.</p>
           <div class="lb-row">
-            <a class="lb-btn" href="${href(known ? '/defterim' : '/deneyler')}">${known ? 'Devam et' : 'Deneylere başla'} ${icon('right', 18)}</a>
+            <a class="lb-btn" href="${href(known ? '/panel' : '/deneyler')}">${known ? 'Devam et' : 'Deneylere başla'} ${icon('right', 18)}</a>
             <button type="button" class="lb-btn ghost" data-film>${icon('play', 16)}Tanıtımı izle</button>
           </div>
         </div>
