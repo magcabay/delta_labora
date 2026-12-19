@@ -19,6 +19,7 @@ import { VOLTS, label, makeCell, makeFuse, makeLamp, makeMeter, makeSwitch, make
 import { decimal } from './fall.js'
 import { LAMP_OHMS, circuitResult } from './result.js'
 import { TESTS, examSection } from '../chem/exam.js'
+import { save } from '../core/journal.js'
 import { CIRCUIT_LESSON } from './lessons.js'
 
 const BENCH = .928 // Top of the mat on the student's bench
@@ -42,6 +43,8 @@ const SLOTS = {
 const PROBES = { before: { x: .3, z: LOOP.back, label: 'Ampulden önce' }, after: { x: -.3, z: LOOP.back, label: 'Ampulden sonra' } }
 const FUSE = { x: LOOP.left, z: (LOOP.back + LOOP.front) / 2 }
 const STAGES = ['Tanıtım', 'Devre kur', 'Ölç', 'Pil değiştir', 'Kısa devre', 'Evde dene'], TASKS = 23
+/** Tasks already ticked when each stage starts: a student who goes on from Defterim sees the right share. */
+const DONE_AT = [0, 3, 9, 15, 18, 22]
 /** The mission on the wall screen at the start. */
 const MISSION = { from: 'Okul tiyatrosu · Işık ekibi', title: 'Akım ampulde biter mi?', goal: 'Yarın gösteri var, sahne ışığı sönük. Herkes akımın ampulde bittiğini söylüyor. Akımı ampulden önce ve sonra ölç: ışığı geri getirebilecek misin?', facts: ['Pil: 1,5 / 3 / 4,5 V', 'Ampul: 10 Ω', 'Ölçü: ampermetre'] }
 const GUESSES = ['Öncekinden az', 'Öncekiyle aynı', 'Sıfır olur']
@@ -121,7 +124,7 @@ export function createCircuitScene() {
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), held = new T.Vector3(), eye = new T.Vector3(...VIEWS.intro.eye), items = new Map()
   let ctx, room, can, hand, left, pad, chat, dots, fuseGlass, fuseWire, screen, fov = 62
   let picking = null, carry = null, hover = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, view = 'bench', close = false, quiz = null, live = false, done = 0, flash = 0, flow = 0, guess = 0
-  let stops = []
+  let stops = [], back = false // back: going on from the step saved in Defterim
   const plugged = {}, readings = []
   let state = { closed: false, volts: 0, ohms: 0, amps: 0 }, switchOn = false, fuseOk = true
 
@@ -327,6 +330,37 @@ export function createCircuitScene() {
     hand.pose('relaxed')
     retreat()
   }
+  /** Puts a part straight into a slot or probe, without the hand. */
+  function seat(part, to) {
+    const target = SLOTS[to] ?? PROBES[to]
+    part.group.rotation.y = SLOTS[to]?.turn ?? 0
+    part.group.position.set(target.x, part.home.y, target.z)
+    part.slot = to
+    target.pad.visible = false
+    if (SLOTS[to]) plugged[to] = part
+  }
+  /**
+   * Builds the board as it stood when the stage began, for a student who goes on from Defterim.
+   * rows: the saved table, one row per cell: ['3,0 V', '0,30 A', '0,30 A'].
+   */
+  function restore(from, rows = []) {
+    done = DONE_AT[from]
+    pad.progress(done / TASKS)
+    view = 'bench'
+    room.show(screen)
+    if (from < 2) return
+    const volts = rows.map(row => Number.parseFloat(String(row[0]).replace(',', '.'))).filter(value => VOLTS.includes(value))
+    // Measuring uses the first cell; trying cells uses the other two; the short circuit keeps the last one tried.
+    const cell = (from >= 4 ? volts.at(-1) : volts[0]) ?? 3
+    for (const value of from >= 4 ? volts : from === 3 ? [cell] : []) readings.push({ voltage: value, before: value / LAMP_OHMS, after: value / LAMP_OHMS })
+    seat(items.get('cell-' + cell).part, 'cell')
+    seat(items.get('switch').part, 'switch')
+    seat(items.get('wire-a').part, 'gap')
+    seat(items.get('lamp').part, 'lamp')
+    if (from >= 3) seat(items.get('meter').part, 'after')
+    switchOn = true
+    evaluate()
+  }
 
   // ---- The student ----------------------------------------------------------------------------
   /** Waits until the student clicks (or says) one of the ids. */
@@ -390,6 +424,7 @@ export function createCircuitScene() {
     view = 'bench'
     say(`${ctx.store.name || 'Arkadaşım'}, bence akım ampulde harcanır! Ampule giren akım çoktur, pile dönen akım azdır.`, 'stubborn')
     guess = await ask({ title: 'Önce tahmin et', stem: 'Akımı ampulden önce ve ampulden sonra ölçsek, sonraki akım ne olur?', options: GUESSES, open: true })
+    save('circuit', { guess }) // Kept for the final sheet if the student goes on later
     step()
     await ask({ title: 'Neden böyle düşündün?', stem: 'Tahmininin gerekçesini seç. Ölçünce ona geri döneceğiz.', options: ['Ampul akımın bir kısmını kullanır', 'Akım bir halkada dolaşır', 'Emin değilim, ölçüp göreceğim'], open: true })
     step()
@@ -490,7 +525,8 @@ export function createCircuitScene() {
 
   async function short() {
     pad.mission('Ya ampul olmasaydı?', 'Ampulün yerine ikinci kabloyu taksak ne olur?')
-    await ask({ title: 'Önce tahmin et', stem: 'Ampulün yuvasına kablo takarsak sence ne olur?', options: ['Akım çok büyür, tehlikeli olur', 'Hiçbir şey olmaz', 'Akım durur'], open: true })
+    // After going on, a second "tahmin" title would replace the first prediction in the lab report.
+    await ask({ title: back ? 'Sence ne olur?' : 'Önce tahmin et', stem: 'Ampulün yuvasına kablo takarsak sence ne olur?', options: ['Akım çok büyür, tehlikeli olur', 'Hiçbir şey olmaz', 'Akım durur'], open: true })
     step()
     pad.mission('Kısa devre', 'İkinci kabloya tıkla. Elin ampulü çıkarıp yerine kabloyu takar.', 'Gerçek hayatta bunu yapma: kablo ve pil çok ısınır.')
     const wire = plugged.gap.id === 'wire-a' ? 'wire-b' : 'wire-a'
@@ -526,16 +562,43 @@ export function createCircuitScene() {
     // Open on the window, then glide to the mission on the wall screen.
     eye.copy(ROOM_SPOTS[1].eye)
     aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
-    stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
-    await present()
-    stage(1, 'Pili tak', 'Anahtarı tak', 'Kabloyu tak', 'Ampulü tak', 'Anahtarı kapat', 'Neden yandı?')
-    await assemble()
-    stage(2, 'Ampulden önce ölç', 'Ampulden sonra ölç', 'Ölçümü açıkla', 'Enerjiyi bul', 'Anahtarı aç', 'Yeniden kapat')
-    await measure()
-    stage(3, 'İkinci pil', 'Üçüncü pil', 'Gerilim ve akım')
-    await cells()
-    stage(4, 'Tahmin et', 'Kabloyu tak', 'Sigortayı açıkla', 'Onar')
-    await short()
+    // Defterim keeps the step: the student may go on from there, with the points, the time and the table.
+    const saved = pad.saved
+    let from = 0
+    back = false
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES.length) {
+      pad.tasks([])
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[saved.stage]}” adımında kalmıştın. Ölçümlerin, puanın ve süren defterinde duruyor; devre o adımdaki gibi kurulur.`)
+      if (await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0) {
+        from = saved.stage
+        back = true
+        // The table goes back with the same keys the board uses, so a new reading replaces its old row.
+        pad.resume({ ...saved, rows: [] })
+        for (const row of saved.rows ?? []) pad.record(Number.parseFloat(String(row[0]).replace(',', '.')), ...row)
+        guess = saved.guess ?? 0
+        restore(from, saved.rows)
+      }
+    }
+    if (from < 1) {
+      stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
+      await present()
+    }
+    if (from < 2) {
+      stage(1, 'Pili tak', 'Anahtarı tak', 'Kabloyu tak', 'Ampulü tak', 'Anahtarı kapat', 'Neden yandı?')
+      await assemble()
+    }
+    if (from < 3) {
+      stage(2, 'Ampulden önce ölç', 'Ampulden sonra ölç', 'Ölçümü açıkla', 'Enerjiyi bul', 'Anahtarı aç', 'Yeniden kapat')
+      await measure()
+    }
+    if (from < 4) {
+      stage(3, 'İkinci pil', 'Üçüncü pil', 'Gerilim ve akım')
+      await cells()
+    }
+    if (from < 5) {
+      stage(4, 'Tahmin et', 'Kabloyu tak', 'Sigortayı açıkla', 'Onar')
+      await short()
+    }
     stage(5, 'Sınav', 'Evde dene')
     // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
     await stoppable(examSection(pad, ask, TESTS.circuit, say)) // Miraç's four questions; the result goes into Defterim
