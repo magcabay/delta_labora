@@ -210,6 +210,7 @@ Son güncelleme: 19 Aralık 2026
 - "Laboratuvarda tekrar et": yanlış cevaptan sonra `scene:goto { to: "physics-lab", params: { retry } }` gönderir. "Hocaya Anlat" ile dönünce öğrenci aynı soruya devam eder. Can'ın penceresindeki canlandırma da kalır.
 
 **Miraç için**
+- Ortak kodda iki hata, bütün deneyleri etkiler. Biyolojide `src/bio/bench.js` içinde çözüldü, ortak dosyalara dokunulmadı: (1) konu anlatımı penceresi (`src/chem/lesson.js`) açıkken "Deneyler" düğmesi ve H çalışmıyor, deneyden çıkılamıyor; (2) "Can'a sor" kutusuna ya da "Evde dene" notuna "h" yazınca deney kapanıyor (`src/core/app.js`, H tuşu dinleyicisi).
 - İki biyoloji laboratuvarı henüz katalogda yok. Gerekenler: `main.js` içinde `'bio-lab': createDivisionScene` ve `'field-lab': createBiodiversityScene`; `contracts.js` içinde `field-lab` sahne adı ve `division`, `biodiversity` kimlikleri; `experiments.js` içinde iki satır (ders: Biyoloji); istenirse `/dev/bio` sayfası.
 
 **Ahmet için**

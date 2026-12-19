@@ -6,7 +6,7 @@ const svg = body => `<svg viewBox="0 0 360 230" aria-hidden="true">${body}</svg>
 /** Two sister chromatids side by side. */
 const pair = (x, y, color = '#c084fc') => `<path d="M${x - 8} ${y - 11}L${x - 2} ${y}L${x - 8} ${y + 11}M${x + 8} ${y - 11}L${x + 2} ${y}L${x + 8} ${y + 11}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
 const half = (x, y, side) => `<path d="M${x - side * 9} ${y - 8}L${x} ${y}L${x - side * 9} ${y + 8}" fill="none" stroke="#c084fc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
-const cell = (x, y, w, body, name, late = '') => `<g class="fade ${late}"><rect x="${x}" y="${y}" width="${w}" height="80" rx="10" fill="#ffffff12" stroke="#cfe3f8" stroke-width="2.5"/>${body}<text x="${x + w / 2}" y="${y + 100}" text-anchor="middle" class="small">${name}</text></g>`
+const cell = (x, y, w, body, name, late = '') => `<g class="${late && 'fade late'}"><rect x="${x}" y="${y}" width="${w}" height="80" rx="10" fill="#ffffff12" stroke="#cfe3f8" stroke-width="2.5"/>${body}<text x="${x + w / 2}" y="${y + 100}" text-anchor="middle" class="small">${name}</text></g>`
 const ring = ORDER.map(id => {
   const length = 2 * Math.PI * 70, { from, to, color } = PHASES[id]
   return `<circle cx="180" cy="112" r="70" fill="none" stroke="${color}" stroke-width="22" stroke-dasharray="${(to - from) / HOURS * length} ${length}" transform="rotate(${from / HOURS * 360 - 90} 180 112)"/>`
@@ -49,7 +49,7 @@ export const SURVEY_LESSON = [
   {
     title: 'Kaç farklı tür?',
     text: 'Bir yerde kaç farklı tür yaşadığına tür zenginliği denir. Canlıların toplamı ayrı bir sayıdır: yüz karınca, yine tek türdür.',
-    art: svg(`<g class="fade">${dots({ tombik: 15 }, 40, 70)}<text x="84" y="170" text-anchor="middle" class="small">15 canlı, 1 tür</text></g>
+    art: svg(`<g>${dots({ tombik: 15 }, 40, 70)}<text x="84" y="170" text-anchor="middle" class="small">15 canlı, 1 tür</text></g>
       <g class="fade late">${dots({ tombik: 1, pulkanat: 1, uzunbacak: 1 }, 248, 92)}<text x="270" y="170" text-anchor="middle" class="small">3 canlı, 3 tür</text></g>`)
   },
   {

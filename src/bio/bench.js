@@ -9,6 +9,7 @@ import { createCan } from '../core/can.js'
 import { disposeTree } from '../core/room.js'
 import { hush, narrate } from '../core/speech.js'
 import { fold } from '../teacher/concepts.js'
+import './bench.css'
 
 export const BENCH = .92
 const SAFE = 8, EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.28, 1.08, -.3), FOV = 50
@@ -53,13 +54,13 @@ export function createBench({ id, stages, theory, columns, empty, slides, where,
         if (!question.open) order.sort(() => Math.random() - .5)
         const answer = await bench.stoppable(bench.pad.ask({
           ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
-          onWrong: () => remind(slides, text => bench.say(text, 'thinking'))(question.recap)
+          onWrong: () => leavable(remind(slides, text => bench.say(text, 'thinking'))(question.recap))
         }))
         return order[answer]
       } finally { quiz = null }
     },
     /** Can explains the topic first, with pictures. */
-    lesson: () => bench.stoppable(teach({ slides, say: bench.say })),
+    lesson: () => bench.stoppable(leavable(teach({ slides, say: bench.say }))),
     /** Registers something the student can take. height: where its label floats. */
     thing(key, object, name, height = .1) { things.set(key, { object, name, height }) },
     /** Waits until the student clicks one of these things. */
@@ -72,6 +73,19 @@ export function createBench({ id, stages, theory, columns, empty, slides, where,
     }
   }
 
+  /** The lesson window holds back the top bar and the H key, so it gets its own way out. */
+  function leavable(lesson) {
+    const box = [...document.querySelectorAll('dialog.ls')].at(-1), exit = Object.assign(document.createElement('button'), { type: 'button', className: 'ls-exit', textContent: 'Deneyden çık' })
+    const leave = () => {
+      stop()
+      box.querySelector('.ls-next').click() // Closes the window.
+      ctx.bus.emit('scene:goto', { to: 'hub' })
+    }
+    exit.onclick = leave
+    box.addEventListener('keydown', ({ code }) => { if (code === 'KeyH') leave() })
+    box.append(exit)
+    return lesson
+  }
   function begin() {
     stop()
     bench.pad.open()
@@ -174,6 +188,9 @@ export function createBench({ id, stages, theory, columns, empty, slides, where,
         onSelect: () => choose(open()[focus]),
         onStep(by) { if (open().length) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + open().length) % open().length }
       })
+      bench.pad.root.classList.add('bench')
+      // Letters typed for Can or into the notebook are no shortcuts: an "h" must not leave the laboratory.
+      bench.pad.root.addEventListener('keydown', event => { if (event.target.matches('textarea, input:not([type="range"])')) event.stopPropagation() })
       build(bench, kit)
       chat = createAsk({
         root: bench.pad.root, command, quiet: hush, say: text => bench.say(text, 'thinking'),
