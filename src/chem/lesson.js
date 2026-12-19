@@ -75,7 +75,11 @@ export function teach({ slides, say, again }) {
   const watch = new MutationObserver(() => { if (document.body.dataset.scene !== scene && box.isConnected) close() })
   watch.observe(document.body, { attributes: true, attributeFilter: ['data-scene'] })
   finished.then(() => watch.disconnect())
-  box.showModal()
+  // Not modal: the top bar stays usable, so "⌂ Deneyler" can always leave the experiment.
+  const escape = event => { if (event.code === 'Escape') { event.preventDefault(); close() } }
+  window.addEventListener('keydown', escape)
+  finished.then(() => window.removeEventListener('keydown', escape))
+  box.show()
   $('.ls-next').focus()
   show(0)
   return finished

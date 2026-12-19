@@ -23,6 +23,7 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 | Gezegen yüzeyi, bulut atmosferi ve bulut dokusu (`src/planet/procedural.js`) | [threejs-procedural-planets](https://github.com/dgreenheck/threejs-procedural-planets) · © 2023 Daniel Greenheck · MIT; simplex gürültü Ian McEwan, Ashima Arts |
 | Işığın kırılması: Snell yasasının vektör biçimi ve Fresnel yansıması (`src/physics/optics.js`) | [Ray Optics Simulation](https://github.com/ricktu288/ray-optics), `src/core/sceneObjs/BaseGlass.js` · © 2024 The Ray Optics Simulation authors and contributors · Apache License 2.0 |
 | Tüy ve gülle ekran resmi, tasarım görselleri | Ekip tarafından Gemini ile üretildi |
+| Dünya haritası (`src/assets/earth-day.webp`) | NASA Blue Marble, “Land Shallow Topo” (NASA Goddard / Visible Earth), Wikimedia Commons üzerinden · kamu malı (public domain) |
 | Laboratuvar penceresindeki manzaralar ve görev ekranındaki uydu (`src/assets/window-space.webp`, `window-campus.webp`, `brief-satellite.webp`) | Ekip tarafından yapay zekâ ile üretildi |
 
 ## El modelinin lisansı (MIT)
