@@ -346,6 +346,16 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
     get loaded() { return loaded },
     get weightless() { return g === 0 },
     setWeightless,
+    /** Releases both tubes, as the button does. Only while the panel is open. */
+    drop: release,
+    /** Room B is a vacuum at once, for the short repeat. */
+    evacuate() {
+      if (run || !pumpReady) return
+      pumping = null
+      pressure.B = 0
+      showPressure('B')
+      render()
+    },
     open, close,
     /** The ball and the feather go into both tubes. */
     load() {

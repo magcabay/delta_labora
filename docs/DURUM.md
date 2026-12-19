@@ -66,15 +66,17 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 
 - 4 · Sonuç (`result.js`): sonuç tamamlanınca bir kez `experiment:done`, panelde "Hocaya Anlat →" ile `teacher:open { experimentId, result }`. Yerçekimi: Dünya ve Mars ölçülünce; `planet: "mars"`, `g` Mars'ınki, `measurements: { height, fallTime, earthTime, earthG, marsTime, marsG }`, `graphData` stroboskop noktaları ("Dünya", "Mars"). Tüy-gulle: vakum bırakışı bitince; `planet: "vacuum"`, `measurements: { height, ballTime, featherTime, airBallTime, airFeatherTime, airPressure }`, `graphData` yükseklik-zaman ("Hava · top", "Hava · tüy", "Vakum · ikisi"). Ders sürerken hocaya geçilirse Can susar. `/dev/teacher`'da gerçek sonuçla denendi.
 - 5 · Yerçekimsiz gösterim: vakum deneyinden sonra tüy-gulle panelinde "Yerçekimini Kapat · g = 0". Öğrenci `gravity: 0` ile süzülür (yerinde kalır, aynı yöne bakar; cam tüplerin içinden geçemez). Bırakılan top ve tüy tepede kalır, kronometre işler ama ölçüm kaydedilmez. "Yerçekimini Aç" deyince cisimler bulundukları yerden düşer. Mars'a gidince veya sahneden çıkınca yerçekimi geri gelir.
+- 6 · Kısa tekrar (sahnede, 3B): `scene:goto { to: "physics-lab", params: { retry: experimentId } }` gelince deney kendiliğinden yapılır, sonunda "Hocaya Anlat" hazır olur. Tüy-gulle: malzemeler tüplerde, Oda B önceden vakum, iki tüp birlikte bırakılır (ışınlanma dahil ~12 s). Yerçekimi: Dünya'da bırak → Mars'a ışınlan → bırak (~10 s). Sahneden çıkılırsa yarıda durur.
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
-1. Madde 6: 30 saniyelik tekrar (Akın ile; öneri `scene:goto { to: "physics-lab", params: { retry } }`)
+1. Akın ile tekrarın başlatılmasını kesinleştirmek (aşağıdaki nota bak)
 2. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
 
 **Ekibe not**
 - Akın için: hoca tablosu yalnız `fallTime`'ı gösteriyor; yerçekiminde `earthTime`/`earthG` da geliyor, Dünya satırı eklenebilir. Grafikte uzun etiketler sol kenardan taşabiliyor (etiket çizgi ucunun soluna yazılıyor).
-- PR: https://github.com/magcabay/sanal-laboratuvar/pull/2 (madde 3–5)
+- PR: https://github.com/magcabay/sanal-laboratuvar/pull/2 (madde 3–6)
+- **Akın için, karar gerekiyor:** fizik sahnesi sözleşmedeki öneriyi karşılıyor: `scene:goto { to: "physics-lab", params: { retry: experimentId } }`. Hoca penceresinde bir "Laboratuvarda tekrar et" düğmesi bunu gönderip pencereyi kapatırsa öğrenci deneyi 3B'de yeniden görür, bitince "Hocaya Anlat" ile yeni sonuçla geri döner. Senin hesaplanmış canlandırman da kalabilir; hangisini (veya ikisini) kullanacağımıza birlikte karar verelim.
 - `test/browser.mjs` bu dalda geçiyor; 4 denemenin birinde `/dev/physics` fare kilidi adımında (satır 148) zaman aşımı oldu, tekrarında geçti.
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
 - Öğrencinin tahmini sonuçla gönderilmiyor; istenirse alan adına ekip karar versin.

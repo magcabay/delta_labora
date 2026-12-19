@@ -215,6 +215,8 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     trials,
     open,
     close,
+    /** Releases the ball, as the button does. Only while the panel is open. */
+    drop: release,
     /** The scene moved to another planet: same tube, new gravity. */
     arrive(place) {
       planet = place

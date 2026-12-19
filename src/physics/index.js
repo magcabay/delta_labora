@@ -31,6 +31,7 @@ export function createPhysicsScene() {
   let ctx, player, room, mars, tower, gravity, feather, prediction, stage, can, lesson
   let labSpots, marsSpots, place = 'earth', traveling = false
   let props, started = false, finished = false, bringing = false
+  let retrying = 0 // counts short repeats: a newer one or exit() stops the one running
 
   /** Can and the student set up the feather and ball together. Lines: src/assets/voice/lines.json */
   async function featherSteps() {
@@ -61,6 +62,48 @@ export function createPhysicsScene() {
     await feather.settled({ vacuum: true })
     await lesson.say({ id: 'feather-vacuum-result', mood: 'surprised' }, { id: 'feather-explain', mood: 'thinking' })
     finished = true
+  }
+
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
+  const until = test => new Promise(resolve => {
+    const check = () => test() ? resolve() : setTimeout(check, 100)
+    check()
+  })
+
+  /**
+   * Short repeat (well under 30 s): the experiment runs by itself, then "Hocaya Anlat"
+   * is ready. Started with scene:goto { to: "physics-lab", params: { retry: experimentId } }.
+   */
+  async function replay(experimentId) {
+    const mine = ++retrying
+    const live = () => retrying === mine
+    await until(() => !live() || !document.querySelector('.hud-fade.on')) // The scene's teleport ends.
+    if (!live()) return
+    if (experimentId === EXPERIMENTS.featherBall) {
+      started = finished = true // The lesson is not repeated.
+      props.ball.visible = props.feather.visible = false
+      props.pump.position.set(BENCH.x + .75, TOP, BENCH.z)
+      feather.load()
+      feather.connectPump()
+      feather.evacuate()
+      feather.open()
+      hud.toast('Kısa tekrar: Oda A hava, Oda B vakum. İkisi birden bırakılıyor.', 3)
+      await wait(1500)
+      if (live()) feather.drop()
+    } else if (experimentId === EXPERIMENTS.gravity) {
+      gravity.open()
+      hud.toast("Kısa tekrar: önce Dünya'da, sonra Mars'ta bırakıyoruz.", 3)
+      for (const planet of ['earth', 'mars']) {
+        if (planet === 'mars') await travel('mars')
+        await wait(900)
+        if (!live() || !gravity.active) return
+        const before = gravity.trials.length
+        gravity.drop()
+        await until(() => !live() || !gravity.active || gravity.trials.length > before)
+        if (!live()) return
+        await wait(1000)
+      }
+    }
   }
 
   /** POE first, then the lesson. */
@@ -187,14 +230,17 @@ export function createPhysicsScene() {
       const door = room.addDoor({ x: 0, z: 6.95, turn: Math.PI, label: 'Ana Laboratuvar' })
       labSpots.add({ ...door, label: 'Ana laboratuvara dön', use: () => ctx.bus.emit('scene:goto', { to: 'hub' }) })
     },
-    enter() {
+    /** @param {{retry?: string}} [params] retry: experiment id for the short repeat */
+    enter(params = {}) {
       // An unfinished lesson starts again from the beginning; the prediction stays.
       if (started && !finished) {
         feather.reset()
         started = false
       }
+      if (params.retry === EXPERIMENTS.featherBall) feather.reset()
       settle('earth', { x: 0, z: 3.5 }) // Just inside the door.
-      hud.toast('Fizik laboratuvarına ışınlandınız.')
+      if (params.retry) replay(params.retry)
+      else hud.toast('Fizik laboratuvarına ışınlandınız.')
     },
     update(dt) {
       if (!stage.active) player.update(dt)
@@ -210,6 +256,7 @@ export function createPhysicsScene() {
       stage.update(dt)
     },
     exit() {
+      retrying++ // Stops a short repeat that is still running.
       lesson.stop()
       gravity.close()
       feather.close()
