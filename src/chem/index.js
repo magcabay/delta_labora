@@ -21,11 +21,14 @@ import { DISH, METALS, createStream, createWater } from './water.js'
 import { createMicroView } from './molecules.js'
 import { EXAM } from './exam.js'
 import { createChart3d } from './chart3d.js'
+import { drawBriefing } from './briefing.js'
 
 const BENCH = DISH.y, FOV = 50, TASKS = 26, SAFE = 8 // px: a longer move of the mouse turns the view.
 // Where the student stands and looks. A change of the view is a walk.
 const VIEWS = {
   door: { eye: [-.3, 1.62, 3.7], look: [-.3, 1.4, -1] },
+  window: { eye: [1.7, 1.66, .7], look: [3.6, 1.62, .2], fov: 50 },
+  brief: { eye: [-1.05, 1.68, .2], look: [-1.35, 1.74, -2.6], fov: 42 },
   intro: { eye: [-1.1, 1.62, 1.5], look: [-1.62, 1.6, -2.5], fov: 37 },
   prep: { eye: [-1.95, 1.6, 1.4], look: [-3.5, 1.26, 1.4], fov: 54 },
   wash: { eye: [-2.74, 1.54, 1.3], look: [-3.24, 1.1, 1.3] },
@@ -292,6 +295,13 @@ export function createChemScene() {
     await new Promise((resolve, reject) => { arrived = { resolve, reject } })
   }
   async function present() {
+    // Labster-like opening: the view out of the window, then the mission on the wall screen.
+    view = 'window'
+    room.show(drawBriefing({ from: 'Okul laboratuvarı', title: 'Etiketsiz kavanozlar', goal: 'Depoda üç kavanozun etiketi düşmüş. Suya atarak hangisinin lityum, sodyum ve potasyum olduğunu bul.', facts: ['3 metal: Li, Na, K', 'Belirteç: fenolftalein', 'Önce güvenlik'], accent: '#ff9d2e' }))
+    say(`${ctx.store.name || 'Arkadaşım'}, laboratuvara hoş geldin! Bugün önemli bir görevimiz var.`)
+    await stoppable(timeline.wait(2.6))
+    view = 'brief'
+    await stoppable(timeline.wait(3.4))
     view = 'intro'
     for (const [i, { title, say: words }] of SLIDES.entries()) {
       slides.draw(i)
