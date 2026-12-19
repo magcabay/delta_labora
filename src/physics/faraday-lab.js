@@ -767,7 +767,7 @@ export function createFaradayScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.',
+        stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.', journal: { id: 'faraday', title: 'Yıldırım kafesi' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

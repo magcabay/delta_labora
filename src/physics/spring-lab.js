@@ -615,7 +615,7 @@ export function createSpringScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Kütle', 'Uzama', '10 salınım', 'Periyot'], empty: 'Henüz ölçüm yok. Kütle as, çek ve 10 salınımı ölç.',
+        stages: STAGES, theory: THEORY, columns: ['Kütle', 'Uzama', '10 salınım', 'Periyot'], empty: 'Henüz ölçüm yok. Kütle as, çek ve 10 salınımı ölç.', journal: { id: 'spring', title: 'Yay ve kütle' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

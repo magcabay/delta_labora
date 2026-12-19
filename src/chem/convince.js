@@ -61,6 +61,7 @@ export function convince({ pad, say, quiet, stem, ideas, convinced }) {
       mic.cancel()
       for (const part of [field, micButton, send]) part.hidden = true
       const next = Object.assign(document.createElement('button'), { type: 'button', className: 'pd-main', textContent: 'Devam' })
+      if (won) pad.remember({ proof: said.join(' ') })
       next.onclick = () => resolve({ convinced: won, text: said.join(' ') })
       box.append(next)
       next.focus()

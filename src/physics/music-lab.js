@@ -121,7 +121,7 @@ function createMusicScene(kind) {
   const lesson = { fret: 0, tension: TUNED, strength: .5, on: false }
   let ctx, can, hand, left, pad, chat, keys = [], strings = [], picks = [], marker, peg, panel = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = { x: 0 }
   let stops = [], watch = null, live = false, last = null
-  let audio = null, master = null, analyser = null, ringing = []
+  let audio = null, master = null, analyser = null, ringing = [], notes = 0
   const buffers = { piano: new Map(), guitar: new Map() }
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
@@ -145,6 +145,7 @@ function createMusicScene(kind) {
   }
   /** Plays a piano or guitar note at any frequency: the nearest recording, shifted. Without it, a computed string. */
   function play(frequency, strength = .7) {
+    notes++
     if (!wake()) return
     const loaded = [...buffers[kind].keys()], source = audio.createBufferSource(), gain = audio.createGain()
     if (loaded.length) {
@@ -163,16 +164,19 @@ function createMusicScene(kind) {
   }
   /** What the meter hears a moment after the note: frequency and loudness of the real sound. */
   function hear(expected) {
+    const mine = notes
     return new Promise(resolve => setTimeout(() => {
-      if (!analyser) return resolve({ frequency: -1, level: 0, wave: null })
+      // Another note has started meanwhile: this one can no longer be measured.
+      if (!analyser || mine !== notes) return resolve({ frequency: -1, level: 0, wave: null })
       const wave = new Float32Array(analyser.fftSize)
       analyser.getFloatTimeDomainData(wave)
-      const part = wave.subarray(0, 2048)
+      // The newest half: the first tenth of a second is the knock on the body of the guitar, near 100 and 200 Hz.
+      const part = wave.subarray(2048)
       let frequency = pitchOf(part, audio.sampleRate)
       // A recording can show its octave above or below; the meter keeps the reading nearest the string.
       if (frequency > 0 && expected) for (const k of [.5, 2]) if (Math.abs(Math.log2(frequency * k / expected)) < Math.abs(Math.log2(frequency / expected))) frequency *= k
       resolve({ frequency, level: loudness(part), wave })
-    }, 160))
+    }, 340))
   }
 
   // ---- The bench ----------------------------------------------------------------------------
@@ -329,11 +333,21 @@ function createMusicScene(kind) {
     const string = STRINGS[index]
     return index === 0 && lesson.on ? frequencyOf(fretLength(lesson.fret), lesson.tension, string.mu) : frequencyOf(SCALE, TUNED, string.mu)
   }
+  /** Ends notes that still sound, so the meter never hears two at once. */
+  function damp(ends) {
+    for (const note of ringing.filter(ends)) {
+      note.gain.gain.setTargetAtTime(0, audio.currentTime, .015)
+      note.source.stop(audio.currentTime + .1)
+    }
+    ringing = ringing.filter(item => !ends(item))
+  }
   function pressKey(midi) {
     const mesh = keys.find(item => item.userData.midi === midi)
     if (!mesh) return
     mesh.userData.down = 1
-    play(noteFrequency(midi), .75)
+    damp(() => true) // The key before this one is let go.
+    const note = play(noteFrequency(midi), .75)
+    if (note) ringing.push({ ...note, index: midi })
     touch(mesh.getWorldPosition(spot).clone().add(new T.Vector3(0, .02, .02)))
     heard.piano.add(midi)
     watch?.()
@@ -344,12 +358,8 @@ function createMusicScene(kind) {
   }
   function strum(index, at = null) {
     const string = strings[index], frequency = stringFrequency(index), strength = index === 0 && lesson.on ? lesson.strength : .7
-    // A string that is plucked again stops ringing first, like under a finger.
-    for (const note of ringing.filter(item => item.index === index)) {
-      note.gain.gain.setTargetAtTime(0, audio.currentTime, .015)
-      note.source.stop(audio.currentTime + .1)
-    }
-    ringing = ringing.filter(item => item.index !== index)
+    // A string that is plucked again stops ringing first, like under a finger. While measuring, the others stop too.
+    damp(item => item.index === index || lesson.on)
     const note = play(frequency, strength)
     if (note) ringing.push({ ...note, index })
     Object.assign(string, { amp: .0016 + strength * .0034, phase: 0, age: 0, fret: index === 0 && lesson.on ? lesson.fret : 0, rate: 5 + frequency / 45 })
@@ -443,7 +453,7 @@ function createMusicScene(kind) {
   }
   function step(index) {
     pad.stage(index)
-    pad.progress(index / STAGES.length)
+    pad.progress(index / STAGES[kind].length)
   }
   const until = test => test() ? Promise.resolve() : stoppable(new Promise(resolve => { watch = () => { if (test()) { watch = null; resolve() } } }))
   function buttons(labels, onPress) {
@@ -506,7 +516,7 @@ function createMusicScene(kind) {
     pad.mission('Görev: koronun La’sı', 'Okul korosu yarın konserde La notasıyla (440 Hz) başlayacak, sonra bir oktav yukarı çıkacak. Piyanodaki notaların frekansını ölçüp korosunu sen hazırlayacaksın.')
     say('Piyano kolay: her tuş bir öncekinden aynı sayıda hertz daha incedir. Sağa gittikçe hep 20 Hz eklenir!')
     const guess = await ask({
-      title: 'Önce tahmin et', stem: 'Can diyor ki: “Her tuşta aynı sayıda hertz eklenir!” Do4 yaklaşık 262 Hz. Sekiz beyaz tuş sağdaki Do5 kaç Hz olur?',
+      title: 'Önce tahmin et', stem: 'Can diyor ki: “Her tuşta aynı sayıda hertz eklenir!” Do4 yaklaşık 262 Hz. Yedi beyaz tuş sağdaki Do5 kaç Hz olur?',
       options: ['Yaklaşık 523 Hz: iki katı', 'Yaklaşık 422 Hz: her tuşta 20 Hz eklenir', 'Yaklaşık 2093 Hz: sekiz katı', '262 Hz: ikisi de Do'], open: true
     })
 

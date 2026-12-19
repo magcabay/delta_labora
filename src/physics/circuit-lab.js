@@ -667,7 +667,7 @@ export function createCircuitScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Pil', 'Ampulden önce', 'Ampulden sonra'], empty: 'Henüz ölçüm yok. Ampermetreyi devreye tak.',
+        stages: STAGES, theory: THEORY, columns: ['Pil', 'Ampulden önce', 'Ampulden sonra'], empty: 'Henüz ölçüm yok. Ampermetreyi devreye tak.', journal: { id: 'circuit', title: 'Elektrik devresi' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }
