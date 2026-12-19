@@ -14,4 +14,4 @@ dialog.target.hosted .panel { left: calc(50% + 200px) }
 @media (max-width: 1100px) { dialog.target.hosted .panel { left: auto; right: 16px; translate: none } }
 
 /* In space the big words sit low in the middle, clear of the tablet and of Can. */
-body[data-scene='orbit-lab'] .hud-headline { inset: auto 0 7vh 0; width: auto; text-align: center }
+body[data-scene='orbit-lab']:has(dialog.target[open]) .hud-headline, body[data-scene='orbit-lab'] .hud-headline { inset: auto 0 7vh 0; width: auto; text-align: center }
