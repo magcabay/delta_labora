@@ -24,9 +24,10 @@ export const cover = ({ id, title, text, image, subject, minutes }) => `<article
       <span class="cover-text"><strong>${escape(title)}</strong><span class="cover-more"><span><span>${escape(text)}</span><small>${escape(subject)} · ${minutes} dk</small></span></span></span></a>
   </article>`
 
-/** Start and favourite buttons of every card inside root. */
+/** Start and favourite buttons of every card inside root. Returns what takes the buttons off again: a page that
+ * passes the shared page box as root must give it back from mount(), or every visit adds one more listener. */
 export function liveCards(root, app, onHeart = () => {}) {
-  root.addEventListener('click', event => {
+  const click = event => {
     const start = event.target.closest('[data-start]'), heart = event.target.closest('[data-heart]')
     if (start) app.start(start.dataset.start)
     if (!heart) return
@@ -35,5 +36,7 @@ export function liveCards(root, app, onHeart = () => {}) {
     toast(on ? 'Favorilerine eklendi.' : 'Favorilerinden çıkarıldı.')
     app.account.push()
     onHeart(heart.dataset.heart, on)
-  })
+  }
+  root.addEventListener('click', click)
+  return () => root.removeEventListener('click', click)
 }
