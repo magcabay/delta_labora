@@ -157,7 +157,7 @@ Son güncelleme: 19 Aralık 2026
 5. Zayıf bir dizüstünde akıcılık testi
 
 **Bilinen eksikler**
-- Yürüyen karakter Gemini çizimlerinden üretilir (`src/core/figure.js`, `scripts/figures.mjs`). Tam yandan bakınca başın yanında çizgiler görünür.
+- Yürüyen karakter artık 3B model: `src/assets/models/student.glb` ve önlüklü `student-lab.glb` (Akın; yapımı `docs/design/characters-v2/README.md`). Model yüklenemezse eski çizim (`src/core/figure.js`) görünür. Karakter yalnız üçüncü şahıs sahnelerde görünür; iki model her sayfayı yaklaşık 3 MB büyütür.
 - Can'ın sesi bilgisayardaki Türkçe sese bağlı. Türkçe ses yoksa yalnız altyazı çıkar.
 
 ## Ahmet (fizik)
@@ -221,6 +221,7 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- Yeni Kâşif: Gemini çizimlerinden (ön, yan, arka) Blender ile kurulan iskeletli model; duruş, yürüme, koşma, önlüklü hâli ve yeni portre. Araçlar ve tarifler `docs/design/characters-v2/`
 - Can'ı ikna ekranı yeni tasarımla: `labpad` ile aynı adım çubuğu (yüzde, kanıtlanan kavramların payıdır), beyaz kartlar, mavi düğmeler. Sıradaki eksik kavramın rozeti mavi çerçevelidir.
 - Eksik neden akışı: öğrenci konuyla ilgili ama eksik ya da yanlış bir şey söylerse Can özetler, "Hadi tekrar dene!" der ve başka bir örnek sorar (demir çivi, rubidyum, mıknatıs). Örneğe verilen doğru cevap da kavramı kanıtlar. Özet ve örnek `concepts.js` içindeki `recap` ve `example` alanlarıdır; şimdilik yalnız `alkali` için yazıldı, öteki deneyler eski ipuçlarını kullanır.
 - Kimya deneyi katalogdan başlanıp oynandı, sonunda Can ikna edilip soruya geçildi.

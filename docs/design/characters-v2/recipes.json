@@ -1,0 +1,94 @@
+{
+  "style": "Premium 3D animated feature film character render, orthographic camera at chest height with no perspective distortion, full body from the top of the hair to the shoe soles fully inside the frame with a small margin, perfectly symmetrical A-pose: arms straight and 45 degrees away from the body, legs straight and slightly apart with a clear gap between them, relaxed open hands. Solid uniform flat light gray background (#d8dce0), no floor, no shadow on the background, very even shadowless studio lighting, crisp silhouette, no text, no logo, one single figure only.",
+  "jobs": {
+    "kasif": {
+      "prompt": "Front view of a fictional 15-year-old Turkish high school boy, the curious explorer of a science adventure. Friendly open smile, big expressive brown eyes, thick tousled dark brown hair sculpted in a few large chunky locks, warm tan skin, slightly large head, about 5 heads tall. Navy blue zip-up hoodie with a teal stripe along the sleeves and teal zipper over a white T-shirt, dark gray cargo trousers, white and teal high-top sneakers. Appealing, rounded, simple clean shapes."
+    },
+    "mucit": {
+      "from": [
+        "kasif"
+      ],
+      "prompt": "Use exactly the same art style, proportions, height, pose, framing, scale and background as the reference. New fictional character, front view: a 15-year-old Turkish high school girl, the inventor. Confident bright smile, big hazel green eyes, chestnut hair in a high ponytail made of large chunky sculpted locks with a short fringe, light warm skin. Purple bomber jacket with yellow ribbed cuffs and hem over a white T-shirt, small round brass workshop goggles are NOT worn, dark gray trousers, white and yellow high-top sneakers."
+    },
+    "gozlemci": {
+      "from": [
+        "kasif"
+      ],
+      "prompt": "Use exactly the same art style, proportions, height, pose, framing, scale and background as the reference. New fictional character, front view: a 15-year-old Turkish high school boy, the careful observer. Calm curious closed-mouth smile, big dark brown eyes, deep brown skin, short black curly hair made of large chunky sculpted curls. Forest green knitted cardigan with mustard trim, buttoned, over a cream T-shirt, dark gray chino trousers, white and green high-top sneakers. No glasses."
+    },
+    "astronom": {
+      "from": [
+        "kasif"
+      ],
+      "prompt": "Use exactly the same art style, proportions, height, pose, framing, scale and background as the reference. New fictional character, front view: a 15-year-old Turkish high school girl, the stargazer. Dreamy friendly smile, big blue eyes, fair skin with a few freckles, long auburn hair that falls behind the shoulders down to the shoulder blades in large chunky sculpted waves, ears covered. Burnt orange varsity jacket with navy sleeves and one small embroidered star on the chest over a white T-shirt, dark gray trousers, white and orange high-top sneakers."
+    },
+    "kasif-back": {
+      "from": [
+        "kasif"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact back view, turned by 180 degrees: we see the back of the head, no face. Same A-pose with the arms 45 degrees away from the body, same silhouette as the reference."
+    },
+    "kasif-side": {
+      "from": [
+        "kasif"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact side profile view, turned by 90 degrees, the nose and both shoes point to the left edge of the picture. Standing upright, both legs together in line so that only one leg is visible, the near arm hangs straight down along the middle of the torso."
+    },
+    "mucit-back": {
+      "from": [
+        "mucit"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact back view, turned by 180 degrees: we see the back of the head, no face. Same A-pose with the arms 45 degrees away from the body, same silhouette as the reference."
+    },
+    "mucit-side": {
+      "from": [
+        "mucit"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact side profile view, turned by 90 degrees, the nose and both shoes point to the left edge of the picture. Standing upright, both legs together in line so that only one leg is visible, the near arm hangs straight down along the middle of the torso."
+    },
+    "gozlemci-back": {
+      "from": [
+        "gozlemci"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact back view, turned by 180 degrees: we see the back of the head, no face. Same A-pose with the arms 45 degrees away from the body, same silhouette as the reference."
+    },
+    "gozlemci-side": {
+      "from": [
+        "gozlemci"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact side profile view, turned by 90 degrees, the nose and both shoes point to the left edge of the picture. Standing upright, both legs together in line so that only one leg is visible, the near arm hangs straight down along the middle of the torso."
+    },
+    "astronom-back": {
+      "from": [
+        "astronom"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact back view, turned by 180 degrees: we see the back of the head, no face. Same A-pose with the arms 45 degrees away from the body, same silhouette as the reference."
+    },
+    "astronom-side": {
+      "from": [
+        "astronom"
+      ],
+      "prompt": "Same character as the reference, unchanged clothes, colours, hair, proportions, height, scale and background. Exact side profile view, turned by 90 degrees, the nose and both shoes point to the left edge of the picture. Standing upright, both legs together in line so that only one leg is visible, the near arm hangs straight down along the middle of the torso."
+    },
+    "kasif-lab": {
+      "from": [
+        "kasif"
+      ],
+      "prompt": "Same character and same front view as the reference. Only add laboratory safety gear: a clean white knee-length lab coat worn closed with buttons over the hoodie (the hood stays outside at the back), clear safety goggles over the eyes with a dark strap around the head, blue nitrile gloves on both hands. Everything else stays exactly the same: face, hair, trousers, sneakers, pose, proportions, height, framing and background."
+    },
+    "kasif-lab-back": {
+      "from": [
+        "kasif-lab",
+        "kasif-back"
+      ],
+      "prompt": "The character of the first reference with the same lab coat, goggles strap and gloves, in exactly the back view and pose of the second reference, no face visible. Same proportions, height, framing and background."
+    },
+    "kasif-lab-side": {
+      "from": [
+        "kasif-lab",
+        "kasif-side"
+      ],
+      "prompt": "The character of the first reference with the same lab coat, goggles and gloves, in exactly the side profile view and pose of the second reference, nose and shoes pointing to the left edge, near arm hanging straight down. Same proportions, height, framing and background."
+    }
+  }
+}
