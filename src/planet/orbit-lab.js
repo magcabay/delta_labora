@@ -12,6 +12,7 @@ import { STOP, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import satellite from '../assets/brief-satellite.webp'
 import { EXAM } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
 import { createLabPad } from '../chem/labpad.js'
@@ -78,7 +79,7 @@ export function createOrbitLabScene() {
   let room, touring = false, tourMix = 0, tourTime = 0
   const tourAt = new T.Vector3(), tourLook = new T.Vector3()
   // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
-  const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Uzay Ajansı · Haberleşme', title: 'Haberleşme uydusu', goal: 'Uydu 400 km yükseğe yana doğru fırlatılacak. Düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bul.', facts: ['Yükseklik: 400 km', 'Yerçekimi: %89', 'Hedef: tam daire'] }
+  const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Uzay Ajansı · Haberleşme', title: 'Haberleşme uydusu', goal: 'Uydu 400 km yükseğe yana doğru fırlatılacak. Düşmeden Dünya’nın çevresinde dönmesi için gereken hızı bul.', facts: ['Yükseklik: 400 km', 'Yerçekimi: %89', 'Hedef: tam daire'], image: satellite }
   let opening = 1
   const stations = createStations()
   async function lesson() {
