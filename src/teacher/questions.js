@@ -139,44 +139,64 @@ export const QUESTIONS = [
 
   // Chemistry and biology.
   {
-    id: 'molecule-polar',
-    experimentId: TOPICS.molecule,
-    stem: 'H₂O molekülü kırık doğru, CO₂ molekülü doğrusaldır. İki moleküldeki bağlar da polardır. Buna göre,\nI. H₂O molekülü polardır.\nII. CO₂ molekülü polardır.\nIII. Molekülün polarlığını şekli de belirler.\nyargılarından hangileri doğrudur?',
-    options: ['Yalnız I', 'Yalnız III', 'I ve II', 'I ve III', 'I, II ve III'],
+    id: 'faraday-tyres',
+    experimentId: TOPICS.faraday,
+    stem: 'Yüksek gerilim laboratuvarında üç kabine yapay yıldırım düşürülüyor: plastik kabin, lastikli metal kafes ve lastiksiz metal kafes. İçerideki sensör yalnızca plastik kabinde elektrik alanı algılıyor. Buna göre,\nI. Korumayı sağlayan lastiklerdir.\nII. Korumayı sağlayan metal kafestir.\nIII. Lastikler sökülünce de koruma sürer.\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız II', 'I ve II', 'II ve III', 'I, II ve III'],
     correct: 3,
-    conceptIds: ['polarlik'],
-    convinced: 'Tamam, ikna oldum! Karbondioksitte bağlar birbirini götürüyor, suda götüremiyor. Farkı şekil yaratıyor.',
-    doubt: 'Hmm, iki bağın çekişini gözünde canlandır. Modelleri bir daha izleyelim, sonra yeniden çöz.'
+    conceptIds: ['metal_korur', 'lastik_onemsiz'],
+    convinced: 'Tamam, ikna oldum! Lastik gitti, koruma kaldı. Demek ki işi yapan metal kafes.',
+    doubt: 'Hmm, lastiksiz kafesteki sensör ne gösterdi? Deneyi bir daha izleyelim, sonra yeniden çöz.'
   },
   {
-    id: 'molecule-shape',
-    experimentId: TOPICS.molecule,
-    stem: 'Üçer atomlu iki molekülün modelinde bağ açısı ölçülüyor: su 104,5°, karbondioksit 180°. Bu ölçümlere göre hangisi doğrudur?',
-    options: ['İkisi de doğrusaldır.', 'Su kırık doğru, karbondioksit doğrusaldır.', 'Su doğrusal, karbondioksit kırık doğrudur.', 'Atom sayıları eşit olduğu için şekilleri aynıdır.'],
+    id: 'faraday-charge',
+    experimentId: TOPICS.faraday,
+    stem: 'Metal gövdeli bir uçağa havada yıldırım düşüyor ama içerideki yolcular bunu hissetmiyor. Yıldırımın taşıdığı elektrik yükü hangi yolu izler?',
+    options: ['Kabinin içinden geçer.', 'Gövdenin dış yüzeyinden akar.', 'Koltuklarda birikir.', 'Camlardan içeri girer.', 'Gövdeye hiç dokunmaz.'],
     correct: 1,
-    conceptIds: ['sekil_farkli'],
-    convinced: 'İkna oldum! 180 derece dümdüz demek, 104,5 derece ise kırık.',
-    doubt: 'Hmm, 180 derecelik bir açı nasıl görünür? Modelleri bir daha izleyelim, sonra yeniden çöz.'
+    conceptIds: ['yuk_dis_yuzeyde'],
+    convinced: 'İkna oldum! Yük metalin dışında kaldığı için içeridekilere bir şey olmuyor.',
+    doubt: 'Hmm, yıldırım kafese çarpınca yük nerede dolaşmıştı? Deneyi bir daha izleyelim, sonra yeniden çöz.'
   },
   {
-    id: 'photosynthesis-dark',
-    experimentId: TOPICS.photosynthesis,
-    stem: 'Özdeş iki saksı bitkisi aynı sıcaklıkta tutuluyor ve eşit miktarda sulanıyor. Biri ışıkta, diğeri tamamen karanlıkta bekliyor. Bir süre sonra yalnızca ışıktaki bitkinin kuru kütlesi artıyor. Bunun nedeni hangisidir?',
-    options: ['Karanlıktaki toprakta mineral kalmaması', 'Karanlıkta karbondioksit bulunmaması', 'Işıktaki bitkinin fotosentezle besin üretmesi', 'Işığın toprağı besine dönüştürmesi', 'Karanlıktaki bitkinin hiç su alamaması'],
+    id: 'orbit-station',
+    experimentId: TOPICS.orbit,
+    stem: 'Uluslararası Uzay İstasyonu yaklaşık 400 km yükseklikte, saniyede yaklaşık 7,7 km hızla dolanır. Bu yükseklikte yerçekimi ivmesi yaklaşık 8,7 m/s²\'dir. Buna göre,\nI. İstasyona yerçekimi etki etmez.\nII. İstasyon sürekli Dünya\'ya doğru düşer.\nIII. Yatay hızı olmasaydı istasyon yere inerdi.\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız II', 'I ve III', 'II ve III', 'I, II ve III'],
+    correct: 3,
+    conceptIds: ['surekli_duser', 'yatay_hiz'],
+    convinced: 'Tamam, ikna oldum! İstasyon hem düşüyor hem yana kaçıyor. O yüzden hep dönüyor.',
+    doubt: 'Hmm, yavaş ve hızlı atışı karşılaştır. Atışı bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'orbit-weightless',
+    experimentId: TOPICS.orbit,
+    stem: 'Yörüngedeki bir uzay istasyonunda astronotlar havada süzülür. Bunun nedeni hangisidir?',
+    options: ['Orada yerçekiminin olmaması', 'İstasyonda hava bulunmaması', 'İstasyonla birlikte sürekli düşmeleri', 'Kütlelerinin sıfır olması', 'Ay\'ın onları yukarı çekmesi'],
     correct: 2,
-    conceptIds: ['isik_gerekli', 'besin_uretir'],
-    convinced: 'Tamam, gerçekten anlamışsın! Işık olmayınca bitki besin üretemiyor, kütlesi de artmıyor.',
-    doubt: 'Hmm, iki saksı arasında değişen tek şey neydi? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+    conceptIds: ['yercekimi_var', 'surekli_duser'],
+    convinced: 'İkna oldum! Yerçekimi var ama hep birlikte düştükleri için onu hissetmiyorlar.',
+    doubt: 'Hmm, yerçekimi olmasa istasyon Dünya\'nın çevresinde döner miydi? Atışı bir daha izleyelim, sonra yeniden çöz.'
   },
   {
-    id: 'photosynthesis-willow',
-    experimentId: TOPICS.photosynthesis,
-    stem: 'Van Helmont bir söğüt fidanını beş yıl boyunca yalnızca suladı. Fidan yaklaşık 2 kg\'dan 77 kg\'a çıktı, kuru toprak ise yalnızca 57 g azaldı. Bu sonuç hangi düşünceyi çürütür?',
-    options: ['Bitki kütlesini esas olarak topraktan alır.', 'Bitki büyümek için suya ihtiyaç duyar.', 'Toprak bitkiye mineral verir.', 'Bitki havadan karbondioksit alır.'],
-    correct: 0,
-    conceptIds: ['besin_uretir'],
-    convinced: 'İkna oldum! 75 kilo topraktan gelmiş olamaz. Bitki besinini kendisi üretiyormuş.',
-    doubt: 'Hmm, toprak ne kadar azalmış, ağaç ne kadar artmış? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+    id: 'alkali-order',
+    experimentId: TOPICS.alkali,
+    stem: 'Eşit büyüklükte lityum (₃Li), sodyum (₁₁Na) ve potasyum (₁₉K) parçaları ayrı kaplardaki suya atılıyor. Bu metallerin suyla tepkime şiddeti hangisinde doğru sıralanmıştır?',
+    options: ['Li > Na > K', 'Na > K > Li', 'K > Li > Na', 'K > Na > Li', 'Li = Na = K'],
+    correct: 3,
+    conceptIds: ['siralama'],
+    convinced: 'Tamam, ikna oldum! Lityum sakin, potasyum en şiddetli. Sodyum da ortada.',
+    doubt: 'Hmm, hangisi yavaşça köpürdü, hangisi alev aldı? Deneyi bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'alkali-reason',
+    experimentId: TOPICS.alkali,
+    stem: 'Lityum, sodyum ve potasyum periyodik tablonun aynı grubunda yukarıdan aşağıya sıralanır. Bu sırada,\nI. atom yarıçapı artar,\nII. son katmandaki elektron daha kolay kopar,\nIII. suyla tepkime yavaşlar\nyargılarından hangileri doğrudur?',
+    options: ['Yalnız I', 'Yalnız III', 'I ve II', 'II ve III', 'I, II ve III'],
+    correct: 2,
+    conceptIds: ['elektron_uzak'],
+    convinced: 'İkna oldum! Atom büyüdükçe son elektron uzaklaşıyor, kopması da kolaylaşıyor.',
+    doubt: 'Hmm, elektron çekirdekten uzaklaşınca daha mı sıkı tutulur? Deneyi bir daha izleyelim, sonra yeniden çöz.'
   }
 ]
 
@@ -206,21 +226,29 @@ export const CARDS = {
     truth: 'Tek kollu devrede akım her yerde aynıdır. Ampul, enerjiyi ışığa ve ısıya dönüştürür.',
     life: 'El fenerinin düğmesi devreyi açıp kapatır. Deneylerde yalnızca küçük piller kullanılır; prizle asla deney yapılmaz.'
   },
-  [TOPICS.molecule]: {
-    id: 'card-molecule',
-    title: 'Molekülün Şekli ve Polarlık',
-    formula: 'H₂O 104,5° · CO₂ 180°',
-    myth: 'Üç atomlu bütün moleküller dümdüzdür.',
-    truth: 'Su kırık doğru ve polardır. Karbondioksit doğrusal ve apolardır.',
-    life: 'Su polar olduğu için tuzu ve şekeri çözer, yağı çözmez. Yağlı tabağı bu yüzden yalnızca suyla temizleyemezsin.'
+  [TOPICS.faraday]: {
+    id: 'card-faraday',
+    title: 'Yıldırım ve Faraday Kafesi',
+    formula: 'Kafesin içinde E ≈ 0',
+    myth: 'Yıldırımda arabayı lastikleri korur.',
+    truth: 'Yük metalin dış yüzeyinde kalır ve oradan toprağa akar. Koruyan metal kafestir.',
+    life: 'Fırtınada metal gövdeli, kapalı bir araba güvenli bir sığınaktır; ağaç altı değildir.'
   },
-  [TOPICS.photosynthesis]: {
-    id: 'card-photosynthesis',
-    title: 'Fotosentez ve Işık',
-    formula: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂',
-    myth: 'Bitki yemeğini topraktan yer.',
-    truth: 'Bitki, ışık enerjisiyle su ve karbondioksitten kendi besinini üretir.',
-    life: 'Seralarda bitkiler daha iyi büyüsün diye ek ışık ve karbondioksit verilir. Soluduğun oksijen de fotosentezden gelir.'
+  [TOPICS.orbit]: {
+    id: 'card-orbit',
+    title: 'Yörünge: Durmadan Düşmek',
+    formula: 'v = √(g · R) ≈ 7,9 km/s',
+    myth: 'Uydular düşmez, çünkü orada yerçekimi yoktur.',
+    truth: 'Uydu da düşer. Yatay hızı çok büyük olduğu için yere varamaz, Dünya\'yı dolanır.',
+    life: 'Telefonun konumunu yörüngedeki uydularla bulur. Ay da böyle döner.'
+  },
+  [TOPICS.alkali]: {
+    id: 'card-alkali',
+    title: 'Alkali Metaller ve Su',
+    formula: '2K + 2H₂O → 2KOH + H₂',
+    myth: 'Bütün metaller suda aynı davranır.',
+    truth: 'Lityum, sodyum, potasyum sırasıyla tepkime şiddetlenir; son elektron giderek kolay kopar.',
+    life: 'Bu metaller suya değmesin diye yağda saklanır. Evde asla denenmez.'
   }
 }
 

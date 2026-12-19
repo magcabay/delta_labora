@@ -109,75 +109,124 @@ const ease = value => {
   return t * t * (3 - 2 * t)
 }
 
-/** Water and carbon dioxide start straight, then water bends to its angle and arrows show the pull of the bonds. */
-function createMolecules(root, result) {
-  const { waterAngle = 104.5, carbonDioxideAngle = 180 } = result.measurements ?? {}, LENGTH = 62, Y = 90
-  // pull: 1 towards the outer atoms, -1 towards the middle one.
-  const molecules = [
-    { name: 'Su', angle: waterAngle, x: 105, middle: ['O', 24, 'oxygen'], outer: ['H', 16, 'hydrogen'], pull: -1, kind: 'Polar' },
-    { name: 'Karbondioksit', angle: carbonDioxideAngle, x: 315, middle: ['C', 22, 'carbon'], outer: ['O', 24, 'oxygen'], pull: 1, kind: 'Apolar' }
-  ]
-  const atom = ([name, radius, style]) => `<g class="atom"><circle r="${radius}" class="${style}"/><text y="5" text-anchor="middle">${name}</text></g>`
-  root.innerHTML = `<svg viewBox="0 0 ${W} 256" role="img" aria-label="Molekül canlandırması">
-    <defs><marker id="teacher-arrow" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z"/></marker></defs>
-    ${molecules.map(({ name, x, middle, outer }) => `<g class="molecule"><path class="bond"/>${atom(outer)}${atom(outer)}${atom(middle)}
-      <path class="pull" marker-end="url(#teacher-arrow)"/><path class="pull" marker-end="url(#teacher-arrow)"/>
-      <text x="${x}" y="198" text-anchor="middle" class="place">${name}</text><text x="${x}" y="222" text-anchor="middle" class="clock"></text>
-      <text x="${x}" y="246" text-anchor="middle" class="kind"></text></g>`).join('')}</svg>`
-  const groups = [...root.querySelectorAll('.molecule')]
-  return {
-    end: 8, slow: 1,
-    note: 'Model canlandırması. Oklar, bağ elektronlarının çekildiği yönü gösterir.',
-    draw(time) {
-      const bend = ease((time - 1) / 2.5), arrows = ease((time - 4) / 1.2)
-      groups.forEach((group, i) => {
-        const { angle, x, pull, kind } = molecules[i], now = 180 + (angle - 180) * bend, half = now / 2 * Math.PI / 180
-        const sides = [-1, 1].map(side => [side * Math.sin(half), Math.cos(half)])
-        const ends = sides.map(([dx, dy]) => [x + dx * LENGTH, Y + dy * LENGTH])
-        group.querySelector('.bond').setAttribute('d', `M${ends[0]}L${x} ${Y}L${ends[1]}`)
-        const atoms = group.querySelectorAll('.atom')
-        for (const [n, [ax, ay]] of [...ends, [x, Y]].entries()) atoms[n].setAttribute('transform', `translate(${ax} ${ay})`)
-        group.querySelectorAll('.pull').forEach((arrow, n) => {
-          // Beside the bond, on the outer side of the angle.
-          const [dx, dy] = sides[n], side = n ? 1 : -1
-          const cx = x + dx * LENGTH * .55 + side * dy * 36, cy = Y + dy * LENGTH * .55 - side * dx * 36
-          arrow.setAttribute('d', `M${cx - dx * pull * 17} ${cy - dy * pull * 17}L${cx + dx * pull * 17} ${cy + dy * pull * 17}`)
-          arrow.style.opacity = arrows
-        })
-        group.querySelector('.clock').textContent = number(Math.round(now * 2) / 2) + '°'
-        group.querySelector('.kind').textContent = time > 5.5 ? kind : ''
-      })
-    }
-  }
-}
-
-/** Two equal plants, one in the light and one in the dark. Numbers appear only when they were measured. */
-function createPlants(root, result) {
-  const { gainLight, gainDark } = result.measurements ?? {}
-  const leaf = (y, side) => `<path d="M0 ${y}q${side * 14} -20 ${side * 36} -12q${side * -8} 20 ${side * -36} 12Z" class="leaf"/>`
-  const pots = [{ name: 'Işıkta', style: 'day', gain: gainLight, light: true }, { name: 'Karanlıkta', style: 'night', gain: gainDark }]
-  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Bitki canlandırması">${pots.map(({ name, style, light }, i) => {
-    const x = 105 + i * 210
-    return `<rect x="${x - 95}" y="4" width="190" height="200" rx="12" class="${style}"/>${light ? `<circle cx="${x + 64}" cy="36" r="17" class="sun"/>` : ''}
-      <g transform="translate(${x} 160)"><g class="plant"><path d="M0 0V-92" class="stalk"/>${leaf(-30, -1)}${leaf(-46, 1)}${leaf(-64, -1)}${leaf(-80, 1)}</g><path d="M-30 0H30L23 38H-23Z" class="pot"/></g>
-      <text x="${x}" y="228" text-anchor="middle" class="place">${name}</text><text x="${x}" y="252" text-anchor="middle" class="clock"></text>`
+/** Three cabins, one lightning each. Only what stands between the bolt and the sensor changes. */
+function createCages(root) {
+  const cabins = [{ name: 'Plastik', tyres: true }, { name: 'Metal, lastikli', metal: true, tyres: true }, { name: 'Metal, lastiksiz', metal: true }]
+  const LEFT = -42, RIGHT = 42, ROOF = 92, STRIKES = [1.2, 3.4, 5.6], GROUND = 214
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Yıldırım canlandırması"><rect width="${W}" height="${GROUND}" rx="12" class="storm"/>
+    ${cabins.map(({ name, metal, tyres }, i) => {
+    const floor = tyres ? 196 : GROUND
+    return `<g class="cabin" transform="translate(${70 + i * 140} 0)"><circle cy="16" r="13" class="iron"/>
+      <rect x="${LEFT}" y="${ROOF}" width="84" height="${floor - ROOF}" rx="6" class="${metal ? 'cage' : 'plastic'}"/>
+      ${metal ? [-21, 0, 21].map(x => `<path d="M${x} ${ROOF}V${floor}" class="cage"/>`).join('') : ''}
+      ${tyres ? [-26, 26].map(x => `<circle cx="${x}" cy="204" r="10" class="tyre"/>`).join('') : ''}
+      <circle cy="150" r="13" class="sensor"/><path class="bolt"/><g class="charge">${'<circle r="3.5"/>'.repeat(6)}</g>
+      <text y="236" text-anchor="middle" class="place">${name}</text><text y="257" text-anchor="middle" class="verdict"></text></g>`
   }).join('')}</svg>`
-  const plants = root.querySelectorAll('.plant'), clocks = root.querySelectorAll('.clock')
+  const groups = [...root.querySelectorAll('.cabin')]
+  const zigzag = (from, to) => Array.from({ length: 8 }, (_, i) => `${i ? 'L' : 'M'}${i % 7 ? (i % 2 ? 9 : -8) : 0} ${from + (to - from) * i / 7}`).join('')
   return {
     end: 8, slow: 1,
-    note: 'Canlandırma: iki bitkiye de eşit su verildi, yalnızca ışık farklı.',
+    note: 'Model canlandırması. Sarı noktalar elektrik yükünün yolunu gösterir.',
     draw(time) {
-      const part = ease((time - .5) / 6)
-      pots.forEach(({ gain, light }, i) => {
-        plants[i].setAttribute('transform', light ? `scale(${.6 + .4 * part})` : `scale(.6) rotate(${part * 9})`)
-        plants[i].style.filter = light ? '' : `saturate(${1 - part * .75})`
-        clocks[i].textContent = Number.isFinite(gain) ? `+${number(gain * part)} g` : part < 1 ? '' : light ? 'Besin üretti' : 'Besin üretemedi'
+      groups.forEach((group, i) => {
+        // One bolt that fades once: nothing here flickers.
+        const { metal, tyres } = cabins[i], after = time - STRIKES[i], hit = after >= 0, floor = tyres ? 196 : GROUND
+        const bolt = group.querySelector('.bolt')
+        bolt.setAttribute('d', zigzag(30, metal ? ROOF : 138))
+        bolt.style.opacity = hit ? Math.max(0, 1 - after / 1.3) : 0
+        group.querySelector('.sensor').dataset.state = hit ? (metal ? 'safe' : 'hit') : ''
+        group.querySelector('.verdict').textContent = hit ? (metal ? 'İçerisi güvenli' : 'Alan içeride') : ''
+        group.querySelector('.verdict').dataset.state = metal ? 'safe' : 'hit'
+        group.querySelectorAll('.charge circle').forEach((dot, n) => {
+          const side = n % 2 ? 1 : -1, way = after * 130 - (n >> 1) * 22, down = floor - ROOF
+          dot.style.opacity = metal && way > 0 && way < 42 + down + (GROUND - floor) ? 1 : 0
+          dot.setAttribute('cx', side * Math.min(42, Math.max(0, way)))
+          dot.setAttribute('cy', ROOF + Math.max(0, way - 42))
+        })
       })
     }
   }
 }
 
-const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.molecule]: createMolecules, [TOPICS.photosynthesis]: createPlants }
+/** Newton's cannon: three sideways throws from one mountain, worked out with the real law of gravity. */
+function createOrbits(root, result) {
+  const { orbitSpeed, escapeSpeed } = result.measurements ?? {}
+  const X = 210, Y = 138, EARTH = 78, SURFACE = 7.9, DT = .004 // Units: Earth's radius and the orbital speed at its surface.
+  const shots = [5, orbitSpeed > 0 ? orbitSpeed : 7.9, escapeSpeed > 0 ? escapeSpeed : 11.2].map((speed, i) => {
+    let x = 0, y = 1.12, vx = speed / SURFACE, vy = 0, turned = 0
+    const path = [[x, y]]
+    while (path.length < 4000 && Math.hypot(x, y) > 1 && Math.hypot(x, y) < 5 && turned < Math.PI * 2) {
+      const pull = DT / Math.hypot(x, y) ** 3
+      vx -= x * pull
+      vy -= y * pull
+      const before = Math.atan2(x, y)
+      x += vx * DT
+      y += vy * DT
+      turned += (Math.atan2(x, y) - before + Math.PI * 2) % (Math.PI * 2)
+      path.push([x, y])
+    }
+    return { speed, path, start: [.4, 2.3, 7][i], name: ['Yavaş: yere iner', 'Yörüngede: durmadan düşer', 'Çok hızlı: kaçar'][i], color: ['var(--red)', 'var(--green)', 'var(--purple)'][i] }
+  })
+  const at = ([x, y]) => `${(X + x * EARTH).toFixed(1)} ${(Y - y * EARTH).toFixed(1)}`
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Yörünge canlandırması"><rect width="${W}" height="262" rx="12" class="storm"/>
+    <circle cx="${X}" cy="${Y}" r="${EARTH}" class="earth"/><path d="M${X - 9} ${Y - EARTH + 2}L${X} ${Y - EARTH * 1.12}L${X + 9} ${Y - EARTH + 2}Z" class="iron"/>
+    ${shots.map(({ color }) => `<path class="track" style="stroke:${color}"/><circle r="6" class="probe" style="fill:${color}"/>`).join('')}
+    <text x="12" y="24" class="sky"></text><text x="12" y="45" class="sky"></text></svg>`
+  const tracks = root.querySelectorAll('.track'), probes = root.querySelectorAll('.probe'), [title, speedText] = root.querySelectorAll('.sky')
+  return {
+    end: 9.5, slow: 1,
+    note: 'Hesaplanmış canlandırma: hava direnci yok, dağın yüksekliği abartılı.',
+    draw(time) {
+      const now = shots.findLast(shot => time >= shot.start)
+      title.textContent = now?.name ?? ''
+      speedText.textContent = now ? number(now.speed) + ' km/s' : ''
+      shots.forEach(({ path, start }, i) => {
+        const step = Math.min(path.length - 1, Math.max(0, Math.round((time - start) * 1.6 / DT)))
+        tracks[i].setAttribute('d', time < start ? '' : 'M' + path.filter((_, n) => n <= step && (n % 12 === 0 || n === step)).map(at).join('L'))
+        probes[i].setAttribute('transform', `translate(${at(path[step])})`)
+        probes[i].style.opacity = time < start ? 0 : 1
+      })
+    }
+  }
+}
+
+/** Lithium, sodium and potassium on water. Equal pieces; only the metal differs. */
+function createMetals(root) {
+  const metals = [{ name: 'Lityum', bubbles: 5, speed: 22, roam: 3, says: 'Yavaşça köpürür' },
+    { name: 'Sodyum', bubbles: 10, speed: 42, roam: 24, says: 'Hızla kayar' }, { name: 'Potasyum', bubbles: 16, speed: 70, roam: 36, flame: true, says: 'Mor alevle yanar' }]
+  const SURFACE = 112, START = 1
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Alkali metal canlandırması">${metals.map(({ name, bubbles, flame }, i) => `<g class="beaker" transform="translate(${70 + i * 140} 0)">
+      <path d="M-56 ${SURFACE}H56V196Q56 206 46 206H-46Q-56 206-56 196Z" class="water"/><path d="M-60 66H-56V196Q-56 206-46 206H46Q56 206 56 196V66H60" class="glass"/>
+      <g class="piece">${flame ? '<path d="M-13 -4C-17 -24 -5 -30 0 -50C5 -30 17 -24 13 -4Z" class="flame"/>' : ''}<circle r="9" class="iron"/></g>
+      <g class="bubbles">${'<circle/>'.repeat(bubbles)}</g>
+      <text y="230" text-anchor="middle" class="place">${name}</text><text y="252" text-anchor="middle" class="kind"></text></g>`).join('')}</svg>`
+  const groups = [...root.querySelectorAll('.beaker')]
+  return {
+    end: 8, slow: 1,
+    note: 'Model canlandırması. Kabarcıklar tepkimede çıkan hidrojen gazıdır.',
+    draw(time) {
+      const after = Math.max(0, time - START), drop = Math.min(1, time / START)
+      groups.forEach((group, i) => {
+        const { speed, roam, flame, says } = metals[i], x = Math.sin(after * (1 + i * .9)) * roam * Math.min(1, after)
+        const y = 20 + (SURFACE - 24) * drop * drop
+        group.querySelector('.piece').setAttribute('transform', `translate(${x} ${y}) scale(${1 - ease(after / 9) * .5})`)
+        if (flame) group.querySelector('.flame').style.opacity = ease((after - .5) / .8)
+        group.querySelectorAll('.bubbles circle').forEach((bubble, n) => {
+          // The gas leaves the water right at the piece.
+          const age = (after * speed + n * 37) % 34
+          bubble.setAttribute('cx', x + Math.sin(n * 2.4) * (6 + age * .5))
+          bubble.setAttribute('cy', SURFACE + 10 - age)
+          bubble.setAttribute('r', 1.5 + n % 3)
+          bubble.style.opacity = after ? 1 - age / 34 : 0
+        })
+        group.querySelector('.kind').textContent = after > 1 ? says : ''
+      })
+    }
+  }
+}
+
+const FILMS = { [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals }
 
 /** The short repeat of the experiment: a calculated animation, at most 30 seconds. */
 export function createReplay(root, onEnd) {

@@ -1,7 +1,7 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 
-/** Chemistry and biology. Their halls are not built yet, so these ids are not in the shared contract. */
-export const TOPICS = { molecule: 'molecule', photosynthesis: 'photosynthesis' }
+/** New experiments. Their scenes are not built yet, so these ids are not in the shared contract. */
+export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali' }
 
 /** Lower case, no Turkish accents, no punctuation, one space around every word. */
 export function fold(text) {
@@ -18,26 +18,56 @@ export const numbersIn = text => (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map(valu
 /** True when the text contains a time or g value that the student really measured. */
 export function citesMeasurement(text, result) {
   const known = Object.entries(result.measurements ?? {})
-    .filter(([key, value]) => typeof value === 'number' && value > 0 && !/height|mass|days/i.test(key))
+    .filter(([key, value]) => typeof value === 'number' && value > 0 && !/height|mass/i.test(key))
     .map(([, value]) => value)
   if (result.g > 0 && !Object.values(TOPICS).includes(result.experimentId)) known.push(result.g)
   return numbersIn(text).some(said => known.some(value => Math.abs(said - value) <= Math.max(.05, value * .03)))
 }
 
 // The "says" rules run on folded text. They only judge answers when the model is unreachable.
+// "asked" is what Can said last, so a short answer does not have to repeat its subject.
 const GRAVITY = / (yer ?cekim|cekim|ivme|g )/
 const SMALL = / (kucu|az |azal|azdir|dusuk|zayif)/
 const BIG = / (buyu|fazla|guclu|yuksek)/
-const ON_MARS = / mars(ta|taki|in)? /
-const ON_EARTH = / dunya(da|daki|nin)? /
-const WATER = / (su|suda|suyun|h[2₂]o) /
-const CARBON_DIOXIDE = / (karbondioksit|karbon dioksit|co[2₂])/
-const BENT = / (kirik|acisal|bukuk|v sekl|v harf|(duz|dogrusal) degil)/
+
+/** The text cut before every name; "Mars'a göre" and "Mars'tan" belong to what stands before them. */
+const perName = (text, names) => text.split(new RegExp(`(?= (?:${names})(?!(?:a|ya|dan|tan) )\\S* )`)).map(part => part + ' ')
+
+/** "Mars'ta az", "Dünya'da büyük", "Mars düşük Dünya yüksek", "Mars 3,7 Dünya 9,8". */
+function marsPullsLess(whole) {
+  const text = whole.replace(/ ayni degil/g, ' farkli')
+  if (/ (ayni|esit|degil) /.test(text)) return false
+  const parts = perName(text, 'mars|dunya'), about = name => parts.filter(part => part.startsWith(' ' + name)).join(' ')
+  const mars = about('mars'), earth = about('dunya')
+  if (/ 3 [67]\d* /.test(mars) && / (9 [78]\d*|10) /.test(earth)) return true
+  const verdict = (part, right, wrong) => right.test(part) === wrong.test(part) ? 0 : right.test(part) ? 1 : -1
+  const verdicts = [verdict(mars, SMALL, BIG), verdict(earth, BIG, SMALL)]
+  if (verdicts.includes(-1)) return false
+  if (verdicts.includes(1)) return true
+  // "Küçük olan Mars": the word stands before the only name.
+  return !earth ? Boolean(mars) && SMALL.test(text) && !BIG.test(text) : !mars && BIG.test(text) && !SMALL.test(text)
+}
+
+const STRONG = / (siddet|hizli|guclu|patla|alev|tutus)/
+const WEAK = / (yavas|sakin|zayif|hafif|az )/
+/** Lithium is the calmest, potassium the fiercest. */
+function alkaliOrder(whole) {
+  const text = whole.replace(/ (siddetli|hizli|guclu) degil/g, ' yavas')
+  const down = / potasyumdan lityuma/.test(text) || (/ potasyum.* lityum/.test(text) && !/ lityum.* potasyum/.test(text))
+  if (/ (sirasiyla|sirayla|gittikce|giderek|dogru|indikce|inildikce|lityumdan potasyuma)/.test(text)) {
+    const rises = / (art(ar|iyor|ti)|siddetlen|hizlan)/.test(text), falls = / (azal|yavasla)/.test(text)
+    if (rises !== falls) return rises !== down
+  }
+  const parts = perName(text, 'lityum|sodyum|potasyum'), about = name => parts.filter(part => part.startsWith(' ' + name)).join(' ')
+  const lithium = about('lityum'), potassium = about('potasyum')
+  if ((STRONG.test(lithium) && !WEAK.test(lithium)) || (WEAK.test(potassium) && !STRONG.test(potassium))) return false
+  return (STRONG.test(potassium) && !WEAK.test(potassium)) || (WEAK.test(lithium) && !STRONG.test(lithium))
+}
 
 /**
  * Required concepts per experiment. "topic" is shown to the student, so it must not give the answer away.
  * @type {Record<string, { claim: string, convinced: string, concepts: Array<{ id: string, topic: string,
- *   meaning: string, hints: string[], measured?: boolean, says?: (text: string) => boolean }> }>}
+ *   meaning: string, hints: string[], measured?: boolean, says?: (text: string, asked: string) => boolean }> }>}
  */
 export const GUIDES = {
   [EXPERIMENTS.gravity]: {
@@ -49,19 +79,21 @@ export const GUIDES = {
         topic: 'Yerçekimi',
         meaning: 'Mars\'ın yerçekimi ivmesi Dünya\'nınkinden küçüktür.',
         hints: ['İki gezegenin g değerlerini yan yana koy. Ne görüyorsun?', 'Dünya\'da g yaklaşık 9,8. Senin ölçtüğün g bununla aynı mı?'],
-        says: text => GRAVITY.test(text) && !/ (ayni|degil) /.test(text) &&
-          ((ON_MARS.test(text) && SMALL.test(text) && !BIG.test(text) && !/ (dunya(da|daki|nin)) .* (kucu|az |dusuk|zayif)/.test(text)) ||
-          (ON_EARTH.test(text) && BIG.test(text) && !SMALL.test(text) && !/ mars(ta|taki|in) .* (buyu|fazla|guclu|yuksek)/.test(text)))
+        says: (text, asked) => marsPullsLess(text) && (GRAVITY.test(text) ||
+          (GRAVITY.test(asked) && !/ sure/.test(asked) && !/ (sure|zaman|saniye|yavas|hizli|gec |erken|kutle|yukseklik)/.test(text)))
       },
       {
         id: 'sure_g_ile_ilgili',
         topic: 'Düşme süresi',
         meaning: 'Düşme süresi yerçekimi ivmesine bağlıdır: g küçülünce aynı yükseklikten düşme süresi uzar (veya g büyüyünce kısalır).',
         hints: ['Peki yerçekimi değişince düşme süresine ne oluyor? Nedenini de söyle.', 'Aynı yükseklikten bıraktın. Süreyi değiştiren şey ne olabilir?'],
-        says: text => {
-          if (!GRAVITY.test(text) || / (ayni sure|etkilemez|bagli degil)/.test(text)) return false
-          const slow = / (yavas|gec |uzun|uza|artar|artiyor)/.test(text), fast = / (hizli|cabuk|erken|kisa|azalir)/.test(text)
-          return (slow && !fast && SMALL.test(text) && !BIG.test(text)) || (fast && !slow && BIG.test(text) && !SMALL.test(text))
+        says: (text, asked) => {
+          if (!GRAVITY.test(text + asked) || / (ayni sure|etkilemez|bagli degil)/.test(text)) return false
+          const slow = / (yavas|gec |uzun|uza|uzu|artar|artiyor)/.test(text), fast = / (hizli|cabuk|erken|kisa|azalir|azaliyor)/.test(text)
+          const big = BIG.test(text) || / art(inca|arsa|tikca) /.test(text)
+          // "Yerçekimi artınca süre azalır": here "azalır" is about the time.
+          const small = SMALL.test(big ? text.replace(/ (azalir|azaliyor) /, ' ') : text)
+          return (slow && !fast && small && !big) || (fast && !slow && big && !small)
         }
       },
       {
@@ -142,69 +174,114 @@ export const GUIDES = {
       }
     ]
   },
-  [TOPICS.molecule]: {
-    claim: 'Üç atomlu bütün moleküller dümdüzdür! Su da karbondioksit gibi dümdüz durur. Aksini kanıtlayabilir misin?',
-    convinced: 'Tamam, ikna oldum! Su kırık doğru, karbondioksit doğrusalmış. Suyu polar yapan da bu şekilmiş.',
+  [TOPICS.faraday]: {
+    claim: 'Yıldırımda araba seni lastikleri sayesinde korur! Lastik elektriği geçirmez, bitti gitti. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Koruyan lastik değil, metal kafesmiş. Yük metalin dış yüzeyinde kalıp toprağa akıyor, içeri girmiyor.',
     concepts: [
       {
-        id: 'sekil_farkli',
-        topic: 'Molekülün şekli',
-        meaning: 'Su molekülü kırık doğrudur (açısaldır) ya da karbondioksit molekülü doğrusaldır; üç atomlu olmaları şekillerini aynı yapmaz.',
-        hints: ['İkisinin modelini yan yana koy. Şekilleri gerçekten aynı mı?', 'Suyun iki hidrojeni oksijenin tam karşılıklı iki yanında mı duruyor?'],
+        id: 'metal_korur',
+        topic: 'Koruyan şey',
+        meaning: 'İçeridekini koruyan metal kafestir; plastik kabin korumaz.',
+        hints: ['Plastik kabinde ve metal kafeste sensör ne gösterdi?', 'İki kabin arasında değişen tek şey neydi? Sonuç nasıl değişti?'],
         says: text => {
-          if (/ (karbondioksit|co[2₂])((?! su| h[2₂]o).)* (kirik|acisal|bukuk)/.test(text) || / (kirik|acisal|bukuk) degil/.test(text)) return false
-          return (WATER.test(text) && BENT.test(text)) ||
-            (CARBON_DIOXIDE.test(text) && / (dogrusal|duz|dumduz)(dur|dir)? (?!degil)/.test(text) && !WATER.test(text))
+          if (/ (metal|kafes)\S* (degil|koruma[zd]|korumuyor)/.test(text)) return false
+          const bad = / (koruma[zd]|korumuyor|kirmizi|gecti|girdi|guvenli degil)/.test(text)
+          const good = / (koru(?!ma[zd]|muyor)|guvenli(?! degil)|yesil|gecme[zd]|gecirme[zd]|gireme[zd]|girme[zd]|girmiyor|ulasma[zd])/.test(text)
+          return (/ (metal|kafes)/.test(text) && good) || (/ plastik/.test(text) && bad)
         }
       },
       {
-        id: 'polarlik',
-        topic: 'Polarlık',
-        meaning: 'Su kırık doğru olduğu için polardır ya da karbondioksit doğrusal olduğu için bağlarının etkisi birbirini götürür ve molekül apolardır.',
-        hints: ['Şekil farklıysa ne değişir? Hangisinin bir ucu eksi, öbür ucu artı olur?', 'Karbondioksitte iki bağ ters yöne çekiyor. Suda da öyle mi? Bundan ne çıkar?'],
-        says: text => !/ (su|h[2₂]o)((?! karbon| co[2₂]).)* (apolar|kutupsuz|polar degil)/.test(text) &&
-          !/ (karbondioksit|co[2₂])((?! su | h[2₂]o ).)* (polar|kutuplu)(?!\S* degil)/.test(text) &&
-          ((WATER.test(text) && / (polar|kutuplu)/.test(text)) || (CARBON_DIOXIDE.test(text) && / (apolar|kutupsuz|polar degil)/.test(text)))
+        id: 'lastik_onemsiz',
+        topic: 'Lastiklerin rolü',
+        meaning: 'Lastikler çıkarılınca da metal kafes korur; koruyan lastik değildir.',
+        hints: ['Lastikleri söktüğünde sensör kırmızı yandı mı?', 'Lastikli ve lastiksiz kafesi karşılaştır. Fark var mı?'],
+        says: text => {
+          if (!/ lastik/.test(text)) return false
+          if (/ lastik(siz|ler olmadan|ler olmasa|ler olmayinca|leri? (sok|cikar)\S*)/.test(text)) {
+            return / (yine|hala|koru|guvenli|yesil|ayni|fark yok|degisme[zd])/.test(text) && !/ (koruma[zd]|korumuyor|kirmizi|guvenli degil)/.test(text)
+          }
+          return / lastik\S* (\S+ )?(degil|onemsiz|etkilemez|etkisi yok|ilgisi yok|rolu yok|gerek yok|koruma[zd]|korumuyor|(hic )?(fark ?etme|onemli degil|bir sey degistirme))/.test(text)
+        }
       },
       {
-        id: 'olcum_kaniti',
-        topic: 'Ölçüm kanıtı',
-        meaning: 'Öğrenci iddiasını modelde ölçtüğü bir bağ açısıyla destekler.',
-        measured: true,
-        hints: ['Göz yanılabilir! Ölçtüğün açı kaç derece?', 'Ölçümlerine bak ve bana bir açı söyle.']
+        id: 'yuk_dis_yuzeyde',
+        topic: 'Yükün yolu',
+        meaning: 'Elektrik yükü metalin dış yüzeyinde kalır ve oradan toprağa akar; içeri girmez.',
+        hints: ['Yıldırım kafese çarptı ama içeri girmedi. Peki nereye gitti?', 'Elektrik yükü metalin neresinde dolaşıyor olabilir?'],
+        says: (text, asked) => / (yuk(u|un|ler|leri)? |elektri|akim|yildirim|elektron)/.test(text + asked) &&
+          / (dis (yuzey|taraf|kis)|dista|disin|disar|yuzey|etraf|cevre|topra)/.test(text) &&
+          !/ (icinden gec|icine gir|iceri gir|ic yuzey)(?!me|miyor)/.test(text) && !/ (kalma[zd]|akma[zd]|gitme[zd]|degil) /.test(text)
       }
     ]
   },
-  [TOPICS.photosynthesis]: {
-    claim: 'Bitki yemeğini topraktan yer! Işık olsa da olur, olmasa da. Aksini kanıtlayabilir misin?',
-    convinced: 'Tamam, ikna oldum! Bitki yemeğini topraktan almıyor, ışığın enerjisiyle kendisi üretiyormuş.',
+  [TOPICS.orbit]: {
+    claim: 'Uydular düşmez, çünkü orada yerçekimi yok! Uzayda her şey havada asılı kalır. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Orada da yerçekimi varmış. Uydu durmadan düşüyor ama yana doğru çok hızlı gittiği için yere varamıyor.',
     concepts: [
       {
-        id: 'isik_gerekli',
-        topic: 'Işığın rolü',
-        meaning: 'Fotosentez için ışık gerekir; ışık enerji sağlar, karanlıkta bitki fotosentez yapamaz.',
-        hints: ['Karanlıktaki bitkiye ne oldu? Işığın bu işte ne görevi var?', 'İki bitkinin suyu aynıydı. Farkı ne yarattı?'],
-        says: text => {
-          if (!/ (isik|isig|gunes|karanli)/.test(text) || / (gereksiz|gerekmez|gerekmiyor|gerek yok|onemsiz|farketmez|fark etmez)/.test(text)) return false
-          const without = / (isiksiz|karanli\S*|isik (olmadan|olmayinca|olmazsa|yoksa|yokken))/.test(text)
-          const fails = / (yapama|yapmaz|buyume[zd]|buyuyeme|ureteme|uretmez|artma[zd]|soldu|solar)/.test(text)
-          return without ? fails : !fails && / (gerek|lazim|sart|olmali|kullan|enerji|buyu|uret|art[ait])/.test(text)
+        id: 'yercekimi_var',
+        topic: 'Uzayda yerçekimi',
+        meaning: 'Uydunun bulunduğu yükseklikte de yerçekimi vardır; yörüngede tutan odur.',
+        hints: ['Yerçekimi olmasaydı fırlattığın uydu nereye giderdi?', 'Uydunun yolu neden düz değil de eğri? Onu ne büküyor?'],
+        says: (text, asked) => {
+          const free = / (duz|ucup|uzaklas|kacar|uzaya|savrul)/.test(text)
+          if (/ (olmasaydi|olmasa|olmazsa|yok olsa\S*)/.test(text)) return GRAVITY.test(text) && free
+          if (/ olmasaydi/.test(asked) && GRAVITY.test(asked) && free) return true
+          if (/ (yok|yoktur|sifir|olmadig\S*)(?! degil) /.test(text)) return false
+          return (GRAVITY.test(text) && / (var|vardir|varmis|cek|buk|tut|etki|yok degil|sifir degil)/.test(text.replace(/ (yer ?)?cekim\S*/g, ' '))) ||
+            / (dunya|yer)\S* .*(cekiyor|ceker|cektigi|cekmesi)/.test(text)
         }
       },
       {
-        id: 'besin_uretir',
-        topic: 'Besinin kaynağı',
-        meaning: 'Bitki besinini topraktan hazır almaz; su ve karbondioksitten kendisi üretir (glikoz).',
-        hints: ['Toprak neredeyse hiç eksilmiyor. Öyleyse bitki besinini nereden buluyor?', 'Bitki suyu ve havadaki karbondioksiti ne yapıyor?'],
-        says: text => / (besin|glikoz|seker|yemeg|yemek|gida)/.test(text) && / (uret|yapar|yapiyor|yapti|olustur|sentez)/.test(text) &&
-          !/ (uretme[zd]|uretmiyor|ureteme|yapma[zd]|yapmiyor)/.test(text)
+        id: 'surekli_duser',
+        topic: 'Uydunun hareketi',
+        meaning: 'Yörüngedeki uydu da sürekli Dünya\'ya doğru düşer.',
+        hints: ['Yavaş attığın uydu yere indi. Hızlı olan hiç mi düşmüyor?', 'Uydunun yolu sürekli Dünya\'ya doğru kıvrılıyor. Buna ne denir?'],
+        says: text => / (dus(er|uyor|mekte|me halinde|tug)|serbest dusus)/.test(text) &&
+          !/ (dusmez|dusmuyor|dusmedi) (cunku|zaten)/.test(text) && !/ (yavas|dur(ursa|unca|sa)|hizi (azal|yetme|az ))/.test(text) && !/ (duser|dusuyor) (degil|diyemey)/.test(text)
       },
       {
-        id: 'olcum_kaniti',
-        topic: 'Ölçüm kanıtı',
-        meaning: 'Öğrenci iddiasını kendi ölçtüğü bir kütle artışıyla destekler.',
-        measured: true,
-        hints: ['Güzel anlattın ama sayı nerede? Bitki kaç gram arttı?', 'Ölçümlerine bak ve bana bir sayı ver.']
+        id: 'yatay_hiz',
+        topic: 'Hızın rolü',
+        meaning: 'Uydu yatay hızı çok büyük olduğu için düşerken yere varamaz, Dünya\'nın çevresinde dolanır.',
+        hints: ['Aynı yerden attın, biri yere çarptı, biri döndü. Neyi değiştirdin?', 'Madem düşüyor, neden yere varamıyor?'],
+        says: text => / (hiz|km)/.test(text) && !/ (hiz\S* (yok|onemsiz|etkileme|ilgisi)|yavas)/.test(text) &&
+          / (yatay|yana|yan |ileri|yere (\S+ )?(var|carp|dusme|ulas|deg)|iskala|kavis|yuvarlak|don(er|uyor|dug)|dolan|etraf|cevre|yorunge)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.alkali]: {
+    claim: 'Bütün metaller suda aynı davranır! Metal metaldir, suya atarsın, dibe batar. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Lityum, sodyum, potasyum sırasıyla tepkime şiddetleniyor. Son elektron uzaklaştıkça daha kolay kopuyormuş.',
+    concepts: [
+      {
+        id: 'ayni_degil',
+        topic: 'Metallerin tepkisi',
+        meaning: 'Metaller suda aynı davranmaz; tepkimelerin şiddeti farklıdır.',
+        hints: ['Üç metali suya attın. Üçünde de aynı şeyi mi gördün?', 'Lityumla potasyumu karşılaştır. Suda ne yaptılar?'],
+        says: text => !/ farkli (degil|davranma)/.test(text) &&
+          (/ (farkli|degisik)/.test(text) || / ayni .*(degil|davranma[zd]|davranmiyor|verme[zd]|vermiyor|olma[zd])/.test(text) || alkaliOrder(text))
+      },
+      {
+        id: 'siralama',
+        topic: 'Tepkimenin sırası',
+        meaning: 'Suyla tepkime lityum, sodyum, potasyum sırasıyla şiddetlenir.',
+        hints: ['Üçünü sakinden şiddetliye doğru sıralayabilir misin?', 'Hangisi yavaşça köpürdü, hangisi alev aldı?'],
+        says: (text, asked) => alkaliOrder(text) ||
+          (/ siralayabilir/.test(asked) && / (lityum|li) .*(sodyum|na) .*(potasyum|k) /.test(text))
+      },
+      {
+        id: 'elektron_uzak',
+        topic: 'Şiddetin nedeni',
+        meaning: 'Grupta aşağı indikçe atom büyür; son elektron çekirdekten uzaklaşır ve daha kolay kopar.',
+        hints: ['Üçünün de son katmanında bir elektron var. Öyleyse farkı ne yaratıyor?', 'Hangi atom daha büyük? Bu, son elektronu nasıl etkiler?'],
+        says: text => {
+          if (!/ (elektron|atom|yaricap|cekirde|katman)/.test(text)) return false
+          const far = / (uzak|uzag|kolay|buyu|artar|artiyor|fazla)/.test(text), near = / (zor|yakin|kucuk|kucul)/.test(text)
+          const lithium = / lityum(un|da|unki)? /.test(text), potassium = / potasyum(un|da|unki)? /.test(text)
+          if (far && near) return lithium && potassium && / (lityum((?! potasyum).)* (zor|yakin|kucuk)|potasyum((?! lityum).)* (uzak|kolay|buyuk))/.test(text)
+          return near ? lithium && !potassium : far && (!lithium || potassium)
+        }
       }
     ]
   }

@@ -111,7 +111,8 @@ Son güncelleme: 19 Aralık 2026
 - Can'ın sahnesi: ikna ve kendi deneyin ekranlarında pencerenin sol yarısı Can'dır; soru, tekrar ve kart ekranlarında sohbetin üstüne geçer. Konuşurken öne eğilir (`can-view.js`)
 - İkna anı: yeni kanıtlanan kavramın rozeti parlar. Hepsi tamamlanınca `sfx('freeze')`, ışıklar kısılır, Can turuncudan yeşile aşağıdan yukarı döner, sonra `sfx('win')`. Aynı an sorunun açıklaması kabul edilince de olur; kart oradan sonra gelir.
 - Büyük kıyas: iki önemli sayı grafiğin üstünde büyük yazıyla durur (Dünya 1,43 s, Mars 2,33 s)
-- Kimya (`molecule`) ve Biyoloji (`photosynthesis`): birer yanlış iddia, 2'şer soru, 1'er kart, kısa tekrar canlandırması. Salonlar hazır olmadığı için elle yazılmış örnek sonuçlarla denendi.
+- Yeni üç deneyin Can tarafı: `faraday` (yıldırım kafesi), `orbit` (uydu), `alkali` (suda metaller). Her biri için yanlış iddia, 3 kavram, 2 soru, 1 kart, deney sırasında 1 kısa soru ve kısa tekrar canlandırması. Sahneler hazır olmadığı için elle yazılmış örnek sonuçlarla baştan sona denendi. Molekül ve fotosentez kaldırıldı.
+- Can kısa cevabı son sözüyle birlikte okur: g'yi sorduysa "mars düşük dünya yüksek" veya "Mars 3,7 Dünya 9,8" kabul edilir. Aynı ipucu art arda gelmez.
 - Görsel denemeler (Blender ve Gemini): yerçekimi kartının resmi ve dönen madalyası, elektrik devresi tekrarındaki düzenek (`src/teacher/art`)
 - "Laboratuvarda tekrar et": yanlış cevaptan sonra `scene:goto { to: "physics-lab", params: { retry } }` gönderir. "Hocaya Anlat" ile dönünce öğrenci aynı soruya devam eder. Can'ın penceresindeki canlandırma da kalır.
 
@@ -120,12 +121,13 @@ Son güncelleme: 19 Aralık 2026
 - Soru balonu: `const answer = await askQuick(ctx, { experimentId, questionId })`. Cevap `{ questionId, choice, text, correct }`, öğrenci geçerse `null` olur. `questionId` yazılmazsa deneyin ilk sorusu gelir.
 - Soru kimlikleri: `gravity-mars-time`, `gravity-mass`, `feather-air`, `feather-vacuum`, `circuit-after-bulb`, `circuit-open`
 - Devre deneyi `experimentId: 'circuit'` ile açılır. Ölçümler: `voltage`, `resistance`, `current`, `currentAfter`. Grafik: x gerilim, y akım.
+- Yıldırım kafesi `experimentId: 'faraday'` ile açılır. Ölçümler isteğe bağlı: `plasticField`, `tyreField`, `cageField` (kabinin içindeki elektrik alanı, kV/m). Kısa soru: `faraday-no-tyres`.
 
 **Miraç için**
-- Kimya ve Biyoloji salonları `teacher:open` ile bu sonuçları göndersin; adlar önerimdir, uymazsa değiştiririz. `planet: 'earth'`, `g: 9.8` yine gerekli.
-  - `experimentId: 'molecule'`, ölçümler: `waterAngle`, `carbonDioxideAngle` (derece)
-  - `experimentId: 'photosynthesis'`, ölçümler: `days`, `gainLight`, `gainDark`, istenirse `gainDry` (kütle artışı, gram). Boy yerine kütle ölçülsün: karanlıkta kalan fide de uzar, ama kütlesi artmaz.
-- Bu iki ad `EXPERIMENTS` içinde yok; şimdilik `src/teacher/concepts.js` içindeki `TOPICS`'te duruyor. Sözleşmeye eklersen oradan alırım.
+- `orbit` ve `alkali` sahneleri `teacher:open { experimentId, result }` göndersin. Ölçümler isteğe bağlı; yoksa Can öğrencinin gördüklerini kanıt sayar. `planet: 'earth'`, `g: 9.8` yine gerekli.
+  - `orbit`: `orbitSpeed`, `escapeSpeed` (km/s)
+  - `alkali`: `lithiumTime`, `sodiumTime`, `potassiumTime` (saniye). Üç parça eşit büyüklükte olsun.
+- Bu adlar `EXPERIMENTS` içinde yok; şimdilik `src/teacher/concepts.js` içindeki `TOPICS`'te duruyor. Sözleşmeye eklersen oradan alırım.
 - Defter şu an yalnızca Can'ın penceresinden açılır. Üst çubuğa düğme istersen `openNotebook(ctx)` hazır.
 - `SAMPLE_RESULTS` içinde devre örneği yok, bu yüzden `/dev/teacher` sayfasında devre düğmesi de yok.
 - `npm run test:browser` Akın'ın bilgisayarında `/dev/physics` adımında fare kilidini beklerken düşüyor (`test/browser.mjs:177`). `/dev/teacher` adımı tek başına geçiyor.
@@ -133,11 +135,11 @@ Son güncelleme: 19 Aralık 2026
 **Sıradaki**
 1. `.env` içine anahtar yazıp gerçek modelle denemek
 2. Gerçek mikrofonla Türkçe konuşarak denemek
-3. Görsel tarz beğenilirse tüy ve gülle, devre, molekül ve fotosentez kartlarına da resim
-4. Kimya ve Biyoloji salonları gelince gerçek sonuçlarla denemek
+3. Görsel tarz beğenilirse öbür kartlara da resim
+4. Yıldırım kafesi, uydu ve alkali sahneleri gelince gerçek sonuçlarla denemek
 
 **Bilinen eksikler**
-- Devre, molekül ve fotosentez deneylerinin yalnızca Can'ın penceresinde hesaplanmış tekrarı var.
+- Devre, yıldırım, uydu ve alkali deneylerinin yalnızca Can'ın penceresinde tekrarı var.
 - Hazır cevaplar anahtar kelimeyle karar verir; alışılmadık doğru cümleleri kaçırabilir.
 
 Denetim: `node src/teacher/teacher.test.mjs`

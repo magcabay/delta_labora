@@ -80,22 +80,37 @@ function readCircuit(text, said, result) {
   }
 }
 
-function readMolecule(text, said) {
-  if (/ (metan|ch[4₄])/.test(said)) return { facts: 'Metanda (CH₄) bağ açısı 109,5 derecedir. Dört hidrojen düzgün dörtyüzlü biçiminde dizilir, bağların etkisi birbirini götürür ve molekül apolar olur.' }
-  if (/ (amonyak|nh[3₃])/.test(said)) return { facts: 'Amonyakta (NH₃) bağ açısı yaklaşık 107 derecedir. Molekül üçgen piramit biçimindedir ve su gibi polardır.' }
-  if (/ su\S* .*(duz|dogrusal) olsa/.test(said)) return { facts: 'Su doğrusal olsaydı iki bağın etkisi birbirini götürürdü ve su apolar olurdu. O zaman tuzu bugünkü gibi çözemezdi.' }
+function readCage(text, said) {
+  if (/ (agac|agacin|semsiye)/.test(said)) return { facts: 'Ağacın altı tehlikelidir: yıldırım yüksek şeylere daha kolay düşer ve yük ağaçtan yere, çevreye yayılır. Fırtınada kapalı bir binaya ya da metal gövdeli bir arabaya girilir.' }
+  if (/ (ucak|ucag)/.test(said)) return { facts: 'Uçağın metal gövdesi de bir kafes gibidir. Yük gövdenin dış yüzeyinden akıp gider, yolculara ulaşmaz.' }
+  if (/ (cam|pencere|kapi|delik)/.test(said)) return { facts: 'Küçük bir açıklık korumayı bozmaz, yük yine metalin dışından akar. Ama kolunu dışarı çıkarmak tehlikelidir. Fırtınada camlar kapalı tutulur ve metal kısımlara dokunulmaz.' }
+  if (/ (plastik|tahta|ahsap|ustu acik)/.test(said)) return { facts: 'Çevreni saran metal olmayınca yük dışarıda tutulamaz. Plastik, ahşap ya da üstü açık bir araç yıldırımdan korumaz.' }
   return null
 }
 
-function readPlant(text, said) {
-  if (/ (karanli|isiksiz|isi[kg]\S* (kapat|olmasa|olmazsa|yok|kes))/.test(said)) return { facts: 'Işık olmayınca bitki fotosentez yapamaz ve yeni besin üretemez. Bir süre depoladığı besinle yaşar, sonra solar.' }
-  if (/ (susuz|su\S* (vermes|vermez|olmasa|olmazsa|kes))/.test(said)) return { facts: 'Su, fotosentezin ham maddelerinden biridir. Susuz kalan bitki gözeneklerini kapatır, fotosentezi yavaşlar ve sonunda solar.' }
-  if (/ (isik|isig)/.test(said) && / (artir|fazla|iki kat|2 kat|cok)/.test(said)) return { facts: 'Işık artınca fotosentez önce hızlanır. Bir noktadan sonra karbondioksit veya sıcaklık sınır olur ve hız artık değişmez.' }
+function readOrbit(text, said) {
+  const speed = text.match(/(\d+(?:[.,]\d+)?)\s*(?:km|kilometre)/iu), kms = speed ? Number(speed[1].replace(',', '.')) : 0
+  const at = kms ? `Saniyede ${number(kms)} km: ` : ''
+  if (kms >= 11.2 || / (cok daha hizli|iki kat)/.test(said)) return { facts: at + 'Saniyede yaklaşık 11,2 km\'yi geçen uydu Dünya\'ya geri dönmez, uzaklaşıp gider. Buna kaçış hızı denir.' }
+  if (kms >= 7.9 || (!kms && / (hizli|hizlan)/.test(said))) return { facts: at + 'Yörünge hızından, yani yaklaşık 7,9 km/s\'den biraz hızlı giden uydu çember yerine uzamış bir yörünge çizer. Yaklaşık 11,2 km/s\'de ise Dünya\'dan kaçar.' }
+  if (kms || / (yavas|dur(sa|ursa|dur))/.test(said)) return { facts: at + 'Hızı yörüngede kalmaya yetmeyen uydunun yolu Dünya\'ya doğru kıvrılır ve yere ulaşır. Gerçekte atmosfere girince ısınır, çoğu parçası yanar.' }
+  if (/ yercekimi/.test(said) && / (yok|olmasa|kapat|kalksa)/.test(said)) return { facts: 'Yerçekimi bir anda yok olsaydı uydu dönmeyi bırakır, o anki yönünde dümdüz uzaklaşırdı.' }
   return null
 }
 
-const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.molecule]: readMolecule, [TOPICS.photosynthesis]: readPlant }
-const EXAMPLES = { [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.molecule]: 'Metan molekülü nasıl olur?', [TOPICS.photosynthesis]: 'Işığı iki kat artırsak ne olur?' }
+function readAlkali(text, said) {
+  if (/ (evde|mutfak|lavabo|kendim|biz denesek)/.test(said)) return { unsafe: true }
+  if (/ (rubidyum|sezyum)/.test(said)) return { facts: 'Rubidyum ve sezyum aynı grupta potasyumun altındadır. Son elektronları daha da uzakta olduğu için suyla potasyumdan bile şiddetli tepkimeye girerler.' }
+  if (/ (demir|civi|bakir|altin|gumus)/.test(said)) return { facts: 'Demir, bakır, gümüş ve altın oda sıcaklığındaki suda böyle kabarcık çıkarıp alev almaz. Demir yalnızca hava ve suyla yavaşça paslanır.' }
+  if (/ (buyuk|iki kat|daha cok|fazla)/.test(said)) return { facts: 'Daha büyük parça daha çok hidrojen gazı ve ısı çıkarır, tepkime tehlikeli olur. Bu yüzden laboratuvarda bile yalnızca minik parçalar kullanılır.' }
+  return null
+}
+
+const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali }
+const EXAMPLES = {
+  [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.faraday]: 'Yıldırım uçağa düşse ne olur?',
+  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?'
+}
 /** A question that Can can always answer. */
 export const ownExample = ({ experimentId }) => EXAMPLES[experimentId] ?? 'Ay\'da denesek ne olur?'
 
@@ -122,7 +137,7 @@ export function openQuestion(history) {
   return open
 }
 
-export const UNSAFE = 'Dur, {ad}! Prizle ve yüksek gerilimle asla deney yapılmaz, çok tehlikelidir. Biz yalnızca küçük pillerle çalışırız. Başka bir şey soralım mı?'
+export const UNSAFE = 'Dur, {ad}! Prizle, yüksek gerilimle ya da suyla tepkiyen metallerle kendi başına asla deney yapılmaz, çok tehlikelidir. Başka bir şey soralım mı?'
 const NUDGE = 'Tahminin yanlış çıkması sorun değil, {ad}. Bilim böyle ilerler! Sence artar mı, azalır mı, yoksa aynı mı kalır?'
 
 /** The own experiment without the model. Returns the reply and the finished steps. */

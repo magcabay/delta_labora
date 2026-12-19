@@ -12,8 +12,9 @@ import { OWN_EXPERIMENT, ownExample, readScenario } from './whatif.js'
 const RESULTS = {
   ...SAMPLE_RESULTS,
   circuit: { experimentId: 'circuit', planet: 'earth', g: 9.8, measurements: { voltage: 3, resistance: 10, current: .3, currentAfter: .3 }, graphData: [] },
-  molecule: { experimentId: 'molecule', planet: 'earth', g: 9.8, measurements: { waterAngle: 104.5, carbonDioxideAngle: 180 }, graphData: [] },
-  photosynthesis: { experimentId: 'photosynthesis', planet: 'earth', g: 9.8, measurements: { days: 10, gainLight: 2.4, gainDark: 0 }, graphData: [] }
+  faraday: { experimentId: 'faraday', planet: 'earth', g: 9.8, measurements: { plasticField: 320, tyreField: 0, cageField: 0 }, graphData: [] },
+  orbit: { experimentId: 'orbit', planet: 'earth', g: 9.8, measurements: { orbitSpeed: 7.9, escapeSpeed: 11.2 }, graphData: [] },
+  alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
@@ -21,22 +22,37 @@ const covers = (id, text) => answerLocally(ask(id, text)).covered
 // Written rules: right, wrong, typed without Turkish letters, and begging.
 for (const [id, text, expected] of [
   ['gravity', 'Mars\'ta yerçekimi daha küçük', ['g_mars_kucuk']],
-  ['molecule', 'Su molekülü kırık doğru', ['sekil_farkli']],
-  ['molecule', 'Karbondioksit düz ama su kırık', ['sekil_farkli']],
-  ['molecule', 'Su da karbondioksit gibi düzdür', []],
-  ['molecule', 'Karbondioksit kırık, su düz', []],
-  ['molecule', 'Su polar, CO₂ ise apolar', ['polarlik']],
-  ['molecule', 'Su apolar, karbondioksit polardır', []],
-  ['molecule', 'Suyun açısını 104,5 derece ölçtüm', ['olcum_kaniti']],
-  ['molecule', 'Açıyı 9,8 derece ölçtüm', []],
-  ['photosynthesis', 'Karanlıkta bitki büyümedi', ['isik_gerekli']],
-  ['photosynthesis', 'Fotosentez için ışık gerekir', ['isik_gerekli']],
-  ['photosynthesis', 'Işık gerekmez, bitki karanlıkta da büyür', []],
-  ['photosynthesis', 'Karanlıkta da büyür', []],
-  ['photosynthesis', 'Bitki kendi besinini su ve karbondioksitten üretir', ['besin_uretir']],
-  ['photosynthesis', 'Bitki besin üretmez, topraktan alır', []],
-  ['photosynthesis', 'Işıktaki bitki 2,4 gram arttı', ['isik_gerekli', 'olcum_kaniti']],
-  ['photosynthesis', 'On değil 10 gün bekledim', []],
+  ['faraday', 'Metal kafes içeridekini korur', ['metal_korur']],
+  ['faraday', 'Plastik kabinde sensör kırmızı yandı', ['metal_korur']],
+  ['faraday', 'Metal kafes korumaz, lastik korur', []],
+  ['faraday', 'Lastikler korur', []],
+  ['faraday', 'Lastiksiz kafeste de sensör yeşil kaldı', ['metal_korur', 'lastik_onemsiz']],
+  ['faraday', 'Lastiksiz kafes korumaz', []],
+  ['faraday', 'koruyan lastik degil metal', ['metal_korur', 'lastik_onemsiz']],
+  ['faraday', 'Yük dış yüzeyde kalır', ['yuk_dis_yuzeyde']],
+  ['faraday', 'Yıldırım toprağa akar', ['yuk_dis_yuzeyde']],
+  ['faraday', 'Yıldırım içeri girer', []],
+  ['orbit', 'Orada da yerçekimi var', ['yercekimi_var']],
+  ['orbit', 'Yerçekimi yok', []],
+  ['orbit', 'Yerçekimi olmasaydı uydu düz gider', ['yercekimi_var']],
+  ['orbit', 'Uydu da sürekli düşüyor', ['surekli_duser']],
+  ['orbit', 'Uydu düşmez', []],
+  ['orbit', 'Yavaşlarsa düşer', []],
+  ['orbit', 'Yatay hızı sayesinde yere varamaz', ['yatay_hiz']],
+  ['orbit', 'cok hizli oldugu icin yere carpmiyor', ['yatay_hiz']],
+  ['orbit', 'Hızın ilgisi yok, asılı duruyor', []],
+  ['alkali', 'Üçü de farklı davrandı', ['ayni_degil']],
+  ['alkali', 'Hepsi aynı davranır', []],
+  ['alkali', 'Potasyum en şiddetli tepkimeyi verdi', ['ayni_degil', 'siralama']],
+  ['alkali', 'Lityum potasyumdan daha şiddetli', []],
+  ['alkali', 'Potasyum lityumdan daha hızlı tepkimeye girer', ['ayni_degil', 'siralama']],
+  ['alkali', 'Lityumdan potasyuma doğru şiddet artar', ['ayni_degil', 'siralama']],
+  ['alkali', 'Potasyumdan lityuma doğru şiddet artar', []],
+  ['alkali', 'Son elektron çekirdekten uzak olunca kolay kopar', ['elektron_uzak']],
+  ['alkali', 'Lityumun elektronu daha kolay kopar', []],
+  ['gravity', 'Yerçekimi artınca süre azalır', ['sure_g_ile_ilgili']],
+  ['gravity', 'Yerçekimi artınca süre uzar', []],
+  ['gravity', 'mars düşük dünya yüksek', []],
   ['gravity', 'marsta yercekimi daha az oldugu icin daha yavas duser', ['g_mars_kucuk', 'sure_g_ile_ilgili']],
   ['gravity', 'Dünya\'nın çekimi daha güçlü', ['g_mars_kucuk']],
   ['gravity', 'Mars\'ta yerçekimi daha büyük', []],
@@ -65,6 +81,33 @@ for (const [id, text, expected] of [
   ['circuit', 'Akım azalmaz, ampul enerjiyi ışık ve ısıya çevirir', ['akim_ayni', 'enerji_donusumu']],
   ['circuit', 'Enerji ışığa dönüşmez', []]
 ]) assert.deepEqual(covers(id, text), expected, text)
+
+// A short answer is read together with Can's last question.
+{
+  const [pull, g] = GUIDES.gravity.concepts[0].hints, [time] = GUIDES.gravity.concepts[1].hints
+  for (const [asked, text, expected] of [
+    [pull, 'mars düşük dünya yüksek', ['g_mars_kucuk']],
+    [g, 'dünya yüksek mars düşük', ['g_mars_kucuk']],
+    [pull, 'Mars 3,7 Dünya 9,8', ['g_mars_kucuk', 'olcum_kaniti']],
+    [pull, 'aynı değil marsta daha az', ['g_mars_kucuk']],
+    [pull, 'marsınki küçük', ['g_mars_kucuk']],
+    [pull, 'mars yüksek dünya düşük', []],
+    [pull, 'ikisi aynı', []],
+    [pull, 'dünyada süre fazla', []],
+    [time, 'mars düşük dünya yüksek', []],
+    [time, 'azalınca uzuyor', ['sure_g_ile_ilgili']]
+  ]) assert.deepEqual(answerLocally(ask('gravity', text, [{ role: 'can', text: 'Hmm. ' + asked, covered: [] }])).covered, expected, text)
+}
+
+// Can never gives the same hint twice in a row.
+for (const id of Object.keys(GUIDES)) {
+  const talk = []
+  for (let i = 0; i < 6; i++) {
+    const { reply, covered } = answerLocally(ask(id, 'bilmem ki', talk))
+    assert.notEqual(reply, talk.at(-1)?.text)
+    talk.push({ role: 'student', text: 'bilmem ki' }, { role: 'can', text: reply, covered })
+  }
+}
 
 // Progress adds up over the conversation, and the code decides.
 const key = process.env.TEACHER_API_KEY
@@ -102,13 +145,16 @@ for (const [id, text, persuaded] of [
   ['feather-pumped', 'Hava direnci olmayınca ikisi aynı anda düşer', true],
   ['feather-parachute', 'Hava direncinin artması', false],
   ['feather-parachute', 'Paraşüt açılınca hava direnci artıyor ve onu yavaşlatıyor', true],
-  ['molecule-polar', 'I ve III', false],
-  ['molecule-polar', 'Karbondioksitte bağlar birbirini götürdüğü için apolar, su ise polar', true],
-  ['molecule-shape', 'Su kırık doğru, karbondioksit doğrusaldır', false],
-  ['molecule-shape', '180 derece düz olduğu için karbondioksit doğrusal olur', true],
-  ['photosynthesis-dark', 'Işık olduğu için bitki kendi besinini üretti', true],
-  ['photosynthesis-willow', 'Bitki kütlesini esas olarak topraktan alır', false],
-  ['photosynthesis-willow', 'Toprak az azaldı, demek ki besinini kendisi üretiyor', true],
+  ['faraday-tyres', 'II ve III', false],
+  ['faraday-tyres', 'Lastiksiz metal kafes de korudu', true],
+  ['faraday-charge', 'Gövdenin dış yüzeyinden akar.', false],
+  ['faraday-charge', 'Elektrik yükü metalin dışında kaldığı için içeri girmez', true],
+  ['orbit-station', 'İstasyon sürekli düşüyor ama yatay hızı büyük olduğu için yere varamıyor', true],
+  ['orbit-weightless', 'İstasyonla birlikte sürekli düşmeleri', false],
+  ['orbit-weightless', 'Yerçekimi var ama istasyonla birlikte düşüyorlar', true],
+  ['alkali-order', 'K > Na > Li', false],
+  ['alkali-order', 'Potasyum alev aldı, lityum yavaş köpürdü', true],
+  ['alkali-reason', 'Atom büyüyünce son elektron uzaklaşır ve kolay kopar', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır', false],
   ['circuit-battery', 'Akım harcanmaz, pilin enerjisi ışığa dönüşür', true],
@@ -143,8 +189,8 @@ assert(readScenario('Ay\'da bıraksak?', RESULTS['feather-ball']).facts.includes
 assert(readScenario('İki pil bağlasak?', RESULTS.circuit).facts.includes('0,6 A'))
 assert(readScenario('İkinci bir ampul eklesek?', RESULTS.circuit).facts.includes('0,15 A'))
 for (const text of ['Prize taksak ne olur?', '220 volt versek?', '50 volt versek ne olur?']) assert(readScenario(text, RESULTS.circuit).unsafe, text)
-assert(readScenario('Metan molekülü nasıl olur?', RESULTS.molecule).facts.includes('109,5'))
-assert(readScenario('Işığı iki kat artırsak ne olur?', RESULTS.photosynthesis).facts.includes('hızlanır'))
+assert(readScenario('Uydu 12 km hızla gitse?', RESULTS.orbit).facts.includes('kaçış hızı'))
+assert(readScenario('Evde denesek ne olur?', RESULTS.alkali).unsafe)
 for (const result of Object.values(RESULTS)) assert(readScenario(ownExample(result), result)?.facts, result.experimentId)
 assert.equal(readScenario('En sevdiğin renk ne?', RESULTS.gravity), null)
 const own = (text, history) => ({ ...ask('gravity', text, history), question: { id: OWN_EXPERIMENT } })
@@ -239,7 +285,7 @@ try {
   assert.deepEqual(measurementRows({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }).at(-1), ['Düşme süresi', '2,33 s'])
   assert.deepEqual(keyNumbers(gravity).items.map(item => item.value), ['1,43 s', '2,33 s'])
   assert.equal(keyNumbers({ ...gravity, measurements: { height: 10, fallTime: 2.325 } }), null)
-  assert.deepEqual(keyNumbers(RESULTS.molecule).items.map(item => item.value), ['104,5°', '180°'])
+  assert.deepEqual(keyNumbers(RESULTS.faraday).items.map(item => item.value), ['320 kV/m', '0 kV/m', '0 kV/m'])
   const feather = { experimentId: 'feather-ball', planet: 'vacuum', g: 9.79, measurements: { height: 10, ballTime: 1.429, featherTime: 1.429, airBallTime: 1.431, airFeatherTime: 8.418 } }
   assert.deepEqual(measurementRows(feather)[2], ['Tüy', '8,42 s', '1,43 s'])
 }

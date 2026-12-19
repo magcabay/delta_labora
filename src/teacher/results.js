@@ -7,14 +7,17 @@ const MEASUREMENTS = {
   ballTime: ['Güllenin düşme süresi', 's'], featherTime: ['Tüyün düşme süresi', 's'],
   voltage: ['Pilin gerilimi', 'V'], resistance: ['Ampulün direnci', 'Ω'],
   current: ['Ampulden önceki akım', 'A'], currentAfter: ['Ampulden sonraki akım', 'A'],
-  waterAngle: ['Suyun bağ açısı', '°'], carbonDioxideAngle: ['Karbondioksitin bağ açısı', '°'],
-  days: ['Süre', 'gün'], gainLight: ['Işıkta kütle artışı', 'g'], gainDark: ['Karanlıkta kütle artışı', 'g'], gainDry: ['Susuz kütle artışı', 'g']
+  plasticField: ['Plastik kabinin içi', 'kV/m'], tyreField: ['Lastikli metal kafesin içi', 'kV/m'], cageField: ['Lastiksiz metal kafesin içi', 'kV/m'],
+  orbitSpeed: ['Yörünge hızı', 'km/s'], escapeSpeed: ['Kaçış hızı', 'km/s'],
+  lithiumTime: ['Lityumun tepkime süresi', 's'], sodiumTime: ['Sodyumun tepkime süresi', 's'], potassiumTime: ['Potasyumun tepkime süresi', 's']
 }
 
 export const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
 export const isCircuit = ({ experimentId }) => experimentId === EXPERIMENTS.circuit
 /** Only falls have a place with its own gravity. */
 export const isFall = ({ experimentId }) => experimentId === EXPERIMENTS.gravity || experimentId === EXPERIMENTS.featherBall
+/** For experiments whose evidence is what the student saw, not a number. */
+const SEEN = 'Deneyde gördüklerini kanıt olarak kullan.'
 const all = (...values) => values.every(Number.isFinite)
 
 /**
@@ -36,12 +39,16 @@ export function keyNumbers({ experimentId, planet, g, measurements: m = {} }) {
   if (experimentId === EXPERIMENTS.circuit && all(m.voltage, m.resistance, m.current, m.currentAfter)) {
     return pair(`${number(m.voltage)} V pil, ${number(m.resistance)} Ω ampul`, ['Ampulden önce', number(m.current) + ' A'], ['Ampulden sonra', number(m.currentAfter) + ' A'])
   }
-  if (experimentId === TOPICS.molecule && all(m.waterAngle, m.carbonDioxideAngle)) {
-    return pair('Bağ açıları', ['Su', number(m.waterAngle) + '°'], ['Karbondioksit', number(m.carbonDioxideAngle) + '°'])
+  if (experimentId === TOPICS.faraday && all(m.plasticField, m.cageField)) {
+    const field = value => number(value) + ' kV/m'
+    return pair('Kabinin içindeki elektrik alanı', ['Plastik', field(m.plasticField)],
+      ...all(m.tyreField) ? [['Lastikli metal', field(m.tyreField)]] : [], ['Lastiksiz metal', field(m.cageField)])
   }
-  if (experimentId === TOPICS.photosynthesis && all(m.gainLight, m.gainDark)) {
-    return pair((all(m.days) ? number(m.days) + ' günde ' : '') + 'kütle artışı' + (all(m.gainDry) ? ` · susuz ${number(m.gainDry)} g` : ''),
-      ['Işıkta', number(m.gainLight) + ' g'], ['Karanlıkta', number(m.gainDark) + ' g'])
+  if (experimentId === TOPICS.orbit && all(m.orbitSpeed, m.escapeSpeed)) {
+    return pair('Fırlatma hızı', ['Yörüngede kaldı', number(m.orbitSpeed) + ' km/s'], ['Dünya\'dan kaçtı', number(m.escapeSpeed) + ' km/s'])
+  }
+  if (experimentId === TOPICS.alkali && all(m.lithiumTime, m.sodiumTime, m.potassiumTime)) {
+    return pair('Suda tepkime süresi', ['Lityum', number(m.lithiumTime) + ' s'], ['Sodyum', number(m.sodiumTime) + ' s'], ['Potasyum', number(m.potassiumTime) + ' s'])
   }
   return null
 }
@@ -70,7 +77,7 @@ export function measurementRows(result) {
   ]
   for (const [key, [label, unit]] of Object.entries(MEASUREMENTS)) {
     const value = result.measurements?.[key]
-    if (Number.isFinite(value)) rows.push([label, number(value) + (unit === '°' ? '' : ' ') + unit])
+    if (Number.isFinite(value)) rows.push([label, number(value) + ' ' + unit])
   }
   return rows
 }
@@ -87,7 +94,7 @@ export function fillMeasurements(list, result) {
 export function fillEvidence(root, result) {
   const key = keyNumbers(result), list = root.querySelector('dl'), big = root.querySelector('.key-numbers')
   const element = (tag, textContent) => Object.assign(document.createElement(tag), { textContent })
-  root.querySelector('.caption').textContent = key?.caption ?? ''
+  root.querySelector('.caption').textContent = key?.caption ?? (measurementRows(result).length ? '' : SEEN)
   big.hidden = !key
   list.hidden = Boolean(key)
   big.replaceChildren(...(key?.items ?? []).map(({ label, value, note }) => {

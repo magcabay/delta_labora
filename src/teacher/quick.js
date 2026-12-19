@@ -40,16 +40,22 @@ export const QUICK = [
     words: [/ (son|yanmaz|kapan)/, / (devam|yanar|yanmaya|sonmez)/]
   },
   {
-    id: 'molecule-water', experimentId: TOPICS.molecule, correct: 1,
-    stem: 'Suyun üç atomu sence nasıl dizilir?',
-    options: ['Dümdüz', 'Kırık doğru'],
-    words: [/ (duz|dumduz|dogrusal)/, / (kirik|acisal|bukuk)/]
+    id: 'faraday-no-tyres', experimentId: TOPICS.faraday, correct: 0,
+    stem: 'Metal kafesin lastiklerini söksek sence içerisi yine güvenli olur mu?',
+    options: ['Güvenli kalır', 'Yıldırım içeri girer'],
+    words: [/ (guvenli|korur|evet|ayni|yesil)/, / (gir|girer|korumaz|hayir|kirmizi)/]
   },
   {
-    id: 'photosynthesis-light', experimentId: TOPICS.photosynthesis, correct: 0,
-    stem: 'Bitkiyi karanlıkta bıraksak sence besin üretebilir mi?',
-    options: ['Üretemez', 'Üretir'],
-    words: [/ (uretemez|uretmez|yapamaz|hayir)/, / (uretir|uretebilir|yapar|evet)/]
+    id: 'orbit-faster', experimentId: TOPICS.orbit, correct: 1,
+    stem: 'Uyduyu yana doğru çok hızlı fırlatırsak sence ne olur?',
+    options: ['Yine yere düşer', 'Dünya\'nın çevresinde döner'],
+    words: [/ (yere|carpar)/, / (doner|donmeye|cevre|etraf|yorunge)/]
+  },
+  {
+    id: 'alkali-potassium', experimentId: TOPICS.alkali, correct: 1,
+    stem: 'Lityumdan sonra potasyumu suya atacağız. Sence tepkime nasıl olur?',
+    options: ['Aynı olur', 'Daha şiddetli olur'],
+    words: [/ (ayni|degismez|esit)/, / (siddet|hizli|guclu|patla|alev)/]
   }
 ]
 

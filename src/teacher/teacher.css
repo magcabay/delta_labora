@@ -63,6 +63,9 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher .key-numbers p + p { color: var(--amber) }
 .teacher .key-numbers span { font-weight: 650 }
 .teacher .key-numbers strong { font-size: 46px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap }
+.teacher .key-numbers p:nth-child(3) { color: var(--purple) }
+.teacher .key-numbers:has(p:nth-child(3)) { grid-template-columns: repeat(3, auto) }
+.teacher .key-numbers:has(p:nth-child(3)) strong { font-size: 28px }
 .teacher .key-numbers small { color: var(--muted); font-size: 14px }
 .teacher .evidence svg { height: 150px }
 .teacher .mood { border-color: currentColor; color: var(--blue) }
@@ -124,22 +127,28 @@ dialog.teacher[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); g
 .teacher svg:is(.photo svg) :is(.clock, .volt) { fill: #fff; font-weight: 650 }
 .teacher svg .part { fill: var(--text); font-size: 12px; font-weight: 650 }
 
-.teacher .bond { fill: none; stroke: var(--muted); stroke-width: 9; stroke-linejoin: round }
-.teacher .oxygen { fill: var(--red) }
-.teacher .carbon { fill: var(--text) }
-.teacher .hydrogen { fill: var(--panel-solid); stroke: var(--muted); stroke-width: 2 }
-.teacher svg .atom text { fill: #fff; font-size: 16px; font-weight: 650 }
-.teacher svg .atom .hydrogen + text { fill: var(--text) }
-.teacher .pull { fill: none; stroke: var(--purple); stroke-width: 4 }
-.teacher marker path { fill: var(--purple) }
-.teacher svg .kind { fill: var(--purple); font-size: 16px; font-weight: 700 }
+.teacher .storm { fill: #16233c }
+.teacher .plastic { fill: #ffffff26; stroke: #ffffff8c; stroke-width: 2; stroke-dasharray: 5 4 }
+.teacher .cage { fill: none; stroke: #c3cfdd; stroke-width: 4 }
+.teacher .tyre { fill: #0b1220; stroke: #8393a8; stroke-width: 4 }
+.teacher .sensor { fill: #5d6f87; stroke: #fff; stroke-width: 2 }
+.teacher .sensor[data-state=safe] { fill: #2fc46b }
+.teacher .sensor[data-state=hit] { fill: #ff5a4d }
+.teacher .bolt { fill: none; stroke: #b9a4ff; stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 5px #8f6bff) }
+.teacher .charge { fill: #ffd25a }
+.teacher svg .verdict { fill: var(--green); font-size: 13px; font-weight: 650 }
+.teacher svg .verdict[data-state=hit] { fill: var(--red) }
 
-.teacher .day { fill: color-mix(in srgb, var(--blue) 16%, var(--panel-solid)) }
-.teacher .night { fill: var(--text) }
-.teacher .sun { fill: #ffd25a }
-.teacher .stalk { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round }
-.teacher .leaf { fill: color-mix(in srgb, var(--green) 75%, #fff) }
-.teacher .pot { fill: var(--amber) }
+.teacher .earth { fill: #2f7fd0; stroke: #9fd0ff; stroke-width: 3 }
+.teacher .track { fill: none; stroke-width: 3; stroke-linecap: round; filter: brightness(1.35) }
+.teacher .probe { stroke: #fff; stroke-width: 2 }
+.teacher svg .sky { fill: #fff; font-size: 15px; font-weight: 650 }
+
+.teacher .water { fill: color-mix(in srgb, var(--blue) 24%, var(--panel-solid)) }
+.teacher .glass { fill: none; stroke: var(--muted); stroke-width: 3; stroke-linejoin: round }
+.teacher .bubbles { fill: var(--panel-solid); stroke: var(--blue) }
+.teacher .flame { fill: #a56bff; stroke: #d9c2ff; stroke-width: 2 }
+.teacher svg .kind { fill: var(--purple); font-size: 13px; font-weight: 650 }
 
 .teacher[data-phase=card] .card { display: grid; position: relative; overflow: hidden auto; perspective: 1400px; padding: 4px }
 .teacher .card.flying-card { overflow: visible; z-index: 2 }
