@@ -24,6 +24,26 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - **Ahmet:** Aydınlık temada "Mars'a Işınlan" düğmesinin yazısı mavi üstünde koyu kalıyor; `color: #fff` ver.
 - **Akın:** Öğrencinin mesaj balonu koyu üstünde koyu (`.teacher .log .student`).
 
+## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
+
+**Değişmez kurallar (Miraç'ın kararı)**
+1. Görünüm ve oynanış labster.com gibi: aydınlık katalog, birinci şahıs, yalnız eller, üstte numaralı adım çubuğu, sol altta görev kartı, mavi düğmeler. Logosu ve modelleri kopyalanmaz.
+2. Farkımız görsellik değil **sorgulama**: her gözlemden sonra "Neden?" ve "Nasıl?" sorulur, cevabın gerekçesi istenir, sonunda Can ikna edilir.
+3. Her deney **gerçek hayatta test** ile biter: evde güvenle yapılabilen küçük bir deneme ve öğrencinin yazdığı gözlem.
+4. Token tasarrufu; hazır açık kaynak (MIT/CC0) varsa kullan, gereksiz kod yazma. Her adım bitince bu listeyi işaretle ve commit at.
+
+**Kimya deneyinin yeni akışı** (`src/chem/`): Tanıtım → Hazırlık → Su ve belirteç → Lityum → Sodyum → Potasyum → Atomun içi → Can'ı ikna → Evde dene
+- [x] Katalog girişi, adım çubuğu, görev kartı, üç metal, atomdan elektron koparma
+- [ ] Gerçekçi kol ve kavrama (`hand.js`: omuz-dirsek-bilek, bardak kavrama)
+- [ ] Gerçekçi dökme ve iki elle köpüklü el yıkama
+- [ ] Can'ın ekranda deneyi anlattığı tanıtım
+- [ ] Hazırlık köşesi ve istasyonlar arasında yürüme (tıkla ya da WASD)
+- [ ] Her aşamada kontrol listesi
+- [ ] "Neden?" zinciri ve "Evde dene" bölümü
+
+**Sonra sırayla:** serbest laboratuvar (iki madde birleştir, tehlikelide Can durdurur ve nedenini anlatır; sonuçlar hazır listeden, yapay zeka uydurmaz) → yay ve kütle deneyi → uyduyu aynı düzene geçirme → soru ya da fotoğraftan deney.
+**Onay bekleyen:** Akın'ın PR 9'u (Can'ı ikna, `GUIDES.alkali`) yalnız Miraç onaylayınca birleştirilir.
+
 ## Miraç (hub, ortak kod)
 
 **19 Aralık akşamı**
