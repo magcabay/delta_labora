@@ -88,6 +88,8 @@ export function createPhysicsScene() {
     const mine = ++retrying
     const live = () => retrying === mine
     await until(() => !live() || !document.querySelector('.hud-fade.on')) // The scene's teleport ends.
+    // The column of light around the student only fades while they walk: let it finish first.
+    await wait(1900)
     if (!live()) return
     if (experimentId === EXPERIMENTS.featherBall) {
       started = finished = true // The lesson is not repeated.

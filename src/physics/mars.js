@@ -3,7 +3,11 @@ import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
 import { createSign } from '../core/sign.js'
 
-const SKY = 0xc98a5e, FLAT = 16
+const FLAT = 16
+// Late afternoon on Mars: a butterscotch sky, darker overhead, and a low sun with the faint blue
+// glow that Martian dust gives the sun. The fog is the horizon colour, so far hills melt into the sky.
+const HORIZON = 0xe2ab82, ZENITH = 0x8c4f36, SUN = 0xffe0b8, AUREOLE = 0xa9c8e8
+const SUN_DIRECTION = new T.Vector3(-.43, .17, -.89).normalize() // Low, behind the tube and left of it in the experiment view
 
 /** Small repeatable random numbers, so Mars looks the same on every visit. */
 function seeded(seed) {
@@ -13,23 +17,40 @@ function seeded(seed) {
   }
 }
 
+/** Soft sand: blurred blots and fine grains, drawn three times over the edges so the tile wraps. */
 function dust(random, gray) {
+  const SIZE = 512
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 256
+  canvas.width = canvas.height = SIZE
   const pen = canvas.getContext('2d')
-  if (gray) pen.filter = 'grayscale(1) brightness(1.5)'
-  pen.fillStyle = '#a5532c'
-  pen.fillRect(0, 0, 256, 256)
-  for (let i = 0; i < 2600; i++) {
-    const shade = 120 + random() * 90
-    pen.fillStyle = `rgba(${shade + 50}, ${shade * .55}, ${shade * .32}, ${.15 + random() * .35})`
-    const size = random() ** 3 * 9 + 1
-    pen.fillRect(random() * 256, random() * 256, size, size)
+  pen.fillStyle = '#a9592f'
+  pen.fillRect(0, 0, SIZE, SIZE)
+  const blot = (x, y, radius, color) => {
+    for (const dx of [-SIZE, 0, SIZE]) for (const dy of [-SIZE, 0, SIZE]) {
+      const fade = pen.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, radius)
+      fade.addColorStop(0, color)
+      fade.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'))
+      pen.fillStyle = fade
+      pen.fillRect(x + dx - radius, y + dy - radius, radius * 2, radius * 2)
+    }
+  }
+  // Broad light and dark patches, then small grains, all with soft edges.
+  for (let i = 0; i < 70; i++) {
+    const light = random() < .5
+    blot(random() * SIZE, random() * SIZE, 30 + random() * 90, light ? `rgba(214, 138, 92, ${.18 + random() * .2})` : `rgba(120, 52, 28, ${.15 + random() * .2})`)
+  }
+  for (let i = 0; i < 1400; i++) {
+    const shade = random()
+    blot(random() * SIZE, random() * SIZE, 1.5 + random() ** 3 * 5, shade < .5 ? `rgba(92, 40, 22, ${.2 + random() * .3})` : `rgba(232, 164, 116, ${.2 + random() * .3})`)
+  }
+  if (gray) {
+    pen.filter = 'grayscale(1) brightness(1.5)'
+    pen.drawImage(canvas, 0, 0)
   }
   const map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
   map.wrapS = map.wrapT = T.RepeatWrapping
-  map.repeat.set(40, 40)
+  map.repeat.set(30, 30)
   map.anisotropy = 8
   return map
 }
@@ -71,6 +92,41 @@ function createMoonSky() {
   return group
 }
 
+/** Sky dome: horizon to zenith, the sun's glow and its disc. Drawn behind everything, without fog. */
+function sky() {
+  const material = new T.ShaderMaterial({
+    side: T.BackSide, depthWrite: false, fog: false,
+    uniforms: {
+      horizon: { value: new T.Color(HORIZON) }, zenith: { value: new T.Color(ZENITH) },
+      sun: { value: new T.Color(SUN) }, aureole: { value: new T.Color(AUREOLE) },
+      sunDirection: { value: SUN_DIRECTION }
+    },
+    vertexShader: `
+      varying vec3 view;
+      void main() {
+        view = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
+      }`,
+    fragmentShader: `
+      varying vec3 view;
+      uniform vec3 horizon, zenith, sun, aureole, sunDirection;
+      void main() {
+        vec3 dir = normalize(view);
+        vec3 color = mix(horizon, zenith, pow(smoothstep(-.02, .7, dir.y), .8));
+        float toward = max(dot(dir, sunDirection), 0.);
+        color = mix(color, aureole, pow(toward, 40.) * .45);
+        color += sun * (pow(toward, 6.) * .28 + pow(toward, 300.) * .9 + smoothstep(.9993, .9996, toward) * 3.);
+        gl_FragColor = vec4(color, 1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`
+  })
+  const dome = new T.Mesh(new T.SphereGeometry(400, 48, 24), material)
+  dome.renderOrder = -1
+  dome.frustumCulled = false
+  return dome
+}
+
 /**
  * The Mars surface around the drop tube: a flat landing area, hills, rocks, drifting dust,
  * the research base and a portal back to the laboratory.
@@ -94,10 +150,20 @@ export function createMars(tube) {
     points.setY(i, (hills + 3) * rise)
   }
   ground.computeVertexNormals()
+  // Wide, slow changes of colour break the repeat of the sand: darker hollows, paler crests.
+  const tint = new Float32Array(points.count * 3), shade = new T.Color()
+  for (let i = 0; i < points.count; i++) {
+    const x = points.getX(i), z = points.getZ(i)
+    const swell = Math.sin(x * .045 + z * .03) * .5 + Math.sin(x * .013 - z * .021 + 2) * .5
+    shade.setRGB(1, .93 + swell * .05, .88 + swell * .08).multiplyScalar(.9 + swell * .1 + points.getY(i) * .012)
+    tint.set([shade.r, shade.g, shade.b], i * 3)
+  }
+  ground.setAttribute('color', new T.BufferAttribute(tint, 3))
   const soil = { mars: dust(random), moon: dust(seeded(99), true) }
-  const floor = new T.Mesh(ground, new T.MeshStandardMaterial({ map: soil.mars, roughness: .97 }))
+  const floor = new T.Mesh(ground, new T.MeshStandardMaterial({ map: soil.mars, roughness: .97, vertexColors: true }))
   floor.receiveShadow = true
-  group.add(floor)
+  const marsSky = sky()
+  group.add(floor, marsSky)
 
   for (let i = 0; i < 90; i++) {
     const angle = random() * Math.PI * 2, distance = FLAT + 2 + random() ** 1.5 * 70
@@ -145,15 +211,17 @@ export function createMars(tube) {
   portal.root.rotation.y = door.turn
   group.add(portal.root)
 
-  const sun = new T.DirectionalLight(0xffe1c4, 2.4)
-  sun.position.set(14, 22, 10)
-  sun.target.position.set(tube.x, 0, tube.z)
+  // Low sun from the sky's bright spot: long shadows reach across the landing area.
+  const sun = new T.DirectionalLight(0xffd3a6, 2.7)
+  sun.target.position.set(tube.x + 2, 0, tube.z + 8) // Shadows run toward the camera
+  sun.position.copy(sun.target.position).addScaledVector(SUN_DIRECTION, 60)
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -.0004
-  sun.shadow.normalBias = .03
-  Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, far: 70 })
-  const air = new T.HemisphereLight(0xffcfa8, 0x6a2c16, 1.5)
+  sun.shadow.normalBias = .04
+  sun.shadow.radius = 3
+  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -22, near: 1, far: 130 })
+  const air = new T.HemisphereLight(0xf4c09a, 0x5a2414, 1.25)
   group.add(sun, sun.target, air)
 
   // Fine dust drifting in the thin air.
@@ -170,8 +238,8 @@ export function createMars(tube) {
 
   const moonSky = createMoonSky()
   group.add(moonSky)
-  const skies = { mars: new T.Color(SKY), moon: new T.Color(0x03050a) }
-  const fog = new T.Fog(SKY, 30, 170)
+  const skies = { mars: new T.Color(HORIZON), moon: new T.Color(0x03050a) }
+  const fog = new T.Fog(HORIZON, 30, 170)
   let place = 'mars'
 
   return {
@@ -184,13 +252,14 @@ export function createMars(tube) {
       const moon = next === 'moon'
       floor.material.map = soil[next]
       rock.color.set(moon ? 0x8b8d92 : 0x7a3a22)
-      sun.color.set(moon ? 0xffffff : 0xffe1c4)
-      sun.intensity = moon ? 3.4 : 2.4
-      air.color.set(moon ? 0x9db4d6 : 0xffcfa8)
-      air.groundColor.set(moon ? 0x34363c : 0x6a2c16)
-      air.intensity = moon ? .55 : 1.5
+      sun.color.set(moon ? 0xffffff : 0xffd3a6)
+      sun.intensity = moon ? 3.4 : 2.7
+      air.color.set(moon ? 0x9db4d6 : 0xf4c09a)
+      air.groundColor.set(moon ? 0x34363c : 0x5a2414)
+      air.intensity = moon ? .55 : 1.25
+      floor.material.color.setRGB(...moon ? [.87, .94, 1] : [1, 1, 1]) // Takes the warm tint out of the ground.
       moonSky.visible = moon
-      for (const part of [dome, rim, base, sign, portal.root, motes]) part.visible = !moon
+      for (const part of [marsSky, dome, rim, base, sign, portal.root, motes]) part.visible = !moon
     },
     /** Where to stand to use the portal. */
     door: { x: door.x - 1.7, z: door.z },

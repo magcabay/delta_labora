@@ -1,10 +1,16 @@
 import { hud } from '../core/hud.js'
+import { calm } from '../core/motion.js'
+import { sfx } from '../core/sfx.js'
 import { createChart } from './chart.js'
 import { DROP_HEIGHT, GRAVITY, PLACES, decimal, gateTime, gravityFrom, heightAt } from './fall.js'
 import { gravityResult } from './result.js'
 import './panel.css'
 
 const STROBE = .1 // seconds between stroboscope copies
+// The signature moment: slow motion near the floor, and on Mars a frozen second when Earth's ball lands.
+const SLOW = .2, SLOW_BELOW = 2 // speed of time in the last metres
+const FREEZE = 2.5 // seconds the race stands still
+const OUTRO = .9 // seconds the close-up lingers on the landed ball
 
 /**
  * @typedef {object} Trial One drop of the ball
@@ -64,11 +70,17 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     y: { label: 'h', unit: 'm', max: DROP_HEIGHT, digits: 2 }
   })
   $('.lp-graph').replaceWith(chart.root)
+  // In the cinema bars: the gates' time and the slow-motion sign.
+  const badge = document.createElement('p')
+  badge.className = 'fall-badge'
+  badge.setAttribute('aria-hidden', 'true')
+  badge.innerHTML = '<strong></strong><span>5× yavaş</span>'
 
   /** @type {Trial[]} */
   const trials = []
   let planet = 'earth', active = false, reported = false
-  let fall = null // { time, next, samples } while the ball is in the air
+  let fall = null // { time, next, samples, race, pause } while the ball is in the air
+  let outro = 0, filming = false
 
   const count = place => trials.filter(trial => trial.planet === place).length
 
@@ -125,11 +137,55 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     tower.clock(text, done ? '#5ff0b0' : '#7fe0ff')
   }
 
+  /** Physics time runs slower near the floor, unless the student asks for little motion. */
+  const pace = metres => !calm() && metres < SLOW_BELOW ? SLOW : 1
+
+  /** Real seconds the fall takes between two physics times, slow motion included. */
+  function realSpan(g, from, to) {
+    let seconds = 0
+    for (let t = from; t < to; t += .002) seconds += .002 / pace(heightAt(DROP_HEIGHT, g, t))
+    return seconds
+  }
+
+  /** Cinema mode and the close-up, only while the panel is open. */
+  function film(on) {
+    on = on && active
+    if (on === filming) return
+    filming = on
+    hud.cinema(on)
+    badge.classList.toggle('on', on)
+    if (!on) {
+      hud.headline('')
+      stage.follow(null)
+    }
+  }
+
+  /** Keeps the falling ball, and on Mars Earth's ball until it has landed, in the close-up. */
+  function frame() {
+    if (!filming) return
+    const base = tower.group.position.y + tower.bottom
+    const g = GRAVITY[planet], time = fall ? fall.time : gateTime(DROP_HEIGHT, g)
+    const ball = heightAt(DROP_HEIGHT, g, time)
+    let low = ball, high = ball
+    if (!fall) low = 0
+    if (fall?.race && (fall.time < fall.race || fall.pause > 0)) {
+      // Both balls in view, with room below the floor for the headline and above for the bar.
+      low = Math.min(ball, heightAt(DROP_HEIGHT, GRAVITY.earth, fall.time)) - 2.4
+      high = ball + .8
+    }
+    stage.follow({ low: base + low, high: base + high })
+    badge.firstChild.textContent = 't = ' + decimal(Math.min(time, gateTime(DROP_HEIGHT, g)), 3) + ' s'
+    badge.classList.toggle('slow', Boolean(fall) && !(fall.pause > 0) && pace(ball) < 1)
+  }
+
   function reset() {
     fall = null
+    outro = 0
+    film(false)
+    tower.setRival(null)
     tower.release(false)
     tower.setBall(DROP_HEIGHT)
-    tower.clearGhosts()
+    tower.clearGhosts(planet === 'mars' ? 0xf0a040 : 0x45bdf7)
     setClock(0)
     $('.lp-formula').textContent = 'g = 2h / t²'
   }
@@ -140,9 +196,31 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     tower.release(true)
     tower.flash('top')
     tower.addGhost(DROP_HEIGHT)
-    fall = { time: 0, next: STROBE, samples: [{ x: 0, y: DROP_HEIGHT }] }
+    // On Mars Earth's ball races alongside; time stands still the moment it lands.
+    const race = planet === 'mars' ? gateTime(DROP_HEIGHT, GRAVITY.earth) : 0
+    fall = { time: 0, next: STROBE, samples: [{ x: 0, y: DROP_HEIGHT }], race, pause: 0 }
+    if (race) tower.setRival(DROP_HEIGHT)
+    const g = GRAVITY[planet], landing = gateTime(DROP_HEIGHT, g)
+    sfx('release')
+    sfx('gate')
+    sfx('fall', realSpan(g, 0, race || landing))
+    film(true)
+    frame()
     render()
     graph()
+  }
+
+  /** Earth's ball is down and the student's is still high: hold the moment. */
+  function freeze() {
+    fall.pause = FREEZE
+    sfx('freeze')
+    if (active) hud.headline('Dünya bitti. Mars hâlâ havada.', `Aynı top, aynı yükseklik, ${decimal(fall.race, 2)} saniye`)
+  }
+
+  function thaw() {
+    hud.headline('')
+    const g = GRAVITY[planet]
+    sfx('fall', realSpan(g, fall.time, gateTime(DROP_HEIGHT, g)))
   }
 
   function keep(place, samples) {
@@ -160,8 +238,12 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     const measured = gravityFrom(DROP_HEIGHT, time)
     keep(planet, [...fall.samples, { x: time, y: 0 }])
     fall = null
+    outro = OUTRO
     tower.setBall(0)
     tower.flash('bottom')
+    sfx('gate')
+    sfx('impact')
+    if (!calm()) stage.shake()
     setClock(time, true)
     $('.lp-formula').textContent = `g = 2·${DROP_HEIGHT} / ${decimal(time, 3)}² = ${decimal(measured, 2)} m/s²`
     render()
@@ -185,7 +267,7 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
 
   function open() {
     if (active) return
-    if (!panel.isConnected) document.body.append(panel)
+    if (!panel.isConnected) document.body.append(panel, badge)
     active = true
     stage.open(tower.group.position, stand())
     if (!fall) reset()
@@ -198,6 +280,7 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
 
   function close() {
     if (!active) return
+    film(false)
     active = false
     stage.close()
     panel.close()
@@ -242,9 +325,24 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     },
     update(dt) {
       tower.update(dt)
+      if (outro > 0 && (outro -= dt) <= 0) film(false)
+      if (fall?.pause > 0) {
+        if ((fall.pause -= dt) <= 0) {
+          fall.pause = 0
+          thaw()
+        }
+        frame()
+        return
+      }
       if (fall) {
-        fall.time += dt
         const g = GRAVITY[planet]
+        fall.time += dt * pace(heightAt(DROP_HEIGHT, g, fall.time))
+        const stop = fall.race && fall.time >= fall.race && !fall.frozen
+        if (stop) {
+          fall.time = fall.race
+          fall.frozen = true
+        }
+        if (fall.race) tower.setRival(heightAt(DROP_HEIGHT, GRAVITY.earth, fall.time))
         while (fall.time >= fall.next) {
           const metres = heightAt(DROP_HEIGHT, g, fall.next)
           tower.addGhost(metres)
@@ -254,13 +352,17 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
         const metres = heightAt(DROP_HEIGHT, g, fall.time)
         tower.setBall(metres)
         setClock(Math.min(fall.time, gateTime(DROP_HEIGHT, g)))
+        if (stop) freeze()
         if (metres === 0) land()
         else if (active) graph()
       }
+      frame()
     },
     dispose() {
+      film(false)
       window.removeEventListener('keydown', keydown)
       panel.remove()
+      badge.remove()
     }
   }
 }

@@ -4,6 +4,7 @@ import { disposeTree } from '../core/room.js'
 import { createSign } from '../core/sign.js'
 
 const BASE = .25, BALL = .1, TUBE = .4, GHOSTS = 48, MOTES = 160
+const RIVAL = .22 // Earth's ball falls this far beside the student's
 const LASER = 0xff4d5e
 
 function canvasTexture(width, height, draw) {
@@ -212,6 +213,32 @@ export function createTower(height, { feather: withFeather = false, label, dial 
   group.add(gates.top.group, gates.bottom.group)
 
   const ball = add(new T.SphereGeometry(BALL, 32, 20), new T.MeshStandardMaterial({ color: 0x8a96a6, metalness: 1, roughness: .22 }), ballX, top)
+  // Earth's ball: a see-through blue twin that races the student's ball on Mars.
+  const rival = add(new T.SphereGeometry(BALL, 32, 20), new T.MeshStandardMaterial({
+    color: 0x45bdf7, emissive: 0x2a9cf0, emissiveIntensity: 1.4, transparent: true, opacity: .75, depthWrite: false
+  }), ballX + RIVAL, top)
+  rival.castShadow = false
+  rival.renderOrder = 2
+  rival.visible = false
+  // Soft halos around both balls during the race, so they read from the back of the hall.
+  const { map: haloMap } = canvasTexture(64, 64, pen => {
+    const fade = pen.createRadialGradient(32, 32, 0, 32, 32, 32)
+    fade.addColorStop(0, '#ffffffff')
+    fade.addColorStop(.35, '#ffffff66')
+    fade.addColorStop(1, '#ffffff00')
+    pen.fillStyle = fade
+    pen.fillRect(0, 0, 64, 64)
+  })
+  const halo = color => {
+    const sprite = new T.Sprite(new T.SpriteMaterial({ map: haloMap, color, blending: T.AdditiveBlending, depthWrite: false, toneMapped: false }))
+    sprite.scale.setScalar(.75)
+    sprite.renderOrder = 3
+    sprite.visible = false
+    return sprite
+  }
+  const rivalHalo = halo(0x45bdf7), ballHalo = halo(0xf0a040)
+  rival.add(rivalHalo)
+  ball.add(ballHalo)
   // The feather turns around its middle.
   const plume = new T.Group()
   if (withFeather) {
@@ -256,6 +283,11 @@ export function createTower(height, { feather: withFeather = false, label, dial 
     }),
     /** Height of the ball's centre above the lower gate. */
     setBall(metres) { ball.position.y = bottom + metres },
+    /** Earth's ball above the lower gate; null hides it. */
+    setRival(metres) {
+      rival.visible = rivalHalo.visible = ballHalo.visible = metres !== null
+      if (metres !== null) rival.position.y = bottom + metres
+    },
     /**
      * Feather above the lower gate. sway moves it sideways, roll and spin turn it.
      * Landed, it lies on the floor of the tube.
@@ -285,7 +317,11 @@ export function createTower(height, { feather: withFeather = false, label, dial 
       ghosts.setMatrixAt(ghosts.count++, place.makeTranslation(ballX, bottom + metres, 0))
       ghosts.instanceMatrix.needsUpdate = true
     },
-    clearGhosts() { ghosts.count = 0 },
+    /** Stroboscope colour: blue on Earth, amber on Mars, as in the graph. */
+    clearGhosts(color = 0x45bdf7) {
+      ghosts.count = 0
+      ghosts.material.color.setHex(color)
+    },
     update(dt) {
       open = T.MathUtils.damp(open, opening, 14, dt)
       for (const { pivot, side } of jaws) pivot.rotation.z = side * open * .9

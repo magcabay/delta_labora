@@ -4,9 +4,10 @@ import { createServer } from 'node:http'
 import { existsSync } from 'node:fs'
 import { createPage, pages, root } from './pages.mjs'
 import { synthesize, voiceReady } from './voice.mjs'
-import { handleTeacher } from '../src/teacher/server/handler.mjs'
+import { handleTeacher, warmUp } from '../src/teacher/server/handler.mjs'
 
 if (existsSync(root + '.env')) process.loadEnvFile(root + '.env')
+warmUp()
 const port = Number(process.env.PORT) || 4173
 const maxBody = 256 * 1024
 const renderers = new Map()

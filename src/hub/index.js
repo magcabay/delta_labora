@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { Reflector } from 'three/addons/objects/Reflector.js'
 import biologyView from '../assets/portal-biology.jpg'
 import chemistryView from '../assets/portal-chemistry.jpg'
 import physicsView from '../assets/portal-physics.jpg'
@@ -8,14 +7,13 @@ import { createInteractions } from '../core/interactions.js'
 import { getPlayer } from '../core/player.js'
 import { createPortal } from '../core/portal.js'
 import { disposeTree } from '../core/room.js'
-import { createSky } from '../core/sky.js'
 import { hush, narrate } from '../core/speech.js'
 import { createGuide } from './guide.js'
-import { createHologram } from './hologram.js'
+import { createIslands } from './islands.js'
 import { createSafetyArea } from './safety.js'
 import { askName } from './welcome.js'
 
-const RADIUS = 11
+const FLIGHT = 4.6 // s, from the clouds down to the student
 const PORTALS = [
   { to: 'physics-lab', label: 'FİZİK — İmkânsız Evrenler', use: 'Fizik laboratuvarına ışınlan', color: 0x2f9dff, image: physicsView, x: -4.9, z: -5.3, turn: .5 },
   { to: 'chem-lab', label: 'KİMYA — Molekül Odası', use: 'Kimya laboratuvarına ışınlan', color: 0xa04dff, image: chemistryView, x: 0, z: -7, turn: 0 },
@@ -23,48 +21,15 @@ const PORTALS = [
   { to: 'planet-lab', label: 'GEZEGENLER — Güneş Sistemi', use: 'Gezegen laboratuvarına ışınlan', color: 0xff8438, x: 8, z: .5, turn: -1.5 }
 ]
 
-/** Glass dome on a polished floor. */
-function createDome() {
-  const group = new T.Group()
-  const frame = new T.MeshStandardMaterial({ color: 0xd9e3ee, metalness: .2, roughness: .35 })
-  const light = new T.MeshBasicMaterial({ color: new T.Color(0x2fa8f0).multiplyScalar(1.5) })
-  const mirror = new Reflector(new T.CircleGeometry(RADIUS, 64), { textureWidth: 640, textureHeight: 360, color: 0xb9c6d4 })
-  const tint = new T.Mesh(new T.CircleGeometry(RADIUS, 64),
-    new T.MeshStandardMaterial({ color: 0x8fa6bf, transparent: true, opacity: .68, roughness: .5 }))
-  mirror.rotation.x = tint.rotation.x = -Math.PI / 2
-  tint.position.y = .004
-  tint.receiveShadow = true
-  group.add(mirror, tint)
-  for (let i = 0; i < 6; i++) {
-    const rib = new T.Mesh(new T.TorusGeometry(RADIUS, .13, 8, 64, Math.PI), frame)
-    rib.rotation.y = i * Math.PI / 6 + Math.PI / 12
-    group.add(rib)
-  }
-  for (const height of [4.2, 8]) {
-    const ring = new T.Mesh(new T.TorusGeometry(Math.sqrt(RADIUS ** 2 - height ** 2), .08, 8, 96), frame)
-    ring.position.y = height
-    ring.rotation.x = Math.PI / 2
-    group.add(ring)
-  }
-  const wall = new T.Mesh(new T.CylinderGeometry(RADIUS, RADIUS, .9, 64, 1, true),
-    new T.MeshStandardMaterial({ color: 0xb3c4d6, side: T.BackSide, roughness: .5 }))
-  wall.position.y = .45
-  const strip = new T.Mesh(new T.TorusGeometry(RADIUS - .05, .025, 8, 128), light)
-  strip.position.y = .92
-  strip.rotation.x = Math.PI / 2
-  group.add(wall, strip)
-  return { group, mirror }
-}
-
 /**
  * Module A. Portal hall.
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createHubScene() {
   const bounds = { minX: -6.8, maxX: 7, minZ: -6.9, maxZ: 7.5, height: 6 }
-  const guide = createGuide(), hologram = createHologram()
-  const group = new T.Group(), portals = [], orbit = new T.PerspectiveCamera()
-  let ctx, player, spots, can, dome, sky, safety, intro = null, welcomed = false
+  const guide = createGuide()
+  const group = new T.Group(), portals = [], path = new T.PerspectiveCamera()
+  let ctx, player, spots, can, islands, safety, intro = null, welcomed = false
 
   async function welcome() {
     welcomed = true
@@ -89,20 +54,20 @@ export function createHubScene() {
     narrate(can, [{ id: safety.washed ? 'gate-gear' : 'gate-wash', mood: 'stubborn' }])
   }
 
-  /** Circles from the student's face to the normal camera behind the back. */
-  function present(dt) {
+  /** Flies out of a cloud, over the islands and down to the normal camera behind the student. */
+  function arrive(dt) {
     const { camera, input } = ctx
     intro.time += dt
-    const leave = T.MathUtils.smoothstep(intro.time, 3.6, 5)
-    if (leave === 1 || input.move.x || input.move.y) {
+    if (intro.time >= FLIGHT || (intro.time > .6 && (input.move.x || input.move.y))) {
       intro = null
       return
     }
-    const angle = player.character.root.rotation.y + Math.PI - .5 + T.MathUtils.smoothstep(intro.time, 0, 4.6) * 2.6
-    orbit.position.set(player.position.x + Math.sin(angle) * 2.3, 1.45, player.position.z + Math.cos(angle) * 2.3)
-    orbit.lookAt(player.position.x, 1.05, player.position.z)
-    camera.position.lerpVectors(orbit.position, camera.position, leave)
-    camera.quaternion.slerpQuaternions(orbit.quaternion, camera.quaternion, leave)
+    const t = T.MathUtils.smootherstep(intro.time, 0, FLIGHT), turn = (1 - t) ** 1.5 * .75, far = 9 + (1 - t) ** 1.6 * 46
+    path.position.set(Math.sin(turn) * far, 3 + (1 - t) ** 1.5 * 25, Math.cos(turn) * far)
+    path.lookAt(0, 1.2 + t * .8, -9 * (1 - t) - 2 * t)
+    const land = T.MathUtils.smoothstep(t, .72, 1)
+    camera.position.lerpVectors(path.position, camera.position, land)
+    camera.quaternion.slerpQuaternions(path.quaternion, camera.quaternion, land)
   }
   return {
     id: 'hub',
@@ -110,18 +75,16 @@ export function createHubScene() {
       ctx = context
       player = getPlayer(ctx)
       spots = createInteractions(ctx, player.position)
-      dome = createDome()
-      sky = createSky()
-      hologram.root.position.set(0, 5, -8.6)
-      group.add(sky.mesh, dome.group, guide.mesh, hologram.root)
+      islands = createIslands()
+      group.add(islands.group, guide.mesh)
 
-      const sun = new T.DirectionalLight(0xfff0d8, 2)
-      sun.position.set(3, 9, 7)
+      const sun = new T.DirectionalLight(0xffdca8, 2.6)
+      sun.position.set(-14, 14, 5)
       sun.castShadow = true
-      sun.shadow.mapSize.set(1024, 1024)
+      sun.shadow.mapSize.set(2048, 2048)
       sun.shadow.normalBias = .03
-      Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 30 })
-      group.add(sun, new T.HemisphereLight(0xd5e8ff, 0x5f7188, 1.05))
+      Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, far: 45 })
+      group.add(sun, new T.HemisphereLight(0xdcebff, 0xa98a80, .95))
       for (const { to, label, use, color, image, x, z, turn } of PORTALS) {
         const portal = createPortal({ label, color, image })
         portal.root.position.set(x, 0, z)
@@ -162,12 +125,11 @@ export function createHubScene() {
         player.update(dt)
         spots.update()
       } else spots.clear()
-      if (intro) present(dt)
+      if (intro) arrive(dt)
       safety.update(dt, ctx.camera)
       portals[0].calling = safety.ready && !ctx.store.completedExperiments.includes('gravity')
       for (const portal of portals) portal.update(dt)
-      sky.update(dt)
-      hologram.update(dt)
+      islands.update(dt)
       const next = !safety.washed ? safety.sink : !safety.dressed ? safety.stage : PORTALS[0]
       guide.update(dt, player.position, safety.active || intro ? null : next)
       can.update(dt, ctx.camera.position)
@@ -178,9 +140,6 @@ export function createHubScene() {
       player.exit()
       group.removeFromParent()
     },
-    dispose() {
-      dome.mirror.dispose()
-      disposeTree(group)
-    }
+    dispose: () => disposeTree(group)
   }
 }
