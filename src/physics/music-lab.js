@@ -13,6 +13,7 @@ import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
 import { examSection } from '../chem/exam.js'
+import { save } from '../core/journal.js'
 import { SCALE, STRINGS, TUNED, fretAt, fretLength, frequencyOf, loudness, noteFrequency, noteName, pitchOf, pluck } from './music.js'
 import './music-lab.css'
 // Real recordings, trimmed to a few seconds (see CREDITS.md). Between them the pitch is shifted.
@@ -475,6 +476,13 @@ function createMusicScene(kind) {
     heard.guitar.clear()
     draw()
     step(0)
+    // Defterim keeps the step: the student may go on from there, with the points, the time and the table.
+    const saved = pad.saved
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES[kind].length) {
+      pad.tasks([])
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[kind][saved.stage]}” adımında kalmıştın. Ölçümlerin, puanın ve süren defterinde duruyor.`)
+      if (await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0) return finish(await resume(saved))
+    }
     if (kind === 'piano') {
       pad.mission('Müzik salonu: piyano', 'Tuşlara tıkla ya da klavyede Q W E R T Y U I O ile beyaz, 2 3 5 6 7 9 ile siyah tuşları çal.', 'Tablette çaldığın notanın frekansı ve dalgası görünür.')
       pad.tasks(['5 farklı nota çal'])
@@ -491,7 +499,31 @@ function createMusicScene(kind) {
     await stoppable(new Promise(resolve => buttons(['Göreve başla'], resolve)))
     watch = null
     panel = null
-    const guess = await (kind === 'piano' ? pianoLesson() : guitarLesson())
+    await finish(await (kind === 'piano' ? pianoLesson() : guitarLesson()))
+  }
+  /** Brings back the saved page and goes on with the lesson from its stage. Resolves with the first guess. */
+  function resume(saved) {
+    pad.resume({ ...saved, rows: [] })
+    // The table goes back with the keys the lesson uses, so a new reading replaces its old row.
+    for (const row of saved.rows ?? []) pad.record(keyOf(row), ...row)
+    step(saved.stage)
+    const guess = saved.guess ?? 1
+    return kind === 'piano' ? pianoLesson(saved.stage, guess) : guitarLesson(saved.stage, guess)
+  }
+  /**
+   * The key of a saved table row. Piano rows: ['La4', '440 Hz', '1,68'] by MIDI number.
+   * Guitar rows: ['65,0 cm', '60,0 N', 'hafif', '271 Hz', '120'] by fret, tension and strength.
+   */
+  function keyOf(row) {
+    if (kind === 'piano') {
+      const midi = Array.from({ length: 48 }, (_, i) => 48 + i).find(one => noteName(noteFrequency(one)) === row[0])
+      return midi === undefined ? row[0] : String(midi)
+    }
+    const fret = Array.from({ length: 13 }, (_, i) => i).find(one => centimetres(fretLength(one)) === row[0]) ?? 0
+    return `${fret}-${Number.parseFloat(String(row[1]).replace(',', '.'))}-${row[2]}`
+  }
+  /** Evde dene and the final sheet. */
+  async function finish(guess) {
     const tried = await stoppable(pad.home(kind === 'piano' ? {
       title: 'Evde dene: bardak ksilofonu', safe: 'Bardaklara metal kaşıkla hafifçe vur. Bardak çatlarsa dokunma, bir büyüğüne haber ver.',
       steps: ['Aynı dört cam bardağı yan yana diz.', 'Birine az, birine yarım, birine çok su koy, birini boş bırak.', 'Hepsine sırayla kaşıkla vur: hangisi en ince sesi veriyor?', 'Suyu ayarlayıp iki bardağın sesini bir oktav aralığına getirmeyi dene; istersen telefondaki akort uygulamasıyla frekansları oku.'],
@@ -511,91 +543,106 @@ function createMusicScene(kind) {
     ])
   }
 
-  /** The piano: Can claims each key is the same number of hertz higher. Returns the first guess. */
-  async function pianoLesson() {
-    step(1)
-    pad.tasks([])
-    pad.mission('Görev: koronun La’sı', 'Okul korosu yarın konserde La notasıyla (440 Hz) başlayıp bir oktav yukarı çıkacak. Bunun için oktavın ne olduğunu bilmemiz gerek. Piyanodaki notaların frekansını ölç: koroyu konsere hazırlayabilecek misin?')
-    say('Piyano kolay: her tuş bir öncekinden aynı sayıda hertz daha incedir. Sağa gittikçe hep 20 Hz eklenir!')
-    const guess = await ask({
-      title: 'Önce tahmin et', stem: 'Can diyor ki: “Her tuşta aynı sayıda hertz eklenir!” Do4 yaklaşık 262 Hz. Yedi beyaz tuş sağdaki Do5 kaç Hz olur?',
-      options: ['Yaklaşık 523 Hz: iki katı', 'Yaklaşık 422 Hz: her tuşta 20 Hz eklenir', 'Yaklaşık 2093 Hz: sekiz katı', '262 Hz: ikisi de Do'], open: true
-    })
-
-    step(2)
-    pad.mission('Notaları ölç', 'Do4, Mi4, Sol4 ve Do5’e bas. Her basış “Veri” sekmesine yazılır.', 'Do4 en soldaki beyaz tuş (Q), Do5 sekizinci beyaz tuş (I).')
-    pad.tasks(['Do4’e bas', 'Mi4 ve Sol4’e bas', 'Do5’e bas'])
-    meter()
+  /**
+   * The piano: Can claims each key is the same number of hertz higher. Returns the first guess.
+   * from: the stage to go on from (Defterim); guess: the prediction saved there.
+   */
+  async function pianoLesson(from = 1, guess = 0) {
     const measured = new Map()
-    onKey = (midi, reading) => reading.then(({ frequency }) => {
-      measured.set(midi, frequency)
-      pad.record(String(midi), noteName(noteFrequency(midi)), hertz(frequency), (frequency / (measured.get(60) ?? noteFrequency(60))).toFixed(2).replace('.', ','))
-    })
-    heard.piano.clear()
-    await until(() => heard.piano.has(60))
-    pad.tick()
-    await until(() => heard.piano.has(64) && heard.piano.has(67))
-    pad.tick()
-    await until(() => heard.piano.has(72))
-    pad.tick()
-    sfx('take')
-    await timeline.wait(.4)
-    say(`Do5 ${hertz(measured.get(72) ?? noteFrequency(72))}, Do4 ${hertz(measured.get(60) ?? noteFrequency(60))}… Tam iki katı! 20 Hz eklesek 422 olurdu.`, 'thinking')
-    await timeline.wait(1.2)
-    panel = null
-    await ask({
-      title: 'Neden?', stem: 'Do4’ten bir oktav yukarıdaki Do5’e çıkınca frekans neden iki katına çıktı?',
-      options: ['Bir oktav yukarısı saniyede iki kat titreşim demektir', 'Do5’in tuşu daha ağır olduğu için', 'Do5’e daha sert basıldığı için', 'Sağdaki teller daha gevşek olduğu için'],
-      why: ['Evet. Oktav, frekansın iki katı demektir; kulağımız sesleri farkla değil oranla duyar.', 'Tuşun ağırlığı sesin frekansını belirlemez; teli titreştirir.', 'Basma gücü yalnız sesin şiddetini değiştirir.', 'Piyanoda sağdaki teller daha kısa ve ince; gevşek değil.'],
-      recap: 'Bir oktav yukarısı, saniyedeki titreşim sayısının iki katıdır. Do4 262 Hz, Do5 523 Hz.'
-    })
-
-    step(3)
-    pad.mission('Oktavı dinle', 'La4’e, sonra La5’e bas. Tablette iki dalgayı karşılaştır.', 'La4 altıncı beyaz tuş (Y), La5 bir oktav sağda.')
-    pad.tasks(['La4’e bas', 'La5’e bas'])
-    meter()
-    heard.piano.clear()
-    await until(() => heard.piano.has(69))
-    pad.tick()
-    await until(() => heard.piano.has(81))
-    pad.tick()
-    say(`La4 ${hertz(measured.get(69) ?? 440)}, La5 ${hertz(measured.get(81) ?? 880)}. Bak, La5’in dalgasında tepeler iki kat sık!`, 'thinking')
-    await timeline.wait(1.2)
-    panel = null
-    await ask({
-      title: 'Neden?', stem: 'La4 ile La5 farklı frekansta olduğu hâlde neden kulağa “aynı nota” gibi gelir?',
-      options: ['La5’in tam iki titreşimi La4’ün bir titreşimine denk gelir; dalgalar uyum içindedir', 'İkisinin frekansı aslında aynıdır', 'İkisi de aynı tuşla çalınır', 'Kulağımız 400 Hz’in üstünü duymaz'],
-      why: ['Evet. Frekansları tam 2’ye 1 olduğu için dalgaları düzenli örtüşür; bu yüzden aynı ada sahiptirler.', 'Ölçer 440 ve 880 Hz gösterdi.', 'Bir oktav arayla iki ayrı tuştur.', 'Kulağımız yaklaşık 20 Hz ile 20 000 Hz arasını duyar.'],
-      recap: 'Bir oktav arayla iki notanın frekansları 2’ye 1’dir. Dalgaları düzenli örtüştüğü için aynı nota gibi duyulur.'
-    })
-
-    step(4)
-    pad.mission('Yarım sesi ölç', 'Do4 ile hemen sağındaki siyah tuş Do♯4’ü, sonra La4 ile La♯4’ü çal. Farkları karşılaştır.', 'Do♯4 klavyede 2, La♯4 klavyede 7.')
-    pad.tasks(['Do4 ve Do♯4’ü çal', 'La4 ve La♯4’ü çal'])
-    meter()
-    heard.piano.clear()
-    await until(() => heard.piano.has(60) && heard.piano.has(61))
-    pad.tick()
-    await until(() => heard.piano.has(69) && heard.piano.has(70))
-    pad.tick()
-    const low = (measured.get(61) ?? noteFrequency(61)) - (measured.get(60) ?? noteFrequency(60)), high = (measured.get(70) ?? noteFrequency(70)) - (measured.get(69) ?? noteFrequency(69))
-    say(`Do4 → Do♯4 farkı ${hertz(low)}, La4 → La♯4 farkı ${hertz(high)}. Aynı değil! Ama ikisi de yaklaşık 1,06 kat.`, 'thinking')
-    await timeline.wait(1.2)
-    panel = null
-    await ask({
-      title: 'Neden?', stem: `Do4 → Do♯4 farkı ${hertz(low)}, La4 → La♯4 farkı ${hertz(high)} çıktı. Bu ne gösterir?`,
-      options: ['Her yarım ses frekansı aynı oranla (yaklaşık 1,06 kat) artırır, aynı sayıda hertz değil', 'Piyano akortsuz', 'Siyah tuşlar beyazlardan farklı çalışır', 'Yukarıda ölçer daha az doğru ölçer'],
-      why: ['Evet. 12 yarım ses art arda 1,06 ile çarpılınca 2 olur: bir oktav. Yüksek notalarda aynı oran daha çok hertz eder.', 'Ölçülen değerler eşit aralıklı akorda tam uyuyor.', 'Siyah tuş da bir yarım ses yukarısıdır; aynı kuralla çalışır.', 'İki ölçüm de beklenen değerlere çok yakın.'],
-      recap: 'Bir oktavda 12 yarım ses vardır. Her yarım ses frekansı yaklaşık 1,06 kat artırır; 12 tanesi 2 kat eder.'
-    })
-
-    step(5)
-    await ask({
-      title: 'Can’ı ikna et', stem: 'Can: “Peki koro La4’ten (440 Hz) bir oktav yukarı çıkacaksa piyanoda kaç hertzlik La’ya basmalıyım?”',
-      options: ['880 Hz: La5, frekansın iki katı', '460 Hz: 20 Hz eklenir', '540 Hz: 100 Hz eklenir', '660 Hz: bir buçuk katı'],
-      why: ['İkna oldum! Bir oktav, sabit hertz eklemek değil frekansı ikiye katlamak.', 'Ölçtün: tuşlar arasında sabit hertz yok, sabit oran var.', 'Bir oktav 440 Hz eklemek kadar, yani iki katı.', 'Bir buçuk katı Mi5’e yakındır; oktav iki kattır.'],
-      recap: 'Bir oktav yukarısı frekansın iki katıdır. La4 440 Hz ise La5 880 Hz.'
-    })
+    // Every key pressed from "Ölç" on is written into the data table.
+    const listen = () => {
+      onKey = (midi, reading) => reading.then(({ frequency }) => {
+        measured.set(midi, frequency)
+        pad.record(String(midi), noteName(noteFrequency(midi)), hertz(frequency), (frequency / (measured.get(60) ?? noteFrequency(60))).toFixed(2).replace('.', ','))
+      })
+    }
+    if (from > 2) listen()
+    if (from < 2) {
+      step(1)
+      pad.tasks([])
+      pad.mission('Görev: koronun La’sı', 'Okul korosu yarın konserde La notasıyla (440 Hz) başlayıp bir oktav yukarı çıkacak. Bunun için oktavın ne olduğunu bilmemiz gerek. Piyanodaki notaların frekansını ölç: koroyu konsere hazırlayabilecek misin?')
+      say('Piyano kolay: her tuş bir öncekinden aynı sayıda hertz daha incedir. Sağa gittikçe hep 20 Hz eklenir!')
+      guess = await ask({
+        title: 'Önce tahmin et', stem: 'Can diyor ki: “Her tuşta aynı sayıda hertz eklenir!” Do4 yaklaşık 262 Hz. Yedi beyaz tuş sağdaki Do5 kaç Hz olur?',
+        options: ['Yaklaşık 523 Hz: iki katı', 'Yaklaşık 422 Hz: her tuşta 20 Hz eklenir', 'Yaklaşık 2093 Hz: sekiz katı', '262 Hz: ikisi de Do'], open: true
+      })
+      save('piano-lab', { guess }) // Kept for the final sheet if the student goes on later
+    }
+    if (from < 3) {
+      step(2)
+      pad.mission('Notaları ölç', 'Do4, Mi4, Sol4 ve Do5’e bas. Her basış “Veri” sekmesine yazılır.', 'Do4 en soldaki beyaz tuş (Q), Do5 sekizinci beyaz tuş (I).')
+      pad.tasks(['Do4’e bas', 'Mi4 ve Sol4’e bas', 'Do5’e bas'])
+      meter()
+      listen()
+      heard.piano.clear()
+      await until(() => heard.piano.has(60))
+      pad.tick()
+      await until(() => heard.piano.has(64) && heard.piano.has(67))
+      pad.tick()
+      await until(() => heard.piano.has(72))
+      pad.tick()
+      sfx('take')
+      await timeline.wait(.4)
+      say(`Do5 ${hertz(measured.get(72) ?? noteFrequency(72))}, Do4 ${hertz(measured.get(60) ?? noteFrequency(60))}… Tam iki katı! 20 Hz eklesek 422 olurdu.`, 'thinking')
+      await timeline.wait(1.2)
+      panel = null
+      await ask({
+        title: 'Neden?', stem: 'Do4’ten bir oktav yukarıdaki Do5’e çıkınca frekans neden iki katına çıktı?',
+        options: ['Bir oktav yukarısı saniyede iki kat titreşim demektir', 'Do5’in tuşu daha ağır olduğu için', 'Do5’e daha sert basıldığı için', 'Sağdaki teller daha gevşek olduğu için'],
+        why: ['Evet. Oktav, frekansın iki katı demektir; kulağımız sesleri farkla değil oranla duyar.', 'Tuşun ağırlığı sesin frekansını belirlemez; teli titreştirir.', 'Basma gücü yalnız sesin şiddetini değiştirir.', 'Piyanoda sağdaki teller daha kısa ve ince; gevşek değil.'],
+        recap: 'Bir oktav yukarısı, saniyedeki titreşim sayısının iki katıdır. Do4 262 Hz, Do5 523 Hz.'
+      })
+    }
+    if (from < 4) {
+      step(3)
+      pad.mission('Oktavı dinle', 'La4’e, sonra La5’e bas. Tablette iki dalgayı karşılaştır.', 'La4 altıncı beyaz tuş (Y), La5 bir oktav sağda.')
+      pad.tasks(['La4’e bas', 'La5’e bas'])
+      meter()
+      heard.piano.clear()
+      await until(() => heard.piano.has(69))
+      pad.tick()
+      await until(() => heard.piano.has(81))
+      pad.tick()
+      say(`La4 ${hertz(measured.get(69) ?? 440)}, La5 ${hertz(measured.get(81) ?? 880)}. Bak, La5’in dalgasında tepeler iki kat sık!`, 'thinking')
+      await timeline.wait(1.2)
+      panel = null
+      await ask({
+        title: 'Neden?', stem: 'La4 ile La5 farklı frekansta olduğu hâlde neden kulağa “aynı nota” gibi gelir?',
+        options: ['La5’in tam iki titreşimi La4’ün bir titreşimine denk gelir; dalgalar uyum içindedir', 'İkisinin frekansı aslında aynıdır', 'İkisi de aynı tuşla çalınır', 'Kulağımız 400 Hz’in üstünü duymaz'],
+        why: ['Evet. Frekansları tam 2’ye 1 olduğu için dalgaları düzenli örtüşür; bu yüzden aynı ada sahiptirler.', 'Ölçer 440 ve 880 Hz gösterdi.', 'Bir oktav arayla iki ayrı tuştur.', 'Kulağımız yaklaşık 20 Hz ile 20 000 Hz arasını duyar.'],
+        recap: 'Bir oktav arayla iki notanın frekansları 2’ye 1’dir. Dalgaları düzenli örtüştüğü için aynı nota gibi duyulur.'
+      })
+    }
+    if (from < 5) {
+      step(4)
+      pad.mission('Yarım sesi ölç', 'Do4 ile hemen sağındaki siyah tuş Do♯4’ü, sonra La4 ile La♯4’ü çal. Farkları karşılaştır.', 'Do♯4 klavyede 2, La♯4 klavyede 7.')
+      pad.tasks(['Do4 ve Do♯4’ü çal', 'La4 ve La♯4’ü çal'])
+      meter()
+      heard.piano.clear()
+      await until(() => heard.piano.has(60) && heard.piano.has(61))
+      pad.tick()
+      await until(() => heard.piano.has(69) && heard.piano.has(70))
+      pad.tick()
+      const low = (measured.get(61) ?? noteFrequency(61)) - (measured.get(60) ?? noteFrequency(60)), high = (measured.get(70) ?? noteFrequency(70)) - (measured.get(69) ?? noteFrequency(69))
+      say(`Do4 → Do♯4 farkı ${hertz(low)}, La4 → La♯4 farkı ${hertz(high)}. Aynı değil! Ama ikisi de yaklaşık 1,06 kat.`, 'thinking')
+      await timeline.wait(1.2)
+      panel = null
+      await ask({
+        title: 'Neden?', stem: `Do4 → Do♯4 farkı ${hertz(low)}, La4 → La♯4 farkı ${hertz(high)} çıktı. Bu ne gösterir?`,
+        options: ['Her yarım ses frekansı aynı oranla (yaklaşık 1,06 kat) artırır, aynı sayıda hertz değil', 'Piyano akortsuz', 'Siyah tuşlar beyazlardan farklı çalışır', 'Yukarıda ölçer daha az doğru ölçer'],
+        why: ['Evet. 12 yarım ses art arda 1,06 ile çarpılınca 2 olur: bir oktav. Yüksek notalarda aynı oran daha çok hertz eder.', 'Ölçülen değerler eşit aralıklı akorda tam uyuyor.', 'Siyah tuş da bir yarım ses yukarısıdır; aynı kuralla çalışır.', 'İki ölçüm de beklenen değerlere çok yakın.'],
+        recap: 'Bir oktavda 12 yarım ses vardır. Her yarım ses frekansı yaklaşık 1,06 kat artırır; 12 tanesi 2 kat eder.'
+      })
+    }
+    if (from < 6) {
+      step(5)
+      await ask({
+        title: 'Can’ı ikna et', stem: 'Can: “Peki koro La4’ten (440 Hz) bir oktav yukarı çıkacaksa piyanoda kaç hertzlik La’ya basmalıyım?”',
+        options: ['880 Hz: La5, frekansın iki katı', '460 Hz: 20 Hz eklenir', '540 Hz: 100 Hz eklenir', '660 Hz: bir buçuk katı'],
+        why: ['İkna oldum! Bir oktav, sabit hertz eklemek değil frekansı ikiye katlamak.', 'Ölçtün: tuşlar arasında sabit hertz yok, sabit oran var.', 'Bir oktav 440 Hz eklemek kadar, yani iki katı.', 'Bir buçuk katı Mi5’e yakındır; oktav iki kattır.'],
+        recap: 'Bir oktav yukarısı frekansın iki katıdır. La4 440 Hz ise La5 880 Hz.'
+      })
+    }
     sfx('win')
     confetti()
     say('İkna oldum! Piyanoda her tuş aynı hertz değil, aynı oranla incelir. Koro hazır!')
@@ -605,120 +652,135 @@ function createMusicScene(kind) {
     return guess
   }
 
-  /** The guitar: Can claims a harder pluck makes a higher note. Returns the first guess. */
-  async function guitarLesson() {
-    step(1)
-    pad.tasks([])
-    pad.mission('Görev: okul konseri', 'Okul konseri yarın, ama salondaki gitarın 1. teli akortsuz. Akort için telin sesini neyin belirlediğini bilmemiz gerek. Teli çal, ölç ve Mi notasına (330 Hz) akort et: gitarı konsere yetiştirebilecek misin?')
-    Object.assign(lesson, { on: true, tension: LOOSE })
-    draw()
-    say('Bence burguyla uğraşmaya gerek yok: tele ne kadar sert vurursan ses o kadar incelir! Sert vur, olsun bitsin.')
-    const guess = await ask({
-      title: 'Önce tahmin et', stem: 'Can diyor ki: “Tele sert vurursan ses incelir!” Aynı tele önce hafif, sonra sert vurursan ne olur?',
-      options: ['Ses yükselir (güçlenir) ama incelmez, nota aynı kalır', 'Ses incelir (tizleşir)', 'Ses kalınlaşır (pesleşir)', 'Hiçbir şey değişmez'], open: true
-    })
-
-    step(2)
-    pad.mission('Hafif ve sert vur', '1. tele önce hafif, sonra sert vur. Tablette frekansa (Hz), dalgaya ve ses şiddeti çubuğuna bak.', 'Vuruş gücünü sürgüyle seç, sonra “Tele vur”a bas. Gitarın 1. teline tıklasan da olur.')
-    pad.tasks(['Hafif vur', 'Sert vur'])
-    meter(slider('strength', 'Vuruş gücü', .1, 1, .05))
-    lesson.strength = .2
-    panel.querySelector('[name="strength"]').value = .2
-    draw()
-    const struck = { soft: null, hard: null }
-    await stoppable(new Promise(resolve => {
-      const check = read => {
-        if (lesson.strength < .35 && !struck.soft) { struck.soft = read; pad.tick() }
-        if (lesson.strength > .7 && struck.soft && !struck.hard) { struck.hard = read; pad.tick() }
-        if (struck.soft && struck.hard) resolve()
-        else if (struck.soft && lesson.strength <= .7) say('Şimdi sürgüyü sona doğru çek ve sert vur.', 'thinking')
-        else if (!struck.soft) say('Önce hafif vur: sürgüyü başa doğru çek.', 'thinking')
-      }
-      buttons(['Tele vur'], () => lessonPluck().then(check))
-      onString = () => lessonPluck().then(check)
-    }))
-    onString = null
-    sfx('take')
-    say(`Dur bir dakika… Hafif vuruşta ${hertz(struck.soft.frequency)}, sert vuruşta ${hertz(struck.hard.frequency)}. Ses güçlendi ama nota aynı kaldı!`, 'thinking')
-    await timeline.wait(1.2)
-    panel = null
-    await ask({
-      title: 'Neden?', stem: 'Tele sert vurunca ses yükseldi ama neden incelmedi?',
-      options: ['Sert vuruş telin salınımını (genliğini) büyütür; tel saniyede yine aynı sayıda titreşir', 'İnceldi ama kulağımız fark etmedi', 'Sert vurunca tel gevşer, frekans düşer', 'Ses şiddeti ile frekans aynı şeydir'],
-      why: ['Evet. Dalga büyüdü ama tepeleri arasındaki uzaklık aynı kaldı. Şiddet genliğe, incelik frekansa bağlıdır.', 'Ölçer de aynı frekansı gösterdi; kulağımız değil, sayı da değişmedi.', 'Gerginliği burgu belirler, vuruş değil. Frekans düşmedi.', 'Farklı şeyler: biri sesin gücü, öteki saniyedeki titreşim sayısı.'],
-      recap: 'Ses şiddeti titreşimin büyüklüğüne (genliğe), sesin inceliği saniyedeki titreşim sayısına (frekansa) bağlıdır. Sert vuruş yalnız genliği büyütür.'
-    })
-
-    step(3)
-    pad.mission('Perdeye bas', 'Parmağını perdelere koyarak titreşen teli kısalt. Perdesiz, 5. perde ve 12. perdede vur.', '12. perde telin tam ortasıdır.')
-    pad.tasks(['5. perdede vur', '12. perdede vur'])
-    lesson.strength = .6
-    meter(slider('fret', 'Perde', 0, 12, 1))
-    const frets = new Set()
-    await stoppable(new Promise(resolve => {
-      const check = read => {
-        if (lesson.fret === 5 && !frets.has(5)) { frets.add(5); pad.tick() }
-        if (lesson.fret === 12 && frets.has(5) && !frets.has(12)) { frets.add(12); pad.tick(); resolve(read) }
-        if (lesson.fret === 12 && !frets.has(5)) say('Önce 5. perdeyi dene.', 'thinking')
-      }
-      buttons(['Tele vur'], () => lessonPluck().then(check))
-      onString = () => lessonPluck().then(check)
-    }))
-    onString = null
-    say(`12. perdede tel ${centimetres(fretLength(12))}, yani yarıya indi. Ses de tam bir oktav inceldi!`, 'thinking')
-    sfx('take')
-    await timeline.wait(1)
-    panel = null
-    await ask({
-      title: 'Neden?', stem: '12. perdeye basınca, yani titreşen tel yarıya inince ses neden bir oktav inceldi?',
-      options: ['Kısa tel daha hızlı titreşir; boy yarıya inince frekans iki katına çıkar', 'Parmak teli gerdiği için', 'Kısa tel daha hafif vurulduğu için', 'Tel kısalınca ses yavaşlar'],
-      why: ['Evet. f = 1/(2L)·√(T/μ): L yarıya inince f iki katına çıkar. Gitarın perdeleri bu yüzden gövdeye doğru sıklaşır.', 'Gerginlik aynı kaldı; değişen titreşen telin boyu.', 'Vuruş gücü aynıydı; az önce şiddetin notayı değiştirmediğini gördün.', 'Sesin havadaki hızı değişmez; tel daha sık titreşir.'],
-      recap: 'Titreşen tel kısaldıkça daha sık titreşir. Boy yarıya inince frekans iki katına çıkar: buna bir oktav denir.'
-    })
-
-    step(4)
-    lesson.fret = 0
-    pad.mission('Akort et', 'Burguyu çevirerek telin gerginliğini değiştir ve teli 330 Hz’e (Mi4) getir. Her denemede tele vur ve ölçere bak.', 'Ses kalınsa teli ger, inceyse gevşet. 1 Hz yakınına gelmen yeter.')
-    pad.tasks(['1. teli 330 Hz’e akort et', 'En kalın tele (6. tel) vur'])
-    meter(slider('tension', 'Burgu: telin gerginliği', 40, 110, .5))
-    await stoppable(new Promise(resolve => {
-      const check = () => {
-        const f = stringFrequency(0)
-        if (Math.abs(f - 329.63) <= 2) resolve()
-        else say(f < 329.63 ? `${hertz(f)}: ses biraz kalın. Teli biraz daha ger.` : `${hertz(f)}: ses ince kaldı. Biraz gevşet.`, 'thinking')
-      }
-      buttons(['Tele vur'], () => lessonPluck().then(check))
-      onString = () => lessonPluck().then(check)
-    }))
-    onString = null
-    pad.tick()
-    sfx('win')
-    say(`${newtons(lesson.tension)} gerginlikte 1. tel tam Mi! Şimdi en kalın tele, 6. tele vur.`, 'happy')
-    heard.guitar.clear()
-    await until(() => heard.guitar.has(5))
-    pad.tick()
-    await timeline.wait(1)
-    panel = null
-    await ask({
-      title: 'Neden?', stem: 'Burguyu çevirip teli gerince ses neden inceldi?',
-      options: ['Gergin tel daha hızlı titreşir; frekans gerginliğin kareköküyle artar', 'Gergin tel daha uzun olur', 'Burgu tele yeni bir ses ekler', 'Gerginlik yalnız sesi güçlendirir'],
-      why: ['Evet. f = 1/(2L)·√(T/μ): gerginlik 4 katına çıkarsa frekans 2 katına çıkar.', 'Tel uzamaz; boyu perdeler ve köprü arasında aynı kalır.', 'Ses yine telin titreşiminden gelir, yalnız titreşim hızlandı.', 'Şiddet vuruşa bağlıydı; gerginlik notayı değiştirdi.'],
-      recap: 'Gerginlik arttıkça tel daha hızlı titreşir ve ses incelir. Akort etmek, telin gerginliğini doğru frekansa getirmektir.'
-    })
-    await ask({
-      title: 'Neden?', stem: 'Gitarın teli aynı boyda ve aynı gerginlikteyken 6. tel neden en kalın (pes) sesi verdi?',
-      options: ['Kalın telin metresi daha ağırdır; ağır tel daha yavaş titreşir', 'Kalın tel daha uzundur', 'Kalın tele daha hafif vurulur', 'Kalın tel daha gevşektir'],
-      why: ['Evet. Formüldeki μ büyüdükçe frekans küçülür. 6. tel 82 Hz, 1. tel 330 Hz.', 'Bütün teller aynı boyda: üst eşikten köprüye 65 cm.', 'Vuruş gücü notayı değiştirmiyordu.', 'Gitarın telleri hemen hemen aynı gerginliktedir; fark kütlede.'],
-      recap: 'Telin metresi ağırlaştıkça tel daha yavaş titreşir. Bu yüzden kalın teller pes, ince teller tiz ses verir.'
-    })
-
-    step(5)
-    await ask({
-      title: 'Can’ı ikna et', stem: 'Can: “Peki konserde sesin salonun arkasına ulaşması için tellere çok sert vurursam şarkı tizleşip bozulur mu?”',
-      options: ['Hayır. Ses yalnız güçlenir; notayı telin boyu, gerginliği ve kalınlığı belirler', 'Evet, sert vuruş bütün notaları tizleştirir', 'Evet, sert vurunca tel gevşer ve şarkı pesleşir', 'Sert vurunca gitarın sesi salona yayılmaz'],
-      why: ['İkna oldum! Ölçer de aynı frekansı gösterdi: şiddet genliğe, nota frekansa bağlı.', 'Az önce ölçtün: sert vuruşta frekans aynı kaldı.', 'Gerginliği burgu değiştirir; vuruş değil.', 'Ses güçlendikçe daha uzağa duyulur, ama nota aynı kalır.'],
-      recap: 'Vuruş gücü yalnız sesin şiddetini değiştirir. Notayı telin boyu, gerginliği ve kalınlığı belirler.'
-    })
+  /**
+   * The guitar: Can claims a harder pluck makes a higher note. Returns the first guess.
+   * from: the stage to go on from (Defterim); guess: the prediction saved there.
+   */
+  async function guitarLesson(from = 1, guess = 0) {
+    // Going on: the lesson string is out and still loose until "Akort", tuned to Mi after it.
+    if (from > 1) {
+      Object.assign(lesson, { on: true, tension: from > 4 ? TUNED : LOOSE })
+      draw()
+    }
+    if (from < 2) {
+      step(1)
+      pad.tasks([])
+      pad.mission('Görev: okul konseri', 'Okul konseri yarın, ama salondaki gitarın 1. teli akortsuz. Akort için telin sesini neyin belirlediğini bilmemiz gerek. Teli çal, ölç ve Mi notasına (330 Hz) akort et: gitarı konsere yetiştirebilecek misin?')
+      Object.assign(lesson, { on: true, tension: LOOSE })
+      draw()
+      say('Bence burguyla uğraşmaya gerek yok: tele ne kadar sert vurursan ses o kadar incelir! Sert vur, olsun bitsin.')
+      guess = await ask({
+        title: 'Önce tahmin et', stem: 'Can diyor ki: “Tele sert vurursan ses incelir!” Aynı tele önce hafif, sonra sert vurursan ne olur?',
+        options: ['Ses yükselir (güçlenir) ama incelmez, nota aynı kalır', 'Ses incelir (tizleşir)', 'Ses kalınlaşır (pesleşir)', 'Hiçbir şey değişmez'], open: true
+      })
+      save('guitar-lab', { guess }) // Kept for the final sheet if the student goes on later
+    }
+    if (from < 3) {
+      step(2)
+      pad.mission('Hafif ve sert vur', '1. tele önce hafif, sonra sert vur. Tablette frekansa (Hz), dalgaya ve ses şiddeti çubuğuna bak.', 'Vuruş gücünü sürgüyle seç, sonra “Tele vur”a bas. Gitarın 1. teline tıklasan da olur.')
+      pad.tasks(['Hafif vur', 'Sert vur'])
+      meter(slider('strength', 'Vuruş gücü', .1, 1, .05))
+      lesson.strength = .2
+      panel.querySelector('[name="strength"]').value = .2
+      draw()
+      const struck = { soft: null, hard: null }
+      await stoppable(new Promise(resolve => {
+        const check = read => {
+          if (lesson.strength < .35 && !struck.soft) { struck.soft = read; pad.tick() }
+          if (lesson.strength > .7 && struck.soft && !struck.hard) { struck.hard = read; pad.tick() }
+          if (struck.soft && struck.hard) resolve()
+          else if (struck.soft && lesson.strength <= .7) say('Şimdi sürgüyü sona doğru çek ve sert vur.', 'thinking')
+          else if (!struck.soft) say('Önce hafif vur: sürgüyü başa doğru çek.', 'thinking')
+        }
+        buttons(['Tele vur'], () => lessonPluck().then(check))
+        onString = () => lessonPluck().then(check)
+      }))
+      onString = null
+      sfx('take')
+      say(`Dur bir dakika… Hafif vuruşta ${hertz(struck.soft.frequency)}, sert vuruşta ${hertz(struck.hard.frequency)}. Ses güçlendi ama nota aynı kaldı!`, 'thinking')
+      await timeline.wait(1.2)
+      panel = null
+      await ask({
+        title: 'Neden?', stem: 'Tele sert vurunca ses yükseldi ama neden incelmedi?',
+        options: ['Sert vuruş telin salınımını (genliğini) büyütür; tel saniyede yine aynı sayıda titreşir', 'İnceldi ama kulağımız fark etmedi', 'Sert vurunca tel gevşer, frekans düşer', 'Ses şiddeti ile frekans aynı şeydir'],
+        why: ['Evet. Dalga büyüdü ama tepeleri arasındaki uzaklık aynı kaldı. Şiddet genliğe, incelik frekansa bağlıdır.', 'Ölçer de aynı frekansı gösterdi; kulağımız değil, sayı da değişmedi.', 'Gerginliği burgu belirler, vuruş değil. Frekans düşmedi.', 'Farklı şeyler: biri sesin gücü, öteki saniyedeki titreşim sayısı.'],
+        recap: 'Ses şiddeti titreşimin büyüklüğüne (genliğe), sesin inceliği saniyedeki titreşim sayısına (frekansa) bağlıdır. Sert vuruş yalnız genliği büyütür.'
+      })
+    }
+    if (from < 4) {
+      step(3)
+      pad.mission('Perdeye bas', 'Parmağını perdelere koyarak titreşen teli kısalt. Perdesiz, 5. perde ve 12. perdede vur.', '12. perde telin tam ortasıdır.')
+      pad.tasks(['5. perdede vur', '12. perdede vur'])
+      lesson.strength = .6
+      meter(slider('fret', 'Perde', 0, 12, 1))
+      const frets = new Set()
+      await stoppable(new Promise(resolve => {
+        const check = read => {
+          if (lesson.fret === 5 && !frets.has(5)) { frets.add(5); pad.tick() }
+          if (lesson.fret === 12 && frets.has(5) && !frets.has(12)) { frets.add(12); pad.tick(); resolve(read) }
+          if (lesson.fret === 12 && !frets.has(5)) say('Önce 5. perdeyi dene.', 'thinking')
+        }
+        buttons(['Tele vur'], () => lessonPluck().then(check))
+        onString = () => lessonPluck().then(check)
+      }))
+      onString = null
+      say(`12. perdede tel ${centimetres(fretLength(12))}, yani yarıya indi. Ses de tam bir oktav inceldi!`, 'thinking')
+      sfx('take')
+      await timeline.wait(1)
+      panel = null
+      await ask({
+        title: 'Neden?', stem: '12. perdeye basınca, yani titreşen tel yarıya inince ses neden bir oktav inceldi?',
+        options: ['Kısa tel daha hızlı titreşir; boy yarıya inince frekans iki katına çıkar', 'Parmak teli gerdiği için', 'Kısa tel daha hafif vurulduğu için', 'Tel kısalınca ses yavaşlar'],
+        why: ['Evet. f = 1/(2L)·√(T/μ): L yarıya inince f iki katına çıkar. Gitarın perdeleri bu yüzden gövdeye doğru sıklaşır.', 'Gerginlik aynı kaldı; değişen titreşen telin boyu.', 'Vuruş gücü aynıydı; az önce şiddetin notayı değiştirmediğini gördün.', 'Sesin havadaki hızı değişmez; tel daha sık titreşir.'],
+        recap: 'Titreşen tel kısaldıkça daha sık titreşir. Boy yarıya inince frekans iki katına çıkar: buna bir oktav denir.'
+      })
+    }
+    if (from < 5) {
+      step(4)
+      lesson.fret = 0
+      pad.mission('Akort et', 'Burguyu çevirerek telin gerginliğini değiştir ve teli 330 Hz’e (Mi4) getir. Her denemede tele vur ve ölçere bak.', 'Ses kalınsa teli ger, inceyse gevşet. 1 Hz yakınına gelmen yeter.')
+      pad.tasks(['1. teli 330 Hz’e akort et', 'En kalın tele (6. tel) vur'])
+      meter(slider('tension', 'Burgu: telin gerginliği', 40, 110, .5))
+      await stoppable(new Promise(resolve => {
+        const check = () => {
+          const f = stringFrequency(0)
+          if (Math.abs(f - 329.63) <= 2) resolve()
+          else say(f < 329.63 ? `${hertz(f)}: ses biraz kalın. Teli biraz daha ger.` : `${hertz(f)}: ses ince kaldı. Biraz gevşet.`, 'thinking')
+        }
+        buttons(['Tele vur'], () => lessonPluck().then(check))
+        onString = () => lessonPluck().then(check)
+      }))
+      onString = null
+      pad.tick()
+      sfx('win')
+      say(`${newtons(lesson.tension)} gerginlikte 1. tel tam Mi! Şimdi en kalın tele, 6. tele vur.`, 'happy')
+      heard.guitar.clear()
+      await until(() => heard.guitar.has(5))
+      pad.tick()
+      await timeline.wait(1)
+      panel = null
+      await ask({
+        title: 'Neden?', stem: 'Burguyu çevirip teli gerince ses neden inceldi?',
+        options: ['Gergin tel daha hızlı titreşir; frekans gerginliğin kareköküyle artar', 'Gergin tel daha uzun olur', 'Burgu tele yeni bir ses ekler', 'Gerginlik yalnız sesi güçlendirir'],
+        why: ['Evet. f = 1/(2L)·√(T/μ): gerginlik 4 katına çıkarsa frekans 2 katına çıkar.', 'Tel uzamaz; boyu perdeler ve köprü arasında aynı kalır.', 'Ses yine telin titreşiminden gelir, yalnız titreşim hızlandı.', 'Şiddet vuruşa bağlıydı; gerginlik notayı değiştirdi.'],
+        recap: 'Gerginlik arttıkça tel daha hızlı titreşir ve ses incelir. Akort etmek, telin gerginliğini doğru frekansa getirmektir.'
+      })
+      await ask({
+        title: 'Neden?', stem: 'Gitarın teli aynı boyda ve aynı gerginlikteyken 6. tel neden en kalın (pes) sesi verdi?',
+        options: ['Kalın telin metresi daha ağırdır; ağır tel daha yavaş titreşir', 'Kalın tel daha uzundur', 'Kalın tele daha hafif vurulur', 'Kalın tel daha gevşektir'],
+        why: ['Evet. Formüldeki μ büyüdükçe frekans küçülür. 6. tel 82 Hz, 1. tel 330 Hz.', 'Bütün teller aynı boyda: üst eşikten köprüye 65 cm.', 'Vuruş gücü notayı değiştirmiyordu.', 'Gitarın telleri hemen hemen aynı gerginliktedir; fark kütlede.'],
+        recap: 'Telin metresi ağırlaştıkça tel daha yavaş titreşir. Bu yüzden kalın teller pes, ince teller tiz ses verir.'
+      })
+    }
+    if (from < 6) {
+      step(5)
+      await ask({
+        title: 'Can’ı ikna et', stem: 'Can: “Peki konserde sesin salonun arkasına ulaşması için tellere çok sert vurursam şarkı tizleşip bozulur mu?”',
+        options: ['Hayır. Ses yalnız güçlenir; notayı telin boyu, gerginliği ve kalınlığı belirler', 'Evet, sert vuruş bütün notaları tizleştirir', 'Evet, sert vurunca tel gevşer ve şarkı pesleşir', 'Sert vurunca gitarın sesi salona yayılmaz'],
+        why: ['İkna oldum! Ölçer de aynı frekansı gösterdi: şiddet genliğe, nota frekansa bağlı.', 'Az önce ölçtün: sert vuruşta frekans aynı kaldı.', 'Gerginliği burgu değiştirir; vuruş değil.', 'Ses güçlendikçe daha uzağa duyulur, ama nota aynı kalır.'],
+        recap: 'Vuruş gücü yalnız sesin şiddetini değiştirir. Notayı telin boyu, gerginliği ve kalınlığı belirler.'
+      })
+    }
     sfx('win')
     confetti()
     say('İkna oldum! Ses yükselince incelmez. Teli sen akort ettin, konser kurtuldu!')

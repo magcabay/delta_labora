@@ -18,6 +18,7 @@ import { label, standard } from './circuit-parts.js'
 import { GRAVITY, decimal } from './fall.js'
 import { SPRING_K, springResult } from './result.js'
 import { TESTS, examSection } from '../chem/exam.js'
+import { save } from '../core/journal.js'
 import { SPRING_LESSON } from './lessons.js'
 
 const ID = 'spring' // Not in EXPERIMENTS yet; Miraç adds it with the catalog line.
@@ -34,6 +35,8 @@ const VIEWS = {
 }
 const SAFE = 8
 const STAGES = ['Tanıtım', 'Kütle as', 'Karşılaştır', 'Daha çok çek', 'Ay', 'Evde dene'], TASKS = 27
+/** Tasks already ticked when each stage starts: a student who goes on from Defterim sees the right share. */
+const DONE_AT = [0, 3, 12, 15, 19, 24]
 /** The mission on the wall screen at the start. */
 const MISSION = { from: 'Oyun parkı · Tasarım ekibi', title: 'Yaylı salıncak', goal: 'Parkın yaylı salıncağında ağır çocukla hafif çocuk aynı hızda mı sallanır? Kütleleri yaya as, salınım süresini ölç: salıncağı sen tasarlayabilecek misin?', facts: ['Yay: k = 20 N/m', 'Kütle: 100, 200, 400 g', 'Ölçü: 10 salınım'] }
 const GUESSES = ['Daha hızlı', 'Aynı hızda', 'Daha yavaş']
@@ -151,7 +154,7 @@ export function createSpringScene() {
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), held = new T.Vector3(), eye = new T.Vector3(...VIEWS.intro.eye), items = new Map()
   let ctx, room, can, hand, left, pad, chat, coil, pointer3, watch, screen, fov = 62
   let picking = null, carry = null, hover = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, view = 'bench', close = false, quiz = null, live = false, done = 0, guess = 0
-  let stops = []
+  let stops = [], back = false // back: going on from the step saved in Defterim
   const trials = []
   /** hung: the mass on the hook; stretch eases to m·g/k; swing is the free motion; holding is set while the hand holds the mass. */
   let hung = null, gravity = GRAVITY.earth, stretch = 0, swing = { amp: 0, t0: 0 }, holding = null, clock = 0, timing = null, shown = ''
@@ -397,6 +400,7 @@ export function createSpringScene() {
     view = 'bench'
     say(`${ctx.store.name || 'Arkadaşım'}, bence ağır kütle daha hızlı sallanır! Ağır cisim daha hızlı düşer, daha hızlı da sallanır.`, 'stubborn')
     guess = await ask({ title: 'Önce tahmin et', stem: '400 g’lık kütle, 100 g’lık kütleye göre nasıl sallanır?', options: GUESSES, open: true })
+    save(ID, { guess }) // Kept for the final sheet if the student goes on later
     step()
     await ask({ title: 'Neden böyle düşündün?', stem: 'Tahmininin gerekçesini seç. Ölçünce ona geri döneceğiz.', options: ['Ağır olan her şeyi daha hızlı yapar', 'Ağır kütleyi hareket ettirmek daha zordur', 'Emin değilim, ölçüp göreceğim'], open: true })
     step()
@@ -419,6 +423,9 @@ export function createSpringScene() {
       await time(String(hung.mass * 1000), PULL)
       step()
     }
+  }
+
+  async function compare() {
     const [light, , heavy] = MASSES.map(mass => trial(String(mass * 1000)))
     stage(2, 'Neden yavaş?', 'Kaç katı?', 'Uzama')
     say(guess === 2 ? 'Ağır olan daha yavaş mı? Sen bunu bilmiştin!' : 'Ağır olan daha yavaş mı sallanıyor? Ben tam tersini sanıyordum…', 'surprised')
@@ -444,7 +451,8 @@ export function createSpringScene() {
 
   async function wide() {
     say('Peki daha çok çekersek? Kütle daha uzun yol gider, kesin daha yavaş sallanır!', 'stubborn')
-    await ask({ title: 'Önce tahmin et', stem: `${grams(hung.mass)}’ı 3 cm yerine 6 cm çekip bırakırsak periyot ne olur?`, options: ['Artar', 'Aynı kalır', 'Azalır'], open: true })
+    // After going on, a second "tahmin" title would replace the first prediction in the lab report.
+    await ask({ title: back ? 'Sence ne olur?' : 'Önce tahmin et', stem: `${grams(hung.mass)}’ı 3 cm yerine 6 cm çekip bırakırsak periyot ne olur?`, options: ['Artar', 'Aynı kalır', 'Azalır'], open: true })
     step()
     pad.mission('Daha çok çek', 'Kütleye tıkla. Elin bu kez 6 cm çekip bırakır.')
     await pick([hung.id], 'Yaydaki kütleye tıkla.')
@@ -462,7 +470,7 @@ export function createSpringScene() {
 
   async function moon() {
     say('Ay’da her şey hafif. Orada yay kesin daha yavaş sallanır!', 'stubborn')
-    await ask({ title: 'Önce tahmin et', stem: 'Aynı yay ve aynı kütle Ay’da (g = 1,62 m/s²) nasıl sallanır?', options: ['Daha yavaş', 'Aynı hızda', 'Daha hızlı'], open: true })
+    await ask({ title: back ? 'Sence ne olur?' : 'Önce tahmin et', stem: 'Aynı yay ve aynı kütle Ay’da (g = 1,62 m/s²) nasıl sallanır?', options: ['Daha yavaş', 'Aynı hızda', 'Daha hızlı'], open: true })
     step()
     pad.mission('Ay’ın yerçekimi', 'Yerçekimini Ay’ınkine ayarlayalım. Düğmeye bas ve cetvele bak.')
     await stoppable(pad.choose('Ay yerçekimine geç'))
@@ -494,14 +502,35 @@ export function createSpringScene() {
     // Open on the window, then glide to the mission on the wall screen.
     eye.copy(ROOM_SPOTS[1].eye)
     aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
-    stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
-    await present()
-    stage(1, '100 g', '200 g', '400 g')
-    await masses()
-    stage(3, 'Tahmin et', '6 cm çek', 'Ölç', 'Nedenini söyle')
-    await wide()
-    stage(4, 'Tahmin et', 'Ay’a ayarla', 'Ölç', 'Nedenini söyle')
-    await moon()
+    // Defterim keeps the step: the student may go on from there, with the points, the time and the table.
+    const saved = pad.saved
+    let from = 0
+    back = false
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES.length) {
+      pad.tasks([])
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[saved.stage]}” adımında kalmıştın. Ölçümlerin, puanın ve süren defterinde duruyor.`)
+      if (await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0) {
+        back = true
+        from = restore(saved)
+      }
+    }
+    if (from < 1) {
+      stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
+      await present()
+    }
+    if (from < 2) {
+      stage(1, '100 g', '200 g', '400 g')
+      await masses()
+    }
+    if (from < 3) await compare()
+    if (from < 4) {
+      stage(3, 'Tahmin et', '6 cm çek', 'Ölç', 'Nedenini söyle')
+      await wide()
+    }
+    if (from < 5) {
+      stage(4, 'Tahmin et', 'Ay’a ayarla', 'Ölç', 'Nedenini söyle')
+      await moon()
+    }
     stage(5, 'Sınav', 'Evde dene')
     // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
     await stoppable(examSection(pad, ask, TESTS.spring, say)) // Miraç's four questions; the result goes into Defterim
@@ -513,6 +542,33 @@ export function createSpringScene() {
     }))
     step()
     finish()
+  }
+  /**
+   * Brings back the saved page and the bench for a student who goes on from Defterim.
+   * The table rows are ['400 g · 6 cm', '20,0 cm', '8,89 s', '0,89 s']. Returns the stage to start from:
+   * from "Karşılaştır" on, all three masses must have been measured, otherwise the masses are hung again.
+   */
+  function restore(saved) {
+    const keyOf = name => name.includes('6 cm') ? 'wide' : name.includes('Ay') ? 'moon' : String(Number.parseInt(name, 10))
+    const number = text => Number.parseFloat(String(text).replace(',', '.'))
+    const rows = (saved.rows ?? []).map(row => ({ row, key: keyOf(String(row[0])), mass: Number.parseInt(row[0], 10) / 1000 }))
+    const measured = MASSES.every(mass => rows.some(({ key }) => key === String(mass * 1000)))
+    const from = saved.stage >= 2 && !measured ? 1 : saved.stage
+    pad.resume({ ...saved, rows: [] })
+    // The table goes back with the same keys the bench uses, so a new reading replaces its old row.
+    for (const { row, key } of rows) pad.record(key, ...row)
+    guess = saved.guess ?? 0
+    done = DONE_AT[from]
+    pad.progress(done / TASKS)
+    view = 'bench'
+    room.show(screen)
+    if (from < 2) return from
+    for (const { row, key, mass } of rows) trials.push({ key, mass, g: key === 'moon' ? GRAVITY.moon : GRAVITY.earth, amplitude: key === 'wide' ? WIDE : PULL, stretch: number(row[1]) / 100, tenTime: number(row[2]), period: number(row[3]) })
+    // The last mass hung in "Kütle as" stays on the hook for the next stages.
+    const last = rows.filter(({ key }) => /^\d+$/.test(key)).at(-1)
+    hung = items.get('mass-' + last.key).part
+    swing = { amp: 0, t0: clock }
+    return from
   }
   function finish() {
     const { bus } = ctx, result = springResult(trials)
