@@ -11,3 +11,4 @@ data/
 *.mp4
 *.mov
 *.webm
+!src/assets/study-*.webm

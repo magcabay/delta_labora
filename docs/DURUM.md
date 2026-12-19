@@ -214,6 +214,8 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 
 ## Akın (Can ile sohbet)
 
+- [x] Ortak lacivert ve mavi arayüz, yörüngedeki beş kartta çevrimdışı oynayan 3B videolar.
+
 - [x] Ana sayfada sürüklenebilir 3B Dünya ve arkasından geçen beş animasyonlu deney kartı çalışıyor. Çevrimdışı arayüz, hesap ve birim testleri geçti.
 
 **19 Aralık · Sunum arayüzü** — Açılış sahnesi, Dünya, optik masa ve cam kaplar, katalog ve panel güncellendi. Chrome 1920×1080 üzerinde tanıtım → katalog → uydu deneyi → H → ana sayfa akışı geçti. Çevrimdışı etkileşim testi için `npm run test:interface` kullanın. Bu çalışma ağacını diğer sunuculardan ayırmak için PowerShell’de `$env:PORT='4186'` ve ardından `npm start` çalıştırılabilir.

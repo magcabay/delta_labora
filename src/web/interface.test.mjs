@@ -23,7 +23,8 @@ try {
   await page.waitForSelector('html.calm')
   const earth = first('.hero-stage')
   await earth.press('ArrowLeft')
-  assert.equal(await page.locator('canvas[data-study]').count(), 5)
+  assert.equal(await page.locator('video[data-study]').count(), 5)
+  await page.waitForFunction(() => [...document.querySelectorAll('video[data-study]')].every(v => v.paused && v.readyState >= 2))
   const area = await earth.boundingBox()
   await page.mouse.move(area.x + area.width / 2, area.y + area.height / 2)
   await page.mouse.down()
@@ -31,6 +32,7 @@ try {
   await page.mouse.up()
   await click('.scene-toggle')
   // Exercise a real orbit: the same link emerges from behind Earth and then stays put under the pointer.
+  await page.waitForFunction(() => [...document.querySelectorAll('video[data-study]')].every(v => !v.paused && v.currentTime > 0))
   const card = first('.study-0')
   const position = () => card.evaluate(node => node.getBoundingClientRect().left)
   await page.waitForFunction(() => document.querySelector('.study-0').getBoundingClientRect().left > innerWidth * .71, null, { timeout: 14000 })

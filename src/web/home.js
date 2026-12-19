@@ -1,3 +1,8 @@
+import refractionVideo from '../assets/study-refraction.webm'
+import springVideo from '../assets/study-spring.webm'
+import musicVideo from '../assets/study-music.webm'
+import divisionVideo from '../assets/study-division.webm'
+import freeVideo from '../assets/study-free.webm'
 import { mountStudies } from './studies.js'
 import orbitCover from '../assets/choose-orbit.webp'
 import { GUESSES, MIXES, mixOf } from '../chem/mixes.js'
@@ -10,6 +15,8 @@ import { miniLab, mountMiniLab } from './refraction.js'
 import { href } from './router.js'
 import { mountEarth, canScene } from './scenes.js'
 import { createStage } from './stage.js'
+
+const clips = { refraction: refractionVideo, spring: springVideo, music: musicVideo, division: divisionVideo, free: freeVideo }
 
 export function home(app) {
   const list = withState(), known = app.account.user || app.store.name
@@ -30,7 +37,7 @@ export function home(app) {
         </div>
         ${[['division','Hücre bölünmesi'],['refraction','Işığın kırılması'],['spring','Yay ve kütle'],['music','Telin sesi'],['free','Serbest laboratuvar']].map(([id,title],i)=>`
           <a class="study study-${i}" href="${href('/deney/'+id)}" aria-label="${title} deneyini incele">
-            <figure><canvas data-study="${id}" width="360" height="360" aria-hidden="true"></canvas>
+            <figure><video data-study="${id}" src="${clips[id]}" muted loop playsinline preload="auto" aria-hidden="true"></video>
             <figcaption>${title} ${icon('right',15)}</figcaption></figure>
           </a>`).join('')}
       </div>

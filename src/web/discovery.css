@@ -1,38 +1,47 @@
 /* Desktop exhibition: one interactive globe surrounded by five smaller studies. */
-.site { --paper: #f6f5f1; --p: #087849; --p-dark: #065435; --p-soft: #def6e8; --ink: #171c19; --dim: #515d56; --navy: #10241d; --soft: #f5f7f5; }
-.site:has(.discovery) { background: var(--paper) }
-.site .page-head h1, .site .detail h1, .site .auth-box h1 { font-family: Georgia, serif; letter-spacing: -.035em; font-weight: 500 }
-.site .lb-nav { margin: 24px auto 0; top: 12px; width: min(1320px, 100% - 96px); border-radius: 40px; box-shadow: 0 1px 4px #1b342212; border: 1px solid #e6e6df }
-.site .lb-nav-row { width: 100%; padding: 0 14px 0 26px; height: 64px }
-.site .slim .lb-nav-row { height: 58px }
-.site .lb-btn { border-radius: 999px }
-.site .lb-menu { margin: 0 auto 0 4px }
-.site .lb-nav .lb-menu > a { color: #515752; font-size: 15px }
-.site .lb-nav .lb-menu > a:is([aria-current], :hover) { color: #131b17 }
-.site .lb-menu-line { background: #198551; height: 2px }
+.site .lb-nav, .site .lb-nav.slim { margin: 0; top: 0; background: #071426f5; border-color: #91bdff20; backdrop-filter: blur(18px) }
+.site .lb-nav-row { width: min(1320px, 92%); height: 72px }
+.site .slim .lb-nav-row { height: 60px }
+.site .lb-nav .lb-logo, .site .lb-nav-user .lb-nav-link, .site .lb-nav-user .ghost { color: #f3f8ff }
+.site .lb-nav .lb-logo svg { color: #60cfff }
+.site .lb-nav-user .ghost { background: transparent }
+.site .lb-nav-user .ghost:hover { background: #ffffff10 }
 .site .lb-nav-user .lb-btn { min-height: 40px }
-.site .lb-nav-user a:not(.ghost,.lb-nav-link) { background: #19241e }
-.site .lb-nav-user a:not(.ghost,.lb-nav-link):hover { background: #087849 }
-.site .lb-logo { color: #101b15 }
-.site .lb-nav .lb-logo svg { color: #087849 }
-.discovery { text-align: center; overflow: hidden; padding: clamp(36px,6vh,72px) 0 44px }
-.site .discovery h1, .site:has(.discovery) .lb-section h2 {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-weight: 500; font-size: clamp(42px,4.65vw,74px); line-height: 1.08; letter-spacing: -.046em;
+.site .lb-btn { border-radius: 13px }
+.site .lb-menu-line { background: #60cfff }
+.site .lb-burger i { background: white }
+@media (min-width: 1001px) {
+  .site .lb-nav .lb-menu > a { color: #b0c3dc }
+  .site .lb-nav .lb-menu > a:is([aria-current], :hover) { color: white }
 }
-.site .discovery h1 { color: #111815 }
-.site .discovery h1 span { display: inline-block }
-.site .discovery-copy > p { margin: 20px auto 0; max-width: 570px; font-size: clamp(17px,1.45vw,20px); color: #545c57; line-height: 1.52; text-wrap: balance }
+.discovery {
+  position: relative; isolation: isolate; text-align: center; overflow: hidden; color: white;
+  padding: clamp(36px,6vh,72px) 0 44px;
+  background: radial-gradient(ellipse at 50% 71%, #14447b 0%, #092345 32%, transparent 68%), var(--navy);
+}
+.discovery::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .45;
+  background-image: radial-gradient(1px 1px at 36% 47%, #a2d4ff, transparent), radial-gradient(1.4px 1.4px at 68% 31%, #fff, transparent), radial-gradient(1px 1px at 29% 56%, #67baff, transparent);
+  background-size: 89px 127px, 193px 151px, 57px 76px;
+  mask-image: linear-gradient(transparent, black 56%, transparent);
+}
+.site .discovery h1 {
+  font-size: clamp(40px,4.25vw,72px); line-height: 1.13; letter-spacing: -.05em; font-weight: 750;
+}
+.site .discovery h1 span { display: inline-block; color: #75d7ff; background: linear-gradient(105deg,#82baff,#77e7ff); background-clip: text; -webkit-text-fill-color: transparent }
+.site .discovery-copy > p { margin: 20px auto 0; max-width: 600px; font-size: clamp(17px,1.45vw,20px); color: #bed1e9; line-height: 1.52; text-wrap: balance }
 .discovery-copy .lb-row { justify-content: center; margin-top: 28px; gap: 16px }
-.discovery-copy .lb-btn { min-width: 208px; min-height: 52px; color: #072817; background: #45df86; box-shadow: 0 4px #22ae61; gap: 12px; font-weight: 650 }
-.discovery-copy .lb-btn:hover { transform: translateY(-2px); background: #53ed95; box-shadow: 0 5px #22ae61 !important }
-.discovery-copy .lb-btn.ghost { color: #232c26; background: #fff; border: 1px solid #e0e3dd; box-shadow: 0 4px #dedfd9 }
-.discovery-copy .lb-btn.ghost:hover { box-shadow: 0 5px #d4d6d0 !important }
+.discovery-copy .lb-btn { min-width: 200px; min-height: 52px; gap: 12px; font-weight: 650; box-shadow: 0 6px 28px #1260ff3d }
+.discovery-copy .lb-btn:hover { transform: translateY(-2px) }
+.discovery-copy .lb-btn.ghost { color: #edf6ff; background: #ffffff08; border: 1px solid #b2d6ff45; box-shadow: none }
+.discovery-copy .lb-btn.ghost:hover { background: #ffffff17 }
 .discovery-copy .lb-btn:active { transform: translateY(2px) }
 .discovery-copy > * { animation: hero-in .65s var(--ease) backwards }
 .discovery-copy > p { animation-delay: .08s }
 .discovery-copy > div { animation-delay: .16s }
 .showcase { position: relative; isolation: isolate; width: min(1320px,94vw); height: clamp(310px,min(35vw,45vh),510px); margin: clamp(14px,2.6vh,34px) auto 0; perspective: 1500px }
+.showcase::before, .showcase::after { content: ""; position: absolute; inset: 27% 7%; border: 1px solid #74bfff40; border-radius: 50%; transform: rotate(2deg); pointer-events: none }
+.showcase::after { inset: 22% 3%; border-color: #74bfff18 }
 .discovery .hero-stage { position: absolute; inset: 0; width: 57%; margin: 0 auto; z-index: 20; pointer-events: none; animation: appear-earth 1s var(--ease) backwards }
 .discovery .hero-stage::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); height: 85%; aspect-ratio: 1; border-radius: 50%; pointer-events: auto; cursor: grab; touch-action: pan-y }
 .discovery .hero-stage:active::after { cursor: grabbing }
@@ -43,28 +52,25 @@
 .discovery .hero-stage.no-gl .lb-still { display: block; position: absolute; width: 90%; height: 90%; inset: 5%; border-radius: 28px; object-fit: cover }
 @keyframes appear-earth { from { opacity: 0; transform: scale(.94) translateY(12px) } }
 .study {
-  position: absolute; top: 50%; left: 50%; width: clamp(145px,min(15.4vw,21.5vh),210px);
-  text-decoration: none; color: #26332e; will-change: transform;
+  position: absolute; top: 50%; left: 50%; width: clamp(145px,min(15.4vw,22.5vh),210px);
+  text-decoration: none; color: #f3f9ff; will-change: transform;
   animation: rise-study .75s .16s var(--ease) backwards;
 }
-.study figure { padding: 10px 10px 16px; background: white; border-radius: 22px; border: 1px solid #e8e8e2; box-shadow: 0 12px 32px -16px #28352830, 0 2px 4px #29302506; transition: transform .3s var(--ease), box-shadow .3s }
+.study figure { overflow: hidden; background: #0a1e39; border-radius: 20px; border: 1px solid #8ecfff48; box-shadow: 0 14px 30px #02091d66; transition: transform .3s var(--ease), box-shadow .3s }
 @keyframes rise-study { from { opacity: 0; translate: 0 24px } }
-.study canvas { display: block; width: 100%; height: auto; aspect-ratio: 1; pointer-events: none }
-.study figcaption { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: clamp(12px,.93vw,14px); font-weight: 550; margin-top: 8px }
-.study:is(:hover,:focus-visible) figure { transform: translateY(-5px) scale(1.035); box-shadow: 0 18px 36px -10px #14241f24; color: #077243 }
+.study video { display: block; width: 100%; height: auto; aspect-ratio: 1; pointer-events: none }
+.study figcaption { margin: 0; color: inherit; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: clamp(13px,1vw,15px); font-weight: 550; padding: 11px 3px 14px }
+.study:is(:hover,:focus-visible) figure { transform: translateY(-5px) scale(1.035); box-shadow: 0 10px 42px #3891ff4d; color: #83eaff; border-color: #78d7ff }
 .globe-actions { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px }
-.scene-toggle, .orbit-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #354a41; font-size: 14px; min-height: 44px; background: transparent; cursor: pointer; font-weight: 550; text-decoration: none }
-.scene-toggle { border: 1px solid #ced4cd; border-radius: 50%; width: 44px }
-.scene-toggle:hover { background: #fff }
-.orbit-link:hover { color: #067848; text-decoration: underline }
+.scene-toggle, .orbit-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; color: #d3e9ff; font-size: 14px; min-height: 44px; background: transparent; cursor: pointer; font-weight: 550; text-decoration: none }
+.scene-toggle { border: 1px solid #87baff66; border-radius: 50%; width: 44px }
+.scene-toggle:hover { background: #234878 }
+.orbit-link:hover { color: #78d7ff; text-decoration: underline }
 .scene-toggle[hidden], .lb-iconbtn[data-pause][hidden] { display: none }
-.site:has(.discovery) .lb-section:not(.soft,.night) { background: #fff }
 .site:has(.discovery) .lb-section h2 { font-size: clamp(32px,3.5vw,52px) }
 .site:has(.discovery) .lb-head:not(.between) { justify-items: center; text-align: center }
-.site:has(.discovery) .meet { background: #122d24 }
-.site:has(.discovery) .lb-section .lb-btn:not(.ghost) { background: #087849; color: white }
 @media (max-width: 1050px) {
-  .site .lb-nav { width: 95%; margin-top: 12px }
+
   .site .lb-nav-row { gap: 8px }
   .study figcaption .icon { display: none }
 }
@@ -73,14 +79,14 @@
   .site .lb-nav-row { height: 56px; padding-inline: 16px }
   .discovery .hero-stage { width: 64% }
   .study { width: 17% }
-  .study figure { padding: 6px 4px 10px }
+  .study figure { border-radius: 14px }
   .study figcaption { font-size: 11px }
 }
 @media (min-width: 1001px) and (max-height: 840px) {
-  .site .lb-nav { margin-top: 14px }
+
   .site .lb-nav-row { height: 56px }
   .discovery { padding-top: 32px }
-  .site .discovery h1 { font-size: min(4.4vw, 60px) }
+  .site .discovery h1 { font-size: min(4.1vw, 58px) }
   .site .discovery-copy > p { margin-top: 12px; font-size: 17px }
   .discovery-copy .lb-row { margin-top: 18px }
   .discovery-copy .lb-btn { min-height: 48px }

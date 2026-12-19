@@ -10,6 +10,8 @@ kutuları işaretle ve aynı commit'e ekle.
 
 ## Güncel ana sayfa
 
+- [x] Üst menü ve ana sahne sitenin lacivert, mavi ve açık mavi tonlarını kullanır. Kartlarda yerelde Three.js ile üretilmiş dört saniyelik sessiz WebM döngüleri bulunur. scripts/pages.mjs, src/assets/study-*.webm dosyalarını HTML içine gömer. studies.js görünürlük ve hareket tercihine göre oynatmayı yönetir.
+
 - [x] Ana görsel artık scenes.js içindeki mountEarth. Dünya sürüklemeyle ve yön tuşlarıyla döner. Can sohbet bölümünde yer alır.
 - [x] studies.js beş deney kartını Dünya’nın arkasından geçen eliptik bir yörüngede hareket ettirir. Fareyle üzerine gelmek veya klavyeyle odaklanmak yörüngeyi durdurur. Kartlar ilgili deneyi açar.
 - [x] discovery.css dar ekranda kartları gizler. Hareketi azaltma tercihi ve duraklatma düğmesi desteklenir. npm run test:interface çevrimdışı kart etkileşimini sınar.

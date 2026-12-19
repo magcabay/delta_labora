@@ -20,7 +20,7 @@ export const pages = {
 
 // Importing any of these from a module embeds the file, so the build stays offline.
 const loader = Object.fromEntries(
-  ['.jpg', '.png', '.webp', '.glb', '.mp3', '.woff2'].map(ext => [ext, 'dataurl'])
+  ['.jpg', '.png', '.webp', '.webm', '.glb', '.mp3', '.woff2'].map(ext => [ext, 'dataurl'])
 )
 
 // import clips from 'voice-clips' gives { id: url } for every recorded line.
