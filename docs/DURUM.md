@@ -33,4 +33,23 @@ Son güncelleme: 19 Aralık 2026
 
 ## Akın (Can ile sohbet)
 
-**Bitti:** henüz yok · **Sıradaki:** [AKIN.md](AKIN.md) listesinin ilk maddesi
+Son güncelleme: 19 Aralık 2026
+
+**Bitti**
+- Yazılı sohbet ve model bağlantısı (`src/teacher/server/handler.mjs`); kararı kod verir (`judge.js`, `concepts.js`)
+- Anahtar, sunucu veya internet yokken hazır cevaplar; offline dosyada da tüm akış biter
+- Bas-konuş (düğme veya boşluk), canlı yazı, gerçek mikrofon dalgası, Can'ın sesi (`mic.js`)
+- Soru, cevabı anlatma, yanlışta kısa tekrar, kanıt kartı (`questions.js`, `replay.js`, `card.js`)
+- Deney başına 2 soru ve 1 kart
+
+**Sıradaki**
+1. `.env` içine anahtar yazıp gerçek modelle denemek
+2. Gerçek mikrofonla Türkçe konuşarak denemek
+3. Ahmet'in gerçek ölçümleriyle uçtan uca denemek
+4. İkinci tur: Kimya ve Biyoloji soruları
+
+**Bilinen eksikler**
+- Tekrar, Ahmet'in sahnesinde değil, Can'ın penceresinde hesaplanmış bir canlandırmadır.
+- Hazır cevaplar anahtar kelimeyle karar verir; alışılmadık doğru cümleleri kaçırabilir.
+
+Denetim: `node src/teacher/teacher.test.mjs`

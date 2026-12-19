@@ -1,63 +1,154 @@
 import './teacher.css'
+import { hush, speak } from '../core/speech.js'
 import { createCanView } from './can-view.js'
+import { showCard } from './card.js'
 import { GUIDES } from './concepts.js'
 import { drawGraph } from './graph.js'
-import { addName, answerLocally, coveredSoFar, score } from './judge.js'
+import { addName, answerLocally, coveredSoFar, repeatsOption, required, score } from './judge.js'
+import { createMic, drawWave } from './mic.js'
+import { questionsFor } from './questions.js'
+import { createReplay } from './replay.js'
 
 const TIMEOUT = 12000
+const MAX_EXPLANATIONS = 3 // After this many tries at one question the experiment is repeated.
+const LETTERS = 'ABCD'
+const TALK = 'Basılı tut, konuş'
 const PLACES = { earth: 'Dünya', mars: 'Mars', vacuum: 'Vakum odası' }
 const MEASUREMENTS = {
   height: ['Yükseklik', 'm'], fallTime: ['Düşme süresi', 's'],
   ballTime: ['Güllenin düşme süresi', 's'], featherTime: ['Tüyün düşme süresi', 's']
 }
 const MOODS = { stubborn: 'İnatçı', thinking: 'Düşünüyor', surprised: 'Şaşırdı', convinced: 'İkna oldu' }
+const STEPS = ['Tahmin', 'Deney', 'Can\'ı İkna Et', 'Soru']
+const TITLES = { persuade: 'Can\'ı İkna Et', choose: 'Soru', explain: 'Cevabını Anlat', replay: 'Bir Daha Bak', card: 'Kanıtladın!' }
 
 const markup = `
   <header>
-    <h2 id="teacher-title">Can'ı İkna Et</h2>
-    <ol class="steps"><li class="pill done">1. Tahmin</li><li class="pill done">2. Deney</li><li class="pill active" aria-current="step">3. Can'ı İkna Et</li><li class="pill">4. Soru</li></ol>
-    <form method="dialog"><button class="btn ghost">Kapat</button></form>
+    <h2 id="teacher-title"></h2>
+    <ol class="steps" aria-label="Adımlar"></ol>
+    <div class="tools"><button type="button" class="voice btn ghost"></button><form method="dialog"><button class="btn ghost">Kapat</button></form></div>
   </header>
   <div class="columns">
-    <section class="evidence panel"><h3>Ölçümlerin</h3><dl></dl><div class="graph"></div></section>
+    <div class="left">
+      <section class="evidence panel"><h3>Ölçümlerin</h3><dl></dl><div class="graph"></div></section>
+      <section class="question panel">
+        <p class="stem" id="teacher-stem"></p>
+        <div class="options" role="radiogroup" aria-labelledby="teacher-stem"></div>
+        <button type="button" class="lock btn" disabled>Cevabı kilitle</button>
+      </section>
+      <section class="replay panel"><h3>Düşüşü tekrar izle</h3><div class="stage"></div><p class="note"></p><button type="button" class="again btn ghost">Baştan oynat</button></section>
+      <section class="card"></section>
+    </div>
     <section class="talk panel">
       <div class="can">
-        <canvas aria-hidden="true"></canvas>
+        <canvas class="robot" aria-hidden="true"></canvas>
         <div class="state"><h3>Can <span class="mood pill"></span></h3><ul class="proofs" aria-label="Kanıtlar"></ul></div>
       </div>
       <div class="log" role="log" tabindex="0" aria-label="Can ile konuşma"></div>
-      <p class="offline" role="status" hidden>Can'ın internet bağlantısı yok, hazır cevaplarla konuşuyor. Kanıtların yine sayılıyor.</p>
+      <p class="note status" role="status" hidden></p>
       <form class="say">
-        <textarea rows="2" maxlength="600" aria-label="Can'a açıklaman" placeholder="Ne gördüğünü ve nedenini Can'a anlat…"></textarea>
-        <button class="btn">Anlat</button>
+        <button type="button" class="mic btn"><canvas class="wave" width="72" height="28" aria-hidden="true"></canvas><span>${TALK}</span></button>
+        <textarea rows="2" maxlength="600" aria-label="Can'a açıklaman" placeholder="veya yazarak anlat…"></textarea>
+        <button class="send btn ghost">Gönder</button>
       </form>
-      <form class="won" method="dialog" hidden><span>Can'ı ikna ettin!</span><button class="btn green">Laboratuvara dön</button></form>
+      <button type="button" class="next btn green" hidden></button>
     </section>
   </div>`
 
 /**
  * Module C. Overlay opened by teacher:open. An open <dialog> pauses walking.
- * The student persuades Can; the required concepts are in concepts.js.
+ * Persuade Can, answer a question, explain the answer, then get the proof card.
+ * A wrong or unexplained answer repeats the experiment in short form and asks again.
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createTeacherOverlay() {
-  let ctx, dialog, view = null, result, history = [], visit = 0, busy = false
+  let ctx, dialog, view = null, mic, replay
+  let result, question, phase, history, visit = 0, busy = false, choice = null
+  let tries = 0, attempts = 0, explanations = 0, muted = false, talk = 0, spoke = true, pressedAt = 0
+  const asked = {} // Rotates the questions between visits.
+  const bars = new Float32Array(12)
   const $ = selector => dialog.querySelector(selector)
+
+  // Can
 
   function setMood(mood) {
     view?.can.setMood(mood)
     $('.mood').className = 'mood pill ' + mood
     $('.mood').textContent = MOODS[mood]
   }
-  function say(role, text) {
+  function quiet() {
+    talk++
+    hush()
+    if (view) view.can.talking = false
+  }
+  async function readAloud(text) {
+    quiet()
+    if (muted) return
+    const mine = talk
+    if (view) view.can.talking = true
+    await speak(text)
+    if (mine === talk && view) view.can.talking = false
+  }
+  function write(role, text) {
     const line = document.createElement('p')
     line.className = 'bubble ' + role
     line.textContent = text
     $('.log').append(line)
-    $('.log').scrollTop = $('.log').scrollHeight
+    showLast()
+  }
+  const showLast = () => { $('.log').scrollTop = $('.log').scrollHeight }
+  function canSays(text, mood, covered) {
+    const named = addName(text, ctx.store.name)
+    history.push({ role: 'can', text, covered })
+    write('can-says', named)
+    setMood(mood)
+    readAloud(named)
+  }
+  function studentSays(text) {
+    history.push({ role: 'student', text })
+    write('student', text)
+  }
+  function note(text = '') {
+    $('.status').textContent = text
+    $('.status').hidden = !text
+  }
+
+  // Screens
+
+  function show(next) {
+    phase = next
+    dialog.dataset.phase = phase
+    $('#teacher-title').textContent = TITLES[phase]
+    const current = phase === 'persuade' ? 2 : phase === 'card' ? STEPS.length : 3
+    $('.steps').replaceChildren(...STEPS.map((text, i) => {
+      const item = document.createElement('li')
+      item.className = 'pill' + (i < current ? ' done' : i === current ? ' active' : '')
+      item.textContent = `${i + 1}. ${text}`
+      if (i === current) item.setAttribute('aria-current', 'step')
+      return item
+    }))
+    $('.say').hidden = phase !== 'persuade' && phase !== 'explain'
+    offer()
+    note()
+    if (phase !== 'replay') replay.stop()
+  }
+  /** The one green button that leads to the next screen. */
+  function offer(text, action) {
+    const button = $('.next')
+    button.hidden = !text
+    button.textContent = text ?? ''
+    button.onclick = action ?? null
+    if (!text) return
+    $('.say').hidden = true
+    button.focus()
+  }
+  /** Stays with the way of answering that the student used last. */
+  function focusInput() {
+    $(mic.supported && spoke ? '.mic' : 'textarea').focus()
   }
   function showProofs(covered) {
-    $('.proofs').replaceChildren(...GUIDES[result.experimentId].concepts.map(({ id, topic }) => {
+    const concepts = required(result, phase === 'persuade' ? null : question)
+    $('.proofs').replaceChildren(...concepts.map(({ id, topic }) => {
       const item = document.createElement('li'), done = covered.includes(id)
       item.className = done ? 'pill done' : 'pill'
       item.textContent = done ? topic + ' ✓' : topic
@@ -73,6 +164,60 @@ export function createTeacherOverlay() {
     $('dl').replaceChildren(...rows.flatMap(row => row.map((text, i) =>
       Object.assign(document.createElement(i ? 'dd' : 'dt'), { textContent: text }))))
     $('.graph').innerHTML = drawGraph(result.graphData)
+  }
+
+  // Flow
+
+  function startQuestion() {
+    show('choose')
+    history = []
+    choice = null
+    tries = 0
+    attempts++
+    showProofs([])
+    $('.stem').textContent = question.stem
+    $('.lock').disabled = true
+    $('.options').replaceChildren(...question.options.map((text, i) => {
+      const label = document.createElement('label'), input = document.createElement('input')
+      Object.assign(input, { type: 'radio', name: 'teacher-option', value: i })
+      input.onchange = () => {
+        choice = i
+        $('.lock').disabled = false
+      }
+      label.append(input, `${LETTERS[i]}) ${text}`)
+      return label
+    }))
+    canSays(attempts === 1
+      ? 'Şimdi sıra soruda. Bir şık seç ve kilitle. Ama dikkat, sonra nedenini soracağım!'
+      : 'Hadi {ad}, aynı soruya bir daha bak. Bu kez ne dersin?', 'thinking', [])
+    $('.options input').focus()
+  }
+  function lockAnswer() {
+    if (phase !== 'choose' || choice === null) return
+    show('explain')
+    for (const input of $('.options').querySelectorAll('input')) input.disabled = true
+    studentSays(`Cevabım ${LETTERS[choice]}) ${question.options[choice]}`)
+    canSays('Doğru mu yanlış mı, söylemem! Neden bu şıkkı seçtin? Kendi sözlerinle anlat.', 'stubborn', [])
+    focusInput()
+  }
+  function startReplay(text) {
+    show('replay')
+    canSays(text, 'thinking', [])
+    const { height, slow } = replay.show(result)
+    const speed = slow > 1 ? `, ${slow.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} kat yavaş` : ''
+    $('.replay .note').textContent = `Hesaplanmış canlandırma: ${height.toLocaleString('tr-TR')} m yükseklikten${speed}. Saatler gerçek süreyi gösterir.`
+  }
+  function win() {
+    ctx.bus.emit('teacher:persuaded', { experimentId: result.experimentId, questionId: question.id })
+    offer('Kanıt kartını al', () => {
+      show('card')
+      const proofs = GUIDES[result.experimentId].concepts.map(concept => concept.topic)
+      const card = showCard($('.card'), { result, proofs, explanations, attempts, name: ctx.store.name })
+      $('.proofs').replaceChildren()
+      canSays('Harika iş çıkardın, {ad}! Beni gerçekten ikna ettin. Bu kart senin.', 'convinced', [])
+      ctx.bus.emit('card:unlocked', { cardId: card.id })
+      offer('Laboratuvara dön', () => dialog.close())
+    })
   }
 
   async function ask(request) {
@@ -92,29 +237,101 @@ export function createTeacherOverlay() {
   }
   async function send() {
     const input = $('textarea'), studentMessage = input.value.trim()
-    if (!studentMessage || busy) return
-    const current = visit, before = coveredSoFar(history)
-    busy = $('.say button').disabled = true
-    input.value = ''
-    say('student', studentMessage)
-    setMood('thinking')
-    const answer = await ask({ experimentResult: result, studentMessage, history })
-    if (current !== visit) return // Closed or reopened while waiting.
-    busy = $('.say button').disabled = false
-
-    const { covered, persuaded } = score(result.experimentId, answer.covered)
-    history.push({ role: 'student', text: studentMessage }, { role: 'can', text: answer.reply, covered })
-    $('.offline').hidden = !answer.offline
-    showProofs(covered)
-    say('can-says', addName(answer.reply, ctx.store.name))
-    const progress = covered.some(id => !before.includes(id))
-    setMood(persuaded ? 'convinced' : progress ? 'surprised' : 'stubborn')
-    if (persuaded) {
-      // TODO(C): open the question here; teacher:persuaded needs its questionId.
-      $('.say').hidden = true
-      $('.won').hidden = false
-      $('.won button').focus()
+    if (!studentMessage || busy || mic.active || $('.say').hidden) return
+    const current = visit, explaining = phase === 'explain', before = coveredSoFar(history)
+    const request = { experimentResult: result, studentMessage, history: [...history] }
+    if (explaining) {
+      const { id, experimentId, stem, options, correct, conceptIds } = question
+      request.question = { id, experimentId, stem, options, correct, conceptIds }
     }
+    quiet()
+    note()
+    input.value = ''
+    explanations++
+    studentSays(studentMessage)
+    if (explaining && choice !== question.correct && !repeatsOption(studentMessage, question)) return startReplay(question.doubt)
+
+    busy = true
+    $('.say').classList.add('busy')
+    setMood('thinking')
+    const answer = await ask(request)
+    if (current !== visit) return // Closed or reopened while waiting.
+    busy = false
+    $('.say').classList.remove('busy')
+
+    const { covered, persuaded } = score(required(result, explaining ? question : null), answer.covered)
+    showProofs(covered)
+    if (explaining && !persuaded && ++tries >= MAX_EXPLANATIONS) {
+      return startReplay('Beni henüz ikna edemedin, {ad}. Düşüşü bir daha izleyelim, sonra soruya dönelim.')
+    }
+    const progress = covered.some(id => !before.includes(id))
+    canSays(answer.reply, persuaded ? 'convinced' : progress ? 'surprised' : 'stubborn', covered)
+    if (answer.offline) note('Can\'ın internet bağlantısı yok, hazır cevaplarla konuşuyor. Kanıtların yine sayılıyor.')
+    if (!persuaded) focusInput()
+    else if (explaining) win()
+    else offer('Soruya geç', startQuestion)
+  }
+
+  // Voice. Can stops talking as soon as the microphone opens, so it never hears him.
+
+  function press() {
+    if (busy || mic.active || $('.say').hidden) return
+    quiet()
+    note()
+    pressedAt = performance.now()
+    $('textarea').value = ''
+    $('.mic').classList.add('on')
+    $('.mic span').textContent = 'Dinliyorum…'
+    mic.start()
+  }
+  const release = () => mic.stop()
+  function micOff() {
+    $('.mic').classList.remove('on')
+    $('.mic span').textContent = TALK
+  }
+  function heard(text, problem) {
+    micOff()
+    $('textarea').value = text.slice(0, 600)
+    if (text) {
+      spoke = true
+      send()
+    } else if (problem) {
+      note(problem)
+      spoke = false
+      focusInput()
+    } else {
+      note(performance.now() - pressedAt < 2200 ? 'Konuşurken düğmeyi ya da boşluk tuşunu basılı tut.' : 'Seni duyamadım. Tekrar dene ya da yaz.')
+    }
+  }
+  function bindVoice() {
+    const button = $('.mic')
+    button.hidden = !mic.supported
+    button.onpointerdown = event => {
+      if (event.button !== 0) return
+      button.setPointerCapture(event.pointerId)
+      press()
+    }
+    button.onpointerup = button.onpointercancel = button.onlostpointercapture = release
+    button.oncontextmenu = event => event.preventDefault()
+    // Space talks from anywhere except a control that uses Space itself.
+    dialog.addEventListener('keydown', event => {
+      if (event.code !== 'Space' || !mic.supported || $('.say').hidden) return
+      const control = event.target.closest('button, input, textarea')
+      if (control && control !== button) return
+      event.preventDefault()
+      if (!event.repeat) press()
+    })
+    dialog.addEventListener('keyup', event => { if (event.code === 'Space') release() })
+    window.addEventListener('blur', release)
+  }
+  const showVoice = () => { $('.voice').textContent = muted ? 'Sesi aç' : 'Sesi kapat' }
+
+  function leave() {
+    visit++
+    mic.cancel()
+    micOff()
+    replay.stop()
+    quiet()
   }
 
   return {
@@ -125,51 +342,73 @@ export function createTeacherOverlay() {
       dialog.className = 'teacher'
       dialog.setAttribute('aria-labelledby', 'teacher-title')
       dialog.innerHTML = markup
+      mic = createMic({ text: text => { $('textarea').value = text }, done: heard })
+      replay = createReplay($('.stage'), () => offer('Soruyu yeniden çöz', startQuestion))
+      bindVoice()
+      showVoice()
       $('.say').onsubmit = event => {
         event.preventDefault()
+        spoke = false
         send()
       }
       $('textarea').onkeydown = event => {
         if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return
         event.preventDefault()
-        send()
+        $('.say').requestSubmit()
       }
-      dialog.onclose = () => { visit++ }
+      $('.voice').onclick = () => {
+        muted = !muted
+        if (muted) quiet()
+        showVoice()
+      }
+      $('.lock').onclick = lockAnswer
+      $('.again').onclick = () => replay.play()
+      dialog.onclose = leave
+      new ResizeObserver(showLast).observe($('.log')) // Buttons and notes below change its height.
       document.body.append(dialog)
       try {
-        view = createCanView($('canvas'))
+        view = createCanView($('.robot'))
       } catch (error) {
         console.warn('[teacher] Can is shown without 3D:', error.message)
-        $('canvas').hidden = true
+        $('.robot').hidden = true
       }
     },
     enter(params) {
-      if (!Object.hasOwn(GUIDES, params.result.experimentId)) throw Error('Unknown experiment: ' + params.result.experimentId)
-      visit++
+      const { experimentId } = params.result
+      if (!Object.hasOwn(GUIDES, experimentId)) throw Error('Unknown experiment: ' + experimentId)
+      leave()
       result = params.result
+      const list = questionsFor(experimentId)
+      asked[experimentId] = (asked[experimentId] ?? -1) + 1
+      question = list[asked[experimentId] % list.length]
       history = []
-      busy = $('.say button').disabled = false
+      busy = false
+      tries = attempts = explanations = 0
+      $('.say').classList.remove('busy')
       $('textarea').value = ''
       $('.log').replaceChildren()
-      $('.say').hidden = false
-      $('.won').hidden = $('.offline').hidden = true
+      if (!dialog.open) dialog.showModal()
+      show('persuade')
       showEvidence()
       showProofs([])
-      setMood('stubborn')
-      const { claim } = GUIDES[result.experimentId]
-      history.push({ role: 'can', text: claim, covered: [] })
-      if (!dialog.open) dialog.showModal()
-      say('can-says', claim)
-      $('textarea').focus()
+      canSays(GUIDES[experimentId].claim, 'stubborn', [])
+      focusInput()
     },
     update(dt) {
-      if (dialog.open) view?.update(dt)
+      if (!dialog.open) return
+      view?.update(dt)
+      replay.update(dt)
+      if ($('.say').hidden || !mic.supported) return
+      if (!mic.levels(bars)) bars.fill(0)
+      drawWave($('.wave'), bars)
     },
     exit() {
-      visit++
+      leave()
       dialog.close()
     },
     dispose() {
+      leave()
+      window.removeEventListener('blur', release)
       view?.dispose()
       dialog.remove()
     }

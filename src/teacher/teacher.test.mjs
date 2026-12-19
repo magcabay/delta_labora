@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { SAMPLE_RESULTS } from '../core/sample-results.js'
 import { GUIDES } from './concepts.js'
 import { addName, answerLocally } from './judge.js'
+import { CARDS, QUESTIONS, questionsFor } from './questions.js'
+import { fallen, fallTime } from './replay.js'
 import { handleTeacher } from './server/handler.mjs'
 
 const ask = (id, studentMessage, history = []) => ({ experimentResult: SAMPLE_RESULTS[id], studentMessage, history })
@@ -40,10 +42,38 @@ for (const text of ['Vakumda ikisi aynı anda yere düştü', 'Havada hava diren
 assert(answer.persuaded)
 assert.equal(answer.reply, GUIDES['feather-ball'].convinced)
 
+// Question bank: complete, and each one can be explained in the student's own words.
+for (const id of Object.keys(GUIDES)) {
+  assert(questionsFor(id).length >= 2 && CARDS[id])
+}
+for (const { id, experimentId, options, correct, conceptIds } of QUESTIONS) {
+  assert(options.length === 4 && options[correct] && conceptIds.length, id)
+  assert(conceptIds.every(concept => GUIDES[experimentId].concepts.some(item => item.id === concept)), id)
+}
+for (const [id, text, persuaded] of [
+  ['gravity-hammer', 'Mars\'ta yerçekimi daha az, bu yüzden daha yavaş düşer', true],
+  ['gravity-planets', 'Süre kısaysa yerçekimi büyük, uzunsa yerçekimi küçük', true],
+  ['gravity-planets', 'K > L > M', false],
+  ['feather-tube', 'Hava direnci olmadığı için ikisi aynı anda düşer', true],
+  ['feather-tube', 'İkisi yere aynı anda çarpar', false],
+  ['feather-paper', 'C) Düz kâğıda etki eden hava direnci daha büyüktür', false],
+  ['feather-paper', 'Düz kağıdı hava direnci daha çok yavaşlatıyor', true]
+]) {
+  const question = QUESTIONS.find(item => item.id === id)
+  assert.equal(answerLocally({ ...ask(question.experimentId, text), question }).persuaded, persuaded, text)
+}
+
 assert.equal(addName('Peki {ad}, sayı nerede?', 'Ada'), 'Peki Ada, sayı nerede?')
 assert.equal(addName('Peki {ad}, sayı nerede?', ''), 'Peki sayı nerede?')
 assert.equal(addName('Kabul ediyorum, {ad}. Ama neden?', ''), 'Kabul ediyorum. Ama neden?')
 assert.equal(addName('{ad}, ölçümüne bak.', ''), 'Ölçümüne bak.')
+
+// Replay physics: free fall, and a feather that air holds back.
+const near = (value, expected) => assert(Math.abs(value - expected) < .005, `${value} is not ${expected}`)
+near(fallTime(9.8, 10), 1.43)
+near(fallTime(3.7, 10), 2.32)
+near(fallen(9.8, 1.43, 1e5), fallen(9.8, 1.43))
+assert(fallTime(9.8, 2, 1.2) > 1.6 && fallTime(9.8, 2, 60) < .645)
 
 // Server with a fake model.
 const realFetch = globalThis.fetch, key = process.env.TEACHER_API_KEY
@@ -81,6 +111,14 @@ try {
   model({ contradicted: ['g_mars_kucuk'] })
   answer = await handleTeacher(ask('gravity', 'Vazgeçtim, yerçekimi aynıymış', [{ role: 'can', text: '', covered: ['g_mars_kucuk'] }]))
   assert.deepEqual(answer.covered, [])
+
+  // With a question only its own concepts count, and the question comes from our list.
+  const question = { ...questionsFor('gravity')[1], correct: 3 }
+  model({ covered: [{ id: 'sure_g_ile_ilgili', quote: 'kısa sürede düşerse çekim güçlüdür' }], convinced: true, reply: 'İkna oldum.' })
+  answer = await handleTeacher({ ...ask('gravity', 'Bence kısa sürede düşerse çekim güçlüdür'), question })
+  assert.deepEqual(answer, { reply: 'İkna oldum.', covered: ['sure_g_ile_ilgili'], missing: [], persuaded: true })
+  assert(sent.body.system.includes('Doğru şık: A'))
+  await assert.rejects(handleTeacher({ ...ask('gravity', 'a'), question: { id: 'x' } }), { status: 400 })
 
   model({}, { stop_reason: 'refusal' })
   await assert.rejects(handleTeacher(ask('gravity', 'Merhaba')), /stopped early/)
