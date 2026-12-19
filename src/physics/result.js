@@ -15,7 +15,7 @@ function heightCurve(vt, gate, label) {
 /**
  * Gravity result once the ball has fallen on Earth and on Mars. The last drop
  * of each counts; the graph points are the stroboscope frames.
- * @param {Array<import('./gravity.js').Trial>} trials
+ * @param {Array<object>} trials
  * @returns {import('../core/contracts.js').ExperimentResult | null}
  */
 export function gravityResult(trials) {
@@ -44,7 +44,7 @@ export function gravityResult(trials) {
 /**
  * Feather and ball result once both have fallen in a vacuum, next to the last
  * release in air. Ball and feather share one line in the vacuum.
- * @param {Array<import('./featherball.js').RoomRun>} runs
+ * @param {Array<object>} runs
  * @returns {import('../core/contracts.js').ExperimentResult | null}
  */
 export function featherResult(runs) {

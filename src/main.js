@@ -6,7 +6,6 @@ import { createFreeScene } from './chem/free.js'
 import { createPhysicsScene } from './physics/index.js'
 import { createGuitarScene, createPianoScene } from './physics/music-lab.js'
 import { createRefractionScene } from './physics/refraction.js'
-import { createPlanetScene } from './planet/index.js'
 import { createShapeScene } from './planet/shape.js'
 import { createOrbitLabScene } from './planet/orbit-lab.js'
 import { createTeacherOverlay } from './teacher/index.js'
@@ -21,7 +20,6 @@ startSite({
     'free-lab': createFreeScene,
     'bio-lab': createDivisionScene,
     'field-lab': createBiodiversityScene,
-    'planet-lab': createPlanetScene,
     'world-lab': createShapeScene,
     'orbit-lab': createOrbitLabScene,
     'optics-lab': createRefractionScene,

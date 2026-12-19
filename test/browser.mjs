@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { quiet } from '../scripts/quiet.mjs'
 import { root } from '../scripts/pages.mjs'
 
 const executablePath = [process.env.CHROME_PATH,
@@ -14,8 +15,8 @@ const executablePath = [process.env.CHROME_PATH,
 assert(executablePath, 'Set CHROME_PATH to a Chrome executable')
 const out = root + 'artifacts/', port = 4199, url = 'http://localhost:' + port
 mkdirSync(out, { recursive: true })
-const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] })
-const browser = await chromium.launch({ executablePath })
+const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port, TEACHER_API_KEY: '', TEACHER_LOCAL_MODEL: '' }, stdio: ['ignore', 'pipe', 'inherit'] })
+const browser = quiet(await chromium.launch({ executablePath }))
 
 async function open(address, offline) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -39,12 +40,6 @@ async function choose(page, card, name = 'Elif') {
   await page.locator('.cat-go').press('Enter')
 }
 const shot = (page, name) => page.screenshot({ path: out + name + '.png' })
-async function walkTo(page, key, label, sideways, sideTime = 900) {
-  if (sideways) await page.keyboard.press(sideways, { delay: sideTime })
-  await page.keyboard.down(key)
-  await page.locator('.hud-prompt:not([hidden])', { hasText: label }).waitFor()
-  await page.keyboard.up(key)
-}
 
 try {
   await new Promise((resolve, reject) => {
@@ -97,48 +92,40 @@ try {
   assert.deepEqual(offlineErrors, [])
   await game.page.context().close()
 
-  for (const [path, scene] of [['/', null], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/chem', 'chem-lab'], ['/dev/teacher', 'hub'], ['/dev/lesson', 'physics-lab']].filter(([path]) => !process.env.ONLY || process.env.ONLY.split(',').includes(path))) {
+  for (const [path, scene] of [['/', null], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/chem', 'chem-lab'], ['/dev/teacher', 'hub']].filter(([path]) => !process.env.ONLY || process.env.ONLY.split(',').includes(path))) {
     // ONLY=/dev/chem,/dev/hub node test/browser.mjs plays just those pages.
     const { page, errors } = await open(url + path)
     if (scene) await inScene(page, scene)
     else await page.locator('main h1').first().waitFor()
-    if (path === '/dev/lesson') {
-      await page.locator('.hud-say', { hasText: 'demir topu' }).waitFor()
-      await page.waitForTimeout(5000)
-      await walkTo(page, 'KeyD', 'Demir topu al', 'KeyW', 850)
-      await page.waitForTimeout(1300)
-      await shot(page, 'carry')
-      await walkTo(page, 'KeyA', 'Masaya bırak')
-      await page.locator('.hud-say', { hasText: 'tüyü getir' }).waitFor()
-      await page.waitForTimeout(700)
-      await shot(page, 'placed')
-    }
     if (path === '/dev/hub') {
-      await page.evaluate(() => {
-        window.lab.bus.emit('experiment:done', { experimentId: 'gravity' })
-        window.lab.bus.emit('card:unlocked', { cardId: 'test' })
-      })
-      await page.locator('dialog.challenge[open]').waitFor()
-      await shot(page, 'challenge')
-      await page.getByText('Uzayda itmeyi').click()
-      await inScene(page, 'planet-lab')
-      const height = () => page.evaluate(() => window.lab.camera.position.y)
-      const before = await height()
-      await page.keyboard.press('Space', { delay: 900 })
-      await page.waitForTimeout(600)
-      assert(await height() > before + 1, 'Thrust should lift the weightless student')
-      // Inertia: without thrust the speed stays the same; X brakes.
-      const speed = () => page.evaluate(() => parseFloat(document.querySelector('.hud-speed strong').textContent.slice(4).replace(',', '.')))
-      await page.keyboard.press('KeyX', { delay: 1500 })
-      await page.keyboard.press('KeyW', { delay: 500 })
-      await page.waitForTimeout(200)
-      const first = await speed()
-      await page.waitForTimeout(500)
-      assert(first > .5 && Math.abs(await speed() - first) < .05, 'Speed should stay the same without thrust')
-      await shot(page, 'planets')
-      await page.keyboard.press('KeyX', { delay: 2000 })
-      assert(await speed() < .3, 'X should brake')
-      await page.keyboard.press('KeyH') // The way home works from everywhere.
+      // The level test leads to a study plan; the notes stay.
+      await page.evaluate(() => window.lab.store.set({ name: 'Elif' }))
+      await page.getByRole('button', { name: 'Defterim' }).first().click()
+      await page.locator('.jr-plan').click()
+      const study = page.locator('dialog.study[open]')
+      await study.getByText('Seviye testine başla').click()
+      for (let i = 0; i < 10; i++) await study.getByText('Bilmiyorum').click()
+      assert.equal(await study.locator('.st-plan li').count(), 5)
+      await study.getByText('Formüller ve test').first().click()
+      await study.locator('#st-notes').fill('Hızı h ile yaz')
+      await study.getByRole('button', { name: 'Testi çöz' }).click()
+      // A question can be solved in the experiment; it waits there.
+      await study.getByRole('button', { name: 'Deneyde bul' }).click()
+      await page.locator('.st-waiting').waitFor()
+      await page.locator('dialog.lab[open]').waitFor()
+      const film = page.locator('dialog.fm .fm-skip') // Not every experiment has a story film.
+      if (await film.waitFor({ timeout: 4000 }).then(() => true, () => false)) await film.click()
+      if (await page.locator('dialog.ls .ls-next').isVisible()) await page.locator('dialog.ls .ls-next').press('Enter')
+      await page.locator('.st-waiting').waitFor({ state: 'visible' })
+      await page.waitForTimeout(1500)
+      await shot(page, 'study-lab')
+      await page.getByRole('button', { name: 'Soruya dön' }).click()
+      await study.locator('.st-options button').first().click()
+      await study.getByText('Devam et').waitFor()
+      await shot(page, 'study')
+      assert.equal(await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('labora-study')).notes)[0]), 'Hızı h ile yaz')
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('KeyH')
       await inScene(page, 'hub')
       // The catalog leads straight into the experiment and remembers what is finished.
       await page.evaluate(() => window.lab.bus.emit('experiment:done', { experimentId: 'orbit' }))
@@ -287,7 +274,13 @@ try {
       await title('Neden')
       await right('Çekirdekten en uzakta')
       await next.click()
-      // The exam: four of our own YKS-style questions, options shuffled.
+      // Can wants to hear it in the student's own words.
+      await title('Can’ı ikna et')
+      await page.locator('.cv textarea').fill('Potasyumun son elektronu çekirdekten daha uzakta, kolay kopuyor. Bu yüzden suyla daha şiddetli tepkimeye giriyor.')
+      await page.getByRole('button', { name: 'Can’a anlat' }).click()
+      await shot(page, 'convince')
+      await page.locator('.cv').getByRole('button', { name: 'Devam' }).click()
+      // The exam: YKS-style questions, options shuffled.
       await title('Sınav zamanı')
       await page.getByRole('button', { name: 'Sınava başla' }).click()
       for (const question of TESTS.alkali) {
@@ -306,68 +299,16 @@ try {
       await inScene(page, 'hub')
     }
     if (path === '/dev/physics') {
-      // Gravity: measure on Earth, travel to Mars and measure again.
-      await page.keyboard.press('KeyA', { delay: 1000 })
-      await page.keyboard.down('KeyW')
-      const lab = page.locator('dialog.lab-panel[open]')
-      await lab.waitFor()
-      await page.keyboard.up('KeyW')
-      await page.keyboard.press('Space')
-      await lab.locator('tr.earth', { hasText: '9,79' }).waitFor()
-      await lab.getByText("Mars'a Işınlan").click()
-      await page.locator('.hud-title', { hasText: 'Mars' }).waitFor()
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')
-      await lab.getByText('Topu Bırak').or(lab.getByText('Tekrar Bırak')).click()
-      await lab.locator('tr.mars', { hasText: '3,70' }).waitFor()
-      await shot(page, 'mars')
-      await page.reload() // The challenge below starts from the door.
-      await inScene(page, scene)
-      // Can's challenge: the mark that hits on Earth misses on Mars.
-      await page.keyboard.down('KeyW')
-      await page.keyboard.down('KeyA')
-      await page.locator('.hud-prompt:not([hidden])', { hasText: "Can'a karşı" }).waitFor()
-      await page.keyboard.up('KeyW')
-      await page.keyboard.up('KeyA')
-      await page.keyboard.press('KeyE')
-      const card = page.locator('.tg-card:not([hidden])')
-      const play = async (metres, name) => {
-        await card.waitFor()
-        await page.keyboard.press('Space')
-        await page.evaluate(metres => new Promise(resolve => {
-          const watch = () => {
-            const left = parseFloat(document.querySelector('.tg-aim strong').textContent.replace(',', '.'))
-            if (document.querySelector('.tg-aim').hidden || left > metres) return requestAnimationFrame(watch)
-            window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }))
-            resolve()
-          }
-          watch()
-        }), metres)
-        await card.waitFor()
-        await shot(page, name)
+      // Each physics experiment opens straight at the bench.
+      for (const [id, empty] of [['circuit', 'Ampermetreyi devreye tak'], ['spring', 'Kütle as, çek'], ['faraday', 'Kolu çek']]) {
+        await page.evaluate(play => window.lab.bus.emit('scene:goto', { to: 'physics-lab', params: { play } }), id)
+        await page.locator('dialog.lab[open]').waitFor()
+        const skip = page.locator('dialog.fm .fm-skip')
+        if (await skip.waitFor({ timeout: 6000 }).then(() => true, () => false)) await skip.click()
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')
+await page.locator('dialog.lab[open]', { hasText: empty }).waitFor()
+        await shot(page, 'physics-' + id)
       }
-      await play(2.9, 'target-earth')
-      await card.getByText('Tam isabet').waitFor()
-      await page.keyboard.press('Space')
-      await card.getByText("Şimdi Mars'tayız").waitFor()
-      await play(2.9, 'target-mars')
-      await card.getByText('Iska').waitFor()
-      await page.keyboard.press('Escape')
-      await page.locator('.hud-title', { hasText: 'Fizik' }).waitFor()
-      await page.keyboard.press('Space') // Walking works again.
-      // Mouse look and a held key must survive a teleport.
-      for (let i = 0; i < 8 && !await page.evaluate(() => document.pointerLockElement); i++) {
-        await page.mouse.click(400, 500) // Chrome sometimes refuses the first request.
-        await page.waitForTimeout(800)
-      }
-      assert(await page.evaluate(() => document.pointerLockElement !== null), 'The scene should capture the mouse')
-      await page.keyboard.down('KeyW')
-      await page.evaluate(() => window.lab.bus.emit('scene:goto', { to: 'bio-lab' }))
-      await inScene(page, 'bio-lab')
-      const z = await page.evaluate(() => window.lab.camera.position.z)
-      await page.waitForTimeout(500)
-      assert(await page.evaluate(() => window.lab.camera.position.z) < z - .5, 'Held key was lost')
-      assert(await page.evaluate(() => document.pointerLockElement !== null), 'Mouse look was lost')
-      await page.keyboard.up('KeyW')
     }
     if (path === '/dev/teacher') {
       await page.getByText('Hocayı aç: gravity').click()

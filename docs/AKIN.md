@@ -14,6 +14,19 @@ Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölç�
 
 Ayrıntılar ve dış servisler için [arayüz devir dosyasına](AKIN_ARAYUZ.md) bak.
 
+**Öğrenci paneline eklenecek kişisel bölüm (hazır, yalnız bağla):** `src/chem/study.js`
+
+```js
+import { studentSummary, openPlan, openStudy } from '../chem/study.js'
+const { levels, plan, tests, wrong, notes, skills } = studentSummary()
+```
+
+- `levels` boşsa tek büyük düğme göster: "Seviye testine başla" → `openPlan(go)`. `go(id)` deneyi açar; örneği `src/core/app.js` içindeki `hud.onJournal`.
+- `plan[0]` "Bugünkü deneyin": `title`, `why`, "Deneye git" → `go(plan[0].id)`. Tüm plan → `openPlan(go)`.
+- `tests` son test sonuçları, `wrong` yeniden çözülecek soru sayısı, `notes` öğrencinin notları (`openStudy(id)` açar), `skills` kullandığı Maarif becerileri.
+- "Yeni öğrenci" ya da çıkış, `labora-journal` ve `labora-study` kayıtlarını da silmeli; örneği `src/core/profile.js`.
+- Eski fizik salonu, yürüyen karakter, `planet-lab` ve `/dev/lesson` kaldırıldı. Birleştirirken dalında bu dosyalar geri gelirse `main`'deki silinmiş hali kalsın.
+
 Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
 
 1. İki biyoloji deneyi katalogda; kapaklar laboratuvarın içinden çekildi. Daha iyi kapağın varsa `src/assets/choose-division.webp` ve `choose-biodiversity.webp` olarak gönder.

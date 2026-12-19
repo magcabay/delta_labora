@@ -14,7 +14,6 @@
   "planets-1": "Vay canına, uçuyoruz! İtkiyi bırak, hızına bak: azalmıyor!",
   "planets-2": "İtmeyi bıraksan bile kaymaya devam edersin. Çünkü seni yavaşlatan bir şey yok.",
   "planets-3": "Gezegenlere yaklaş ve yerçekimlerini karşılaştır. En güçlüsü hangisi?",
-
   "feather-start": "Hadi bu deneyi birlikte yapalım! Bana malzemeler lazım.",
   "feather-bring-ball": "Önce demir topu bulup masaya getirir misin?",
   "feather-bring-feather": "Güzel! Şimdi de tüyü getir.",
@@ -24,7 +23,6 @@
   "feather-vacuum": "Basınç sıfıra indi. Şimdi tekrar bırak!",
   "feather-vacuum-result": "Ne? İkisi aynı anda düştü! Bu nasıl olur?",
   "feather-explain": "Kafam karıştı. Bunun sebebini bana anlatır mısın?",
-
   "gravity-start": "Sıradaki deneyde yerçekimini ölçeceğiz. Kronometreyi getirir misin?",
   "gravity-bring-ball": "Şimdi topu bırakma koluna yerleştir.",
   "gravity-earth": "Önce Dünya'dayız. Topu bırak ve süreye dikkat et.",
@@ -32,7 +30,6 @@
   "gravity-mars": "Mars'a geldik. Yükseklik aynı, top aynı. Sence süre değişecek mi?",
   "gravity-result": "Mars'ta düşüş daha uzun sürdü. Acaba neden?",
   "gravity-explain": "Grafiğe bak ve bana farkın sebebini açıkla.",
-
   "can-thinking": "Hmm, bir düşüneyim.",
   "can-retry": "Henüz ikna olmadım. Ölçtüğün değerlere bir daha bak.",
   "can-more": "Yaklaştın! Ama bir şey eksik.",
@@ -43,5 +40,24 @@
   "can-card": "Tebrikler! Kanıt kartını kazandın.",
   "challenge-next": "Meydan okuyorum! Bu sefer beni yendin. Ama sıradaki iddiamı çürütebilir misin?",
   "challenge-end": "Pes ediyorum! Bütün iddialarımı çürüttün. Artık gerçek bir bilim insanı gibi düşünüyorsun.",
-  "can-offline": "Bağlantımız koptu ama sorun değil. Yazarak devam edebiliriz."
+  "can-offline": "Bağlantımız koptu ama sorun değil. Yazarak devam edebiliriz.",
+  "alkali-1": "Laboratuvara hoş geldin! Bugün önemli bir görevimiz var.",
+  "alkali-2": "Bence üçü de suda aynı davranır. Atarsın, dibe batar. Bu kadar!",
+  "alkali-3": "Hazırsın! Tezgâha geçelim.",
+  "alkali-4": "Köpürüyor… ama batmadı! Yüzüyor!",
+  "alkali-5": "Vay, eridi ve top oldu! Suyun üstünde kayıyor.",
+  "alkali-6": "Mor alev! Suyun içinde yanıyor!",
+  "alkali-7": "Atomların içine giriyoruz! Altın rengi olan en dıştaki elektron.",
+  "alkali-8": "Bunu bilmiştin! Ama neden potasyum bu kadar öfkeli?",
+  "alkali-9": "Bunu beklemiyorduk! Neden potasyum bu kadar öfkeli?",
+  "alkali-10": "Görev tamam! Üç kavanozun etiketi artık belli.",
+  "orbit-1": "Bir uzay ajansı bizden yardım istiyor! Ama baştan söyleyeyim: uzayda yerçekimi yok. Uydu orada öylece durur.",
+  "orbit-2": "Peki, yerçekimi oradaymış. Ama bir sorum var: astronotlar istasyonda neden süzülüyor?",
+  "world-1": "Bence iş basit: yıldıza en yakın gezegen en sıcaktır! Hadi bir gezegen şekillendirelim, görürsün.",
+  "world-2": "Şimdi gerçek gezegenlere bakalım. Merkür yıldıza en yakın, o yüzden en sıcak olmalı!",
+  "world-3": "Bir dakika… Venüs, Merkür’den daha sıcak mı? Ama Merkür daha yakın!",
+  "world-4": "Peki, ikna olmak üzereyim. Son bir sorum var.",
+  "orbit-convinced": "İkna oldum! Uzayda yerçekimi varmış; uydular hep düşüyor da yere yetişemiyor.",
+  "world-convinced": "İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.",
+  "alkali-convinced": "İkna oldum! Metaller aynı değilmiş: elektron uzaklaştıkça daha kolay kopuyor."
 }

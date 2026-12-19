@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { gaze } from '../core/motion.js'
 import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
@@ -222,7 +223,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
       }
       look.subVectors(bench.view?.at ?? LOOK, EYE).normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
       look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
-      aim.lerp(look.normalize(), 1 - Math.exp(-(drag ? 16 : 4) * dt)).normalize()
+      aim.lerp(look.normalize(), 1 - Math.exp(-gaze(drag) * dt)).normalize()
       camera.position.set(EYE.x + clamp(mouse.x, -1, 1) * .02, EYE.y, EYE.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))

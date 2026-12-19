@@ -1,0 +1,65 @@
+/* "Formüller ve test" and "Çalışma planım": same paper look as the lab report. */
+dialog.study { box-sizing: border-box; width: min(820px, calc(100vw - 24px)); max-width: none; height: calc(100vh - 48px); max-height: 860px; padding: 0; border: 0; border-radius: 22px; overflow: hidden; background: #f4f7fb; color: #0b1e3a; font: 16px/1.5 Inter, sans-serif }
+dialog.study[open] { display: flex; flex-direction: column }
+dialog.study::backdrop { background: #0b1e3a99 }
+.study > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; background: #fff; border-bottom: 1px solid #dfe6ee }
+.study h2 { margin: 0; font-size: 21px }
+.study h3 { margin: 26px 0 10px; font-size: 18px }
+.study h4 { margin: 0 0 4px; font-size: 17px }
+.study p { margin: 0 0 8px }
+.st-body { flex: 1; overflow: auto; padding: 4px 24px 28px }
+.study button { padding: 11px 18px; border: 0; border-radius: 12px; background: #e3edf8; color: #0b1e3a; font: 650 15px Inter, sans-serif; cursor: pointer }
+.study button:hover { background: #d3e3f4 }
+.study .st-main { background: #0070d1; color: #fff }
+.study .st-main:hover { background: #005fb3 }
+.study button:focus-visible, .study textarea:focus-visible { outline: 3px solid #ffc845; outline-offset: 1px }
+.study dl { display: grid; gap: 10px; margin: 0 }
+.study dl div { display: grid; grid-template-columns: minmax(180px, 2fr) 3fr; gap: 16px; align-items: center; padding: 12px 18px; border-radius: 14px; background: #fff }
+.study dt { font-weight: 700; font-size: 18px; color: #005fb3 }
+.study dd { margin: 0 }
+.study textarea { box-sizing: border-box; width: 100%; padding: 14px 16px; border: 1px solid #c4d0dd; border-radius: 14px; background: #fffbea; color: inherit; font: inherit; resize: vertical }
+.st-test { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 24px; padding: 16px 20px; border-radius: 16px; background: #fff }
+.st-test h3, .st-test p { margin: 0 }
+.st-skills { display: flex; flex-wrap: wrap; gap: 8px }
+.st-skills span { padding: 6px 12px; border-radius: 99px; background: #dff3e6; color: #0d5230; font-weight: 600; font-size: 14px }
+.st-small, .st-order { color: #4a5b70; font-size: 14px }
+.st-head { display: flex; justify-content: space-between; margin: 18px 0 12px; color: #4a5b70; font-weight: 650; font-size: 14px }
+.st-picture { display: block; max-width: 100%; max-height: 300px; margin: 12px auto; padding: 10px; border-radius: 14px; background: #fff }
+.st-items { margin: 8px 0; padding: 0; list-style: none }
+.st-ask { font-weight: 700 }
+.study table { margin: 12px 0; border-collapse: collapse; background: #fff }
+.study th, .study td { padding: 8px 16px; border: 1px solid #c4d0dd; text-align: left }
+.st-options { display: grid; gap: 8px; margin: 14px 0 }
+.study .st-options button { display: flex; gap: 14px; background: #fff; text-align: left; font-weight: 500; font-size: 16px }
+.study .st-options button:enabled:hover { background: #e3edf8 }
+.study .st-options .right { background: #d3f0de; color: #0b1e3a }
+.study .st-options .wrong { background: #fde0da; color: #0b1e3a }
+.study .st-options button:disabled { opacity: 1; cursor: default }
+.st-after button { margin-top: 8px }
+.st-end { max-width: 560px; margin: 8vh auto 20px; text-align: center }
+.st-end b { font-size: 56px; color: #005fb3 }
+.st-end ~ button { display: block; margin: 0 auto }
+.st-levels { display: grid; gap: 6px; margin: 18px 0 0; padding: 14px 20px; border-radius: 16px; background: #fff; list-style: none }
+.st-levels li { display: grid; grid-template-columns: 1fr 130px 60px; align-items: center; gap: 14px }
+.st-levels i { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px }
+.st-levels u { height: 10px; border-radius: 5px; background: #dfe6ee }
+.st-levels u:first-child, [data-level="1"] u:nth-child(2), [data-level="2"] u { background: #0070d1 }
+.st-plan { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none }
+.st-plan li { display: grid; grid-template-columns: 70px 1fr; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fff }
+.st-plan li > b { color: #005fb3 }
+.st-plan .done { background: #e9f7ee }
+.st-go, .st-foot { display: flex; flex-wrap: wrap; gap: 8px }
+.study .st-go { margin: 10px 0 0 }
+.study .st-foot { margin-top: 22px }
+/* In the laboratory, while a question waits. */
+.st-waiting { position: fixed; z-index: 60; left: 50%; top: 140px; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; width: min(560px, calc(100vw - 32px)); box-sizing: border-box; padding: 12px 16px; border-radius: 16px; background: #fffbea; color: #0b1e3a; box-shadow: 0 10px 30px #0b1e3a40; font: 15px/1.4 Inter, sans-serif; pointer-events: auto }
+.st-waiting p { flex: 1; margin: 0 }
+.st-waiting b { display: block }
+.st-waiting button { flex: none; padding: 11px 18px; border: 0; border-radius: 12px; background: #0070d1; color: #fff; font: 650 15px Inter, sans-serif; cursor: pointer }
+.st-waiting button:focus-visible { outline: 3px solid #ffc845 }
+body:has(dialog:modal) .st-waiting { visibility: hidden }
+@media (max-width: 620px) {
+  .st-body { padding: 4px 14px 20px }
+  .study dl div, .st-plan li { grid-template-columns: 1fr; gap: 4px }
+  .st-levels li { grid-template-columns: 1fr 70px 50px }
+}

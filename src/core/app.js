@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { openJournal } from './journal.js'
+import { onTravel } from '../chem/study.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { setBakeRenderer } from './bake.js'
 import { createBus } from './bus.js'
-import { watchChallenges } from './challenge.js'
 import { hud } from './hud.js'
 import { lookOf } from './looks.js'
 import { createInput } from './input.js'
@@ -71,9 +71,10 @@ export async function createApp({ scenes, overlays, start, params, bus = createB
   const profile = () => openProfile(ctx)
   hud.onProfile(profile)
   // Defterim: the page of each ready experiment; its button opens that experiment again.
-  hud.onJournal(() => openJournal(id => bus.emit('scene:goto', ['circuit', 'spring', 'faraday'].includes(id) ? { to: 'physics-lab', params: { play: id } } : { to: id }), store.name))
+  const openExperiment = id => bus.emit('scene:goto', ['circuit', 'spring', 'faraday'].includes(id) ? { to: 'physics-lab', params: { play: id } } : { to: id })
+  onTravel(openExperiment)
+  hud.onJournal(() => openJournal(openExperiment, store.name))
 
-  watchChallenges(ctx)
   const manager = createSceneManager(ctx, { scenes, overlays })
   let last = performance.now()
   renderer.setAnimationLoop(now => {

@@ -37,6 +37,8 @@ export function openProfile(ctx) {
       return
     }
     store.reset()
+    // The notebook, the notes and the study plan belong to the student before.
+    for (const key of ['labora-journal', 'labora-study']) try { localStorage.removeItem(key) } catch { /* Private mode: nothing was kept. */ }
     location.reload()
   }
   dialog.addEventListener('close', () => dialog.remove())
