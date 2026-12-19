@@ -1,0 +1,41 @@
+/* Lesson card: a short video-like topic in the middle of the screen. */
+.ls { position: fixed; inset: 50% 28px auto auto; translate: 0 -50%; margin: 0; width: min(470px, calc(100vw - 32px)); padding: 22px 24px 18px; border: 0; border-radius: 24px; background: #fff; color: #22303f; box-shadow: 0 30px 90px #0b1e3a66; font-family: Inter, sans-serif; text-align: center }
+.ls::backdrop { background: linear-gradient(90deg, #0b1e3a00 40%, #0b1e3a55); backdrop-filter: none; -webkit-backdrop-filter: none }
+.ls { animation: ls-in .6s cubic-bezier(.2, .8, .2, 1) both }
+@keyframes ls-in { from { opacity: 0; translate: 60px -50% } }
+.ls-kicker { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #0070d1 }
+.ls.again .ls-kicker { color: #c2410c }
+.ls-art { margin: 12px auto 6px; height: 200px; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, #0b1e3a, #1b2f5c 60%, #3b2a6b); animation: ls-zoom 9s ease-out both }
+.ls-art svg { width: 100%; height: 100%; display: block }
+.ls h2 { margin: 10px 0 6px; font-size: 23px; letter-spacing: -.02em; color: #013d70; animation: ls-up .6s both }
+.ls-text { margin: 0 auto; max-width: 34em; font-size: 17px; line-height: 1.5; color: #3a4d61; animation: ls-up .6s .15s both }
+.ls-bars { display: flex; gap: 6px; margin: 18px 0 14px; padding: 0; list-style: none }
+.ls-bars li { flex: 1; height: 5px; border-radius: 9px; background: #e3ebf3; overflow: hidden }
+.ls-bars i { display: block; width: 0; height: 100%; background: #0070d1 }
+.ls.again .ls-bars { display: none }
+.ls-row { display: flex; justify-content: center; align-items: center; gap: 10px }
+.ls-row button { padding: 12px 20px; border: 1.5px solid #c9d8e8; border-radius: 12px; background: #fff; color: #013d70; font: 650 16px Inter, sans-serif; cursor: pointer }
+.ls-row .ls-next { border: 0; background: #0070d1; color: #fff }
+.ls-next.ready { animation: ls-call 1.4s ease-in-out infinite }
+.ls.again .ls-pause, .ls.again .ls-replay { display: none }
+.ls.paused .ls-art, .ls.paused .ls-art * { animation-play-state: paused !important }
+@keyframes ls-zoom { from { scale: 1.08 } }
+@keyframes ls-up { from { opacity: 0; translate: 0 14px } }
+@keyframes ls-call { 50% { box-shadow: 0 0 0 8px #0070d133 } }
+/* Pieces of the pictures. */
+.ls-art text { font: 600 15px Inter, sans-serif; fill: #fff }
+.ls-art .small { font-size: 12px; fill: #cfe3f8 }
+.ls-art .pulse { animation: ls-pulse 1.6s ease-in-out infinite }
+.ls-art .draw { stroke-dasharray: 900; stroke-dashoffset: 900; animation: ls-draw 3s ease-out forwards }
+.ls-art .draw.late { animation-delay: 1.4s }
+.ls-art .draw.later { animation-delay: 2.8s }
+.ls-art .spin { transform-box: view-box; animation: ls-spin 8s linear infinite }
+.ls-art .rise { animation: ls-rise 2.4s ease-in infinite }
+.ls-art .fade { opacity: 0; animation: ls-fade .8s 1.2s forwards }
+.ls-art .fade.late { animation-delay: 2.6s }
+@keyframes ls-pulse { 50% { opacity: .35 } }
+@keyframes ls-draw { to { stroke-dashoffset: 0 } }
+@keyframes ls-spin { to { rotate: 360deg } }
+@keyframes ls-rise { from { translate: 0 0; opacity: 1 } to { translate: 0 -70px; opacity: 0 } }
+@keyframes ls-fade { to { opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .ls *, .ls-art * { animation: none !important } .ls-art .draw { stroke-dashoffset: 0 } .ls-art .fade { opacity: 1 } }

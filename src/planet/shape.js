@@ -9,6 +9,8 @@ import { createAsk } from '../chem/ask.js'
 import { createAtmosphere, createPlanetMesh } from './procedural.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
+import { remind, teach } from '../chem/lesson.js'
+import { WORLD_LESSON } from '../chem/lessons.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -53,6 +55,14 @@ export function createShapeScene() {
   let stops = [], watch = null, seen = new Set(), live = false
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
+  // While Can teaches the topic, the camera circles the hologram like a film.
+  let touring = false, tourMix = 0, tourTime = 0
+  const tourAt = new T.Vector3(), tourLook = new T.Vector3()
+  async function lesson() {
+    touring = true
+    tourTime = 0
+    try { await stoppable(teach({ slides: WORLD_LESSON, say })) } finally { touring = false }
+  }
 
   function build(kit) {
     room = createLabRoom(kit)
@@ -137,7 +147,7 @@ export function createShapeScene() {
       const order = question.open ? question.options.map((_, i) => i) : question.options.map((_, i) => i).sort(() => Math.random() - .5)
       const answer = await stoppable(pad.ask({
         ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
-        onWrong: () => say(question.recap + ' Hadi tekrar dene!', 'thinking')
+        onWrong: () => remind(WORLD_LESSON, say)(question.recap)
       }))
       return order[answer]
     } finally { quiz = null }
@@ -156,6 +166,8 @@ export function createShapeScene() {
     pad.tasks([])
     pad.mission('Görev: yaşanabilir gezegen', 'Bir uzay ajansı insanların yaşayabileceği bir gezegen tasarlamanı istiyor. Okyanusları ne donmalı ne kaynamalı.')
     await stoppable(pad.choose('Göreve başla'))
+    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+    await lesson()
     say(`${ctx.store.name || 'Arkadaşım'}, bence iş basit: yıldıza en yakın gezegen en sıcaktır! Hadi bir gezegen şekillendirelim, görürsün.`)
     const guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “Yıldıza en yakın gezegen en sıcaktır!” Sence doğru mu?', options: ['Evet, yakın olan hep daha sıcaktır', 'Hayır, başka şeyler de sıcaklığı değiştirir', 'Emin değilim'], open: true })
 
@@ -339,6 +351,14 @@ export function createShapeScene() {
       camera.position.set(EYE.x + clamp(mouse.x, -1, 1) * .02, EYE.y, EYE.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
+      tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
+      if (tourMix > .002) {
+        tourTime += dt
+        const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
+        tourAt.set(CENTER.x + Math.sin(angle) * .6, CENTER.y + .1 + Math.sin(tourTime * .5) * .04, CENTER.z + Math.cos(angle) * .6)
+        camera.position.lerp(tourAt, ease)
+        camera.lookAt(tourLook.copy(spot).lerp(CENTER, ease))
+      }
       camera.updateMatrixWorld()
       if (hand.goal.rest) {
         hand.goal.turn = [0, .1, 0]
