@@ -266,6 +266,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       drawData()
       drawStars()
     },
+    /** Adds anything else to the page of this experiment, for example the exam result. */
+    remember(patch) { keep(patch) },
     /** The end: the notebook marks the experiment as done. */
     finish() { keep({ done: true, score: points(), time: clock() }) },
     dispose() {

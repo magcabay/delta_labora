@@ -13,7 +13,7 @@ import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
 import satellite from '../assets/brief-satellite.webp'
-import { EXAM } from '../chem/exam.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
@@ -207,8 +207,7 @@ export function createOrbitLabScene() {
     confetti()
     say('İkna oldum! Uzayda yerçekimi varmış; uydular hep düşüyor da yere yetişemiyor.')
     await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
-    say('Şimdi bir sınav sorusu! Bu deneyi yapan biri bunu kolay çözer.')
-    await ask(EXAM.orbit)
+    await stoppable(examSection(pad, ask, TESTS.orbit, say))
     step(5)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: ipe bağlı top', safe: 'Açık bir alanda, çevrende kimse ve kırılacak bir şey yokken yap. Yumuşak bir top kullan.',

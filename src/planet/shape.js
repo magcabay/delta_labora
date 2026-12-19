@@ -12,7 +12,7 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
-import { EXAM } from '../chem/exam.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { createStations } from '../chem/stations.js'
 import { save } from '../core/journal.js'
 import { createLabPad } from '../chem/labpad.js'
@@ -292,8 +292,7 @@ export function createShapeScene() {
       say('İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.')
 
       await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
-      say('Şimdi bir sınav sorusu! Gezegenini şekillendiren biri bunu kolay çözer.')
-      await ask(EXAM.world)
+      await stoppable(examSection(pad, ask, TESTS.world, say))
     }
     step(4)
     const tried = await stoppable(pad.home({
