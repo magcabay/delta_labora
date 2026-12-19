@@ -61,7 +61,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
    - Gezegen yüzeyi ve bulutlar dgreenheck/threejs-procedural-planets (MIT) kodundan: `src/planet/procedural.js`, lisans CREDITS.md'de. Renk katmanları sıcaklığa göre değişir.
    - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
 2b. [x] **Giriş üç adım** (`src/hub/index.js`): tanıtım ve "Hadi deney yapalım" → "Seninle tanışalım" (ad) → "Merhaba …! Hangi dersi seçiyorsun?" ve kartlar. Deneyden dönünce doğrudan listeye gelir.
-2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). **Akın:** `src/teacher/card.js` kartın arkasında hâlâ "KanıtlaAI" yazıyor, "Labora" yap. `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
+2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). Kanıt kartının arkası da Labora oldu (Akın). `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
 2d. [ ] YKS soruları: `~/Downloads/CS_AYT_SAY_2018_2026.pdf` ve `CS_TYT_2018_2026.pdf` (MEB derlemesi). Uydu için AYT sayfa 143–145: soru 81 (2021), 82 (2024). ÖSYM hakkı: GitHub'a koymadan önce Miraç karar verecek.
 3. [ ] Uydu deneyini yeni düzene taşı. 4. [ ] Akın'ın kişisel ilerleme ekranını üst çubuğa bağla. 5. [ ] Yay, fotosentez, devre ve yıldırım kafesini kataloğa ekle.
 
