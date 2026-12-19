@@ -18,7 +18,7 @@ Sayfan: http://localhost:4173/dev/physics
 
 ## Yapay zeka aracına ilk komut (kopyala-yapıştır)
 
-> Ben Ahmet. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/EKRANLAR.md ve docs/AHMET.md dosyalarını oku; docs/design içindeki 01, 05 ve 06 numaralı görselleri aç. Yalnızca src/physics klasörüne dokun ve modul-b dalında çalış. docs/AHMET.md içindeki yapılacakları sırayla uygula. Her maddeden sonra /dev/physics sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor.
+> Ben Ahmet. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/DURUM.md ve docs/AHMET.md dosyalarını oku. docs/design içindeki eski görselleri kullanma. Yalnızca src/physics klasörüne dokun ve modul-b dalında çalış. docs/AHMET.md içindeki "Görevlerin" listesini sırayla uygula. Her maddeden sonra /dev/physics sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor.
 
 Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AHMET.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
 
@@ -39,90 +39,41 @@ Ardından GitHub'da `main` için PR aç. Güncellemeleri almak için: `git pull 
 |---|---|
 | `src/physics` | `src/core`, `scripts`, `test`, diğer modüller |
 
-## Görünüm
+## Yeni tasarım (eski salon, karakter ve eski görseller geçersiz)
 
-Kurallar: [DESIGN.md](DESIGN.md). Hedef ekranlar: [kontrollü deney](design/06-kontrollu-deney.jpg) ve [tüpler](design/01-ay-tupleri.jpg).
-Solda büyük 3B deney, sağda değişkenler ve grafik. İki cam tüp: Oda A hava, Oda B vakum; 10 m ölçek ve lazer sensör kapısı.
+Önce http://localhost:4173 adresinde **Suya atılan metaller** ve **Serbest laboratuvar** deneylerini baştan sona oyna. Senin deneyin de aynı görünmeli.
 
-**Görsellerdeki hataları kopyalama:**
-- 10 m'den düşüş Dünya yerçekiminde 1,43 s sürer. Ay'da (g = 1,62) 3,51 s, Mars'ta (g = 3,7) 2,32 s olur.
-- Vakumda hız-zaman grafiği düz bir doğrudur (v = g·t). Havadaki tüyün eğrisi ise yataylaşır.
+- Birinci şahıs: yalnız mavi eldivenli eller. Karakter, ana salon ve ışınlanma yok.
+- Aydınlık laboratuvar, üstte numaralı adım çubuğu, sol altta görev kartı, sağda "Can'a sor", mavi düğmeler.
+- Akış: tanıtım → tahmin → deney → "Neden?" → yanlışta Can özetler, "Hadi tekrar dene" der → Can'ı ikna et → Evde dene.
 
-## Can ile birlikte deney (önce bunu oku)
+**Hazır parçalar (yeniden yazma, içe aktar):**
 
-Can malzeme ister, öğrenci getirir, deneyi birlikte yaparlar. Altyapı hazır: `createLesson()` (`src/core/lesson.js`).
-**Çalışan örnek:** http://localhost:4173/dev/lesson · kodu `src/dev/lesson.js`. `steps()` akışını kendi sahnene uyarla.
+| Dosya | Ne verir |
+|---|---|
+| `src/chem/free.js` | En kısa tam örnek; bunu kopyalayıp başla |
+| `src/chem/labpad.js` | Adım çubuğu, görev kartı, soru, puan, veri tablosu |
+| `src/chem/ask.js` | Can'la yazılı ve sesli sohbet, komut |
+| `src/chem/lab-room.js`, `kit.js` | Laboratuvar odası, cam malzeme, zaman çizelgesi |
+| `src/chem/hand.js` | Eller: `pose('grasp')`, `goal.at` |
 
-- `lesson.say('feather-bring-ball')`: Can konuşur. Hazır cümleler `src/assets/voice/lines.json` içinde (`feather-…`, `gravity-…`).
-- `lesson.bring('ball', yer)`: turuncu ok malzemeyi gösterir; öğrenci yaklaşınca alır, masada bırakır.
-- `lesson.use({ x, z, label })`: "Bırak" gibi bir düğme; tıklama veya E bekler.
-- Malzemeler: `createBall`, `createFeather`, `createPump`, `createStopwatch` (`src/core/props.js`).
-- Dolaplar, lavabo ve aletler `createRoom({ theme: 'physics' })` ile kendiliğinden gelir.
+Bu dosyaları değiştirmen gerekirse önce Miraç'a sor. Yeni deneyi kataloğa ve sahne listesine Miraç ekler.
 
-**Başlamadan önce:** `git pull origin main`
+## Görevlerin (sırayla)
 
-## Hareketli aletler
-
-- **Vakum pompası:** düğmeye basınca çalışır, basınç ibresi 101,3 kPa'dan 0'a iner. Oda B ancak vakum olunca hazır olur.
-- **Bırakma kıskacı:** açılır, top ve tüy aynı anda serbest kalır.
-- **Lazer kapıları:** cisim geçince yanar ve süreyi kaydeder.
-- **Kronometre ve grafik:** deney sürerken canlı ilerler, sonunda donar.
-- **Tüy:** havada sağa sola savrulur, vakumda dümdüz düşer.
-
-## ŞİMDİ ÖNCELİK (19 Aralık gecesi, önceki öncelik listesinin yerine geçer)
-
-**Kural: bir deney böyle ilerler** (örnek kod `src/chem/index.js`, ekran parçaları `src/chem/labpad.js` ve `src/chem/ask.js`)
-
-Tanıtım → tahmin → deney (yalnız eller görünür, karakter yok) → her gözlemden sonra "Neden?" → yanlışta Can özetler ve "Hadi tekrar dene" der → Can'ı ikna et → Evde dene
-
-Görünüm: aydınlık, üstte numaralı adım çubuğu, sol altta görev kartı, mavi düğmeler. `labpad`, `ask`, `kit`, `lab-room` dosyalarını içe aktarabilirsin; değiştirmek istersen önce Miraç'a sor.
-
-- [ ] **1. Biten işleri gönder.** `git pull origin main`, sonra yıldırım kafesi (PR 10) ve elektrik devresi için güncel PR. Çakışma çıkarsa kendi klasöründe çöz.
-- [ ] **2. Yeni deney: Yay ve kütle** (`src/physics/spring.js`, kimlik `spring`).
+- [ ] **1. Yay ve kütle** (`src/physics/spring.js`, kimlik `spring`)
   - Can'ın iddiası: "Ağır kütle daha hızlı sallanır!"
-  - Öğrenci yaya 100, 200, 400 g kütle asar, çeker ve bırakır; 10 salınımın süresini kendi ölçer.
-  - Formüller: uzama `x = m·g/k`, periyot `T = 2π·√(m/k)`. k = 20 N/m için T: 0,44 s, 0,63 s, 0,89 s.
-  - Kütle 4 katına çıkınca periyot 2 katına çıkar; öğrenci bunu grafikten bulur.
-  - Sorular: Neden ağır kütle yavaş? Genliği artırınca periyot değişir mi? (Hayır.) Ay'da periyot değişir mi? (Hayır, yalnız uzama değişir.)
+  - Öğrenci eliyle yaya 100, 200, 400 g kütle asar, çeker, bırakır; 10 salınımın süresini kendi ölçer.
+  - Uzama `x = m·g/k`, periyot `T = 2π·√(m/k)`. k = 20 N/m için T: 0,44 s, 0,63 s, 0,89 s. Kütle 4 katı olunca periyot 2 katı olur.
+  - Sorular: Ağır kütle neden yavaş? Daha çok çekince periyot değişir mi? (Hayır.) Ay'da değişir mi? (Hayır, yalnız uzama değişir.)
   - Evde dene: lastik, poşet ve bozuk parayla salınım sayma.
-- [ ] **3. Devre ve yıldırım kafesini yeni düzene taşı:** tanıtım, adım çubuğu, görev kartı, "Can'a sor". Taşınan deneyi Miraç girişteki kataloğa ekler.
-- [ ] **4. Her deney için 3 "Neden?" sorusu:** doğru cevap, her şıkkın açıklaması ve yanlışta Can'ın tek cümlelik özeti (`recap`).
+- [ ] **2. Yıldırım kafesi, yeni tasarımla:** PR 10'daki fiziği ve yıldırım efektini kullan; ekranı ve akışı yukarıdaki düzene göre baştan kur. PR 10 eski görünümle birleştirilmeyecek.
+- [ ] **3. Elektrik devresi, yeni tasarımla:** `modul-b` dalındaki devreyi aynı düzene geçir. Can'ın iddiası: "Akım ampulde harcanır!"
 
-Her madde bitince kutuyu işaretle, aynı commit'e ekle. 20 Aralık 08:00'den sonra yeni özellik yok.
-
-## Yapılacaklar (sırayla)
-
-0. **Tahmin (POE):** Deneyden önce öğrenci "Demir top önce düşer" veya "İkisi aynı anda düşer" seçer ve kilitler ([görsel](design/05-hizli-anlatim.jpg)).
-
-1. **Yerçekimi deneyi:** Öğrenci cismi bırakır, düşme süresi ölçülür, g hesaplanır. Önce Dünya (9,8), sonra Mars'a ışınlanma (3,7) ve laboratuvara dönüş.
-   Mars ayrı bir sahne kimliği değildir; fizik sahnesinin içinde ortam değişimidir. Oyuncuya `gravity: 3.7` verilir.
-2. **Tüy ve gülle:** Vakumda ikisi aynı anda bırakılır ve aynı anda yere düşer. Önce havada, sonra vakumda göstermek farkı netleştirir.
-3. **Grafik:** Ölçümlerden yükseklik-zaman grafiği; Dünya ve Mars aynı eksende.
-4. **Sonuç:** `SAMPLE_RESULTS` yerine gerçek ölçümü `experiment:done` ile gönder. Öğrenci "Hocaya anlat" deyince `teacher:open` gönder.
-5. **Yerçekimsiz gösterim (önceki maddeler bitince):** Oyuncuya `gravity: 0` ver, öğrenci deneyin içinde süzülsün. Bırakılan top ve tüy de g = 0 iken düşmez, oldukları yerde kalır.
-6. **30 saniyelik tekrar:** Deneyin kısa sürümü (başlatma yöntemini Akın ile kararlaştır).
-
-Hareketi `h = h0 - g·t²/2` ile zamandan hesapla; kare hızına bağlı olmasın.
-
-## İkinci tur: görsel şov (asıl liste bitince, sırayla)
-
-7. **Elektrik devresi:** `src/physics/electric.js`, laboratuvarın içinde üçüncü masa. Kimliği `circuit`.
-   - Kamera masaya yaklaşır; öğrenci pil, anahtar, ampul ve kabloyu fareyle sürükleyip yuvalara takar. Eller masada görünür (elleri Miraç hazırlıyor; gelene kadar imleçle yap).
-   - Devre kapanınca akım kabloda akan ışık noktalarıyla görünür. Ampul sıcak ışıkla yanar ve masayı aydınlatır.
-   - Can'ın yanlış iddiası: "Akım ampulde harcanır, dönüşte azalır." Öğrenci ampulün iki yanında akımı ölçer: aynı çıkar.
-   - Değerler: I = V / R. Pil 1,5 / 3 / 4,5 V; ampul 10 Ω. Düşük voltajlı pil kullanılır; Can "Prizle asla deneme" der.
-   - Devre açıkken ampul sönük kalır. Kısa devrede güvenlik sigortası açar ve Can uyarır.
-8. **Deney sırasında soru:** Deneyin ortasında zaman yavaşlar ve Can sorar: "Sence hangisi önce düşecek?" Soru metinleri ve pencere Akın'dan gelir.
-9. **Yavaş çekim finali:** Vakumda tüy ve gülle düşerken kamera etraflarında döner, hız 1/8'e iner, yere değince toz halkası çıkar.
-10. **Vakum görseli:** Hava taneleri pompa çalıştıkça azalır, cam buğusu kaybolur, ibre titreyerek iner.
-11. **Mars geçişi:** Laboratuvar duvarları açılır, kum fırtınası geçer, ufuk görünür.
-
-## Aydınlık tema
-
-Tema artık aydınlık. `gravity.css` ve `prediction.css` içindeki sabit koyu renkleri (`#050b16`, `#06182a`, `#ffffff12`, `#ffffff0a`) değişkenlerle değiştir: `--panel-solid`, `--text`, `--line`, `--blue`.
+Her madde bitince kutuyu işaretle, aynı commit'e ekle ve PR aç. 20 Aralık 08:00'den sonra yeni özellik yok.
 
 ## Bitti sayılır
 
-- İki deney de baştan sona yapılabiliyor ve tekrarlanabiliyor.
-- Ölçülen g değerleri 9,8 ve 3,7'ye uyuyor.
-- `/dev/physics` olay listesinde iki olay da gerçek ölçümlerle görünüyor.
+- Deney baştan sona oynanıyor ve diğer iki deneyle aynı görünüyor.
+- En az 3 "Neden?" sorusu var; her yanlışta Can özetleyip tekrar denetiyor.
+- Ölçülen sayılar formülle uyuşuyor, ağ kapalıyken de çalışıyor.
