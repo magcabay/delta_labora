@@ -29,6 +29,10 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - Her yenilik **yeni tasarımı** (tablet, ortak laboratuvar odası, Labster düzeni) temel alır, eskisini değil.
 - Ana mesaj **eğitimde fırsat eşitliği**: laboratuvarı olmayan okulların öğrencileri de gerçek deney yapabilsin. İlk tanıtım bölümünde öne çıkar.
 - Laboratuvar referans site (Labster) kadar **gerçekçi** olmalı; şu an o seviyede değil, bu açık plana dahil.
+- Her deneyin sonunda **sınav bölümü** olsun: tek YKS sorusu yerine o deneyden kısa bir test (birkaç soru, puan, yanlışta konu kartı).
+- Öğrenci **temel bilimi sevmeli**: deney merak uyandırsın, "Neden?" sorusu ödül gibi hissettirsin, gerçek hayata bağlansın.
+- Öğrenci **kendi deney önerisini** gönderebilsin (ad, merak ettiği soru, nasıl denerdi); öneriler Defterim'de ve veli özetinde görünsün.
+- **Veli bağlantısı:** veli, çocuğunun neleri denediğini ve nerede takıldığını görsün (bkz. 3m).
 
 ## ŞU AN YAPILAN İŞ (hesap ya da yapay zeka değişirse buradan devam et)
 
