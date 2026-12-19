@@ -18,6 +18,7 @@ export function createGear() {
 
   function piece(anchor, show, ...parts) {
     const mesh = new T.Group()
+    mesh.userData.gear = true
     for (const [geometry, material, x = 0, y = 0, z = 0, edit] of parts) {
       const part = new T.Mesh(geometry, material)
       part.position.set(x, y, z)

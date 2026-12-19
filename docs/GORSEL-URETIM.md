@@ -80,6 +80,21 @@ Manzaraları bağlama komutu:
 
 > src/assets/models/[DOSYA].glb dosyasını projeye bağla. GLTFLoader kullan, dosyayı import ederek offline build'e göm. Boyunu ve yönünü mevcut modele uydur. Öğrenci için src/core/character.js, Can için src/core/can.js dışarıya aynı fonksiyonları vermeye devam etsin (anchors, update, setMood, wave, talking). Model yüklenemezse eski çizim görünsün. Testleri çalıştır ve ekran görüntüsüyle kontrol et.
 
-## Kalan resimler tek komutla
+## Resimler tek komutla
 
-`.env` dosyasına `GEMINI_API_KEY` yazın, sonra `npm run images`. Tarifler `scripts/images.json`, sonuçlar `docs/design/models/` içinde. Tekini yeniden üretmek: `npm run images -- bulb`
+Google Antigravity CLI (`agy`) kendi Google aboneliğinizle çalışır, API anahtarı istemez.
+
+1. Kurulum: `brew install --cask antigravity-cli`, sonra `agy login`
+2. `npm run images` eksik resimleri üretir. Tekini yeniden üretmek: `npm run images -- bulb`
+
+Tarifler `scripts/images.json`, sonuçlar `docs/design/models/` içinde. "No capacity" yazarsa Google'ın sunucusu doludur; biraz sonra yeniden deneyin.
+
+## Modeller kendiliğinden takılır
+
+`src/assets/models/` klasörüne koyun ve `npm start` ile açın:
+
+| Dosya | Ne olur |
+|---|---|
+| `student.glb` | Çizilen öğrencinin yerine geçer. Idle, Walk ve Run hareketleri içindeyse kendiliğinden oynar |
+| `student-walk.glb`, `student-run.glb` | Site her hareketi ayrı dosya verirse kullanılır |
+| `student-lab.glb` | Önlük, gözlük ve eldivenli hâli; giyinme sahnesinin sonunda ışıkla değişir |

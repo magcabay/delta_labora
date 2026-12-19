@@ -1,5 +1,5 @@
 const KEY = 'sanal-laboratuvar:profile'
-const empty = () => ({ name: '', completedExperiments: [], cards: [] })
+const empty = () => ({ name: '', look: '', completedExperiments: [], cards: [] })
 
 function load(storage) {
   try {
@@ -7,6 +7,7 @@ function load(storage) {
     const strings = value => Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
     return {
       name: typeof saved.name === 'string' ? saved.name : '',
+      look: typeof saved.look === 'string' ? saved.look : '',
       completedExperiments: strings(saved.completedExperiments),
       cards: strings(saved.cards)
     }
@@ -25,6 +26,7 @@ export function createStore(storage) {
   function commit(next) {
     profile = Object.freeze({
       name: next.name,
+      look: next.look,
       completedExperiments: Object.freeze([...new Set(next.completedExperiments)]),
       cards: Object.freeze([...new Set(next.cards)])
     })
@@ -39,6 +41,8 @@ export function createStore(storage) {
   }
   return {
     get name() { return profile.name },
+    /** Chosen student, an id from looks.js. */
+    get look() { return profile.look },
     get completedExperiments() { return profile.completedExperiments },
     get cards() { return profile.cards },
     set,

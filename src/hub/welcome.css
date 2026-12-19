@@ -5,7 +5,7 @@
   background: #fafdfff2;
   box-shadow: 0 0 90px #0a74c433;
 }
-.welcome::backdrop { background: radial-gradient(#d8ebfb40, #bcd9f2d9) }
+.welcome::backdrop { background: radial-gradient(#d8ebfb00, #bcd9f299) }
 .welcome h2 { font-size: clamp(28px, 5vw, 46px); letter-spacing: -.03em }
 .welcome h2 em { font-style: normal; color: var(--blue) }
 .welcome p { color: var(--muted); font-size: 18px; margin-bottom: 28px }
@@ -23,3 +23,14 @@
 }
 .welcome input::placeholder { color: var(--muted) }
 .welcome .btn { font-size: 18px }
+.welcome h2, .welcome p, .welcome form { animation: rise .7s cubic-bezier(.2, .9, .3, 1) both }
+.welcome p { animation-delay: .15s }
+.welcome form { animation-delay: .3s }
+@keyframes rise { from { opacity: 0; translate: 0 24px } }
+.choose {
+  position: fixed; inset: auto 0 22px; margin: 0 auto; z-index: 2;
+  width: min(940px, calc(100vw - 32px)); padding: 20px 26px; text-align: center;
+}
+.choose h2 { font-size: 24px }
+.choose form { display: grid; gap: 16px; justify-items: center }
+@media (prefers-reduced-motion: reduce) { .welcome * { animation: none !important } }

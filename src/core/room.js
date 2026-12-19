@@ -1,10 +1,11 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import biologyView from '../assets/view-biology.jpg'
+import chemistryView from '../assets/view-chemistry.jpg'
+import physicsView from '../assets/view-physics.jpg'
 import { createCabinetWall, createStool } from './decor.js'
-import { noiseShader } from './noise.js'
 import { createPortal } from './portal.js'
 import { createSign } from './sign.js'
-import { createSpace } from './space.js'
 
 /** Frees the geometries, materials and textures below a node. */
 export function disposeTree(node) {
@@ -35,38 +36,24 @@ function tiles(width, depth, light, dark) {
   return map
 }
 
-/** Look of each subject. land: near colours and haze of the view outside. */
+/** Look of each subject. view: picture outside the window. */
 const THEMES = {
-  physics: { accent: 0x2f9dff, wall: 0xa9b7c7, low: 0x6f8196, floor: ['#8f9dad', '#73818f'], land: [0x7a2f16, 0xe08a52, 0x8a4630] },
-  chemistry: { accent: 0xa45cf5, wall: 0xb3adc4, low: 0x645a80, floor: ['#9a94ab', '#767089'], land: [0x2c2350, 0x7d6bc0, 0x3a2c68] },
-  biology: { accent: 0x35c878, wall: 0xb0c2b4, low: 0x5e8069, floor: ['#a58f72', '#84705a'], land: [0x1c5a2a, 0x7cc25a, 0x8fc6da], day: true }
+  physics: { accent: 0x2f9dff, wall: 0xa9b7c7, low: 0x6f8196, floor: ['#8f9dad', '#73818f'], view: physicsView },
+  chemistry: { accent: 0xa45cf5, wall: 0xb3adc4, low: 0x645a80, floor: ['#9a94ab', '#767089'], view: chemistryView },
+  biology: { accent: 0x35c878, wall: 0xb0c2b4, low: 0x5e8069, floor: ['#a58f72', '#84705a'], view: biologyView }
 }
 
-/** Landscape seen through the window. */
-function createPlain([low, high, haze]) {
-  const geometry = new T.PlaneGeometry(240, 120, 90, 60).rotateX(-Math.PI / 2)
-  const points = geometry.attributes.position
-  for (let i = 0; i < points.count; i++) {
-    const x = points.getX(i), z = points.getZ(i), far = T.MathUtils.smoothstep(-z, -40, 60)
-    const hills = Math.sin(x * .09 + 1) * Math.cos(z * .12) + Math.sin(x * .23 + z * .17) * .4 + Math.sin(x * .61) * Math.sin(z * .53) * .15
-    points.setY(i, hills * (.5 + far * 4.5))
-  }
-  geometry.computeVertexNormals()
-  const uniforms = { low: { value: new T.Color(low) }, high: { value: new T.Color(high) }, haze: { value: new T.Color(haze) } }
-  const plain = new T.Mesh(geometry, new T.ShaderMaterial({
-    uniforms,
-    vertexShader: 'varying vec3 world, bent; void main() { bent = normal; world = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.); }',
-    fragmentShader: `
-      varying vec3 world, bent;
-      uniform vec3 low, high, haze;
-      ${noiseShader}
-      void main() {
-        float n = fbm(world * .55), light = max(0., dot(normalize(bent), normalize(vec3(-.7, .45, .4))));
-        vec3 color = mix(low, high, n) * (.12 + 1.1 * light);
-        gl_FragColor = vec4(mix(color, haze, smoothstep(30., 130., length(world.xz))), 1.);
-      }`
-  }))
-  return plain
+/** Landscape seen through the window: a picture on a wide arc, so it moves like something far away. */
+function createOutside(image) {
+  const map = new T.TextureLoader().load(image)
+  map.colorSpace = T.SRGBColorSpace
+  map.wrapS = T.RepeatWrapping
+  map.repeat.x = -1 // Seen from the inside.
+  const radius = 70, angle = 2.5, height = radius * angle * 9 / 16
+  const arc = new T.Mesh(new T.CylinderGeometry(radius, radius, height, 48, 1, true, Math.PI - angle / 2, angle),
+    new T.MeshBasicMaterial({ map, side: T.BackSide, toneMapped: false }))
+  arc.position.y = height * (.5 - .36) // The horizon of the pictures is at eye height.
+  return arc
 }
 
 /**
@@ -116,14 +103,7 @@ export function createRoom({ width = 14, depth = 12, height = 4, theme = 'physic
   for (const side of [-1, -.34, .34, 1]) {
     add(new T.BoxGeometry(.18, height, .24), shell, side * width / 2, height / 2, bounds.minZ - .1).rotation.z = side * -.08
   }
-  const plain = createPlain(look.land)
-  plain.position.set(0, -2.5, bounds.minZ - 62)
-  group.add(plain)
-  if (look.day) {
-    const sky = new T.Mesh(new T.SphereGeometry(390, 24, 16), new T.MeshBasicMaterial({ color: 0x8fc6da, side: T.BackSide, depthWrite: false }))
-    sky.renderOrder = -2
-    group.add(sky)
-  } else group.add(createSpace())
+  group.add(createOutside(look.view))
   for (const side of furnish) {
     const sign = side === 'left' ? -1 : 1, length = depth - 2.4, wall = createCabinetWall(length, theme, accent)
     wall.position.set(sign * (width / 2 - .02), 0, 0)

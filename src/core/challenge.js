@@ -1,4 +1,5 @@
 import { EXPERIMENTS } from './contracts.js'
+import { sfx } from './sfx.js'
 import { hush, speak } from './speech.js'
 
 /** Wrong claims of Can that the student can disprove next. */
@@ -56,6 +57,7 @@ export function watchChallenges({ bus, store }) {
     })
     document.body.append(dialog)
     dialog.showModal()
+    sfx('challenge')
     hush()
     speak(title.textContent + ' ' + text.textContent, id)
   }

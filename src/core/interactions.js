@@ -1,4 +1,5 @@
 import { hud } from './hud.js'
+import { sfx } from './sfx.js'
 
 const DWELL = 600 // Milliseconds of standing at a spot before it works by itself.
 
@@ -24,6 +25,7 @@ export function createInteractions({ input }, position) {
     spent.add(spot)
     current = null
     hud.prompt('')
+    if (!spot.touch) sfx('take')
     spot.use()
   }
   return {

@@ -54,15 +54,18 @@ async function speakLocally(text, mine) {
   const reading = 1200 + text.length * 62
   if (mine !== turn) return
   return new Promise(resolve => {
-    let timer = setTimeout(resolve, reading)
+    let timer = setTimeout(resolve, reading), heard = false
     if (!voice) return
     const speech = new SpeechSynthesisUtterance(text)
     Object.assign(speech, { voice, lang: voice.lang, rate: 1.06, pitch: 1.2 })
     speech.onstart = () => {
+      heard = true
       clearTimeout(timer)
       timer = setTimeout(resolve, reading * 2.5) // Chrome sometimes loses the end event.
     }
     speech.onend = speech.onerror = () => {
+      // No audio output: the caption stays for its reading time.
+      if (!heard && mine === turn) return
       clearTimeout(timer)
       resolve()
     }

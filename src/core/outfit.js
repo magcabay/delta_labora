@@ -24,6 +24,7 @@ export function getOutfit(player) {
             mesh.scale.setScalar(1)
           }
         }
+        player.character.dress()
       }
     })
   }
