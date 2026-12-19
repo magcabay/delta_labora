@@ -34,7 +34,7 @@ Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run d
 
 **Kontroller:** WASD yürü · fare bak · yaklaş ya da tıkla: kullan · Shift koş · Boşluk zıpla · V kamera
 
-**Yerçekimsiz ortamda** (gezegen portalı): WASD baktığın yöne uç · Boşluk yüksel · C alçal · Shift hızlan
+**Yerçekimsiz ortamda** (gezegen portalı): WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan
 
 ## Durum
 

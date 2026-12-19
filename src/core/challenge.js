@@ -6,7 +6,7 @@ import { hush, speak } from './speech.js'
 const CHALLENGES = [
   { id: EXPERIMENTS.featherBall, to: 'physics-lab', claim: 'Ağır cisim her zaman önce düşer!', place: 'Tüy ve gülle' },
   { id: EXPERIMENTS.gravity, to: 'physics-lab', claim: "Mars'ta top daha hızlı düşer!", place: "Dünya ve Mars" },
-  { id: 'weightless', to: 'planet-lab', claim: 'Uzayda itmeyi bırakınca hemen durursun!', place: 'Yerçekimsiz uçuş' }
+  { id: 'weightless', to: 'planet-lab', claim: 'Uzayda itmeyi bırakınca hemen durursun!', place: 'Uzayda eylemsizlik' }
 ]
 
 /**

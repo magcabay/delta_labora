@@ -61,7 +61,7 @@ export function createPlanetScene() {
     const sign = createSign(text, { height })
     sign.position.set(x, y, z)
     group.add(sign)
-    billboards.push(sign)
+    billboards.push({ sign, y, height: sign.geometry.parameters.height })
   }
   return {
     id: 'planet-lab',
@@ -111,7 +111,7 @@ export function createPlanetScene() {
       player.enter({ bounds, spawn: { x: 0, y: 3.5, z: 30 }, gravity: 0, spheres })
       can.root.position.set(-1.5, 5, 26.5)
       can.wave(4)
-      hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır, H ana salona döndürür.', 7)
+      hud.toast('Baktığın yöne uç. Boşluk yükseltir, C alçaltır, X frenler, H ana salona döndürür.', 7)
       narrate(can, [{ id: 'planets-1', mood: 'surprised' }, { id: 'planets-2' }, { id: 'planets-3', mood: 'thinking' }])
     },
     update(dt) {
@@ -120,7 +120,13 @@ export function createPlanetScene() {
       if (!ctx.input.blocked && goal.copy(portal.root.position).setY(4).distanceTo(player.position) < 1.3) ctx.bus.emit('scene:goto', { to: 'hub' })
       portal.update(dt)
       for (const { mesh } of spheres) mesh.rotation.y += dt * .08
-      for (const sign of billboards) sign.lookAt(ctx.camera.position)
+      for (const { sign, y, height } of billboards) {
+        // Far labels grow, upwards only, so that they stay readable.
+        const size = T.MathUtils.clamp(sign.position.distanceTo(ctx.camera.position) / 7, 1, 3)
+        sign.scale.setScalar(size)
+        sign.position.y = y + height * (size - 1) / 2
+        sign.lookAt(ctx.camera.position)
+      }
       // Can drifts along, a little ahead and to the left of the student.
       goal.set(-1.6, -.2, -3.4).applyEuler(ctx.camera.rotation).add(ctx.camera.position)
       can.root.position.lerp(goal, 1 - Math.exp(-3 * dt))
