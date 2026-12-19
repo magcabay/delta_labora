@@ -59,8 +59,8 @@ export function createSafetyArea(player, can) {
     sign.rotation.y = Math.PI / 2
     group.add(sign)
   })
-  const board = createSign('LABORATUVAR KURALLARI\nÖnce ellerini yıka\nÖnlük, gözlük ve eldiven tak\nMaddeleri tatma ve koklama\nKaza olursa hemen haber ver', { height: .25 })
-  board.position.set(-8.1, 2.75, STAGE.z)
+  const board = createSign('LABORATUVAR KURALLARI\nÖnce ellerini yıka\nÖnlük, gözlük ve eldiven tak\nMaddeleri tatma ve koklama\nKaza olursa hemen haber ver', { height: .17 })
+  board.position.set(-7.6, 1.7, STAGE.z + 2.7)
   board.rotation.y = Math.PI / 2
   group.add(board)
 

@@ -46,7 +46,7 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 
 - `getPlayer(ctx)`: `enter({ bounds, colliders, spawn, gravity })`, `update(dt)`, `exit()`.
   Eşya `player.character.anchors` noktalarına takılır ve sahne değişince üstte kalır.
-- **Yerçekimsiz uçuş:** `player.enter({ ..., gravity: 0 })`. WASD bakılan yöne iter, Boşluk yükseltir, C alçaltır, Shift hızlandırır. İtki kesilince öğrenci süzülmeye devam eder.
+- **Yerçekimsiz uçuş:** `player.enter({ ..., gravity: 0 })`. WASD bakılan yöne iter, Boşluk yükseltir, C alçaltır, Shift hızlandırır, X frenler. İtki kesilince hız sabit kalır.
 - `createRoom({ theme })`: `physics`, `chemistry` veya `biology` temalı, dolaplı oda, `addBench`, `addDoor`, `addSign`, `update(dt)`.
 - `createCan()`: robot Can. `setMood`, `wave(sn)`, `talking = true`, `update(dt, bakılacakNokta)`.
 - `createLesson()`: Can ile birlikte, malzeme getirerek yapılan deney. Örnek: `/dev/lesson`.

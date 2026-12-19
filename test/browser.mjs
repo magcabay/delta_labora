@@ -167,7 +167,17 @@ try {
       await page.keyboard.press('Space', { delay: 900 })
       await page.waitForTimeout(600)
       assert(await height() > before + 1, 'Thrust should lift the weightless student')
+      // Inertia: without thrust the speed stays the same; X brakes.
+      const speed = () => page.evaluate(() => parseFloat(document.querySelector('.hud-speed strong').textContent.slice(4).replace(',', '.')))
+      await page.keyboard.press('KeyX', { delay: 1500 })
+      await page.keyboard.press('KeyW', { delay: 500 })
+      await page.waitForTimeout(200)
+      const first = await speed()
+      await page.waitForTimeout(500)
+      assert(first > .5 && Math.abs(await speed() - first) < .05, 'Speed should stay the same without thrust')
       await shot(page, 'planets')
+      await page.keyboard.press('KeyX', { delay: 2000 })
+      assert(await speed() < .3, 'X should brake')
       await page.keyboard.press('KeyH') // The way home works from everywhere.
       await inScene(page, 'hub')
     }
