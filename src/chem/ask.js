@@ -1,5 +1,5 @@
 import { createMic, drawWave } from '../teacher/mic.js'
-import { answerFromFacts } from './ask-facts.js'
+import { answerFromFacts, answerFromTheory } from './ask-facts.js'
 import './ask.css'
 
 const TIMEOUT = 13000, MAX = 400
@@ -33,6 +33,10 @@ export function createAsk({ root, context, command, say, quiet }) {
   const bars = new Float32Array(32)
   let history = [], asked = -1, busy = false, talk = 0
 
+  // The written facts are about the metals. Every other experiment answers from the theory page of its own tablet.
+  const metals = () => ['chem-lab', 'free-lab'].includes(document.body.dataset.scene)
+  const theory = () => [...root.querySelectorAll('[data-page="theory"] :is(p, li)')].map(item => item.textContent.trim().replace(/([^.!?])$/, '$1.')).join('\n')
+
   function bubble(who, text) {
     const line = document.createElement('p')
     line.className = 'ask-' + who
@@ -61,7 +65,7 @@ export function createAsk({ root, context, command, say, quiet }) {
   async function fromModel(question, { step, quiz }, known) {
     const response = await fetch('/api/ask', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(TIMEOUT),
-      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history })
+      body: JSON.stringify({ question, step, quiz: quiz && { stem: quiz.stem, options: quiz.options }, known, history, theory: metals() ? '' : theory() })
     })
     if (!response.ok) throw Error('No model')
     const answer = await response.json()
@@ -78,7 +82,7 @@ export function createAsk({ root, context, command, say, quiet }) {
     }
     busy = true
     const thinking = bubble('can', '…'), now = context()
-    const written = answerFromFacts(text, now.quiz, asked)
+    const written = metals() || now.quiz ? answerFromFacts(text, now.quiz, asked) : answerFromTheory(text, theory())
     let answer = written
     // A clear answer to Can's own question needs no model.
     if (written.understood !== 'yes') try { answer = { ...await fromModel(text, now, !written.unknown), asked: -1 } } catch { /* Offline or no model: the written answer. */ }

@@ -12,6 +12,8 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { convince } from '../chem/convince.js'
+import { PROOFS } from '../chem/convince-rules.js'
 import { film } from '../chem/film.js'
 import dawn from '../assets/window-space.webp'
 import planet from '../assets/choose-world.webp'
@@ -290,17 +292,18 @@ export function createShapeScene() {
       step(3)
       say('Peki, ikna olmak üzereyim. Son bir sorum var.', 'thinking')
       await ask({
-        title: 'Can’ı ikna et', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
+        title: 'Son soru', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
         options: ['Havasını kalınlaştırıp sera etkisini artırmak', 'Mars’a daha çok su getirmek', 'Mars’ı küçültmek', 'Mars’ın rengini koyulaştırmak yeter, başka şey gerekmez'],
         why: ['Evet! Kalın hava ısıyı tutar; Venüs bunun aşırı örneği.', 'Su bu sıcaklıkta yalnız buz olur.', 'Küçülmek ısıyı tutmayı zorlaştırır.', 'Koyu renk biraz yardım eder ama havasız ısı yine kaçar.'],
         recap: 'Sıcaklığı uzaklık, yansıtma ve sera etkisi birlikte belirler. Havası ince olan gezegen ısıyı tutamaz.'
       })
       await set({ ...WORLDS.Mars, sera: 80, water: .3 }, 2.2).catch(() => {})
-      sfx('win')
-      confetti()
-      say('İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.')
-
-      await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+      const proof = await stoppable(convince({ pad, say, quiet: hush, ...PROOFS.world }))
+      if (proof.convinced) {
+        sfx('win')
+        confetti()
+      }
+      await stoppable(new Promise(resolve => setTimeout(resolve, 600)))
       await stoppable(examSection(pad, ask, TESTS.world, say))
     }
     step(4)

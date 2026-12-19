@@ -12,6 +12,8 @@ import { STOP, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { ORBIT_LESSON } from '../chem/lessons.js'
 import { drawBriefing } from '../chem/briefing.js'
+import { convince } from '../chem/convince.js'
+import { PROOFS } from '../chem/convince-rules.js'
 import { film } from '../chem/film.js'
 import dawn from '../assets/window-space.webp'
 import satellite from '../assets/brief-satellite.webp'
@@ -206,15 +208,17 @@ export function createOrbitLabScene() {
     step(4)
     say('Peki, yerçekimi oradaymış. Ama bir sorum var: astronotlar istasyonda neden süzülüyor?', 'thinking')
     await ask({
-      title: 'Can’ı ikna et', stem: 'Uzay istasyonu da 400 km yukarıda. Astronotlar içeride neden süzülüyor?',
+      title: 'Son soru', stem: 'Uzay istasyonu da 400 km yukarıda. Astronotlar içeride neden süzülüyor?',
       options: ['İstasyonla birlikte sürekli düşüyorlar, o yüzden ağırlık hissetmiyorlar', 'Orada yerçekimi olmadığı için', 'İstasyonun içinde hava olmadığı için', 'Özel giysileri onları havada tutuyor'],
       why: ['Evet! Hepsi aynı anda düştüğü için kimse yere bastırmaz.', `Yerçekimi orada yerdekinin %${Math.round(GRAVITY_LEFT * 100)}’u.`, 'İstasyonun içinde hava var.', 'İstasyonda giysisiz de süzülürler.'],
       recap: 'İstasyon da uydu gibi sürekli Dünya’ya düşer. Astronotlar da onunla birlikte düşer. Hepsi aynı anda düştüğü için ağırlık hissetmezler.'
     })
-    sfx('win')
-    confetti()
-    say('İkna oldum! Uzayda yerçekimi varmış; uydular hep düşüyor da yere yetişemiyor.')
-    await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+    const proof = await stoppable(convince({ pad, say, quiet: hush, ...PROOFS.orbit }))
+    if (proof.convinced) {
+      sfx('win')
+      confetti()
+    }
+    await stoppable(new Promise(resolve => setTimeout(resolve, 600)))
     await stoppable(examSection(pad, ask, TESTS.orbit, say))
     step(5)
     const tried = await stoppable(pad.home({

@@ -64,3 +64,21 @@ export function answerFromFacts(text, quiz, asked) {
   if (index < 0) return { reply: 'Bunu emin olmadan söylemem. Bana renk, gaz, asit ve baz, alev ya da elektron hakkında sor.', asked: -1, understood: 'none', unknown: true }
   return { reply: `${FACTS[index].say} ${FACTS[index].back}`, asked: index, understood: 'none' }
 }
+
+const COMMON = / (neden|niye|nasil|nedir|hangi|olur|oldu|icin|daha|cok|gibi|kadar|olan|bana|anlat\S*|sence) /
+/** Word beginnings, so that "yerçekimini" finds "yerçekimi". */
+const stems = text => fold(text).trim().split(/\s+/).filter(word => word.length > 3 && !COMMON.test(` ${word} `)).map(word => word.slice(0, 5))
+
+/**
+ * For an experiment without written facts: the lines of its theory page that fit the question best.
+ * @param {string} text
+ * @param {string} theory One statement per line
+ */
+export function answerFromTheory(text, theory) {
+  const asked = new Set(stems(text))
+  const lines = theory.split('\n').filter(Boolean).map(line => ({ line, hits: new Set(stems(line).filter(stem => asked.has(stem))).size }))
+  const best = lines.filter(({ hits }) => hits).sort((a, b) => b.hits - a.hits).slice(0, 2)
+  if (GREETING.test(fold(text) + ' ')) return { reply: 'Merhaba! Bu deneyle ilgili merak ettiğini sor, birlikte bakalım.', asked: -1, understood: 'none' }
+  if (!best.length) return { reply: 'Bunu emin olmadan söylemem. Tabletteki “Teori” sayfasına birlikte bakalım ya da soruyu başka kelimelerle sor.', asked: -1, understood: 'none', unknown: true }
+  return { reply: best.map(({ line }) => line).join(' ') + ' Sence bu, gördüğün şeyi nasıl açıklıyor?', asked: -1, understood: 'none' }
+}
