@@ -43,6 +43,7 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     </dl>
     <div class="lp-clock"><span>t =</span><strong>0,000 s</strong></div>
     <p class="lp-formula">g = 2h / t²</p>
+    <p class="lp-assume">Varsayım: ilk hızsız, hava direnci yok</p>
     <button type="button" class="btn lp-drop">Topu Bırak <kbd>Boşluk</kbd></button>
     <div class="lp-graph"></div>
     <table class="lp-trials">
@@ -215,6 +216,8 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     trials,
     open,
     close,
+    /** Releases the ball, as the button does. Only while the panel is open. */
+    drop: release,
     /** The scene moved to another planet: same tube, new gravity. */
     arrive(place) {
       planet = place

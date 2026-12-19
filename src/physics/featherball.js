@@ -45,8 +45,9 @@ function speedCurve(vt, gate, upto) {
  * @param {ReturnType<typeof import('./stage.js').createStage>} options.stage
  * @param {ReturnType<typeof import('./prediction.js').createPrediction>} options.prediction
  * @param {{done: Function, explain: Function}} options.report Called with the experiment result
+ * @param {(g: number) => void} options.onGravity The student switched gravity off (0) or on again
  */
-export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, report }) {
+export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, report, onGravity }) {
   const group = new T.Group()
   const towers = {
     A: createTower(DROP_HEIGHT, { feather: true, label: ROOM_NAMES.A, dial: true }),
@@ -89,6 +90,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
     </div>
     <button type="button" class="btn lp-drop">İkisini Birden Bırak <kbd>Boşluk</kbd></button>
     <button type="button" class="btn ghost fp-pump" hidden></button>
+    <button type="button" class="btn ghost fp-gravity" hidden></button>
     <div class="lp-graph"></div>
     <table class="lp-trials">
       <caption>Ölçümler</caption>
@@ -100,7 +102,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
       <button type="button" class="btn ghost lp-close">Deneyden Çık <kbd>Esc</kbd></button>
     </div>`
   const $ = selector => panel.querySelector(selector)
-  const drop = $('.lp-drop'), pumpButton = $('.fp-pump'), explainButton = $('.lp-explain')
+  const drop = $('.lp-drop'), pumpButton = $('.fp-pump'), explainButton = $('.lp-explain'), gravityButton = $('.fp-gravity')
   const chart = createChart({
     title: 'Hız – zaman (formülle hesaplanan)',
     x: { label: 't', unit: 's', max: 2, digits: 1 },
@@ -115,8 +117,10 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
   let active = false, loaded = false, pumpReady = false, reported = false
   let pumping = null // { out: boolean, time }
   let run = null // { time, items: [{ room, kind, vt, landed, gate }] }
+  let g = GRAVITY.earth // 0 while the student has switched gravity off
+  let floating = null // { time } while released with g = 0: nothing falls
 
-  const busy = () => run !== null || pumping !== null
+  const busy = () => run !== null || pumping !== null || floating !== null
   const last = room => runs.findLast(entry => entry.room === room)
   const vacuumRun = () => runs.find(entry => entry.room === 'B' && entry.pressure === 0)
 
@@ -133,6 +137,8 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
   function hint() {
     if (!loaded) return "Can'ın istediği malzemeleri masaya getir."
     if (run) return 'Düşüyorlar… Her cismi lazer kapıları ayrı ölçüyor.'
+    if (floating) return 'g = 0: top da tüy de bırakıldıkları yerde duruyor. Düşmeleri için yerçekimi gerekir.'
+    if (g === 0) return 'Yerçekimi kapalı. Bırak ve izle. Paneli kapatırsan sen de süzülürsün: Boşluk yükseltir, C alçaltır.'
     if (pumping?.out) return "Pompa çalışıyor: Oda B'deki hava boşaltılıyor."
     if (pumping) return "Oda B'ye hava geri veriliyor."
     if (!runs.length) return 'İki tüp de havayla dolu. Bırak ve hangisinin önce düştüğünü izle.'
@@ -162,7 +168,11 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
     }
     drop.disabled = !loaded || busy()
     pumpButton.hidden = !pumpReady
-    pumpButton.disabled = busy()
+    pumpButton.disabled = busy() || g === 0
+    $('.lp-place').textContent = g === 0 ? `g = 0 · h = ${DROP_HEIGHT} m` : `Dünya · h = ${DROP_HEIGHT} m`
+    gravityButton.hidden = !featherResult(runs)
+    gravityButton.disabled = run !== null || pumping !== null
+    gravityButton.textContent = g === 0 ? 'Yerçekimini Aç · g = 9,8' : 'Yerçekimini Kapat · g = 0'
     pumpButton.textContent = pressure.B > 0 ? 'Vakum Pompasını Çalıştır' : "Oda B'ye Havayı Geri Ver"
     pumpButton.classList.toggle('next', pressure.B > 0 && runs.length > 0 && !vacuumRun())
     explainButton.hidden = !featherResult(runs)
@@ -227,11 +237,20 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
   function release() {
     if (!active || !loaded || busy()) return
     rest()
-    const g = GRAVITY.earth
-    run = { time: 0, items: [] }
     for (const room of ROOMS) {
       towers[room].release(true)
       towers[room].flash('top')
+    }
+    if (g === 0) {
+      floating = { time: 0 }
+      render()
+    } else fall()
+  }
+
+  /** Both objects start to fall from the top: just released, or gravity came back. */
+  function fall() {
+    run = { time: 0, items: [] }
+    for (const room of ROOMS) {
       for (const kind of KINDS) {
         const vt = terminalSpeed(kind, pressure[room])
         run.items.push({ room, kind, vt, landed: false, gate: toGate(dropTime(DROP_HEIGHT, g, vt)), phase: Math.random() * 6 })
@@ -255,6 +274,19 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
     render()
     graph()
     notify()
+  }
+
+  /** Gravity off: the student floats and released objects stay put. On: they fall from where they are. */
+  function setWeightless(on, notify = true) {
+    if ((g === 0) === on || run || pumping) return
+    g = on ? 0 : GRAVITY.earth
+    if (!on && floating) {
+      floating = null
+      if (notify) fall()
+      else rest()
+    }
+    if (notify) onGravity(g)
+    render()
   }
 
   function pump() {
@@ -295,6 +327,7 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
 
   drop.onclick = release
   pumpButton.onclick = pump
+  gravityButton.onclick = () => setWeightless(g > 0)
   $('.lp-close').onclick = close
   explainButton.onclick = () => {
     const result = featherResult(runs)
@@ -311,6 +344,18 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
     group, runs,
     get active() { return active },
     get loaded() { return loaded },
+    get weightless() { return g === 0 },
+    setWeightless,
+    /** Releases both tubes, as the button does. Only while the panel is open. */
+    drop: release,
+    /** Room B is a vacuum at once, for the short repeat. */
+    evacuate() {
+      if (run || !pumpReady) return
+      pumping = null
+      pressure.B = 0
+      showPressure('B')
+      render()
+    },
     open, close,
     /** The ball and the feather go into both tubes. */
     load() {
@@ -345,6 +390,8 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
       }
       rest()
       waiting.length = 0
+      g = GRAVITY.earth
+      floating = null
     },
     colliders: () => ROOMS.map(room => towers[room].foot()),
     update(dt) {
@@ -360,6 +407,14 @@ export function createFeatherExperiment({ at, gap, pumpAt, stage, prediction, re
         if (done) pumping = null
         if (done || active) render()
         if (done) notify()
+      }
+      if (floating) {
+        // No weight, so nothing falls: only the clocks run.
+        floating.time += dt
+        for (const room of ROOMS) {
+          towers[room].setFeather(DROP_HEIGHT, { spin: .15 * floating.time })
+          towers[room].clock(decimal(floating.time, 3) + ' s', '#7fe0ff')
+        }
       }
       if (!run) return
       run.time += dt
