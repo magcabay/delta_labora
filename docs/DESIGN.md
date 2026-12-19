@@ -30,3 +30,17 @@ Yeni renk eklemeyin. Modüle özel stilleri kendi klasörünüzde bir `.css` dos
 ## Dürüstlük
 
 Jüri ürünü deneyecek. Uydurma sayı göstermeyin ("14 Deney", "8.450 XP", "96/100" gibi). Ekrandaki her değer gerçek veriden gelsin.
+
+## Premium görünüm
+
+**Yapın**
+- Tek stil: karakterler, aletler ve simgeler aynı çizgi film dünyasından olsun.
+- Her sahnede tek odak: güçlü bir ana ışık, sakin bir arka plan, tek vurgu rengi.
+- Yavaşlayarak biten hareket (0,3-0,8 s); her tıklamaya ses ve küçük bir tepki.
+- Boşluk bırakın, az yazı kullanın, cümleleri Can söylesin.
+
+**Yapmayın**
+- Küre ve silindirden yapılmış karakterler; gerçekçi insanla çizgi film robotu yan yana.
+- Her şeyin parlaması, aynı anda dört canlı renk, her yerde cam panel.
+- Dümdüz, dokusuz zemin ve duvarlar; gölgesiz nesneler.
+- Arayüzde emoji, farklı setlerden simgeler, ekranda sürekli duran yardım yazıları.

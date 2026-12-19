@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { setBakeRenderer } from './bake.js'
 import { createBus } from './bus.js'
 import { watchChallenges } from './challenge.js'
 import { hud } from './hud.js'
@@ -27,6 +28,7 @@ export async function createApp({ scenes, overlays, start }) {
     hud.toast('3B görüntü açılamadı. Tarayıcıda WebGL 2 desteğini kontrol edin.', 3600)
     throw error
   }
+  setBakeRenderer(renderer)
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
   const scene = new T.Scene()
@@ -48,6 +50,9 @@ export async function createApp({ scenes, overlays, start }) {
   bus.on('card:unlocked', ({ cardId }) => store.set({ cards: [...store.cards, cardId] }))
   store.subscribe(profile => hud.name(profile.name))
   hud.name(store.name)
+  // The way back is always there: the button in the top bar or the H key.
+  const goHome = () => { if (document.body.dataset.scene !== 'hub') bus.emit('scene:goto', { to: 'hub' }) }
+  hud.onHome(goHome)
 
   watchChallenges(ctx)
   const manager = createSceneManager(ctx, { scenes, overlays })
@@ -56,6 +61,7 @@ export async function createApp({ scenes, overlays, start }) {
     const dt = Math.min(.05, Math.max(0, (now - last) / 1000))
     last = now
     input.beginFrame(dt)
+    if (input.pressed('KeyH')) goHome()
     manager.update(dt)
     view.render(dt)
     input.endFrame()

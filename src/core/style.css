@@ -144,3 +144,9 @@ dialog .links { font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
 .choice { display: grid; gap: 2px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 12px; background: #0a74c40f; color: var(--text); text-align: left }
 .choice:hover { border-color: var(--blue); background: #0a74c421 }
 .choice span { color: var(--blue); font-size: 14px }
+body[data-scene='hub'] .hud-home { display: none }
+/* The key list leaves after a while. Changing the scene shows it again. */
+.hud-help { animation: help-hub .8s 45s forwards }
+body:not([data-scene='hub']) .hud-help { animation: help-lab .8s 15s forwards }
+@keyframes help-hub { to { opacity: 0 } }
+@keyframes help-lab { to { opacity: 0 } }

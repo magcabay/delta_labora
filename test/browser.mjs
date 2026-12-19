@@ -128,6 +128,8 @@ try {
       await page.waitForTimeout(600)
       assert(await height() > before + 1, 'Thrust should lift the weightless student')
       await shot(page, 'planets')
+      await page.keyboard.press('KeyH') // The way home works from everywhere.
+      await inScene(page, 'hub')
     }
     if (path === '/dev/physics') {
       // Mouse look and a held key must survive a teleport.

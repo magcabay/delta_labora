@@ -12,6 +12,7 @@ const markup = `
     <span class="hud-title pill"></span>
     <ol class="hud-steps steps" hidden></ol>
     <span class="hud-name"></span>
+    <button type="button" class="hud-home btn">⌂ Ana salon (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
   <button type="button" class="hud-prompt btn" hidden><kbd>E</kbd><span></span></button>
@@ -40,6 +41,7 @@ function createHud() {
   $('.hud-about').onclick = () => $('.about').showModal()
 
   return {
+    onHome(listener) { $('.hud-home').onclick = listener },
     mount: () => document.body.append(root),
     name(text) { $('.hud-name').textContent = text || 'Öğrenci' },
     title(text) { $('.hud-title').textContent = text },

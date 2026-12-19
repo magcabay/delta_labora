@@ -18,19 +18,29 @@ Her prompt'un sonuna şunu ekleyin:
 
 > Single object, full view, centered, plain light gray background, soft even studio lighting, no text, no logo, no shadow on background, clean shapes, high quality 3D render, suitable for image-to-3D conversion.
 
+Öğrenci ve Can **aynı stilde** olmalı: ikisini aynı Gemini sohbetinde, önce öğrenciyi üretin. Can için "aynı stil ve ışık" deyin.
+
 **Öğrenci (Miraç)** → `student.glb`
 
-> Realistic 3D game character of a fictional 16-year-old Turkish high school student, friendly and curious expression, natural proportions, short dark brown wavy hair, realistic skin and fabric detail, navy blue school sweater over a white collared shirt, dark gray trousers, white sneakers. Full body from head to shoes, A-pose, arms 45 degrees away from the body, hands open with separated fingers, legs slightly apart, facing the camera, high-end game character style.
-
-Kız öğrenci için: `short dark brown wavy hair` yerine `dark brown hair tied in a ponytail` yazın. Gerçek bir kişinin fotoğrafını kullanmayın.
+> Stylized 3D animated film character, fictional 15-year-old Turkish high school student, warm friendly smile, large expressive brown eyes, slightly large head, about 5.5 heads tall, thick sculpted dark brown wavy hair in solid chunky shapes, smooth soft skin, navy blue sweater over a white collared shirt, dark gray trousers, white sneakers. Full body from head to shoes, A-pose, arms 45 degrees away from the body, hands open with separated fingers, legs slightly apart, looking at the camera, premium animated feature film quality, clean readable silhouette.
 
 Önlük, gözlük ve eldiven **olmasın**; onları öğrenci laboratuvarda takıyor.
 
-**Robot Can (Miraç)** → `can.glb`
+**Hoca Can (Miraç)** → `can.glb`
 
-> Cute floating robot assistant, glossy white rounded body, large rounded head with an empty black glass face screen, small antenna with a cyan glowing ball, round ear pads with cyan rings, two jointed arms with three fingers, no legs, egg-shaped lower body. Front view, arms slightly away from the body.
+> Stylized 3D animated film character, cute floating robot teacher, glossy pearl white rounded body with soft navy blue accents, large rounded head with an empty glossy black glass face screen, small antenna with a cyan ball, round ear pads with cyan rings, small navy bow tie, two jointed arms with three fingers slightly away from the body, no legs, egg-shaped lower body. Front view, symmetrical, premium animated feature film quality.
 
 Yüz ekranı **boş** olsun; gözleri kod çiziyor, duygular böyle değişiyor.
+
+**Öğrencinin elleri (Miraç)** → `hands.glb`
+
+> Stylized 3D pair of forearms and hands of a teenager wearing blue nitrile laboratory gloves and white lab coat sleeves, palms facing down, fingers slightly spread and relaxed, seen from above, both hands fully visible and not touching each other, premium animated film quality.
+
+**Elektrik deney seti (Ahmet)** → her parça ayrı resim: `battery.glb`, `bulb.glb`, `switch.glb`, `multimeter.glb`
+
+> Stylized realistic classroom electricity kit part: [large battery pack with two metal terminals / glass light bulb in a round base with two terminals / knife switch on a white base / yellow digital multimeter with an empty screen]. Premium product render.
+
+Kablolar modele dahil **olmasın**; hareket ettikleri için kodla çizilir.
 
 **Deney tüpü (Ahmet)** → `chamber.glb`
 

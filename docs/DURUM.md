@@ -29,9 +29,14 @@ Son güncelleme: 19 Aralık 2026
 - Can ile birlikte deney altyapısı (`src/core/lesson.js`, örnek `/dev/lesson`)
 - Derse göre farklı, dolaplı laboratuvarlar (`src/core/room.js`, `decor.js`)
 - Tıklamadan fare bakışı; kapı ve malzemeler E'siz çalışıyor
+- El yıkama makinesi; yıkanıp giyinmeden laboratuvara girilmiyor (`src/hub/washer.js`, `safety.js`)
+- Aydınlık tema; kart kazanınca Can'ın meydan okuması (`src/core/challenge.js`)
+- H tuşu veya üstteki düğmeyle her yerden ana salona dönüş
 - Kayıtlı ses ve ElevenLabs desteği ([SES.md](SES.md)); gerçek anahtarla henüz denenmedi
 
 **Sıradaki**
+1. Öğrencinin masada görünen elleri (`src/core/hands.js`; Ahmet elektrik deneyinde kullanacak)
+1. Üç dalı birleştirmek ve fizik adımının testini yeni akışa uyarlamak
 1. Can'ın seslerini kaydetmek: `npm run voice`
 1. Öğrenci ve Can için üretilen 3B modelleri (GLB) bağlamak, bkz. [GORSEL-URETIM.md](GORSEL-URETIM.md)
 2. Zayıf bir dizüstünde akıcılık testi

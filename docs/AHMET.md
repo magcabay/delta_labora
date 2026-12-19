@@ -83,6 +83,23 @@ Can malzeme ister, öğrenci getirir, deneyi birlikte yaparlar. Altyapı hazır:
 
 Hareketi `h = h0 - g·t²/2` ile zamandan hesapla; kare hızına bağlı olmasın.
 
+## İkinci tur: görsel şov (asıl liste bitince, sırayla)
+
+7. **Elektrik devresi:** `src/physics/electric.js`, laboratuvarın içinde üçüncü masa. Kimliği `circuit`.
+   - Kamera masaya yaklaşır; öğrenci pil, anahtar, ampul ve kabloyu fareyle sürükleyip yuvalara takar. Eller masada görünür (elleri Miraç hazırlıyor; gelene kadar imleçle yap).
+   - Devre kapanınca akım kabloda akan ışık noktalarıyla görünür. Ampul sıcak ışıkla yanar ve masayı aydınlatır.
+   - Can'ın yanlış iddiası: "Akım ampulde harcanır, dönüşte azalır." Öğrenci ampulün iki yanında akımı ölçer: aynı çıkar.
+   - Değerler: I = V / R. Pil 1,5 / 3 / 4,5 V; ampul 10 Ω. Düşük voltajlı pil kullanılır; Can "Prizle asla deneme" der.
+   - Devre açıkken ampul sönük kalır. Kısa devrede güvenlik sigortası açar ve Can uyarır.
+8. **Deney sırasında soru:** Deneyin ortasında zaman yavaşlar ve Can sorar: "Sence hangisi önce düşecek?" Soru metinleri ve pencere Akın'dan gelir.
+9. **Yavaş çekim finali:** Vakumda tüy ve gülle düşerken kamera etraflarında döner, hız 1/8'e iner, yere değince toz halkası çıkar.
+10. **Vakum görseli:** Hava taneleri pompa çalıştıkça azalır, cam buğusu kaybolur, ibre titreyerek iner.
+11. **Mars geçişi:** Laboratuvar duvarları açılır, kum fırtınası geçer, ufuk görünür.
+
+## Aydınlık tema
+
+Tema artık aydınlık. `gravity.css` ve `prediction.css` içindeki sabit koyu renkleri (`#050b16`, `#06182a`, `#ffffff12`, `#ffffff0a`) değişkenlerle değiştir: `--panel-solid`, `--text`, `--line`, `--blue`.
+
 ## Bitti sayılır
 
 - İki deney de baştan sona yapılabiliyor ve tekrarlanabiliyor.

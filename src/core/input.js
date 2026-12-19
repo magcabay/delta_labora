@@ -9,7 +9,7 @@ const STICK_RADIUS = 55, TURN = 900 // Arrow keys turn like this many mouse pixe
 export function createInput(canvas) {
   const held = new Set(), pressed = new Set()
   const move = { x: 0, y: 0 }, look = { x: 0, y: 0 }
-  let enabled = true, drag = null, stick = null, cursor = null, wantsLock = false
+  let enabled = true, drag = null, stick = null, cursor = null, wantsLock = false, paused = false
 
   const typing = target => target instanceof Element && target.closest('input, textarea, select, [contenteditable]')
   // Any open <dialog> (teacher, about, name entry) pauses walking automatically.
@@ -28,6 +28,7 @@ export function createInput(canvas) {
     if (event.code in MOVE && focused instanceof HTMLButtonElement) focused.blur()
     if (event.code.startsWith('Arrow') || (event.code === 'Space' && focused === document.body)) event.preventDefault()
     // Keys held during a teleport keep working on arrival.
+    if (event.code in MOVE && !event.repeat && wantsLock) lock()
     if (!event.repeat && enabled) pressed.add(event.code)
     held.add(event.code)
   }
@@ -75,14 +76,12 @@ export function createInput(canvas) {
     Promise.resolve(canvas.requestPointerLock()).catch(() => {})
   }
   const leave = () => { cursor = null }
-  const closed = () => { if (wantsLock && !dialogOpen()) lock() }
   const keyup = event => held.delete(event.code)
 
   const bindings = [
     [window, 'keydown', keydown], [window, 'keyup', keyup], [window, 'blur', clear],
     [canvas, 'pointerdown', pointerdown], [canvas, 'pointermove', pointermove],
-    [canvas, 'pointerleave', leave], [document, 'close', closed, true],
-    [canvas, 'pointerup', pointerup], [canvas, 'pointercancel', pointerup]
+    [canvas, 'pointerleave', leave], [canvas, 'pointerup', pointerup], [canvas, 'pointercancel', pointerup]
   ]
   for (const binding of bindings) binding[0].addEventListener(...binding.slice(1))
 
@@ -102,9 +101,14 @@ export function createInput(canvas) {
     set enabled(value) { enabled = value },
     beginFrame(dt) {
       if (dialogOpen()) {
+        paused = true
         clear()
         if (document.pointerLockElement === canvas) document.exitPointerLock()
         return
+      }
+      if (paused) {
+        paused = false
+        if (wantsLock) lock() // A panel has closed.
       }
       if (!enabled) {
         pressed.clear()

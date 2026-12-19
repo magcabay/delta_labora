@@ -135,7 +135,7 @@ export function createRoom({ width = 14, depth = 12, height = 4, theme = 'physic
       const stool = createStool(accent)
       stool.position.set(sign * (inner - .3), 0, z * length)
       group.add(stool)
-      colliders.push({ minX: stool.position.x - .17, maxX: stool.position.x + .17, minZ: stool.position.z - .17, maxZ: stool.position.z + .17, height: .65 })
+      colliders.push({ minX: stool.position.x - .17, maxX: stool.position.x + .17, minZ: stool.position.z - .17, maxZ: stool.position.z + .17, height: .65, camera: false })
     }
   }
   for (let x = bounds.minX + 2.5; x < bounds.maxX - 1; x += 4) {
