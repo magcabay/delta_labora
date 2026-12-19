@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright-core'
+import { quiet } from '../scripts/quiet.mjs'
 import { root } from '../scripts/pages.mjs'
 
 const executablePath = [process.env.CHROME_PATH,
@@ -15,7 +16,7 @@ assert(executablePath, 'Set CHROME_PATH to a Chrome executable')
 const out = root + 'artifacts/', port = 4199, url = 'http://localhost:' + port
 mkdirSync(out, { recursive: true })
 const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] })
-const browser = await chromium.launch({ executablePath })
+const browser = quiet(await chromium.launch({ executablePath }))
 
 async function open(address, offline) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
@@ -289,7 +290,13 @@ try {
       await title('Neden')
       await right('Çekirdekten en uzakta')
       await next.click()
-      // The exam: four of our own YKS-style questions, options shuffled.
+      // Can wants to hear it in the student's own words.
+      await title('Can’ı ikna et')
+      await page.locator('.cv textarea').fill('Potasyumun son elektronu çekirdekten daha uzakta, kolay kopuyor. Bu yüzden suyla daha şiddetli tepkimeye giriyor.')
+      await page.getByRole('button', { name: 'Can’a anlat' }).click()
+      await shot(page, 'convince')
+      await page.locator('.cv').getByRole('button', { name: 'Devam' }).click()
+      // The exam: YKS-style questions, options shuffled.
       await title('Sınav zamanı')
       await page.getByRole('button', { name: 'Sınava başla' }).click()
       for (const question of TESTS.alkali) {

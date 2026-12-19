@@ -2,13 +2,14 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { chromium } from 'playwright-core'
+import { quiet } from './quiet.mjs'
 import { root } from './pages.mjs'
 
 const executablePath = [process.env.CHROME_PATH, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(path => path && existsSync(path))
 const port = 4198, url = 'http://localhost:' + port
 const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port }, stdio: ['ignore', 'pipe', 'inherit'] })
 await new Promise(resolve => server.stdout.once('data', resolve))
-const browser = await chromium.launch({ executablePath })
+const browser = quiet(await chromium.launch({ executablePath }))
 
 async function open(path, scene) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })

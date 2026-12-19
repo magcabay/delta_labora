@@ -3,6 +3,10 @@ import lines from '../assets/voice/lines.json'
 import { hud } from './hud.js'
 
 const synth = window.speechSynthesis
+const plain = text => text.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}%]+/gu, ' ').trim()
+const recorded = new Map(Object.keys(clips).map(id => [plain(lines[id]), id]))
+/** The recording of a sentence, also when it starts with the name of the student: "Elif, bence…". */
+const clipOf = text => recorded.get(plain(text)) ?? recorded.get(plain(text.slice(text.indexOf(',') + 1)))
 let turn = 0, stopAudio = null
 let live = location.protocol !== 'file:'
 const RATES = [1, 1.25, 1.5, 2]
@@ -97,6 +101,7 @@ export async function speak(text, id, pitch = 1.2) {
   // Can talks only inside an experiment; the entrance and the catalog stay silent.
   if (document.body.dataset.scene === 'hub') return
   const mine = turn
+  id ??= clipOf(text)
   if (clips[id] && await play(clips[id])) return
   if (!id && mine === turn) {
     const url = await download(text)

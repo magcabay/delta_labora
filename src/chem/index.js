@@ -8,7 +8,7 @@ import { EXPERIMENTS } from '../core/contracts.js'
 import { hud } from '../core/hud.js'
 import { disposeTree } from '../core/room.js'
 import { sfx } from '../core/sfx.js'
-import { GUIDES, fold } from '../teacher/concepts.js'
+import { fold } from '../teacher/concepts.js'
 import { hush, narrate } from '../core/speech.js'
 import { ATOMS, createAtoms } from './atoms.js'
 import { createHand } from './hand.js'
@@ -21,6 +21,8 @@ import { DISH, METALS, createStream, createWater } from './water.js'
 import { createMicroView } from './molecules.js'
 import { TESTS, examSection } from './exam.js'
 import { createChart3d } from './chart3d.js'
+import { convince } from './convince.js'
+import { PROOFS } from './convince-rules.js'
 import { drawBriefing } from './briefing.js'
 import { film } from './film.js'
 import campus from '../assets/window-campus.webp'
@@ -33,7 +35,7 @@ const CALL = { from: 'Okul laboratuvarı', accent: '#ff9d2e', shots: [
   { image: campus, focus: '30% 60%', text: 'Hangisi hangisi, bilmeden rafa koyamam. Güvenle deneyip bulur musun?' }
 ] }
 
-const BENCH = DISH.y, FOV = 50, TASKS = 26, SAFE = 8 // px: a longer move of the mouse turns the view.
+const BENCH = DISH.y, FOV = 50, TASKS = 27, SAFE = 8 // px: a longer move of the mouse turns the view.
 // Where the student stands and looks. A change of the view is a walk.
 const VIEWS = {
   door: { eye: [-.3, 1.62, 3.7], look: [-.3, 1.4, -1] },
@@ -621,6 +623,12 @@ export function createChemScene() {
       recap: 'Çekirdek artı, elektron eksi yüklüdür. Aradaki uzaklık artınca çekim zayıflar.', title: 'Neden?', stem: 'Potasyumun elektronu neden en kolay koptu?', options: ['Çekirdekten en uzakta olduğu için', 'Potasyum en hafif atom olduğu için', 'Potasyumda hiç proton olmadığı için'], correct: 0,
       why: ['Doğru. Atom büyüdükçe son elektron çekirdekten uzaklaşır ve daha zayıf tutulur.', 'Tam tersi: üçünün en ağırı potasyum.', 'Potasyumun çekirdeğinde 19 proton var.']
     })
+    const proof = await stoppable(convince({ pad, say, quiet: hush, ...PROOFS.alkali }))
+    if (proof.convinced) {
+      sfx('win')
+      confetti()
+    }
+    step()
     await examSection(pad, ask, TESTS.alkali, say)
     step()
     stage(7, 'Evde dene')
@@ -633,21 +641,15 @@ export function createChemScene() {
     finish()
   }
   function finish() {
-    const { bus } = ctx, result = {
-      experimentId: EXPERIMENTS.alkali, planet: 'earth', g: 9.81,
-      measurements: { lithiumTime: times.lithium, sodiumTime: times.sodium, potassiumTime: times.potassium },
-      graphData: ORDER.map((id, i) => ({ x: i + 1, y: times[id], label: METALS[id].name }))
-    }
+    const { bus } = ctx
     pad.progress(1)
     pad.stage(STAGES.length)
     confetti()
     sfx('win')
-    say('Demek metaller aynı değilmiş! Elektron uzaklaştıkça daha kolay kopuyor.', 'convinced')
+    say('Görev tamam! Üç kavanozun etiketi artık belli.', 'convinced')
     bus.emit('experiment:done', { experimentId: EXPERIMENTS.alkali })
-    const teacher = GUIDES[EXPERIMENTS.alkali]
     pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Lityumdan potasyuma inildikçe atom büyür, son elektron kolay kopar ve tepkime şiddetlenir. Tahminin “${GUESSES[guess]}” idi${guess === 2 ? ', kanıtladın' : '; deney onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
-      ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: EXPERIMENTS.alkali, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
       ['Tekrar yap', start]
     ])

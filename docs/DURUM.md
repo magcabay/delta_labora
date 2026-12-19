@@ -36,6 +36,11 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 ## Labster'a göre açıklar: görev listesi (19 Ara gece, Miraç)
 
+- [x] **Alkali de "Can'ı ikna et" adımıyla bitiyor** (`PROOFS.alkali`); sonundaki eski "Can'ı ikna et" düğmesi kalktı.
+- [x] **Gemini:** `.env` içinde `TEACHER_MODEL` "gemini" ile başlarsa Can Google Gemini ile konuşur (`askGemini`, `handler.mjs`). Ücretsiz sürüm yalnız ekibin denemesi için; koşulları 18 yaş ve üstü. Hak bitince hazır cevaplara döner.
+- [x] **Testler sessiz:** `scripts/quiet.mjs`; tarayıcı testi artık bilgisayarın sesiyle konuşmaz.
+- [ ] **Can'ın sesi:** Miraç'ın sesiyle Chatterbox'ta üretiliyor (repo dışında). `speak` cümleyi metninden bulur; `lines.json`'daki cümle değişirse kayıt da yenilenmeli. ElevenLabs kullanılmayacak.
+
 - [x] **Deney raporu:** Defterim'de ve deney sonunda "Deney raporu (PDF)" düğmesi: hipotez, ölçüm tablosu, milimetrik kâğıtta grafik, sonuç ve hata kaynakları; PDF iner, yazdırılır, grafik boş da alınabilir (`src/chem/report.js`). **Akın:** kendi Defterim sayfanda `openReport(id, entry(id), ad)` çağırman yeter. Devre, yay, Faraday ve kırılma da artık Defterim'e yazılıyor (senin dalındaki `journal:` satırlarının aynısı).
 - [x] **Müzik (Ahmet, bilgin olsun):** `music-lab.js` içinde düzeltildi: ilerleme "%NaN", gitar ölçeri tele vuruş anını ölçüp yanlış Hz gösteriyordu, piyanoda arka arkaya basılan tuşlar ölçümü karıştırıyordu, "sekiz tuş sağda" yedi oldu. Piyano sınavın sonuna kadar oynandı; gitarda akort adımı ve sonrası denenmedi.
 
