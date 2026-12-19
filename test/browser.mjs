@@ -53,23 +53,22 @@ try {
   })
 
   const game = await open(pathToFileURL(root + 'dist/index.html').href, true)
-  await inScene(game.page, 'hub')
   const { page: player } = game
+  await player.locator('main h1').first().waitFor()
+  await player.locator('.hero-stage.ready').waitFor()
   await player.waitForTimeout(2500)
   await shot(player, 'hub')
-  // First the introduction, then the name: no name, no experiments.
-  await player.locator('.cat-start').first().click()
-  await player.getByLabel('Adın').press('Enter')
-  assert.equal(await player.locator('.cat-card:visible').count(), 0)
-  await player.getByLabel('Adın').fill('Elif')
-  await player.getByLabel('Adın').press('Enter')
-  await player.getByRole('button', { name: 'Kimya', exact: true }).click()
-  assert.equal(await player.locator('.cat-card:visible').count(), 1)
-  await player.locator('.cat-card').first().click()
-  await player.locator('.cat-back').click()
-  await player.getByRole('button', { name: 'Tümü', exact: true }).click()
-  await choose(player, 'Suya atılan')
-  await player.locator('.hud-fade.on').waitFor()
+  await player.locator('a[href="#/deneyler"]:visible').first().click()
+  await player.locator('[data-subject="Kimya"]').click()
+  assert.equal(await player.locator('.lb-card:visible').count(), 1)
+  await player.locator('.lb-card-link').first().click()
+  await player.locator('.crumbs a').first().click()
+  await player.locator('[data-start="alkali"]').click()
+  const input = player.locator('.lb-name input')
+  await input.press('Enter')
+  assert(await input.isVisible())
+  await input.fill('Elif')
+  await input.press('Enter')
   await inScene(player, 'chem-lab')
   await player.locator('.hud-name', { hasText: 'Elif' }).waitFor()
   // One invalid pixel in a shader spreads over the whole picture through the bloom.
@@ -85,24 +84,23 @@ try {
   }
   await player.keyboard.press('KeyH')
   await inScene(player, 'hub')
-  // The name can be changed later from the name in the top bar.
-  await player.locator('.hud-name').click()
-  await player.locator('dialog.profile[open]').waitFor()
-  await player.locator('dialog.profile').getByLabel('Adın').fill('Elif Ada')
-  await player.getByText('Kaydet').click()
-  await player.locator('.hud-name', { hasText: 'Elif Ada' }).waitFor()
-  await game.page.evaluate(() => document.exitPointerLock())
-  await game.page.getByText('Hakkında').first().click()
-  await game.page.locator('dialog.about[open]').waitFor()
+  await player.locator('.lb-avatar').click()
+  await player.locator('.lb-drop-menu a[href="#/profil"]').click()
+  await player.locator('#p-name').fill('Elif Ada')
+  await player.locator('#p-name').press('Enter')
+  await player.locator('.lb-avatar[aria-label*="Elif Ada"]').waitFor()
+  await player.locator('a[href="#/hakkinda"]:visible').first().click()
+  await player.locator('main h1', { hasText: 'Okulunda' }).waitFor()
   await shot(game.page, 'about')
   const offlineErrors = game.errors.filter(text => !/api\/teacher|ERR_|CORS/.test(text))
   assert.deepEqual(offlineErrors, [])
   await game.page.context().close()
 
-  for (const [path, scene] of [['/', 'hub'], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/chem', 'chem-lab'], ['/dev/teacher', 'hub'], ['/dev/lesson', 'physics-lab']].filter(([path]) => !process.env.ONLY || process.env.ONLY.split(',').includes(path))) {
+  for (const [path, scene] of [['/', null], ['/dev/hub', 'hub'], ['/dev/physics', 'physics-lab'], ['/dev/chem', 'chem-lab'], ['/dev/teacher', 'hub'], ['/dev/lesson', 'physics-lab']].filter(([path]) => !process.env.ONLY || process.env.ONLY.split(',').includes(path))) {
     // ONLY=/dev/chem,/dev/hub node test/browser.mjs plays just those pages.
     const { page, errors } = await open(url + path)
-    await inScene(page, scene)
+    if (scene) await inScene(page, scene)
+    else await page.locator('main h1').first().waitFor()
     if (path === '/dev/lesson') {
       await page.locator('.hud-say', { hasText: 'demir topu' }).waitFor()
       await page.waitForTimeout(5000)
@@ -206,7 +204,7 @@ try {
       }
       const next = page.locator('.pd-page > .pd-main')
       // Options are shuffled: answer by the words of the right one.
-      const right = text => page.locator('.pd-options button:not(:disabled)', { hasText: text }).first().click()
+      const right = text => page.locator('.pd-options button:not(:disabled)').filter({ hasText: new RegExp('^\\d' + text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).first().click()
       await page.mouse.move(5, 5) // A pointed object shows its own name instead of the next step.
       for (const slide of ['Görev: etiketsiz', 'Aynı aile', 'Belirteç', 'Planımız']) {
         await title(slide)

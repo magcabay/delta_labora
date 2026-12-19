@@ -230,9 +230,9 @@ export const benchScene = ({ kind = 'hero', onCan = () => {}, place = () => {} }
   ring.rotation.x = Math.PI / 2
   ring.position.y = .095
   const cone = new T.Mesh(new T.CylinderGeometry(radius * .96, .3, height - .1, 64, 1, true), new T.ShaderMaterial({
-    uniforms: { power: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending,
+    uniforms: { power: { value: 0 } }, transparent: true, depthWrite: false, side: T.DoubleSide,
     vertexShader: 'varying float h; varying vec3 n, v; void main() { h = uv.y; vec4 m = modelViewMatrix * vec4(position, 1.); n = normalize(normalMatrix * normal); v = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
-    fragmentShader: 'varying float h; varying vec3 n, v; uniform float power; void main() { gl_FragColor = vec4(vec3(.1, .55, .75) * pow(1. - h, 1.7) * (.25 + .5 * pow(abs(dot(n, v)), 1.5)) * power * .55, 1.); }'
+    fragmentShader: 'varying float h; varying vec3 n, v; uniform float power; void main() { gl_FragColor = vec4(.1, .7, 1., pow(max(0., 1. - h), 1.7) * (.25 + .5 * pow(abs(dot(n, v)), 1.5)) * power * .38); }'
   }))
   cone.position.y = .1 + (height - .1) / 2
   world.add(hologram.root, foot, ring, cone)
@@ -279,6 +279,9 @@ export const benchScene = ({ kind = 'hero', onCan = () => {}, place = () => {} }
       const wide = hero && stage.host.dataset.layout === 'wide'
       distance = wide ? Math.max(6.1, 6.1 * 1.65 / Math.max(1, aspect)) : Math.max(5.2, 5.4 / Math.min(1.25, aspect) * (hero ? 1.08 : .95))
       shift = wide ? -Math.min(1.28, .74 * aspect) : 0
+      // Keep Can's waving hand and the entire greeting button inside the camera.
+      const halfWidth = Math.tan(T.MathUtils.degToRad(camera.fov / 2)) * aspect
+      distance = Math.max(distance, home.z + .12 + (home.x - shift + .56) / halfWidth)
     },
     update(dt, pointer) {
       time += dt

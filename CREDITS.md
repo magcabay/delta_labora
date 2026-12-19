@@ -164,3 +164,10 @@ SOFTWARE.
 
 SAMPLES RELEASED UNDER [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 ```
+
+## Web arayüzü
+
+- [Manrope](https://github.com/googlefonts/manrope) © 2019 The Manrope Project Authors, SIL Open Font License 1.1.
+- [Lucide](https://lucide.dev/) © 2026 Lucide Icons and Contributors, ISC.
+
+Lisans metinleri çevrimdışı HTML dosyalarına gömülür.

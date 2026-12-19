@@ -15,9 +15,17 @@ const MEASUREMENTS = {
   plainSpecies: ['Ova’daki tür sayısı', 'tür'], slopeSpecies: ['Yamaç’taki tür sayısı', 'tür']
 }
 
+export function springTrials(m = {}) {
+  if (!Array.isArray(m.masses)) return []
+  return m.masses.map((mass, i) => ({ mass, period: m.periods?.[i], stretch: m.stretches?.[i] }))
+    .filter(({ mass, period, stretch }) => [mass, period, stretch].every(value => Number.isFinite(value) && value > 0))
+}
+
 export const number = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 2 })
 /** The measurements in plain Turkish, for a small model. */
 export function named({ planet, g, measurements = {}, experimentId }) {
+  if (experimentId === EXPERIMENTS.spring) return springTrials(measurements).map(({ mass, period, stretch }) =>
+    number(mass * 1000) + ' g için uzama ' + number(stretch * 100) + ' cm, periyot ' + number(period) + ' s').join('; ') || 'ölçüm yok'
   const extra = { earthTime: ["Dünya'da düşme süresi", 's'], earthG: ["Dünya'da g", 'm/s²'], marsTime: ["Mars'ta düşme süresi", 's'], marsG: ["Mars'ta g", 'm/s²'],
     airBallTime: ['Güllenin havada düşme süresi', 's'], airFeatherTime: ['Tüyün havada düşme süresi', 's'] }
   const labels = { ...MEASUREMENTS, ...extra }
@@ -51,6 +59,11 @@ export function keyNumbers({ experimentId, planet, g, measurements: m = {} }) {
   }
   if (experimentId === EXPERIMENTS.circuit && all(m.voltage, m.resistance, m.current, m.currentAfter)) {
     return pair(`${number(m.voltage)} V pil, ${number(m.resistance)} Ω ampul`, ['Ampulden önce', number(m.current) + ' A'], ['Ampulden sonra', number(m.currentAfter) + ' A'])
+  }
+  if (experimentId === EXPERIMENTS.spring) {
+    const trials = springTrials(m)
+    if (trials.length) return pair('Kütleye göre periyot ve uzama', ...trials.map(({ mass, period, stretch }) =>
+      [number(mass * 1000) + ' g', number(period) + ' s', 'Uzama ' + number(stretch * 100) + ' cm']))
   }
   if (experimentId === TOPICS.faraday && all(m.plasticField, m.cageField)) {
     const field = value => number(value) + ' kV/m'
@@ -89,6 +102,8 @@ function comparisonRows({ experimentId, g, measurements = {} }) {
 
 /** The student's measurements as rows: a label, then one value or one for each of two runs. */
 export function measurementRows(result) {
+  if (result.experimentId === EXPERIMENTS.spring) return springTrials(result.measurements).map(({ mass, period, stretch }) =>
+    [number(mass * 1000) + ' g', number(period) + ' s', number(stretch * 100) + ' cm'])
   const compared = comparisonRows(result)
   if (compared) return compared
   const rows = !isFall(result) ? [] : [

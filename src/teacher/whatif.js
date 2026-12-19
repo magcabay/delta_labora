@@ -121,8 +121,14 @@ function readSurvey(text, said) {
   return null
 }
 
-const READERS = { [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision, [TOPICS.biodiversity]: readSurvey }
+function readSpring(text, said) {
+  if (/ (ayda|aya|ay )/.test(said)) return { facts: 'Ay’da ağırlık azaldığı için denge uzaması azalır. Aynı kütle ve ideal yay için periyot değişmez.' }
+  if (/ kutle\S* (dort|4) kat/.test(said)) return { facts: 'Aynı ideal yayda kütle dört katına çıkarsa denge uzaması dört katına, periyot iki katına çıkar.' }
+  return null
+}
+const READERS = { [EXPERIMENTS.spring]: readSpring, [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision, [TOPICS.biodiversity]: readSurvey }
 const EXAMPLES = {
+  [EXPERIMENTS.spring]: "Ay’da denesek ne olur?",
   [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.faraday]: 'Yıldırım uçağa düşse ne olur?',
   [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?', [TOPICS.division]: 'Yaprağa baksak ne olur?', [TOPICS.biodiversity]: 'Daha çok kapan koysak ne olur?'
 }

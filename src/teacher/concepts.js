@@ -179,6 +179,26 @@ export const GUIDES = {
       }
     ]
   },
+  [EXPERIMENTS.spring]: {
+    claim: 'Aynı yaya dört kat kütle asınca hem uzama hem de bir salınımın süresi dört katına çıkar. Sence haklı mıyım?',
+    convinced: 'İkna oldum! Aynı yayda kütle dört katına çıkınca denge uzaması dört katına, periyot ise iki katına çıkıyor.',
+    concepts: [
+      {
+        id: 'stretch_mass', topic: 'Denge uzaması',
+        meaning: 'Aynı yay ve yerçekiminde denge uzaması kütleyle doğru orantılıdır.',
+        hints: ['100 g ve 400 g için cetveldeki uzamaları karşılaştır. Oran kaç?', 'Dengede yay kuvveti ağırlığa eşit. Ağırlık dört katına çıkarsa uzama nasıl değişir?'],
+        says: text => / (uzama|uzar|uzadi)/.test(text) && !/ (degil|cikmaz|artmaz|ters)/.test(text) &&
+          (/ (kutle|agirlik)\S* (dogru )?orantili/.test(text) || / (uzama\S*|yay) (da )?(4|dort) kat/.test(text))
+      },
+      {
+        id: 'period_mass', topic: 'Salınım süresi',
+        meaning: 'Periyot kütlenin kareköküyle orantılıdır. Aynı yayda kütle dört kat olunca periyot iki kat olur.',
+        hints: ['100 g ile 400 g için on salınım sürelerini birbirine böl. Kaç kat fark var?', 'T = 2π√(m/k) bağıntısında kütle kökün içinde. Dördün karekökü kaç?'],
+        says: text => / (periyot|periyod|salinim suresi)/.test(text) && !/ (degil|cikmaz|artmaz|azal|ters)/.test(text) &&
+          (/ kutle\S* karekok\S* (dogru )?orantili/.test(text) || / (periyo[td]\S*|salinim suresi) (ise |de )?(2|iki) kat/.test(text))
+      }
+    ]
+  },
   [TOPICS.faraday]: {
     claim: 'Yıldırımda araba seni lastikleri sayesinde korur! Lastik elektriği geçirmez, bitti gitti. Aksini kanıtlayabilir misin?',
     convinced: 'Tamam, ikna oldum! Koruyan lastik değil, metal kafesmiş. Yük metalin dış yüzeyinde kalıp toprağa akıyor, içeri girmiyor.',

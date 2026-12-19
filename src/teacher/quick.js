@@ -40,6 +40,11 @@ export const QUICK = [
     words: [/ (son|yanmaz|kapan)/, / (devam|yanar|yanmaya|sonmez)/]
   },
   {
+    id: 'spring-mass', experimentId: EXPERIMENTS.spring, correct: 1,
+    stem: 'Aynı yayda kütleyi dört katına çıkarırsak periyot kaç katına çıkar?',
+    options: ['Dört katına', 'İki katına'], words: [/ (dort|4) /, / (iki|2) /]
+  },
+  {
     id: 'faraday-no-tyres', experimentId: TOPICS.faraday, correct: 0,
     stem: 'Metal kafesin lastiklerini söksek sence içerisi yine güvenli olur mu?',
     options: ['Güvenli kalır', 'Yıldırım içeri girer'],

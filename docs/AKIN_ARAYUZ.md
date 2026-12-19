@@ -90,23 +90,26 @@ ve yaklaşık 3 MB ekliyor; karar Miraç'ta.
 - [x] Ana sayfa, katalog, deney, giriş ve kayıt sayfaları (kod)
 - [x] Öğrenci, öğretmen, veli, hakkında, gizlilik ve koşullar sayfaları (kod)
 
-### Sırada
+### Arayüz doğrulaması
 - [x] `site.css`: renkler, yazı tipi, düğme, alan, kart, gezinme, altbilgi, pencere, bildirim
 - [x] `pages.css`: her sayfanın düzeni, mobil, yazdırma, az hareket
 - [x] `npm run build` yeniden çalışıyor
-- [ ] `src/web/web.test.mjs`: birleştirme, durum, rozet, yönlendirme ve hesap sunucusu testleri; `npm test` içine ekle
-- [ ] `test/browser.mjs`: `/` artık yeni site; eski katalog beklentilerini güncelle
-- [ ] Chrome kontrolü: 1920x1080, 1440x900, 1366x768, 1024x768, 768x1024, 390x844, 360x800. Taşma, boş bağlantı ve konsol hatası olmamalı
-- [ ] Akış kontrolü: kayıt, çıkış, giriş, öğretmen kodu, veli özeti, deneye giriş ve çıkış
-- [ ] Dosyadan (`file:`) açılış ve internetsiz kontrol
-- [ ] Hız kontrolü: ana sayfa kare hızı
-- [ ] CREDITS.md: Manrope (SIL OFL) ve Lucide (ISC)
-- [ ] README rotaları, DURUM.md, AKIN.md kutuları
+- [x] `src/web/web.test.mjs`: birleştirme, durum, rozet, yönlendirme ve hesap sunucusu testleri; `npm test` içine ekle
+- [x] `test/browser.mjs`: `/` artık yeni site; eski katalog beklentilerini güncelle
+- [x] Chrome kontrolü: 1920x1080, 1440x900, 1366x768, 1024x768, 768x1024, 390x844, 360x800. Taşma, boş bağlantı ve konsol hatası olmamalı
+- [x] Akış kontrolü: kayıt, çıkış, giriş, öğretmen kodu, veli özeti, deneye giriş ve çıkış
+- [x] Dosyadan (`file:`) açılış ve internetsiz kontrol
+- [x] Hız kontrolü: ana sayfa kare hızı
+- [x] CREDITS.md: Manrope (SIL OFL) ve Lucide (ISC)
+- [x] README rotaları, DURUM.md, AKIN.md kutuları
+
+- [x] Can için yay ve Faraday yanıtları, soru ve kanıt kartları
+
+19 Aralık kontrolü — 16 sayfa × 7 boyut. Chrome’da 1440×900 ana sayfada 5 saniyelik requestAnimationFrame örneği 144 kare/sn verdi. Bu ölçüm cihaza bağlıdır. Can’ın selamlama düğmesi yedi boyutta da kadraja sığıyor. Yay için örnek ölçümlerle çevrimdışı soru, grafik ve tekrar denendi.
 
 ### Dışarıdan bir şey gerekiyor
 - [ ] Google ile giriş: `.env` içine `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_URL`. Anahtar yokken düğme pasif. Anahtarla denenmedi
 - [ ] Şifre yenileme e-postası: `RESEND_API_KEY`, `MAIL_FROM`. Yoksa bağlantı sunucu terminaline yazılır. Anahtarla denenmedi
-- [ ] `GUIDES.spring` ve `GUIDES.faraday`: Can'ın bu iki deneydeki hazır cevapları (Akın, `src/teacher`)
 - [ ] GitHub deposu özel; altbilgideki bağlantı yalnız üyelere açılır
 
 ## 6. Çalıştırma
@@ -116,6 +119,7 @@ npm run setup
 npm run build
 npm start          # http://localhost:4173
 npm test
+npm run test:site     # geçici hesaplar, öğretmen ve veli kodları
 npm run test:browser
 ```
 

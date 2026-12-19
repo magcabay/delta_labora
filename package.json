@@ -15,7 +15,8 @@
     "build": "node scripts/build.mjs",
     "voice": "node scripts/record-voice.mjs",
     "images": "node scripts/images.mjs",
-    "test": "node test/unit.mjs",
+    "test": "node test/unit.mjs && node src/web/web.test.mjs",
+    "test:site": "node src/web/flows.test.mjs",
     "test:browser": "npm run build && node test/browser.mjs"
   },
   "dependencies": {

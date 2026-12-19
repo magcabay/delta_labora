@@ -214,6 +214,8 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 
 ## Akın (Can ile sohbet)
 
+**19 Aralık · Web arayüzü** — [Devir listesi](AKIN_ARAYUZ.md) güncellendi. Çevrimdışı katalog, deneye giriş ve dönüş, öğrenci hesabı, öğretmen ve veli özeti Chrome’da denendi. Hesap akışı için `npm run test:site`, birim testleri için `npm test`. Ana sayfada Can’ın kadrajı ve hologramın saydamlığı düzeltildi. Yay deneyinde Can artık kütle, uzama ve periyodu karşılaştırıyor. Google girişi, gerçek e-posta ve canlı model denenmedi.
+
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
