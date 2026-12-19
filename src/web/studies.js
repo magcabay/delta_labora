@@ -12,6 +12,24 @@ export function mountStudies(host) {
       else video.pause()
     }
   }
+  // Five clips at once are sometimes too many for the video hardware: the failed ones are loaded again, one at a time.
+  let repairing = false, tries = 0
+  async function repair() {
+    if (repairing) return
+    repairing = true
+    for (let video; tries < 20 && host.isConnected && (video = videos.find(item => item.error)); tries++) {
+      await new Promise(resolve => setTimeout(resolve, 300))
+      await new Promise(resolve => {
+        for (const type of ['loadeddata', 'error']) video.addEventListener(type, resolve, { once: true })
+        setTimeout(resolve, 3000)
+        video.load()
+      })
+    }
+    repairing = false
+    sync()
+  }
+  for (const video of videos) video.addEventListener('error', repair)
+  repair() // A clip may have failed before this code ran.
   const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() })
   watch.observe(host)
   // Farther down the page the host is inert and invisible: no need to decode video there.
