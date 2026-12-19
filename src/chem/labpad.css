@@ -114,3 +114,4 @@ dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinit
 .pd-howto ul { margin: 8px 0 12px; padding-left: 18px; line-height: 1.5 }
 .pd-howto button { padding: 8px 16px; border: 0; border-radius: 999px; background: #1c64c4; color: #fff; font-weight: 700 }
 @keyframes pd-howto { from { opacity: 0; translate: 0 16px } }
+.pd-figure { display: block; max-width: 100%; max-height: 220px; margin: 8px auto; border-radius: 10px; background: #fff }

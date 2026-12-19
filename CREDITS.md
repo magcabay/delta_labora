@@ -170,7 +170,7 @@ SAMPLES RELEASED UNDER [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 
 ## Magenta soruları
 
-Deney sonu sınavlarındaki "Magenta TYT" etiketli üç soru (MC-TYT-FIZ-U01-K03-0009, MC-TYT-BIY-U06-K04-0002, MC-TYT-KIM-U08-K01-0011) Magenta Campus Yayınları TYT soru bankasından, yayınevinin sahibi Miraç Özcan Ağcabay'ın izniyle alındı; hakları yayınevinindir. Seçenek açıklamaları Labora için yazıldı. Diğer sorular ekip tarafından yazıldı; ÖSYM sorularından metin alınmadı.
+Deney sonu sınavlarındaki "Magenta TYT" etiketli üç soru (MC-TYT-FIZ-U01-K03-0009, MC-TYT-BIY-U06-K04-0002, MC-TYT-KIM-U08-K01-0011) Magenta Campus Yayınları TYT soru bankasından, yayınevinin sahibi Miraç Özcan Ağcabay'ın izniyle alındı; hakları yayınevinindir. Seçenek açıklamaları Labora için yazıldı. "YKS tarzı" sorular ekip tarafından yazıldı.
 
 "Formüller ve test" ile seviye testindeki 48 soru, görselleri ve çözümleri de aynı bankadan aynı izinle alındı (`src/assets/magenta.json`; kimlikler dosyanın içinde).
 
@@ -182,3 +182,7 @@ Deney sonu sınavlarındaki "Magenta TYT" etiketli üç soru (MC-TYT-FIZ-U01-K03
 - Piyano, gitar ve yay kapakları Google Gemini ile üretildi.
 
 Lisans metinleri çevrimdışı HTML dosyalarına gömülür.
+
+## ÖSYM çıkmış soruları
+
+Her deneyin sınavındaki "Çıkmış soru" (2020–2025 TYT ve AYT), Millî Eğitim Bakanlığı Ortaöğretim Genel Müdürlüğü'nün ücretsiz "YKS Çıkmış Sorular 2018–2026" kitabından, metni değiştirilmeden alındı; yılı soruda yazar. Seçenek açıklamaları Labora için yazıldı. Gitar sorusunun şekli de aynı kitaptan (`src/assets/osym/`). Kitabın yayın hakları MEB'e aittir ve ticari amaçla kullanılamaz: Labora ücretli olursa bu sorular çıkarılmalıdır.

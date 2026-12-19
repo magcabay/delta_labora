@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { confetti } from '../core/confetti.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
 import { createBench } from './bench.js'
@@ -353,6 +354,7 @@ export function createDivisionScene() {
     confetti()
     eye.hide()
     bench.view = null
+    await stoppable(examSection(pad, ask, TESTS.division, say))
     const tried = await stoppable(pad.home({
       title: 'Evde dene: trafik ışığı sayımı', safe: 'Bunu pencereden ya da kaldırımda, bir yetişkinle yap. Yola yaklaşma.',
       steps: ['Bir trafik ışığı seç. Yoksa evdeki bir kişinin ne yaptığını izle.', 'Gözünü kapat, içinden rastgele bir sayıya kadar say, aç ve rengi yaz. 20 kez yinele.', 'Sonra saatle her rengin kaç saniye yandığını ölç.', 'En çok gördüğün renk, en uzun yanan renk mi?'],

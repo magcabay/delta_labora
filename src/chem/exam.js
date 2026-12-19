@@ -1,4 +1,4 @@
-// Exam-style questions at the end of the ready experiments. Written by us in the style of YKS, not taken from ÖSYM.
+// Exam questions at the end of the experiments. "YKS tarzı" ones are written by us; osym(…) ones are past ÖSYM questions (CREDITS.md).
 // The ones marked magenta(id, …) come from the question bank of Magenta Campus Yayınları, given by its owner (CREDITS.md).
 // The first option is the right one; the experiments shuffle them.
 export const EXAM = {
@@ -45,6 +45,42 @@ export const EXAM = {
 
 const q = (stem, options, why, recap) => ({ title: 'YKS tarzı soru', correct: 0, stem, options, why, recap })
 const magenta = (id, ...question) => ({ ...q(...question), id, source: 'Magenta TYT' })
+// ÖSYM questions as printed in "YKS Çıkmış Sorular" of MEB (Ortaöğretim Genel Müdürlüğü), word for word. Not for commercial use (CREDITS.md).
+export const osym = (exam, ...question) => ({ ...q(...question), title: 'Çıkmış soru', source: `ÖSYM ${exam}` })
+const OSYM = {
+  orbit: osym('2021-AYT', 'Ekvator düzlemindeki bir çembersel yörüngede Yerküre’nin dönme hareketi ile aynı yönde dolanan bir televizyon uydusu, Türkiye’de herhangi bir yerde sabit bulunan birine göre doğuya doğru hareket etmektedir. Yeryüzündeki televizyon antenlerinin bu uydudan kesintisiz olarak sinyal almaları için uydunun, Türkiye’de herhangi bir yerde sabit bulunan birine göre gökyüzündeki konumunun hep aynı kalması gerekmektedir.<br><b>Uydu ile ilgili bu sorunun düzeltilmesi için aşağıdakilerden hangisi yapılmalıdır?</b>',
+    ['Uydunun daha büyük yarıçaplı bir çembersel yörüngede dolanması sağlanmalıdır.', 'Uydunun kütlesi azaltılarak tekrar aynı yarıçaplı çembersel yörüngede dolanması sağlanmalıdır.', 'Uydunun kütlesi artırılarak tekrar aynı yarıçaplı çembersel yörüngede dolanması sağlanmalıdır.', 'Uydunun daha küçük yarıçaplı bir çembersel yörüngede dolanması sağlanmalıdır.', 'Uydunun aynı yarıçaplı yörüngede fakat Yerküre’nin kendi ekseni etrafındaki dönme yönüne ters yönde dolanması sağlanmalıdır.'],
+    ['Doğru! Uydu doğuya kayıyorsa turunu Dünya’dan önce bitiriyor. Daha yükseğe çıkınca yavaşlar, turu uzar ve Dünya ile aynı sürede döner.', 'Yörüngedeki hız uydunun kütlesine bağlı değildir.', 'Yörüngedeki hız uydunun kütlesine bağlı değildir.', 'Daha aşağıda uydu daha hızlı döner; kayma artar.', 'Ters yönde dönen uydu gökyüzünde hızla yer değiştirir.'],
+    'Çembersel yörüngede hız yalnız yarıçapa bağlıdır, kütleye bağlı değildir. Yükseldikçe uydu yavaşlar ve bir tur daha uzun sürer.'),
+  spring: osym('2020-AYT', 'Bir öğretmen sınıfta basit sarkaç ve kütle-yay sistemlerinin periyotlarını belirlemek amacıyla sürtünmelerin ihmal edildiği bir ortamda aşağıdaki deneyleri öğrencilerine yapmıştır:<br>• Kendi tasarladığı bir basit sarkacın, küçük açısal genlikli salınımlarının periyodunu T<sub>B</sub> olarak ölçmüştür.<br>• Bir ucu tavana bağlı esnek yayın diğer ucuna astığı kütlenin düşey doğrultudaki salınımlarının periyodunu T<sub>Y</sub> olarak ölçmüştür.<br><b>Öğretmen, bu sistemlerin fiziksel özelliklerini değiştirmeden aynı deneyleri simülasyonla yeryüzü yerine ay yüzeyinde gerçekleştirseydi T<sub>B</sub> ve T<sub>Y</sub> periyotlarının değerleri ilk duruma göre nasıl değişirdi?</b>',
+    ['T<sub>B</sub>: Artar · T<sub>Y</sub>: Değişmez', 'T<sub>B</sub>: Artar · T<sub>Y</sub>: Artar', 'T<sub>B</sub>: Azalır · T<sub>Y</sub>: Artar', 'T<sub>B</sub>: Azalır · T<sub>Y</sub>: Değişmez', 'T<sub>B</sub>: Değişmez · T<sub>Y</sub>: Değişmez'],
+    ['Doğru! Sarkacın periyodu yerçekimine bağlı (T = 2π√(L/g)); Ay’da g küçük, periyot artar. Yayınki yalnız kütle ve yaya bağlı (T = 2π√(m/k)).', 'Kütle-yay periyodu g’ye bağlı değil: deneyde Ay’da da aynı süreyi ölçtün.', 'Sarkaç Ay’da yavaşlar, periyodu artar; yayınki değişmez.', 'g azalınca sarkacın periyodu azalmaz, artar.', 'Sarkacın periyodu g’ye bağlıdır, değişir.'],
+    'Kütle-yay sisteminin periyodu T = 2π√(m/k): kütleye ve yaya bağlıdır, yerçekimine bağlı değildir. Sarkaç ise yerçekimiyle salınır.'),
+  circuit: osym('2023-TYT', 'Bir odadaki çalışma masasının yüzeyinde ortalama 750 candela’lık aydınlanma şiddeti;<br>I. 75 watt’lık akkor filamanlı,<br>II. 13 watt’lık LED,<br>III. 40 watt’lık floresan<br>ampullerinden herhangi biri ile tek başına sağlanabilmektedir.<br><b>Bu ampuller eşit süre çalıştırıldıklarında akkor filamanlı, LED ve floresan ampullerin harcadıkları elektrik enerjileri sırasıyla E<sub>I</sub>, E<sub>II</sub> ve E<sub>III</sub> ise bunlar arasındaki ilişki aşağıdakilerin hangisinde doğrudur?</b>',
+    ['E<sub>I</sub> > E<sub>III</sub> > E<sub>II</sub>', 'E<sub>I</sub> = E<sub>II</sub> = E<sub>III</sub>', 'E<sub>I</sub> > E<sub>II</sub> = E<sub>III</sub>', 'E<sub>I</sub> = E<sub>III</sub> > E<sub>II</sub>', 'E<sub>III</sub> > E<sub>II</sub> > E<sub>I</sub>'],
+    ['Doğru! Aynı sürede harcanan enerji güçle orantılıdır: E = P·t ve 75 W > 40 W > 13 W.', 'Aynı ışığı verseler de güçleri farklı; enerji güce bağlıdır.', 'LED ile floresanın gücü farklı: 13 W ve 40 W.', 'Akkor ile floresanın gücü farklı: 75 W ve 40 W.', 'Sıralama ters: en çok enerjiyi en güçlü ampul harcar.'],
+    'Elektrik enerjisi güç çarpı süredir (E = P·t). Aynı sürede gücü büyük olan ampul daha çok enerji harcar; LED aynı ışığı en az enerjiyle verir.'),
+  faraday: osym('2025-TYT', 'Başlangıçta elektriksel olarak nötr olduğu bilinen Ayşe, Ezgi ve Seda; öğretmenlerinin vermiş olduğu ödev gereğince kendilerini elektrik yüklü hâle getirmek için aşağıdaki işlemleri yapmışlardır.<br>• <b>Ayşe:</b> Halı üzerinde ayaklarını sürtüp halıdan elektron alarak yürümüştür.<br>• <b>Ezgi:</b> Çalışmakta olan Van de Graff jeneratörüne bir süre dokunmuş ve elektron kaybederek saçları havaya kalkmıştır.<br>• <b>Seda:</b> Kazağını hızlı bir şekilde çıkarırken elektronların kazağa geçmesi sonucu kolundaki tüyler diken diken olmuştur.<br><b>Buna göre hangi öğrenciler yaptıkları işlemlerden hemen sonra negatif yüklü hâle gelmiştir?</b>',
+    ['Yalnız Ayşe', 'Yalnız Ezgi', 'Yalnız Seda', 'Ayşe ve Seda', 'Ezgi ve Seda'],
+    ['Doğru! Elektron alan cisim negatif yüklenir. Ayşe halıdan elektron aldı; Ezgi ve Seda elektron kaybetti.', 'Ezgi elektron kaybetti: pozitif yüklendi.', 'Seda’nın elektronları kazağa geçti: pozitif yüklendi.', 'Seda elektron kaybetti, pozitif yüklendi.', 'İkisi de elektron kaybetti: pozitif yüklendiler.'],
+    'Yükü elektronlar taşır. Elektron alan cisim negatif, elektron veren cisim pozitif yüklenir; protonlar yer değiştirmez.'),
+  alkali: osym('2022-TYT', 'Aşağıda bazı element atomlarının temel hâldeki katman elektron dağılımı verilmiştir.<br>Li: 2e⁻ 1e⁻ · F: 2e⁻ 7e⁻ · Mg: 2e⁻ 8e⁻ 2e⁻ · Ar: 2e⁻ 8e⁻ 8e⁻ · Ca: 2e⁻ 8e⁻ 8e⁻ 2e⁻<br><b>Bu elementlerin periyodik sistemdeki yerleriyle ilgili aşağıdaki ifadelerden hangisi doğrudur?</b>',
+    ['Mg ve Ca elementleri aynı grupta yer alır.', 'F elementi 2A (2. grup) grubundadır.', 'Li elementi 3. periyottadır.', 'Li ve F elementleri aynı grupta yer alır.', 'Ar ve Ca elementleri aynı periyotta yer alır.'],
+    ['Doğru! İkisinin de son katmanında 2 elektron var: 2A grubu.', 'F’nin son katmanında 7 elektron var: 7A grubu.', 'Li’nin 2 katmanı var: 2. periyot.', 'Li 1A, F 7A grubunda: son katmanlarındaki elektron sayısı farklı.', 'Ar’ın 3, Ca’nın 4 katmanı var: periyotları farklı.'],
+    'Katman sayısı periyodu, son katmandaki elektron sayısı grubu verir. Lityum da sodyum ve potasyum gibi son katmanında tek elektronla 1A grubundadır.'),
+  refraction: osym('2025-TYT', 'Dalış eğitmeni Burak, eğitim teknesinde ayakta durmaktadır. Öğrencisi Mert ise dibi rahatlıkla görülen bir denizin içinde durgundur. Burak, B noktasından; Mert, M noktasından birbirlerine bakmaktadır.<br><b>Deniz suyunun kırılma indisinin havanınkinden büyük olduğu bilindiğine göre Burak’ın ve Mert’in birbirlerini gördükleri konumlar ile ilgili aşağıdakilerden hangisi doğru olabilir?</b> (Burak’ın Mert’i gördüğü konum · Mert’in Burak’ı gördüğü konum)',
+    ['M’nin yukarısı · B’nin yukarısı', 'M’nin aşağısı · B’nin aşağısı', 'M’nin bulunduğu konum · B’nin aşağısı', 'M’nin yukarısı · B’nin bulunduğu konum', 'M’nin aşağısı · B’nin yukarısı'],
+    ['Doğru! Sudan havaya çıkan ışık normalden uzaklaşır, Mert olduğundan yukarıda görünür. Havadan suya giren ışık normale yaklaşır, Burak da olduğundan yukarıda görünür.', 'İkisi de yukarıda görünür: göz, kırılan ışığı dümdüz geriye uzatır.', 'Kırılma olduğu için ikisi de gerçek yerinde görünmez.', 'Havadan suya giren ışık da kırılır; Burak gerçek yerinde görünmez.', 'Mert aşağıda değil yukarıda görünür: deniz bu yüzden sığ görünür.'],
+    'Işık ortam değiştirirken kırılır. Göz ışığı geldiği doğrultuda geriye uzatır; bu yüzden suyun içindeki ve dışındaki cisimler karşı taraftan olduklarından yukarıda görünür.'),
+  division: osym('2025-TYT', '<b>Bir bitki hücresindeki mitozla ilgili aşağıdaki ifadelerden hangisi doğrudur?</b>',
+    ['Sitokinez, hücre plağı oluşumuyla gerçekleşir.', 'Profaz evresinde DNA replikasyonu gerçekleşir.', 'Profaz evresinde bir çift sentrozom oluşur.', 'Kromozomlar, anafaz evresinde ekvatoral düzlemde sıralanır.', 'Homolog kromozomlar metafaz evresinde kutuplara çekilir.'],
+    ['Doğru! Bitki hücresi çeperi yüzünden boğumlanamaz; ortada hücre plağı oluşur.', 'DNA bölünmeden önce, interfazda eşlenir.', 'Bitki hücrelerinde sentrozom yoktur.', 'Kromozomlar metafazda ortaya dizilir; anafazda kutuplara çekilir.', 'Mitozda homologlar ayrılmaz; anafazda kardeş kromatitler kutuplara gider.'],
+    'Mitozda DNA interfazda eşlenir, kromozomlar metafazda ortaya dizilir, anafazda kardeş kromatitler kutuplara gider. Bitki hücresinde sitokinez hücre plağıyla olur.'),
+  biodiversity: osym('2025-TYT', '<b>Aşağıdakilerden hangisinin, biyolojik çeşitliliğin korunmasına katkı sağlaması <u>beklenmez</u>?</b>',
+    ['Sazlık ve bataklık alanların kurutulmasının', 'Tarım ilaçlarının kullanımının azaltılmasının', 'Kontrolsüz avcılığın yasaklanmasının', 'Geri dönüşümün teşvik edilmesinin', 'Endemik türlerin korunmasının'],
+    ['Doğru! Sulak alanlar pek çok türün yaşam alanıdır; kurutulunca o türler yok olur.', 'İlaç azalınca böcekler ve kuşlar zarar görmez: katkı sağlar.', 'Avcılık yasağı türlerin azalmasını önler: katkı sağlar.', 'Geri dönüşüm doğal alanlara olan baskıyı azaltır: katkı sağlar.', 'Endemik türler yalnız bir bölgede yaşar; korunmaları çeşitliliği korur.'],
+    'Biyolojik çeşitliliği en çok yaşam alanlarının yok olması azaltır. Sulak alanları kurutmak, oradaki türlerin evini yok etmektir.')
+}
 
 /** The exam at the end of each experiment, about that experiment only. */
 export const TESTS = {
@@ -153,6 +189,9 @@ export const TESTS = {
       'Korumayı kalınlık değil iletkenlik sağlar: iletkende yükler yer değiştirip içerideki alanı yok eder.')
   ]
 }
+// Every experiment ends with a past ÖSYM question; the ones without an exam get it alone.
+for (const [id, question] of Object.entries(OSYM)) (TESTS[id] ??= []).push(question)
+
 
 /** Can sums up the topic from the answers of this student: what was right, then the reason behind what was not. */
 async function summary(list, missed) {
