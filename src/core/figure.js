@@ -31,7 +31,8 @@ const BONES = ['body', 'head', 'armLeft', 'foreLeft', 'armRight', 'foreRight', '
 function weigh(x, y, coat) {
   const weights = {}, right = x > 0
   const [along, above] = onArm(x, y)
-  const arm = smoothstep(along, -.02, .07) * smoothstep(above, -.085, -.045), fore = smoothstep(along, ELBOW - .035, ELBOW + .035)
+  const low = -.07 - .11 * smoothstep(along, .12, .42)
+  const arm = smoothstep(along, -.03, .07) * smoothstep(above, low - .022, low), fore = smoothstep(along, ELBOW - .035, ELBOW + .035)
   weights[right ? 'armRight' : 'armLeft'] = arm * (1 - fore)
   weights[right ? 'foreRight' : 'foreLeft'] = arm * fore
   const head = (1 - arm) * smoothstep(y, 1.235, 1.275)
@@ -223,9 +224,12 @@ export async function loadFigure(id) {
       body.position.y = lift
       body.rotation.y = turn
       bones.head.rotation.set(head.rotation.x, head.rotation.y - turn * .6, head.rotation.z)
+      // A raised arm stops at shoulder height and the forearm waves; the shoulder would tear otherwise.
+      const wave = smoothstep(right.rotation.z, .5, 2.2), shake = right.rotation.z - 2.5
       for (const [side, sign, pivot, leg] of [['Left', -1, left, legLeft], ['Right', 1, right, legRight]]) {
-        bones['arm' + side].rotation.set(pivot.rotation.x, 0, pivot.rotation.z - sign * SPREAD)
+        bones['arm' + side].rotation.set(pivot.rotation.x, 0, (sign > 0 ? T.MathUtils.lerp(pivot.rotation.z, 1.12, wave) : pivot.rotation.z) - sign * SPREAD)
         bones['fore' + side].rotation.x = .12 + stride * .55 + hold * .25
+        bones['fore' + side].rotation.z = sign > 0 ? wave * (1.45 + shake) : 0
         bones['leg' + side].rotation.x = leg.rotation.x * .85
         bones['shin' + side].rotation.x = -stride * (.12 + .85 * Math.max(0, -sign * Math.cos(phase)))
       }

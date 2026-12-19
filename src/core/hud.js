@@ -21,7 +21,7 @@ const markup = `
   <p class="hud-toast bubble" role="status"></p>
   <p class="hud-headline" role="status"><strong></strong><span></span></p>
   <p class="hud-speed panel"><strong></strong><span></span></p>
-  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fareyle bak · Shift koş · Boşluk zıpla · V kamera · Esc fareyi bırakır</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
+  <p class="hud-help pill"><span class="for-mouse walk">WASD yürü · Fareyle bak · Shift koş · Boşluk zıpla · V kamera · Esc fareyi serbest bırakır, tıklayınca geri alır</span><span class="for-mouse fly">WASD baktığın yöne uç · Boşluk yüksel · C alçal · X fren · Shift hızlan · V kamera</span><span class="for-touch">Solda sürükle: yürü · Sağda sürükle: bak</span></p>
   <div class="hud-fade"><canvas></canvas><div class="panel"><span>Işınlanılıyor…</span><strong></strong></div></div>
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>

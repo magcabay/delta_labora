@@ -8,6 +8,8 @@ import { createWasher } from './washer.js'
 
 const ITEMS = [{ id: 'coat', label: 'Önlük' }, { id: 'goggles', label: 'Gözlük' }, { id: 'gloves', label: 'Eldiven' }]
 const STAGE = { x: -4.7, z: 3.4 }, SINK = { x: -6.75, z: .4 }, WASHER = { x: SINK.x + .8, z: SINK.z }
+const WASH_SECONDS = 3
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 const smooth = t => t * t * (3 - 2 * t)
 
 /** Safety area: hand washing, display cases, rule board and the dressing scene. */
@@ -96,30 +98,28 @@ export function createSafetyArea(player, can) {
       stand(WASHER, Math.PI / 2, 'wash')
       player.character.carrying = true
       progress = .001
-      const talk = narrate(can, [{ id: 'wash-1' }, { id: 'wash-2', mood: 'thinking' }])
-      await Promise.all([talk, new Promise(resolve => { shot.finished = resolve })])
-      await new Promise(resolve => setTimeout(resolve, 500))
+      // Can keeps talking while the student already walks on.
+      narrate(can, [{ id: 'wash-2', mood: 'thinking' }, { id: 'wash-done', mood: 'convinced' }])
+      await new Promise(resolve => { shot.finished = resolve })
+      await wait(300)
       player.character.carrying = false
       shot = null
-      narrate(can, [{ id: 'wash-done', mood: 'convinced' }])
     },
     async dress() {
       if (shot) return
       stand(STAGE, -Math.PI / 2, 'dress') // Faces the middle of the hall.
+      narrate(can, [{ id: 'gear-all' }, { id: 'gear-done', mood: 'convinced' }, { id: 'gear-next' }])
       for (const { id } of ITEMS) {
         wear(id)
-        if (!await narrate(can, [{ id: 'gear-' + id }])) break
+        await wait(400)
       }
-      // If the voice was interrupted, the rest still goes on.
-      for (const { id } of ITEMS) wear(id)
-      await new Promise(resolve => setTimeout(resolve, 900))
+      await wait(700)
       arrival.play()
       sfx('arrive')
       player.character.dress()
-      await new Promise(resolve => setTimeout(resolve, 900))
+      await wait(800)
       player.position.y = 0
       shot = null
-      narrate(can, [{ id: 'gear-done', mood: 'convinced' }, { id: 'gear-next' }])
     },
     update(dt, camera) {
       time += dt
@@ -127,7 +127,7 @@ export function createSafetyArea(player, can) {
       for (const [i, holder] of cases.entries()) holder.rotation.y += dt * .6 * (i % 2 ? -1 : 1)
       for (let i = flying.length - 1; i >= 0; i--) {
         const item = flying[i]
-        item.t = Math.min(1, item.t + dt / 1.3)
+        item.t = Math.min(1, item.t + dt / .9)
         const t = smooth(item.t)
         item.mesh.position.copy(item.position).multiplyScalar(1 - t)
         item.mesh.position.y += Math.sin(t * Math.PI) * .45
@@ -140,7 +140,7 @@ export function createSafetyArea(player, can) {
       }
       light.color.setRGB(.1, .55, .95).multiplyScalar(flying.length ? 3 : 1.5 + Math.sin(time * 2) * .3)
       if (shot?.kind === 'wash') {
-        progress = Math.min(1, progress + dt / 7)
+        progress = Math.min(1, progress + dt / WASH_SECONDS)
         wet -= dt
         if (wet < 0 && progress < 1) {
           wet = .22
