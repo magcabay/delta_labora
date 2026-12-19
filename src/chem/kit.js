@@ -5,8 +5,11 @@ import setFile from '../assets/lab/chemistry_set.glb'
 import handFile from '../assets/lab/hand.glb'
 import microscopeFile from '../assets/lab/industrial_microscope.glb'
 
-/** Laboratory ware: Poly Haven models (CC0) and the WebXR hand (MIT). See CREDITS.md. */
-export async function loadKit() {
+/** Laboratory ware: Poly Haven models (CC0) and the WebXR hand (MIT). See CREDITS.md. Loaded once for all scenes. */
+let kit
+export const loadKit = () => kit ??= load()
+
+async function load() {
   const loader = new GLTFLoader()
   const [set, burner, microscope, hand] = await Promise.all([setFile, burnerFile, microscopeFile, handFile].map(async file => (await loader.loadAsync(file)).scene))
   // The files carry no transparency, so the glass gets its own materials.

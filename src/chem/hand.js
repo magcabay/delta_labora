@@ -41,6 +41,7 @@ export function createHand(model) {
   // Model: fingers -Y, palm -X, thumb -Z. Here: fingers -Z, palm down, thumb to the left.
   turn.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(0, 1, 0), new T.Vector3(0, 0, 1), new T.Vector3(1, 0, 0)))
   turn.add(model)
+  const skin = new T.MeshStandardMaterial({ color: 0xe0a583, roughness: .62 })
   const cloth = new T.MeshStandardMaterial({ color: 0xe9eef4, roughness: .8, side: T.DoubleSide })
   const cuff = new T.Mesh(new T.CylinderGeometry(.036, .031, .05, 28, 1, true).rotateX(Math.PI / 2), glove)
   const sleeve = new T.Mesh(new T.LatheGeometry([[.037, 0], [.041, .004], [.042, .03], [.044, .12], [.05, .45], [.056, 1.3]].map(([r, y]) => new T.Vector2(r, y)), 36).rotateX(Math.PI / 2), cloth)
@@ -53,6 +54,13 @@ export function createHand(model) {
   apply()
   return {
     root, arm,
+    /** Bare skin or the glove, bare arm or the sleeve of the coat. */
+    wear({ gloves, coat }) {
+      model.traverse(node => { if (node.isMesh) node.material = gloves ? glove : skin })
+      cuff.material = gloves ? glove : skin
+      sleeve.material = coat ? cloth : skin
+      sleeve.scale.set(coat ? 1 : .78, coat ? 1 : .78, 1)
+    },
     /** @param {'relaxed'|'pinch'} name */
     pose(name) { goal = POSES[name] },
     update(dt) {

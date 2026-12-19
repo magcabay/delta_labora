@@ -67,7 +67,7 @@
 
 /** @type {Record<SceneId, string>} */
 export const SCENE_TITLES = {
-  hub: 'Ana Laboratuvar',
+  hub: 'Deneyler',
   'physics-lab': 'Fizik Laboratuvarı',
   'chem-lab': 'Kimya Laboratuvarı',
   'bio-lab': 'Biyoloji Laboratuvarı',

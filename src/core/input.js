@@ -123,7 +123,7 @@ export function createInput(canvas, { onFree } = {}) {
       }
       if (paused) {
         paused = false
-        if (wantsLock && !free) lock() // A panel has closed.
+        if (wantsLock && !free && enabled) lock() // A panel has closed.
       }
       if (!enabled) {
         pressed.clear()

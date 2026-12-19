@@ -74,7 +74,7 @@ export function createLabRoom(kit) {
   // Sink and tap.
   box(.62, .02, .42, dark, -.95, .932, BACK + .36, .008)
   const tap = new T.CatmullRomCurve3([[0, 0, 0], [0, .3, 0], [0, .4, .07], [0, .38, .17], [0, .33, .18]].map(p => new T.Vector3(...p)))
-  put(new T.TubeGeometry(tap, 40, .014, 12), steel, -.95, .93, BACK + .16, true)
+  const faucet = put(new T.TubeGeometry(tap, 40, .014, 12), steel, -.95, .93, BACK + .16, true)
 
   // Wall niche with lit shelves and glassware.
   const NX = 1.35, NW = 2.5
@@ -109,14 +109,14 @@ export function createLabRoom(kit) {
   mat.castShadow = false
 
   // Things that make it a working laboratory.
-  const scope = kit.microscope
+  const scope = kit.microscope.clone(), burner = kit.burner.clone()
   scope.traverse(node => { if (node.name.includes('cable')) node.visible = false })
   scope.position.set(-1.12, BENCH, -.62)
   scope.rotation.y = .55
-  kit.burner.position.set(1.28, BENCH, -.62)
+  burner.position.set(1.28, BENCH, -.62)
   const tubes = kit.piece(1.7, 'test_tube_stand_a')
   tubes.position.set(.62, BENCH, -.74)
-  group.add(scope, kit.burner, tubes)
+  group.add(scope, burner, tubes)
   for (const [names, x, z, turn] of [[['beaker_med'], 1.02, -.72, 2], [['beaker_small'], -.62, -.72, 0], [['bottle_dark_c', 'bottle_dark_c_lid'], -.46, -.76, 0]]) {
     const item = kit.piece(1.7, ...names)
     item.position.set(x, BENCH, z)
@@ -137,7 +137,7 @@ export function createLabRoom(kit) {
   group.add(sun, sun.target, air)
   const lamps = [[sun, 2.1], [air, 1.35]], glows = [[strip, strip.color.clone()], [teal, null]]
   return {
-    group,
+    group, faucet,
     /** Dims the room for flames and for the atoms. 1 bright, 0 dark. */
     set light(value) {
       for (const [lamp, full] of lamps) lamp.intensity = full * value

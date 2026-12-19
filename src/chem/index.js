@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { createCan } from '../core/can.js'
+import { createGear } from '../core/gear.js'
 import { confetti } from '../core/confetti.js'
 import { EXPERIMENTS } from '../core/contracts.js'
 import { hud } from '../core/hud.js'
@@ -14,16 +15,18 @@ import { createLabPad } from './labpad.js'
 import { createLabRoom } from './lab-room.js'
 import { DISH, METALS, createWater } from './water.js'
 
-const BENCH = DISH.y, FOV = 50, TASKS = 17, SAFE = 8 // px: a longer move of the mouse turns the view.
+const BENCH = DISH.y, FOV = 50, TASKS = 21, SAFE = 8 // px: a longer move of the mouse turns the view.
 const VIEWS = {
   bench: { eye: [.04, 1.64, 1.3], look: [.04, 1.13, -.3] },
   dish: { eye: [-.02, 1.5, .78], look: [-.0, 1.02, -.08] },
+  sink: { eye: [-.95, 1.55, -1.15], look: [-.95, 1.06, -2.3] },
   board: { eye: [-.75, 1.72, .35], look: [-1.6, 1.74, -2.5] },
   atoms: { eye: [.02, 1.62, 1.5], look: [.02, 1.5, -.35] }
 }
 const REST = { at: [.6, 1.13, .5], turn: [-.12, .45, .1] }
 const { damp, clamp } = T.MathUtils
 const THEORY = `<h3>Alkali metaller</h3><p>Lityum, sodyum ve potasyum periyodik tablonun 1A grubundadır. Son katmanlarında yalnızca bir elektron vardır ve tepkimede onu verirler.</p><h3>Suyla tepkime</h3><p>Metal + su → baz + hidrojen gazı</p><p>2Na + 2H₂O → 2NaOH + H₂</p><h3>Fenolftalein</h3><p>Asitte ve nötr suda renksiz, bazda pembe olan bir belirteçtir.</p><h3>Neden yağda saklanır?</h3><p>Havadaki nem ve oksijenle bile tepkimeye girerler. Yağ onları korur.</p>`
+const STAGES = ['Hazırlık', 'Su ve belirteç', 'Lityum', 'Sodyum', 'Potasyum', 'Atomun içi']
 const ORDER = ['lithium', 'sodium', 'potassium']
 const SEEN = { lithium: 'Yavaşça köpürdü', sodium: 'Eriyip kaydı', potassium: 'Mor alevle yandı' }
 
@@ -35,10 +38,11 @@ export function createChemScene() {
   const group = new T.Group(), timeline = createTimeline(), items = new Map()
   const ray = new T.Raycaster(), mouse = new T.Vector2(), box = new T.Box3(), spot = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), aim = new T.Vector3()
   let ctx, kit, room, water, hand, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
-  let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = 0, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0
+  let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = -1, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0
   const handGoal = { at: new T.Vector3(...REST.at), turn: new T.Euler(...REST.turn) }, handAt = new T.Vector3(...REST.at), handTurn = new T.Quaternion(), turnGoal = new T.Quaternion()
   const times = {}
-  let keyHeld = false
+  const props = {}
+  let keyHeld = false, dressed = false
   const key = event => { if (event.code === 'Enter') keyHeld = event.type === 'keydown' }
 
   const say = (text, mood = 'happy') => { narrate(can, [{ text, mood }]) }
@@ -96,6 +100,24 @@ export function createChemScene() {
         jar.add(piece)
       }
     })
+    // Coat on the wall, goggles and gloves on the bench. They stay away once the student wears them.
+    const gear = createGear()
+    for (const [id, name, size, lift, at, spin] of [['coat', 'Önlük', 1.1, .42, [-.14, 1.56, -2.1], Math.PI], ['goggles', 'Koruyucu gözlük', .75, .12, [.5, BENCH + .035, .08], 2.8], ['gloves', 'Eldiven', .8, .12, [.8, BENCH + .02, .1], .3]]) {
+      const object = props[id] = new T.Group()
+      for (const { mesh, show } of gear[id]) {
+        mesh.position.set(...show)
+        if (id === 'gloves') mesh.rotation.x = Math.PI / 2
+        object.add(mesh)
+      }
+      object.scale.setScalar(size)
+      object.position.set(...at)
+      object.rotation.y = spin
+      item(id, name, object, lift)
+    }
+    const hook = new T.Mesh(new T.TorusGeometry(.03, .006, 8, 24, 4.5), new T.MeshStandardMaterial({ color: 0x8a97a5, metalness: .9, roughness: .3 }))
+    hook.position.set(-.14, 1.9, -2.1)
+    group.add(hook)
+    items.set('tap', { id: 'tap', name: 'Musluk', object: room.faucet, lift: .46 })
     hand = createHand(kit.hand)
     tongs = kit.piece(1.25, 'clamp_tool')
     tongs.rotation.y = -Math.PI / 2
@@ -154,6 +176,7 @@ export function createChemScene() {
     if (goal?.id === id) {
       const { resolve } = goal
       goal = null
+      focus = -1
       sfx('click')
       resolve()
     } else if (goal) {
@@ -162,12 +185,53 @@ export function createChemScene() {
     }
   }
 
+  /** A piece of the safety gear flies to the student and stays on. */
+  async function put(id, title, text) {
+    pad.mission(title, text)
+    await click(id)
+    const object = props[id], from = object.position.clone(), size = object.scale.x
+    sfx('take')
+    await timeline.tween(.55, t => {
+      object.position.lerpVectors(from, spot.copy(ctx.camera.position).setY(ctx.camera.position.y - (id === 'goggles' ? 0 : .3)), t * .92)
+      object.scale.setScalar(size * (1 - t * .55))
+    })
+    object.visible = false
+    object.position.copy(from)
+    object.scale.setScalar(size)
+    step()
+  }
+  async function dress() {
+    if (dressed) {
+      done += 4
+      return
+    }
+    await put('coat', 'Önlüğünü giy', 'Duvarda asılı beyaz önlüğe tıkla.')
+    hand.wear({ coat: true })
+    pad.mission('Ellerini yıka', 'Arkadaki musluğa tıkla.')
+    await click('tap')
+    view = 'sink'
+    await reach([-.92, 1.08, -2.2], [.1, .75, .25], .9)
+    sfx('water')
+    await timeline.tween(2.4, t => {
+      water.drip(-.95 - DISH.x, .33, -2.26 - DISH.z, [.8, .93, 1], 4)
+      handGoal.turn.z = .25 + Math.sin(t * 30) * .35
+    }, t => t)
+    view = 'bench'
+    retreat()
+    step()
+    await put('goggles', 'Gözlüğünü tak', 'Tezgâhtaki koruyucu gözlüğe tıkla.')
+    pad.goggles(true)
+    await put('gloves', 'Eldivenini giy', 'Son parça: mavi eldivene tıkla.')
+    hand.wear({ coat: true, gloves: true })
+    dressed = true
+    say('Hazırsın! Şimdi görelim bakalım.', 'happy')
+  }
   async function pour() {
     pad.mission('Kabı suyla doldur', 'Saf su kabına tıkla ve eline al.', 'Mavi halka, sıradaki malzemenin altında yanar.')
     await click('water')
     hand.pose('pinch')
     const home = flask.position.clone()
-    await reach([home.x + .055, BENCH + .22, home.z + .05], [-.45, .12, 0])
+    await reach([home.x + .055, BENCH + .22, home.z + .05], [.02, .42, 0])
     hold('saf su')
     const carry = flask.position.clone(), hover = new T.Vector3(DISH.x - .2, BENCH + .3, DISH.z)
     step()
@@ -197,21 +261,21 @@ export function createChemScene() {
   const follow = object => {
     object.updateMatrixWorld()
     handGoal.at.copy(object.localToWorld(spot.set(.05, .17, .05)))
-    handGoal.turn.set(-.45, .12, object.rotation.z * .35)
+    handGoal.turn.set(.02, .42, object.rotation.z * .35)
   }
   async function indicate() {
     pad.mission('Belirteç ekle', 'Fenolftalein şişesinden damlalığı al.', 'Koyu cam şişe, su kabının arkasında.')
     await click('indicator')
     const bottle = items.get('indicator').object
     hand.pose('pinch')
-    await reach([bottle.position.x + .01, BENCH + .24, bottle.position.z + .01], [-.5, .35, 0])
+    await reach([bottle.position.x + .01, BENCH + .24, bottle.position.z + .01], [-.12, .4, 0])
     hand.root.attach(dropper)
     hold('damlalık')
     await timeline.tween(.4, t => handGoal.at.set(bottle.position.x + .05, BENCH + .24 + t * .16, bottle.position.z + t * .14))
     step()
     pad.mission('Üç damla damlat', 'Cam kaba tıkla.')
     await click('dish')
-    await reach([DISH.x, BENCH + .4, DISH.z + .03], [-.5, .25, 0], .7)
+    await reach([DISH.x, BENCH + .4, DISH.z + .03], [-.12, .35, 0], .7)
     for (let i = 0; i < 3; i++) {
       water.drip(0, DISH.h + .1, .0, [.92, .95, 1], 2)
       await timeline.wait(.28)
@@ -219,7 +283,7 @@ export function createChemScene() {
       water.ripple(.3)
       await timeline.wait(.3)
     }
-    await reach([bottle.position.x + .01, BENCH + .28, bottle.position.z + .01], [-.5, .35, 0], .7)
+    await reach([bottle.position.x + .01, BENCH + .28, bottle.position.z + .01], [-.12, .4, 0], .7)
     bottle.attach(dropper)
     dropper.position.set(0, 0, 0)
     dropper.rotation.set(0, 0, 0)
@@ -321,14 +385,19 @@ export function createChemScene() {
     say(`${student}, bütün metaller suda aynı davranır. Atarsın, dibe batar. Bu kadar!`, 'stubborn')
     guess = await ask({ title: 'Önce tahmin et', stem: 'Hangi metal suda en şiddetli tepkimeyi verir?', options: ['Lityum', 'Sodyum', 'Potasyum', 'Hepsi aynı'], open: true })
     step()
+    pad.stage(0)
+    await dress()
+    pad.stage(1)
     await pour()
     await indicate()
+    pad.stage(2)
     await drop('lithium')
     await ask({
       title: 'Ne oldu?', stem: 'Lityumun geçtiği yerlerde su pembe oldu. Bu ne anlatır?', options: ['Suda asit oluştu', 'Suda baz oluştu', 'Lityum pembe bir metaldir'], correct: 1,
       why: ['Fenolftalein asitte renksiz kalır.', 'Doğru. Fenolftalein bazda pembeleşir: suda lityum hidroksit oluştu.', 'Kavanoza bak: lityum gri renkli.']
     })
     step()
+    pad.stage(3)
     await refresh()
     await drop('sodium')
     await ask({
@@ -336,11 +405,13 @@ export function createChemScene() {
       why: ['Denkleme bak: 2Na + 2H₂O → 2NaOH + …', 'Ortamda karbon yok.', 'Doğru. Metal, sudaki hidrojeni açığa çıkarır.']
     })
     step()
+    pad.stage(4)
     await refresh()
     await drop('potassium')
     view = 'bench'
     say(guess === 2 ? 'Bunu bilmiştin! Ama neden potasyum bu kadar öfkeli?' : 'Hiçbirimiz bunu beklemiyorduk! Neden potasyum bu kadar öfkeli?', 'thinking')
     await timeline.wait(1.4)
+    pad.stage(5)
     await pluck()
     await ask({
       title: 'Neden?', stem: 'Potasyumun elektronu neden en kolay koptu?', options: ['Çekirdekten en uzakta olduğu için', 'Potasyum en hafif atom olduğu için', 'Potasyumda hiç proton olmadığı için'], correct: 0,
@@ -356,14 +427,15 @@ export function createChemScene() {
       graphData: ORDER.map((id, i) => ({ x: i + 1, y: times[id], label: METALS[id].name }))
     }
     pad.progress(1)
+    pad.stage(STAGES.length)
     confetti()
     sfx('win')
     say('Demek metaller aynı değilmiş! Elektron uzaklaştıkça daha kolay kopuyor.', 'convinced')
     bus.emit('experiment:done', { experimentId: EXPERIMENTS.alkali })
     const teacher = GUIDES[EXPERIMENTS.alkali]
-    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Lityumdan potasyuma inildikçe atom büyür, son elektron kolay kopar ve tepkime şiddetlenir.</p>${pad.table}`, [
+    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Lityumdan potasyuma inildikçe atom büyür, son elektron kolay kopar ve tepkime şiddetlenir. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: EXPERIMENTS.alkali, result }) }]] : [],
-      ['Ana salona dön', () => bus.emit('scene:goto', { to: 'hub' })],
+      ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
       ['Tekrar yap', start]
     ])
   }
@@ -399,7 +471,11 @@ export function createChemScene() {
       items.get('atom-' + id).hidden = true
     }
     atoms.group.visible = tongs.visible = false
+    hand.wear({ coat: dressed, gloves: dressed })
+    for (const object of Object.values(props)) object.visible = !dressed
     pad.open()
+    pad.goggles(false)
+    pad.stage(0)
     hold(null)
     retreat()
     live = true
@@ -408,7 +484,7 @@ export function createChemScene() {
 
   // The mouse: a short press selects, a longer move turns the view.
   const pointer = event => mouse.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2)
-  const usable = () => [...items.values()].filter(({ id, hidden, object }) => !hidden && object.visible && id !== 'go-' + view && (atoms.group.visible ? id.startsWith('atom-') : true) && (view === 'board' ? id.startsWith('go-') : true) && (id !== 'go-bench' || view === 'board'))
+  const usable = () => [...items.values()].filter(({ id, hidden, object }) => !hidden && object.visible && id !== 'go-' + view && (atoms.group.visible ? id.startsWith('atom-') : true) && (view === 'board' ? id.startsWith('go-') : true) && (id !== 'go-bench' || view === 'board') && (id !== 'tap' || !dressed))
   function under() {
     ray.setFromCamera(mouse, ctx.camera)
     let best = null, near = Infinity
@@ -468,7 +544,7 @@ export function createChemScene() {
       ctx = context
       kit = await loadKit()
       pad = createLabPad({
-        theory: THEORY, onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
+        stages: STAGES, theory: THEORY, onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => choose(usable()[focus]?.id ?? goal?.id),
         onStep(by) {
           const list = usable()

@@ -2,48 +2,52 @@ import { sfx } from '../core/sfx.js'
 import './labpad.css'
 
 const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
-const ring = (name, label) => `<div class="lp-ring" data-ring="${name}"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle cx="18" cy="18" r="15" pathLength="100"/></svg><span>${label}<b>0</b></span></div>`
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.500 9.600l6.600-.9z"/></svg>'
 
 /**
  * Tablet of the student: mission, theory and data, questions with points, pause and the final report.
  * It stays open for the whole experiment; the laboratory behind it can be clicked.
  */
-export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
+export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome }) {
   const root = document.createElement('dialog')
   root.className = 'lab'
   root.setAttribute('aria-label', 'Laboratuvar tableti')
   root.innerHTML = `
+    <header class="pd-bar"><ol>${stages.map((name, i) => `<li title="${name}"><b>${i + 1}</b><span>${name}</span></li>`).join('')}</ol><span class="pd-share"><i></i><b>%0</b></span><span class="pd-stars" aria-label="Puan">${STAR.repeat(3)}</span></header>
+    <div class="pd-goggles"></div>
     <section class="labpad">
-      <header>${ring('time', 'Süre')}${ring('progress', 'İlerleme')}${ring('score', 'Puan')}</header>
       <nav role="tablist"><button type="button" data-tab="mission" class="on">Görev</button><button type="button" data-tab="theory">Teori</button><button type="button" data-tab="data">Veri</button></nav>
-      <div class="lp-page" data-page="mission" role="status"></div>
-      <div class="lp-page" data-page="theory" hidden>${theory}</div>
-      <div class="lp-page" data-page="data" hidden></div>
-      <button type="button" class="lp-lift" aria-label="Tableti indir veya kaldır"><span></span></button>
+      <div class="pd-page" data-page="mission" role="status"></div>
+      <div class="pd-page" data-page="theory" hidden>${theory}</div>
+      <div class="pd-page" data-page="data" hidden></div>
+      <button type="button" class="pd-lift" aria-label="Tableti indir veya kaldır"><span></span></button>
     </section>
-    <div class="lp-tag" hidden><span></span><kbd>Enter</kbd></div>
-    <p class="lp-held" hidden></p>
-    <div class="lp-tools"><button type="button" class="lp-help" title="İpucu">!</button><button type="button" class="lp-stop" title="Duraklat (Esc)"><i></i><i></i></button></div>
-    <section class="lp-sheet" hidden></section>`
+    <div class="pd-tag" hidden><span></span><kbd>Enter</kbd></div>
+    <p class="pd-held" hidden></p>
+    <div class="pd-tools"><button type="button" class="pd-help" title="İpucu">!</button><button type="button" class="pd-stop" title="Duraklat (Esc)"><i></i><i></i></button></div>
+    <section class="pd-sheet" hidden></section>`
   const $ = selector => root.querySelector(selector), page = name => $(`[data-page="${name}"]`)
-  const sheet = $('.lp-sheet'), tag = $('.lp-tag'), held = $('.lp-held')
+  const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
   let score = 0, possible = 0, hint = '', paused = false, seconds = 0
   const rows = new Map()
 
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
-    for (const item of root.querySelectorAll('.lp-page')) item.hidden = item.dataset.page !== name
+    for (const item of root.querySelectorAll('.pd-page')) item.hidden = item.dataset.page !== name
     root.classList.remove('down')
   }
-  function dial(name, text, share) {
-    const item = $(`[data-ring="${name}"]`)
-    item.querySelector('b').textContent = text
-    item.querySelector('circle:last-child').style.strokeDasharray = `${Math.max(0, Math.min(1, share)) * 100} 100`
+  function drawStars() {
+    const count = [40, 70, 90].filter(limit => points() >= limit).length
+    root.querySelectorAll('.pd-stars svg').forEach((star, i) => star.classList.toggle('on', i < count))
+  }
+  function progress(share) {
+    $('.pd-share i').style.width = share * 100 + '%'
+    $('.pd-share b').textContent = '%' + Math.round(share * 100)
   }
   const points = () => possible ? Math.round(score / possible * 100) : 0
   function drawData() {
     page('data').innerHTML = rows.size
-      ? `<table><thead><tr><th>Metal</th><th>Süre</th><th>Gözlem</th></tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="lp-small">Pirinç tanesi kadar parça için yaklaşık süreler.</p>`
+      ? `<table><thead><tr><th>Metal</th><th>Süre</th><th>Gözlem</th></tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="pd-small">Pirinç tanesi kadar parça için yaklaşık süreler.</p>`
       : '<p>Henüz ölçüm yok. Deneyi yaptıkça burası kendiliğinden dolar.</p>'
   }
   function pause(value = !paused) {
@@ -52,7 +56,7 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
     sheet.hidden = !value
     onPause(value)
     if (!value) return
-    sheet.innerHTML = `<h2>Duraklatıldı</h2><p>Süre ${clock()} · Puan %${points()}</p><div class="lp-actions"><button type="button" class="lp-main">Devam et</button><button type="button">Ana salon</button></div>`
+    sheet.innerHTML = `<h2>Duraklatıldı</h2><p>Süre ${clock()} · Puan %${points()}</p><div class="pd-actions"><button type="button" class="pd-main">Devam et</button><button type="button">Deneylere dön</button></div>`
     const [go, home] = sheet.querySelectorAll('button')
     go.onclick = () => pause(false)
     home.onclick = onHome
@@ -60,11 +64,11 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
   }
   const clock = () => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
   $('nav').onclick = event => event.target.dataset.tab && show(event.target.dataset.tab)
-  $('.lp-lift').onclick = () => root.classList.toggle('down')
-  $('.lp-stop').onclick = () => pause()
-  $('.lp-help').onclick = () => {
+  $('.pd-lift').onclick = () => root.classList.toggle('down')
+  $('.pd-stop').onclick = () => pause()
+  $('.pd-help').onclick = () => {
     show('mission')
-    const box = page('mission').querySelector('.lp-hint')
+    const box = page('mission').querySelector('.pd-hint')
     if (box) box.hidden = false
   }
   root.addEventListener('cancel', event => event.preventDefault())
@@ -82,7 +86,7 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
     else if (event.code === 'Space' && !button) {
       event.preventDefault()
       root.classList.toggle('down')
-    } else if (/^Digit[1-5]$/.test(event.code)) page('mission').querySelectorAll('.lp-options button:not(:disabled)')[event.code.at(-1) - 1]?.click()
+    } else if (/^Digit[1-5]$/.test(event.code)) page('mission').querySelectorAll('.pd-options button:not(:disabled)')[event.code.at(-1) - 1]?.click()
   }
   window.addEventListener('keydown', keydown)
 
@@ -98,8 +102,8 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
       paused = false
       sheet.hidden = true
       root.classList.remove('down')
-      dial('progress', '%0', 0)
-      dial('score', '%0', 0)
+      progress(0)
+      drawStars()
       root.show()
       document.activeElement?.blur()
     },
@@ -107,24 +111,31 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
       paused = false
       root.close()
     },
-    update(dt) {
-      seconds += dt
-      dial('time', clock(), seconds % 60 / 60)
+    update(dt) { seconds += dt },
+    get time() { return clock() },
+    progress,
+    /** Marks the running stage in the bar; everything before it is done. */
+    stage(current) {
+      root.querySelectorAll('.pd-bar li').forEach((item, i) => {
+        item.className = i < current ? 'done' : i === current ? 'now' : ''
+        item.firstElementChild.textContent = i < current ? '✓' : i + 1
+      })
     },
-    progress(share) { dial('progress', '%' + Math.round(share * 100), share) },
+    /** Puts the safety goggles in front of the eyes. */
+    goggles(on) { root.classList.toggle('goggled', on) },
     /** Next mission. text tells what to do, help is the hint behind "!". */
     mission(title, text, help = '') {
       hint = help
-      page('mission').innerHTML = `<h2>${title}</h2><p>${text}</p>${help ? '<p class="lp-hint" hidden></p>' : ''}`
-      if (help) page('mission').querySelector('.lp-hint').textContent = hint
+      page('mission').innerHTML = `<h2>${title}</h2><p>${text}</p>${help ? '<p class="pd-hint" hidden></p>' : ''}`
+      if (help) page('mission').querySelector('.pd-hint').textContent = hint
       show('mission')
     },
     /** Runs until the right answer. Resolves with the first chosen index. open: every answer is fine (a prediction). */
     ask({ title = 'Soru', stem, options, correct, why, open = false }) {
-      page('mission').innerHTML = `<h2>${title}</h2><p>${stem}</p><div class="lp-options">${options.map((text, i) => `<button type="button"><kbd>${i + 1}</kbd>${text}</button>`).join('')}</div><p class="lp-why" hidden></p>`
+      page('mission').innerHTML = `<h2>${title}</h2><p>${stem}</p><div class="pd-options">${options.map((text, i) => `<button type="button"><kbd>${i + 1}</kbd>${text}</button>`).join('')}</div><p class="pd-why" hidden></p>`
       show('mission')
       root.classList.add('asking')
-      const buttons = [...page('mission').querySelectorAll('.lp-options button')], note = page('mission').querySelector('.lp-why')
+      const buttons = [...page('mission').querySelectorAll('.pd-options button')], note = page('mission').querySelector('.pd-why')
       let first = -1, tries = 0
       return new Promise(resolve => buttons.forEach((button, i) => {
         button.onclick = () => {
@@ -152,8 +163,8 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
           }
           score += POINTS[tries] ?? 2
           possible += 10
-          dial('score', '%' + points(), points() / 100)
-          const next = Object.assign(document.createElement('button'), { type: 'button', className: 'lp-main', textContent: `Devam · +${POINTS[tries] ?? 2} puan` })
+          drawStars()
+          const next = Object.assign(document.createElement('button'), { type: 'button', className: 'pd-main', textContent: `Devam · +${POINTS[tries] ?? 2} puan` })
           next.onclick = () => resolve(first)
           page('mission').append(next)
           next.focus()
@@ -181,8 +192,8 @@ export function createLabPad({ theory, onSelect, onStep, onPause, onHome }) {
     /** Large sheet in the middle. buttons: [label, action] */
     sheet(html, buttons) {
       sheet.hidden = false
-      sheet.innerHTML = html + '<div class="lp-actions"></div>'
-      sheet.lastElementChild.append(...buttons.map(([label, action], i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? '' : 'lp-main', textContent: label, onclick: action })))
+      sheet.innerHTML = html + '<div class="pd-actions"></div>'
+      sheet.lastElementChild.append(...buttons.map(([label, action], i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? '' : 'pd-main', textContent: label, onclick: action })))
       sheet.querySelector('button').focus()
     },
     closeSheet() { sheet.hidden = true },

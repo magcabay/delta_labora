@@ -27,10 +27,10 @@ async function open(address, offline) {
 }
 const inScene = (page, id) => page.waitForFunction(id => document.body.dataset.scene === id &&
   getComputedStyle(document.querySelector('.hud-fade')).opacity === '0', id)
-async function enterName(page) {
-  await page.getByLabel('Adın').fill('Elif')
-  await page.keyboard.press('Enter')
-  await page.locator('.hud-say', { hasText: 'Hoş geldin Elif' }).waitFor()
+/** Fills in the name of the catalog and opens an experiment. */
+async function choose(page, card, name = 'Elif') {
+  await page.getByLabel('Adın').fill(name)
+  await page.locator('.cat-card', { hasText: card }).press('Enter') // The log of the dev pages can lie over a card.
 }
 const shot = (page, name) => page.screenshot({ path: out + name + '.png' })
 async function walkTo(page, key, label, sideways, sideTime = 900) {
@@ -38,14 +38,6 @@ async function walkTo(page, key, label, sideways, sideTime = 900) {
   await page.keyboard.down(key)
   await page.locator('.hud-prompt:not([hidden])', { hasText: label }).waitFor()
   await page.keyboard.up(key)
-}
-
-/** Walks to the screens of the hall; the choice opens by itself. */
-const pick = async page => {
-  await page.keyboard.down('KeyW')
-  await page.locator('dialog.picker[open]').waitFor()
-  await page.keyboard.up('KeyW')
-  await page.waitForTimeout(900)
 }
 
 try {
@@ -56,38 +48,16 @@ try {
 
   const game = await open(pathToFileURL(root + 'dist/index.html').href, true)
   await inScene(game.page, 'hub')
-  await shot(game.page, 'welcome')
-  await enterName(game.page)
-  await game.page.waitForTimeout(700)
-  await shot(game.page, 'intro')
-  await game.page.waitForTimeout(5000)
-  await shot(game.page, 'hub')
-  // The name can be changed later from the name in the top bar.
-  await game.page.evaluate(() => document.exitPointerLock())
-  await game.page.locator('.hud-name').click()
-  await game.page.locator('dialog.profile[open]').waitFor()
-  await game.page.waitForTimeout(1700)
-  await shot(game.page, 'profile')
-  await game.page.getByLabel('Adın').fill('Elif Ada')
-  await game.page.getByText('Kaydet').click()
-  await game.page.locator('.hud-name', { hasText: 'Elif Ada' }).waitFor()
-  await game.page.evaluate(() => document.activeElement?.blur())
-  // Walk to the screens and choose: washing and dressing come by themselves before the first laboratory.
   const { page: player } = game
-  await pick(player)
-  await shot(player, 'picker')
-  await player.getByText('Fizik salonunu gez').click()
-  await player.locator('.hud-say', { hasText: 'Gerçekte en az' }).waitFor()
-  await player.waitForTimeout(1200)
-  await shot(player, 'wash')
-  await player.locator('.hud-say', { hasText: 'Önlük tenini' }).waitFor()
-  await player.waitForTimeout(1500)
-  await shot(player, 'gear')
-  await game.page.locator('.hud-fade.on').waitFor()
-  await game.page.waitForTimeout(800)
-  await shot(game.page, 'warp')
-  await inScene(game.page, 'physics-lab')
-  await shot(game.page, 'physics')
+  await player.waitForTimeout(2500)
+  await shot(player, 'hub')
+  // No name, no experiment.
+  await player.locator('.cat-card').first().click()
+  assert.equal(await player.evaluate(() => document.body.dataset.scene), 'hub')
+  await choose(player, 'Suya atılan')
+  await player.locator('.hud-fade.on').waitFor()
+  await inScene(player, 'chem-lab')
+  await player.locator('.hud-name', { hasText: 'Elif' }).waitFor()
   // One invalid pixel in a shader spreads over the whole picture through the bloom.
   const blank = () => player.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
     const probe = document.createElement('canvas').getContext('2d')
@@ -95,30 +65,18 @@ try {
     const data = probe.getImageData(0, 0, 16, 9).data
     resolve(data.every((value, i) => value === data[i % 4]))
   })))
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 4; i++) {
     assert.equal(await blank(), false, 'The picture is empty on arrival')
-    if (i === 1) await shot(player, 'arrival')
     await player.waitForTimeout(250)
   }
-  // Gravity: measure on Earth, travel to Mars and measure again.
-  await player.keyboard.press('KeyA', { delay: 1000 })
-  await player.keyboard.down('KeyW')
-  const lab = player.locator('dialog.lab-panel[open]')
-  await lab.waitFor()
-  await player.keyboard.up('KeyW')
-  await player.keyboard.press('Space')
-  await lab.locator('tr.earth', { hasText: '9,79' }).waitFor()
-  await shot(player, 'gravity')
-  await lab.getByText("Mars'a Işınlan").click()
-  await player.locator('.hud-title', { hasText: 'Mars' }).waitFor()
-  await player.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')
-  await lab.getByText('Topu Bırak').or(lab.getByText('Tekrar Bırak')).click()
-  await lab.locator('tr.mars', { hasText: '3,70' }).waitFor()
-  await shot(player, 'mars')
-  await lab.getByText('Deneyden Çık').click()
-  await player.keyboard.press('KeyH') // Straight home, even from Mars.
+  await player.keyboard.press('KeyH')
   await inScene(player, 'hub')
-  await shot(player, 'home')
+  // The name can be changed later from the name in the top bar.
+  await player.locator('.hud-name').click()
+  await player.locator('dialog.profile[open]').waitFor()
+  await player.locator('dialog.profile').getByLabel('Adın').fill('Elif Ada')
+  await player.getByText('Kaydet').click()
+  await player.locator('.hud-name', { hasText: 'Elif Ada' }).waitFor()
   await game.page.evaluate(() => document.exitPointerLock())
   await game.page.getByText('Hakkında').first().click()
   await game.page.locator('dialog.about[open]').waitFor()
@@ -142,8 +100,6 @@ try {
       await shot(page, 'placed')
     }
     if (path === '/dev/hub') {
-      await enterName(page)
-      await page.waitForTimeout(5200)
       await page.evaluate(() => {
         window.lab.bus.emit('experiment:done', { experimentId: 'gravity' })
         window.lab.bus.emit('card:unlocked', { cardId: 'test' })
@@ -170,11 +126,10 @@ try {
       assert(await speed() < .3, 'X should brake')
       await page.keyboard.press('KeyH') // The way home works from everywhere.
       await inScene(page, 'hub')
-      // A choice on the screens leads straight into the experiment, without safety gear in space.
-      await page.waitForTimeout(500)
-      await pick(page)
-      await page.locator('.picker-done').waitFor() // Gravity was finished above.
-      await page.keyboard.press('Digit2')
+      // The catalog leads straight into the experiment and remembers what is finished.
+      await page.evaluate(() => window.lab.bus.emit('experiment:done', { experimentId: 'orbit' }))
+      await page.locator('.cat-done:not([hidden])').waitFor()
+      await choose(page, 'Uyduyu')
       await inScene(page, 'planet-lab')
       await page.locator('.orbit .tg-card:not([hidden])').waitFor()
       await page.keyboard.press('Space')
@@ -188,9 +143,9 @@ try {
     }
     if (path === '/dev/chem') {
       // The whole experiment with the keyboard: pour, drip, three metals, three electrons.
-      const title = text => page.locator('.lp-page h2', { hasText: text }).waitFor({ timeout: 60000 })
+      const title = text => page.locator('.pd-page h2', { hasText: text }).waitFor({ timeout: 60000 })
       const ready = async () => {
-        await page.locator('.lp-tag.goal:not([hidden])').waitFor()
+        await page.locator('.pd-tag.goal:not([hidden])').waitFor()
         await page.evaluate(() => document.activeElement?.blur())
       }
       const select = async text => {
@@ -198,9 +153,11 @@ try {
         await ready()
         await page.keyboard.press('Enter')
       }
-      const next = page.locator('.lp-page > .lp-main')
-      await page.locator('.lp-sheet .lp-main').click()
+      const next = page.locator('.pd-page > .pd-main')
+      await page.locator('.pd-sheet .pd-main').click()
+      await page.mouse.move(5, 5) // A pointed object shows its own name instead of the next step.
       await page.keyboard.press('Digit3')
+      for (const step of ['Önlüğünü', 'Ellerini', 'Gözlüğünü', 'Eldivenini']) await select(step)
       await title('Kabı suyla')
       await page.keyboard.press('Escape')
       await page.getByText('Duraklatıldı').waitFor()
@@ -208,7 +165,7 @@ try {
       for (const step of ['Kabı suyla', 'Suyu dök', 'Belirteç', 'Üç damla', 'Lityum', 'Suya bırak']) await select(step)
       await title('Ne oldu')
       await page.keyboard.press('Digit1') // Wrong: the second try gives 8 points.
-      await page.locator('.lp-options .wrong').waitFor()
+      await page.locator('.pd-options .wrong').waitFor()
       await page.keyboard.press('Digit1') // The numbers count the answers that are left.
       await next.click()
       for (const step of ['Sodyum', 'Suya bırak']) await select(step)
@@ -221,7 +178,7 @@ try {
       await shot(page, 'potassium')
       await title('Elektronu')
       for (const name of ['Lityum', 'Sodyum', 'Potasyum']) {
-        await page.locator('.lp-page', { hasText: name + ' atomunun' }).waitFor({ timeout: 60000 })
+        await page.locator('.pd-page', { hasText: name + ' atomunun' }).waitFor({ timeout: 60000 })
         await ready()
         await page.keyboard.down('Enter')
         await page.locator('[data-page=data]', { hasText: new RegExp(name + '\\d+ kJ') }).waitFor({ state: 'attached', timeout: 60000 })
@@ -230,12 +187,28 @@ try {
       await title('Neden')
       await page.keyboard.press('Digit1')
       await next.click()
-      await page.locator('.lp-sheet h2', { hasText: 'Puanın %93' }).waitFor()
+      await page.locator('.pd-sheet h2', { hasText: 'Puanın %93' }).waitFor()
       await shot(page, 'chemistry-end')
-      await page.getByText('Ana salona dön').click()
+      await page.getByText('Deneylere dön').click()
       await inScene(page, 'hub')
     }
     if (path === '/dev/physics') {
+      // Gravity: measure on Earth, travel to Mars and measure again.
+      await page.keyboard.press('KeyA', { delay: 1000 })
+      await page.keyboard.down('KeyW')
+      const lab = page.locator('dialog.lab-panel[open]')
+      await lab.waitFor()
+      await page.keyboard.up('KeyW')
+      await page.keyboard.press('Space')
+      await lab.locator('tr.earth', { hasText: '9,79' }).waitFor()
+      await lab.getByText("Mars'a Işınlan").click()
+      await page.locator('.hud-title', { hasText: 'Mars' }).waitFor()
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')
+      await lab.getByText('Topu Bırak').or(lab.getByText('Tekrar Bırak')).click()
+      await lab.locator('tr.mars', { hasText: '3,70' }).waitFor()
+      await shot(page, 'mars')
+      await page.reload() // The challenge below starts from the door.
+      await inScene(page, scene)
       // Can's challenge: the mark that hits on Earth misses on Mars.
       await page.keyboard.down('KeyW')
       await page.keyboard.down('KeyA')
