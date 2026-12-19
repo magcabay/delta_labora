@@ -21,6 +21,7 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 | Kimya cam malzemeleri, bek, mikroskop | [Poly Haven](https://polyhaven.com/): `chemistry_set`, `bunsen_burner`, `industrial_microscope` · CC0 |
 | Kimyadaki el modeli | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), generic-hand · © 2019 Amazon · MIT |
 | Gezegen yüzeyi, bulut atmosferi ve bulut dokusu (`src/planet/procedural.js`) | [threejs-procedural-planets](https://github.com/dgreenheck/threejs-procedural-planets) · © 2023 Daniel Greenheck · MIT; simplex gürültü Ian McEwan, Ashima Arts |
+| Işığın kırılması: Snell yasasının vektör biçimi ve Fresnel yansıması (`src/physics/optics.js`) | [Ray Optics Simulation](https://github.com/ricktu288/ray-optics), `src/core/sceneObjs/BaseGlass.js` · © 2024 The Ray Optics Simulation authors and contributors · Apache License 2.0 |
 | Tüy ve gülle ekran resmi, tasarım görselleri | Ekip tarafından Gemini ile üretildi |
 
 ## El modelinin lisansı (MIT)
@@ -73,4 +74,25 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## Kırılma hesabının lisansı (Apache 2.0)
+
+`src/physics/optics.js` içindeki kırılma ve yansıma hesabı Ray Optics Simulation'dan uyarlanmıştır.
+Değişikliklerimiz: yalnız iki boyut ve tek düz yüzey, yüzey birleştirme, ışın bölme ve renk çıkarıldı, açılar derece.
+
+```text
+Copyright 2024 The Ray Optics Simulation authors and contributors
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
 ```
