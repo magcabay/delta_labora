@@ -15,7 +15,7 @@ export function clean(data) {
     if (!isObject(page)) continue
     pages[id] = {
       title: text(page.title), stages: strings(page.stages), stage: count(page.stage) ?? 0, done: page.done === true, score: count(page.score), time: text(page.time), date: count(page.date) ?? 0,
-      note: text(page.note), learned: strings(page.learned), wrong: count(page.wrong) ?? 0, seconds: count(page.seconds),
+      note: text(page.note), exam: text(page.exam), learned: strings(page.learned), wrong: count(page.wrong) ?? 0, seconds: count(page.seconds),
       stuck: isObject(page.stuck) && text(page.stuck.stem) ? { stem: page.stuck.stem, tries: count(page.stuck.tries) ?? 2 } : null,
       columns: strings(page.columns), rows: Array.isArray(page.rows) ? page.rows.filter(Array.isArray) : []
     }

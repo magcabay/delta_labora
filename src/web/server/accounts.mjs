@@ -120,8 +120,8 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
     const pages = {}
     for (const [id, page] of Object.entries(isObject(journal) ? journal : {}).slice(0, 60)) {
       if (!isObject(page)) continue
-      const { title, stages, stage, score, time, done, date, note, wrong, stuck, learned } = page
-      pages[id] = { title, stages, stage, score, time, done, date, note, wrong, stuck, learned }
+      const { title, stages, stage, score, time, done, date, note, wrong, stuck, learned, exam } = page
+      pages[id] = { title, stages, stage, score, time, done, date, note, wrong, stuck, learned, exam }
     }
     return { id: student.id, name: student.name, grade: student.grade ?? null, seen: student.seen ?? null, progress: { profile: { completedExperiments: profile?.completedExperiments ?? [], cards: profile?.cards ?? [] }, journal: pages, finds: finds ?? [], ideas: ideas ?? [] } }
   }

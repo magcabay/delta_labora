@@ -88,7 +88,7 @@ export function notebook(app) {
   if (away) return away
   const { pages } = summary(snapshot())
   const sheet = page => {
-    const state = page.done ? `<span class="lb-state done">${icon('done', 16)}Tamamlandı${page.score === undefined ? '' : ` · Puan %${page.score}`}${page.time ? ` · ${escape(page.time)}` : ''}</span>` : `<span class="lb-state">${escape(page.stages[page.stage] ?? 'Başlangıç')} adımında</span>`
+    const state = page.done ? `<span class="lb-state done">${icon('done', 16)}Tamamlandı${page.score === undefined ? '' : ` · Puan %${page.score}`}${page.exam ? ` · Sınav ${escape(page.exam)}` : ''}${page.time ? ` · ${escape(page.time)}` : ''}</span>` : `<span class="lb-state">${escape(page.stages[page.stage] ?? 'Başlangıç')} adımında</span>`
     return `<article class="sheet" id="sayfa-${escape(page.key)}"><header><div><h2>${escape(page.title || page.choice?.title || 'Deney')}</h2><time>${day(page.date)}</time></div>${state}</header>
       ${page.rows.length ? `<div class="scroll"><table><caption>Ölçümlerim</caption><thead><tr>${page.columns.map(name => `<th>${escape(name)}</th>`).join('')}</tr></thead><tbody>${page.rows.map(row => `<tr>${row.map(cell => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
       ${page.learned.length ? `<h3>Kanıtladıklarım</h3><ul class="ticks">${page.learned.map(line => `<li>${icon('check', 18)}${escape(line)}</li>`).join('')}</ul>` : ''}

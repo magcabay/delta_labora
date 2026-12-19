@@ -91,9 +91,9 @@ ve yaklaşık 3 MB ekliyor; karar Miraç'ta.
 - [x] Öğrenci, öğretmen, veli, hakkında, gizlilik ve koşullar sayfaları (kod)
 
 ### Sırada
-- [ ] `site.css`: renkler, yazı tipi, düğme, alan, kart, gezinme, altbilgi, pencere, bildirim
-- [ ] `pages.css`: her sayfanın düzeni, mobil, yazdırma, az hareket
-- [ ] `npm run build` yeniden çalışsın (şu an iki CSS dosyası eksik olduğu için durur)
+- [x] `site.css`: renkler, yazı tipi, düğme, alan, kart, gezinme, altbilgi, pencere, bildirim
+- [x] `pages.css`: her sayfanın düzeni, mobil, yazdırma, az hareket
+- [x] `npm run build` yeniden çalışıyor
 - [ ] `src/web/web.test.mjs`: birleştirme, durum, rozet, yönlendirme ve hesap sunucusu testleri; `npm test` içine ekle
 - [ ] `test/browser.mjs`: `/` artık yeni site; eski katalog beklentilerini güncelle
 - [ ] Chrome kontrolü: 1920x1080, 1440x900, 1366x768, 1024x768, 768x1024, 390x844, 360x800. Taşma, boş bağlantı ve konsol hatası olmamalı
