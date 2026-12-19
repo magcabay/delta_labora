@@ -183,6 +183,7 @@ export function createOrbitLabScene() {
     }
     if (back) {
       pad.resume(saved)
+      shots = saved.rows?.length ?? 0 // Rows are keyed by shot number; new shots come after the saved ones.
       guess = saved.guess ?? 2
     } else {
       pad.mission('Görev: haberleşme uydusu', STORY)
