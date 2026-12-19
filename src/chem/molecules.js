@@ -15,6 +15,7 @@ const SHAPE = {
   cl: [['Cl', 0, 0]],
   dye: [['dye', 0, 0], ['dye', .03, .012], ['dye', -.03, .012]],
   oil: [['C', -.05, 0], ['C', -.025, .012], ['C', 0, 0], ['C', .025, .012], ['C', .05, 0]],
+  h2: [['H', -.011, 0], ['H', .011, 0]],
   hco3: [['C', 0, 0], ['O', .028, 0], ['O', -.016, .024], ['O', -.016, -.024], ['H', .045, .01]]
 }
 const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t)
@@ -75,6 +76,16 @@ const SCRIPTS = {
     label: 'Kuru tozlar tepkimeye girmez: yeni madde yok',
     list: [...[0, 1, 2, 3].map(i => ({ kind: 'hco3', from: [i * .05 - .075, -.03, 0], to: [i * .05 - .075, -.03, 0] })), ...[0, 1, 2, 3].map(i => ({ kind: i % 2 ? 'cl' : 'na', from: [i * .045 - .07, .05, 0], to: [i * .045 - .07, .05, 0] }))]
   },
+  alkali: {
+    label: '2Na + 2H₂O → 2Na⁺ + 2OH⁻ + H₂↑',
+    list: [
+      { kind: 'na', from: [-.03, .06, 0], to: [-.06, -.02, 0], move: [.2, 1.6] },
+      { kind: 'na', from: [.03, .06, 0], to: [.06, -.02, 0], move: [.2, 1.6] },
+      ...ring(4, .07, -.03).map((p, i) => ({ kind: 'water', from: p, to: p, hide: 1.8 + i * .1 })),
+      ...ring(2, .05, -.04).map((p, i) => ({ kind: 'oh', from: p, to: [p[0] * 1.6, -.07, p[2]], show: 1.9 + i * .1, move: [2, 3.5] })),
+      { kind: 'h2', from: [0, -.02, 0], to: [0, .2, 0], show: 2, move: [2.2, 5] }
+    ]
+  },
   dilute: {
     label: 'Moleküller birbirine dağılır, yeni madde oluşmaz',
     list: ring(8, .08).map((p, i) => ({ kind: 'water', from: [i < 4 ? -.07 : .07, (i % 4) * .04 - .06, 0], to: p, move: [.3, 2.6] }))
@@ -134,7 +145,7 @@ export function createMicroView() {
   return {
     group,
     /** Opens the bubble at `at`, linked by a thin line down to `base` (the top of the glass). */
-    play(kind, at, base, scale = 1) {
+    play(kind, at, base, scale = 1, text) {
       size = scale
       clear()
       script = SCRIPTS[kind]
@@ -144,7 +155,7 @@ export function createMicroView() {
       const gap = Math.max(.01, (at.y - base.y) / scale - R)
       stem.scale.y = gap
       stem.position.y = -R - gap / 2
-      write(script.label)
+      write(text ?? script.label)
       molecules = script.list.map(build)
       time = 0
       grow = 0
