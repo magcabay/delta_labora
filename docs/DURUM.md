@@ -50,14 +50,15 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - 0 · Tahmin (POE) kartı (`prediction.js`). Tüy ve Gülle masasına yaklaşınca açılır; üst çubukta `hud.steps(0)`.
 - 1 · Yerçekimi deneyi (`gravity.js`, `tower.js`, `fall.js`): 10 m cam tüp, kıskaç, iki lazer kapısı, kronometre, 0,1 s'lik stroboskop izleri, g = 2h/t². Dünya 1,429 s → 9,79; Mars 2,325 s → 3,70. Mars aynı sahnede ortam değişimi (`mars.js`), oyuncuya `gravity: 3.7`.
 - 2 · Tüy ve gülle (`featherball.js`): iki 10 m tüp yan yana (Oda A hava, Oda B vakum odası), basınç ibresi ve göstergesi, hava zerreleri, savrulan tüy. Can ile ders akışı (`createLesson`, `feather-…` replikleri): top ve tüyü getir → havada bırak → pompayı getir → Oda B'yi boşalt → tekrar bırak. Havada top 1,431 s / tüy 8,418 s; vakumda ikisi 1,429 s. Hava direnci kare hızla büyür, hareket kapalı formülle zamandan hesaplanır.
+- 3 · Grafik (`chart.js`, panelde canvas): deney sürerken canlı ilerler, top inince donar. Yerçekiminde yükseklik-zaman: Dünya ve Mars aynı eksende, noktalar 0,1 s'lik stroboskop kareleri. Tüy-gullede hız-zaman (formülle hesaplanan): havada tüy 1,2 m/s'de yataylaşır, vakumda top ve tüy aynı düz çizgi. İmleçle değer ipucu, "Grafik verisi" tablosu, renk + kesikli çizgi + uç etiketleri.
 - Panel ve kamera iki deneyde ortak (`panel.css`, `stage.js`).
 
 **Sıradaki**
-1. Madde 3: grafik. Yerçekimi için yükseklik-zaman (Dünya ve Mars aynı eksende); tüy-gülle için hız-zaman (vakumda doğru, havadaki tüy yataylaşır)
-2. Madde 4: `experiment:done` gerçek ölçümle, "Hocaya anlat" → `teacher:open`
-3. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
+1. Madde 4: `experiment:done` gerçek ölçümle, "Hocaya anlat" → `teacher:open`. `graphData` grafikteki noktalardan doldurulacak
+2. Yerçekimi deneyini de Can'lı ders akışına almak (`gravity-…` replikleri hazır)
 
 **Ekibe not**
+- `test/browser.mjs` şu an fiziğe gelmeden, hub'da portala yürüme adımında (satır 59, `.hud-fade.on`) kalıyor; temiz `main`'de de aynı. Miraç'ın bakması gerek.
 - `test/browser.mjs` fizik adımı eski taslağı bekliyor (Yerçekimi'nde E → hemen hoca). Artık deney paneli açılıyor; hoca madde 4'te "Hocaya anlat" ile açılacak. Miraç testi ona göre güncellemeli.
 - Miraç için: `speakLocally` içinde konuşma `onstart` gelmeden `onend` verirse (ses çıkışı olmayan tarayıcıda oluyor) altyazı hemen kapanıyor. En az okuma süresi kadar beklemek iyi olabilir.
 - Öğrencinin tahmini sonuçla nasıl gönderilsin? `measurements` alan adlarına ekip karar verecek.
