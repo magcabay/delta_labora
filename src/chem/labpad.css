@@ -110,3 +110,7 @@ dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinit
 }
 /* On a low screen a long sheet reaches the step bar, which would cover its title. */
 @media (max-height: 840px) { .lab:has(.pd-sheet:not([hidden])) .pd-bar { visibility: hidden } }
+.pd-howto { position: absolute; right: 24px; top: 392px; width: 290px; padding: 16px 18px; border-radius: 18px; background: #fff; color: #1d2733; box-shadow: 0 18px 54px #0b3a6633; pointer-events: auto; font-size: 15px; animation: pd-howto .5s ease-out }
+.pd-howto ul { margin: 8px 0 12px; padding-left: 18px; line-height: 1.5 }
+.pd-howto button { padding: 8px 16px; border: 0; border-radius: 999px; background: #1c64c4; color: #fff; font-weight: 700 }
+@keyframes pd-howto { from { opacity: 0; translate: 0 16px } }
