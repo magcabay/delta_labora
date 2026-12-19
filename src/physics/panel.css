@@ -1,0 +1,55 @@
+/* Experiment panels. A non-modal dialog on the right; the apparatus stays visible on the left. */
+dialog.lab-panel {
+  position: fixed;
+  inset: 96px var(--edge) auto auto;
+  margin: 0;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 230px); /* Room below for Can's caption. */
+  overflow: auto;
+  padding: 20px 22px;
+  background: var(--panel);
+  backdrop-filter: blur(6px);
+  z-index: 2;
+}
+.lab-panel header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.lab-panel h2 { margin: 0; font-size: 21px }
+.lp-place { color: var(--blue); border-color: #45bdf788 }
+.lp-place.mars { color: var(--amber); border-color: var(--amber) }
+.lp-hint { margin: 10px 0 12px; color: var(--text); min-height: 3em; line-height: 1.4 }
+.lp-vars { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 6px; margin: 0 0 12px; font-size: 13px }
+.lp-vars div { padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px }
+.lp-vars dt { color: var(--muted); font-size: 12px }
+.lp-vars dd { margin: 0 }
+.lp-clock { display: flex; align-items: baseline; justify-content: center; gap: 10px; padding: 8px; border-radius: 10px; background: #050b16; border: 1px solid #45bdf766 }
+.lp-clock span { color: var(--muted); font-size: 18px }
+.lp-clock strong { font: 700 30px/1.2 ui-monospace, Consolas, monospace; color: var(--blue); font-variant-numeric: tabular-nums }
+.lp-formula { margin: 6px 0 12px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums }
+.lp-drop, .fp-pump { width: 100%; font-size: 17px; display: flex; justify-content: center; align-items: center; gap: .6em }
+.lp-drop kbd, .lp-close kbd { font-size: 12px; opacity: .75 }
+.lp-trials { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums }
+.lp-trials caption { text-align: left; color: var(--muted); margin-bottom: 4px }
+.lp-trials th { color: var(--muted); font-weight: 600; text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line) }
+.lp-trials td { text-align: right; padding: 4px 6px; border-bottom: 1px solid #ffffff12 }
+.lp-trials th:nth-child(2), .lp-trials td:nth-child(2) { text-align: left }
+.lp-trials tr.mars td:nth-child(2) { color: var(--amber) }
+.lp-trials tr.earth td:nth-child(2) { color: var(--blue) }
+.lp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+.lp-actions .btn { flex: 1 1 auto }
+.lp-travel.next, .fp-pump.next { background: var(--blue); border-color: var(--blue); color: #06182a }
+.fp-pump { margin-top: 8px }
+.fp-guess { margin: -4px 0 12px; color: var(--muted); font-size: 14px }
+.fp-guess b { color: var(--amber) }
+.fp-rooms { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px }
+.fp-room { padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: #050b1688 }
+.fp-room h3 { margin: 0; font-size: 13px; color: var(--muted); font-weight: 600 }
+.fp-pressure { font: 700 18px/1.4 ui-monospace, Consolas, monospace; color: var(--blue) }
+.fp-room.vacuum { border-color: var(--green) }
+.fp-room.vacuum .fp-pressure { color: var(--green) }
+.fp-room dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 6px 0 0; font-size: 13px; font-variant-numeric: tabular-nums }
+.fp-room dt { color: var(--muted) }
+.fp-room dd { margin: 0; text-align: right }
+.fp-room .gap { color: var(--amber); font-weight: 700 }
+.fp-room.vacuum .gap { color: var(--green) }
+@media (max-width: 760px) {
+  dialog.lab-panel { inset: auto 16px 16px 16px; width: auto; max-height: 55vh }
+}
