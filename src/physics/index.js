@@ -7,6 +7,9 @@ import { createLesson } from '../core/lesson.js'
 import { getPlayer } from '../core/player.js'
 import { createBall, createFeather, createPump, createStopwatch } from '../core/props.js'
 import { createRoom } from '../core/room.js'
+import { createCircuitScene } from './circuit-lab.js'
+import { createSpringScene } from './spring-lab.js'
+import { createFaradayScene } from './faraday-lab.js'
 import { DROP_HEIGHT, GRAVITY } from './fall.js'
 import { createFeatherExperiment } from './featherball.js'
 import { createGravityExperiment } from './gravity.js'
@@ -250,7 +253,7 @@ export function createPhysicsScene() {
     }
   }
 
-  return {
+  const hall = {
     id: 'physics-lab',
     init(context) {
       ctx = context
@@ -390,6 +393,32 @@ export function createPhysicsScene() {
       tower.dispose()
       mars.dispose()
       room.dispose()
+    }
+  }
+
+  // Experiments in the new design run in the first-person laboratory; the hall above keeps the older ones
+  // (and the browser test) until they move too. The catalog sends { play: id }, the teacher { retry: id }.
+  const benches = { [EXPERIMENTS.circuit]: createCircuitScene, spring: createSpringScene, faraday: createFaradayScene }, made = {}
+  let current = hall
+  return {
+    id: 'physics-lab',
+    init: context => hall.init(context),
+    async enter(params = {}) {
+      const id = params.play ?? params.retry ?? new URLSearchParams(location.search).get('play')
+      if (benches[id]) {
+        if (!made[id]) {
+          made[id] = benches[id]()
+          await made[id].init(ctx)
+        }
+        current = made[id]
+      } else current = hall
+      await current.enter(params)
+    },
+    update: dt => current.update(dt),
+    exit: () => current.exit(),
+    dispose() {
+      hall.dispose()
+      for (const scene of Object.values(made)) scene.dispose()
     }
   }
 }
