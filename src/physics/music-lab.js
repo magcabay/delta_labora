@@ -43,7 +43,7 @@ const BENCH = DISH.y, SAFE = 8, FOV = 50
 /** Each experiment shows one instrument, right of the tablet on the left. */
 const VIEW = {
   piano: { eye: new T.Vector3(.42, 1.3, .44), look: new T.Vector3(.34, .95, -.08) },
-  guitar: { eye: new T.Vector3(.25, 1.52, .62), look: new T.Vector3(.23, .96, -.42) }
+  guitar: { eye: new T.Vector3(.15, 1.52, .62), look: new T.Vector3(.13, .96, -.42) }
 }
 /** Piano: two octaves from Do4, white keys from the left end. */
 const PIANO = { x: .215, z: .02, white: .0235, low: 60, high: 83 }
@@ -167,12 +167,13 @@ function createMusicScene(kind) {
       if (!analyser) return resolve({ frequency: -1, level: 0, wave: null })
       const wave = new Float32Array(analyser.fftSize)
       analyser.getFloatTimeDomainData(wave)
-      const part = wave.subarray(0, 2048)
+      // The newest half: in the first ~80 ms of a pluck the wave repeats only every third period.
+      const part = wave.subarray(wave.length - 2048)
       let frequency = pitchOf(part, audio.sampleRate)
       // A recording can show its octave above or below; the meter keeps the reading nearest the string.
       if (frequency > 0 && expected) for (const k of [.5, 2]) if (Math.abs(Math.log2(frequency * k / expected)) < Math.abs(Math.log2(frequency / expected))) frequency *= k
       resolve({ frequency, level: loudness(part), wave })
-    }, 160))
+    }, 220))
   }
 
   // ---- The bench ----------------------------------------------------------------------------
@@ -365,7 +366,8 @@ function createMusicScene(kind) {
     hand.pose('flat')
     hand.goal.at.copy(at)
     hand.goal.turn = [0, .1, -Math.PI / 2]
-    await timeline.wait(.35)
+    // Leaving the room clears the timeline; the hand needs no more than that.
+    try { await timeline.wait(.35) } catch { return }
     hand.pose('relaxed')
     hand.goal.rest = true
   }
@@ -443,7 +445,7 @@ function createMusicScene(kind) {
   }
   function step(index) {
     pad.stage(index)
-    pad.progress(index / STAGES.length)
+    pad.progress(index / STAGES[kind].length)
   }
   const until = test => test() ? Promise.resolve() : stoppable(new Promise(resolve => { watch = () => { if (test()) { watch = null; resolve() } } }))
   function buttons(labels, onPress) {
