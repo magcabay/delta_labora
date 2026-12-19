@@ -34,12 +34,19 @@
 :is(.cat-hero button, .cat-go):hover { background: #005cae }
 .cat-say { position: absolute; left: 0; top: 0; width: max-content; max-width: 250px; padding: 12px 16px; border-radius: 16px 16px 4px 16px; background: #fff; box-shadow: 0 10px 30px #0b3a6626; font-size: 16px; line-height: 1.35; pointer-events: none }
 .cat-say b { color: #0070d1 }
-.cat-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
-.cat-card { display: grid; grid-template-columns: 40% 1fr; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: #f6f9f9; color: inherit; text-align: left; box-shadow: 0 14px 44px #0b3a6626; transition: translate .25s, box-shadow .25s }
+.cat-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px }
+.cat-card[hidden] { display: none }
+.cat-subjects { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px }
+.cat-subjects button { padding: 9px 18px; border: 0; border-radius: 99px; background: #fff; color: #013d70; font-size: 16px; font-weight: 650; box-shadow: 0 4px 14px #0b3a661f }
+.cat-subjects button:hover { background: #e8f2fc }
+.cat-subjects button[aria-pressed='true'] { background: #0070d1; color: #fff }
+.cat-soon { margin: 0; padding: 26px; border-radius: 20px; background: #fff; font-size: 18px; color: #3a4d61 }
+.cat-soon[hidden] { display: none }
+.cat-card { display: grid; grid-template-columns: 34% 1fr; padding: 0; border: 0; border-radius: 20px; overflow: hidden; background: #f6f9f9; color: inherit; text-align: left; box-shadow: 0 14px 44px #0b3a6626; transition: translate .25s, box-shadow .25s }
 .cat-card:is(:hover, :focus-visible) { translate: 0 -5px; box-shadow: 0 22px 60px #0b3a6640; outline: 3px solid #0070d1; outline-offset: 0 }
 .cat-card img { width: 100%; height: 100%; min-height: 188px; object-fit: cover }
-.cat-body { display: flex; flex-direction: column; gap: 8px; padding: 22px 24px; font-size: 16px; line-height: 1.42; color: #4b5a69 }
-.cat-body strong { font-size: clamp(20px, 1.65vw, 26px); line-height: 1.15; letter-spacing: -.02em; color: #013d70 }
+.cat-body { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px; font-size: 15.5px; line-height: 1.42; color: #4b5a69 }
+.cat-body strong { font-size: clamp(19px, 1.45vw, 24px); line-height: 1.15; letter-spacing: -.02em; color: #013d70 }
 .cat-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto }
 .cat-tags i { display: flex; align-items: center; gap: 6px; padding: 5px 13px; border-radius: 99px; background: #cfe3f8; color: #12324f; font-style: normal; font-size: 14px }
 .cat-tags svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round }

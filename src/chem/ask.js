@@ -27,7 +27,7 @@ export function createAsk({ root, context, command, say, quiet }) {
     <header><strong>Can ile konuş</strong><button type="button" aria-label="Kapat">×</button></header>
     <div class="ask-log" role="log"></div>
     <canvas class="ask-wave" width="480" height="60" hidden></canvas>
-    <form><input maxlength="${MAX}" autocomplete="off" placeholder="Neden pembe oldu?" aria-label="Sorun"><button type="button" class="ask-mic" aria-label="Sesle sor">${MIC}</button><button class="ask-send">Sor</button></form>`
+    <form><input maxlength="${MAX}" autocomplete="off" placeholder="Neden böyle oldu?" aria-label="Sorun"><button type="button" class="ask-mic" aria-label="Sesle sor">${MIC}</button><button class="ask-send">Sor</button></form>`
   root.append(open, box)
   const log = box.querySelector('.ask-log'), field = box.querySelector('input'), wave = box.querySelector('canvas'), micButton = box.querySelector('.ask-mic')
   const bars = new Float32Array(32)
@@ -103,7 +103,7 @@ export function createAsk({ root, context, command, say, quiet }) {
       wave.hidden = true
       return document.activeElement?.blur()
     }
-    if (!log.childElementCount) bubble('can', 'Neden ya da nasıl diye sor, anlatayım. “Suyu dök” ya da “ipucu ver” dersen onu da yaparım.')
+    if (!log.childElementCount) bubble('can', 'Neden ya da nasıl diye sor, anlatayım. Ne yapacağımı söylersen onu da yaparım.')
     field.focus()
   }
   open.onclick = () => show(true)

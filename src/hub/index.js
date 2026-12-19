@@ -5,7 +5,7 @@ import { createWater } from '../chem/water.js'
 import { createCan } from '../core/can.js'
 import { disposeTree } from '../core/room.js'
 import { hush } from '../core/speech.js'
-import { CHOICES, STEPS } from './experiments.js'
+import { CHOICES, STEPS, SUBJECTS } from './experiments.js'
 import './catalog.css'
 
 const FOV = 46, EYE = [-.5, 1.62, 1.45], LOOK = [-.5, 1.06, -.3]
@@ -27,10 +27,14 @@ export function createHubScene() {
       <form><input name="name" required maxlength="24" autocomplete="off" placeholder="Adın ne?" aria-label="Adın"><button>Deneye başla</button></form>
     </section>
     <p class="cat-say"><b>Can</b> “${CHOICES[0].claim}”</p>
+    <div class="cat-bottom">
+    <nav class="cat-subjects" aria-label="Ders seç">${SUBJECTS.map((name, i) => `<button type="button" aria-pressed="${!i}">${name}</button>`).join('')}</nav>
+    <p class="cat-soon" hidden>Bu dersin deneyi hazırlanıyor. Şimdilik başka bir ders seç.</p>
     <section class="cat-list" aria-label="Deneyler">${CHOICES.map(({ subject, minutes, title, text, image }) => `
       <button type="button" class="cat-card"><img src="${image}" alt=""><span class="cat-body"><strong>${title}</strong><span>${text}</span>
         <span class="cat-tags"><i>${subject}</i><i>${CLOCK}${minutes} dk</i><i class="cat-done" hidden>Tamamlandı</i></span></span></button>`).join('')}
     </section>
+    </div>
     </div>
     <section class="cat-how">
       <h2>Bir deney nasıl ilerler?</h2>
@@ -88,6 +92,14 @@ export function createHubScene() {
   cards.forEach((card, i) => {
     card.onclick = () => open(CHOICES[i])
     card.onpointerenter = card.onfocus = () => { bubble.lastChild.textContent = ` “${CHOICES[i].claim}”` }
+  })
+  const subjects = [...page.querySelectorAll('.cat-subjects button')]
+  subjects.forEach((button, i) => {
+    button.onclick = () => {
+      for (const other of subjects) other.setAttribute('aria-pressed', other === button)
+      cards.forEach((card, k) => { card.hidden = i > 0 && CHOICES[k].subject !== SUBJECTS[i] })
+      page.querySelector('.cat-soon').hidden = cards.some(card => !card.hidden)
+    }
   })
   const pointermove = ({ clientX, clientY }) => {
     mouse.x = clientX / innerWidth - .5

@@ -4,7 +4,7 @@ export const DISH = { x: .16, y: .92, z: -.04, r: .31, h: .17, level: .105 }
 const { r: R, level: LEVEL } = DISH
 
 /** One pool of soft round particles. glow: light that adds up (flames, sparks), else matter (steam, bubbles). */
-function createParticles(count, glow) {
+export function createParticles(count, glow) {
   const geometry = new T.BufferGeometry(), at = new Float32Array(count * 3), tint = new Float32Array(count * 4), size = new Float32Array(count)
   geometry.setAttribute('position', new T.BufferAttribute(at, 3))
   geometry.setAttribute('tint', new T.BufferAttribute(tint, 4))

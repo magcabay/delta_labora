@@ -1,10 +1,14 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 import orbit from '../assets/choose-orbit.webp'
 import alkali from '../assets/choose-alkali.webp'
+import free from '../assets/choose-free.webp'
 import stepLearn from '../assets/step-learn.webp'
 import stepPrepare from '../assets/step-prepare.webp'
 import stepDo from '../assets/step-do.webp'
 import stepProve from '../assets/step-prove.webp'
+
+/** Subjects the student can choose. One without an experiment says that it is coming. */
+export const SUBJECTS = ['Tümü', 'Kimya', 'Fizik', 'Uzay', 'Biyoloji', 'Serbest']
 
 /** How every experiment runs. */
 export const STEPS = [
@@ -21,5 +25,8 @@ export const CHOICES = [
     goals: ['Suyun neden pembe olduğunu açıklarsın', 'Çıkan gazın ne olduğunu bulursun', 'Aynı ailenin neden farklı davrandığını kanıtlarsın', 'Evde güvenli bir belirteç denersin'], level: 'Lise 9–12' },
   { id: EXPERIMENTS.orbit, to: 'planet-lab', subject: 'Uzay', minutes: 5, title: 'Uyduyu yörüngeye oturt', text: 'Hızı ayarla, uyduyu Dünya’nın çevresinde tut ve yerçekimini kapat.', claim: 'Uzayda yerçekimi yok!', image: orbit,
     about: 'Uyduyu çok yavaş fırlatırsan düşer, çok hızlı fırlatırsan kaçar. Doğru hızı kendin bulur, sonra yerçekimini kapatıp ne olduğuna bakarsın.',
-    goals: ['Uydunun neden düşmediğini açıklarsın', 'Yörünge için gereken hızı bulursun', 'Yerçekimi olmasa ne olacağını görürsün'], level: 'Ortaokul ve lise' }
+    goals: ['Uydunun neden düşmediğini açıklarsın', 'Yörünge için gereken hızı bulursun', 'Yerçekimi olmasa ne olacağını görürsün'], level: 'Ortaokul ve lise' },
+  { id: 'free', to: 'free-lab', subject: 'Serbest', minutes: 10, title: 'Serbest laboratuvar', text: 'Sekiz maddeyi istediğin gibi karıştır. Tehlikeliyse Can durdurur.', claim: 'Her şeyi karıştırabilirsin, bir şey olmaz!', image: free,
+    about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
+    goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }
 ]

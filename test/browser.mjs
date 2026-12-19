@@ -53,10 +53,13 @@ try {
   await player.waitForTimeout(2500)
   await shot(player, 'hub')
   // No name, no experiment.
+  await player.getByRole('button', { name: 'Kimya', exact: true }).click()
+  assert.equal(await player.locator('.cat-card:visible').count(), 1)
   await player.locator('.cat-card').first().click()
   await player.locator('.cat-go').click()
   assert.equal(await player.evaluate(() => document.body.dataset.scene), 'hub')
   await player.locator('.cat-back').click()
+  await player.getByRole('button', { name: 'Tümü', exact: true }).click()
   await choose(player, 'Suya atılan')
   await player.locator('.hud-fade.on').waitFor()
   await inScene(player, 'chem-lab')
@@ -143,6 +146,34 @@ try {
       await shot(page, 'orbit')
       await page.keyboard.press('KeyH')
       await inScene(page, 'hub')
+      // Free laboratory: a safe pair is mixed, a dangerous one is stopped; both need a reason.
+      await choose(page, 'Serbest laboratuvar')
+      await inScene(page, 'free-lab')
+      const lab = page.locator('dialog.lab[open]'), heading = text => lab.locator('.pd-page h2', { hasText: text }).waitFor({ timeout: 60000 })
+      const order = async text => {
+        await lab.getByLabel('Sorun').fill(text)
+        await lab.getByLabel('Sorun').press('Enter')
+      }
+      await lab.locator('.ask-open').press('Enter')
+      for (const [first, second, guess, stopped, reason] of [['sirke', 'karbonat', 'Köpürür', false, 'Karbonattan'], ['çamaşır suyu', 'limon suyu', 'Tehlikeli', true, 'klora dönüştürür']]) {
+        await heading('Bir madde')
+        await order(first)
+        await heading('İkinci madde')
+        await order(second)
+        await heading('Önce tahmin')
+        await lab.locator('.pd-options button', { hasText: guess }).press('Enter')
+        if (stopped) {
+          await heading('Dur!')
+          await shot(page, 'danger')
+          await lab.locator('.pd-row .pd-main').press('Enter')
+        }
+        await heading('Keşfi kanıtla')
+        await lab.locator('.pd-options button', { hasText: reason }).press('Enter')
+        await lab.locator('.pd-page .pd-main').press('Enter')
+        await heading('Yeni keşif')
+        await lab.locator('.pd-row .pd-main').press('Enter')
+      }
+      await shot(page, 'free')
     }
     if (path === '/dev/chem') {
       // The whole experiment with the keyboard: pour, drip, three metals, three electrons.

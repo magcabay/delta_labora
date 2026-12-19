@@ -9,7 +9,7 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6
  * Tablet of the student: mission, theory and data, questions with points, pause and the final report.
  * It stays open for the whole experiment; the laboratory behind it can be clicked.
  */
-export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome }) {
+export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome }) {
   const root = document.createElement('dialog')
   root.className = 'lab'
   root.setAttribute('aria-label', 'Laboratuvar tableti')
@@ -51,6 +51,10 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
   }
   const points = () => possible ? Math.round(score / possible * 100) : 0
   function drawData() {
+    if (columns) {
+      page('data').innerHTML = rows.size ? `<table><thead><tr>${columns.map(name => `<th>${name}</th>`).join('')}</tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p>${empty}</p>`
+      return
+    }
     page('data').innerHTML = rows.size
       ? `<table><thead><tr><th>Metal</th><th>Süre</th><th>Gözlem</th></tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="pd-small">Pirinç tanesi kadar parça için yaklaşık süreler.</p>`
       : '<p>Henüz ölçüm yok. Deneyi yaptıkça burası kendiliğinden dolar.</p>'

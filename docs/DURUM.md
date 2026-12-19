@@ -54,7 +54,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
 
 **Miraç'ın sıradaki işleri (buradan devam et)**
-1. [ ] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.
+1. [x] **Ders seçme:** girişteki deney kartlarının üstüne ders düğmeleri: Tümü, Kimya, Fizik, Uzay, Biyoloji, Serbest (`src/hub/index.js`, dersler `experiments.js` içindeki `subject`). Deneyi olmayan ders "yakında" görünür.
 2. [ ] **Gezegenini şekillendir** (`src/planet/shape.js`, sahne `free-lab` gibi ayrı kimlik, ör. `world-lab`):
    - Kaynak: https://github.com/dgreenheck/threejs-procedural-planets (MIT). `index.html` içindeki `terrainHeight` ve `planet-frag-shader` alınır; CREDITS.md'ye yazılır.
    - Üç sürgü: yıldıza uzaklık (0,3–2 AB), sera etkisi, su miktarı. Sıcaklık: `T = 278,6 K · (1 − A)^¼ / √d + sera`. Dünya: A 0,3, sera 33 K → yaklaşık 288 K. Venüs: 0,72 AB, A 0,77, sera yaklaşık 505 K → yaklaşık 737 K. Mars: 1,52 AB, A 0,25, sera yaklaşık 5 K → yaklaşık 215 K.
