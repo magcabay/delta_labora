@@ -71,9 +71,11 @@ export function createCharacter() {
   }
   const left = arm(-1), right = arm(1), legLeft = leg(-1), legRight = leg(1)
 
-  let phase = 0, stride = 0, time = 0
+  let phase = 0, stride = 0, time = 0, hold = 0
   return {
     root,
+    /** Holds both arms forward, for something attached to anchors.torso. */
+    carrying: false,
     anchors: { head, torso, armLeft: left.pivot, armRight: right.pivot, handLeft: left.hand, handRight: right.hand },
     /**
      * @param {number} dt
@@ -88,8 +90,9 @@ export function createCharacter() {
       const swing = Math.sin(phase) * stride
       legLeft.rotation.x = swing * .7
       legRight.rotation.x = -swing * .7
-      left.pivot.rotation.x = -swing * .6
-      right.pivot.rotation.x = swing * .6
+      hold = T.MathUtils.damp(hold, this.carrying ? 1 : 0, 9, dt)
+      left.pivot.rotation.x = -swing * .6 * (1 - hold) + hold * 1.15
+      right.pivot.rotation.x = swing * .6 * (1 - hold) + hold * 1.15
       const open = .14 + spread + (airborne ? .5 : 0)
       left.pivot.rotation.z = T.MathUtils.damp(left.pivot.rotation.z, -open, 8, dt)
       right.pivot.rotation.z = T.MathUtils.damp(right.pivot.rotation.z, open, 8, dt)

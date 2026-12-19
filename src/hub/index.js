@@ -66,14 +66,15 @@ export function createHubScene() {
   async function welcome() {
     welcomed = true
     const name = await askName(ctx.store.name)
+    ctx.input.lock()
     ctx.store.set({ name })
     can.wave(5)
     intro = { time: 0 }
     await narrate(can, [
-      { text: `Hoş geldin ${name}! Ben Can, bilim arkadaşın.` },
-      { text: 'Baştan söyleyeyim: bence ağır cisimler her zaman daha hızlı düşer!', mood: 'stubborn' },
-      { text: 'Yanıldığımı düşünüyorsan deneyle kanıtla.', mood: 'thinking' },
-      { text: 'Ama önce solundaki güvenlik alanına gel, ekipmanlarını takalım.' }
+      { id: 'welcome-1', text: `Hoş geldin ${name}! Ben Can, bilim arkadaşın.` },
+      { id: 'welcome-2', mood: 'stubborn' },
+      { id: 'welcome-3', mood: 'thinking' },
+      { id: 'welcome-4' }
     ])
   }
   /** Circles from the student's face to the normal camera behind the back. */
@@ -114,7 +115,7 @@ export function createHubScene() {
         portals.push(portal)
         const travel = () => ctx.bus.emit('scene:goto', { to })
         const at = distance => ({ x: x + Math.sin(turn) * distance, z: z + Math.cos(turn) * distance })
-        spots.add({ ...at(2.4), radius: 1.7, label: use, use: travel })
+        spots.add({ ...at(2.4), radius: 1.7, auto: false, label: use, use: travel })
         spots.add({ ...at(.3), touch: true, label: use, use: travel })
       }
 
@@ -123,7 +124,7 @@ export function createHubScene() {
       group.add(can.root)
       safety = createSafetyArea(player, can)
       group.add(safety.group)
-      const dress = { ...safety.spot, label: 'Önlük, gözlük ve eldiveni tak', use: () => safety.dress() }
+      const dress = { ...safety.spot, auto: false, label: 'Önlük, gözlük ve eldiveni tak', use: () => safety.dress() }
       dressSpots = [dress, { ...dress, radius: .6, touch: true }]
       dressSpots.forEach(spots.add)
     },

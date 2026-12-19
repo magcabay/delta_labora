@@ -31,6 +31,6 @@ for (const { out } of Object.values(pages)) {
   for (const text of ['AEGIS Attribution License', 'href="https://github.com/Mnilax/aegis"', 'href="https://x.com/mnilax"']) {
     assert(html.includes(text), out + ' is missing ' + text)
   }
-  assert(!/TEACHER_API_KEY|sk-ant-/.test(html), out + ' contains server secrets')
+  assert(!/_API_KEY|sk-ant-/.test(html), out + ' contains server secrets')
 }
 console.log('Unit and package checks passed.')

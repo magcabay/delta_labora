@@ -47,10 +47,12 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 - `getPlayer(ctx)`: `enter({ bounds, colliders, spawn, gravity })`, `update(dt)`, `exit()`.
   Eşya `player.character.anchors` noktalarına takılır ve sahne değişince üstte kalır.
 - **Yerçekimsiz uçuş:** `player.enter({ ..., gravity: 0 })`. WASD bakılan yöne iter, Boşluk yükseltir, C alçaltır, Shift hızlandırır. İtki kesilince öğrenci süzülmeye devam eder.
-- `createRoom()`: ışıklı oda, `addBench`, `addDoor`, `addSign`, `update(dt)`.
+- `createRoom({ theme })`: `physics`, `chemistry` veya `biology` temalı, dolaplı oda, `addBench`, `addDoor`, `addSign`, `update(dt)`.
 - `createCan()`: robot Can. `setMood`, `wave(sn)`, `talking = true`, `update(dt, bakılacakNokta)`.
+- `createLesson()`: Can ile birlikte, malzeme getirerek yapılan deney. Örnek: `/dev/lesson`.
+- `speak()`, `narrate()`, `hush()`: Can'ın sesi, bkz. [docs/SES.md](docs/SES.md). Sunucu ucu: `POST /api/speech { text }`.
 - `createPortal()`, `createSign()`, `createSpace()`: ışınlanma halkası, cam etiket, uzay arka planı.
-- `createInteractions(ctx, player.position)`: "E" ile kullanılan noktalar.
+- `createInteractions(ctx, player.position)`: yaklaşınca kendiliğinden çalışan noktalar. Öğrencinin karar vermesi gerekiyorsa `auto: false` (tıklama veya E).
 - `hud.toast(metin)`: kısa bildirim.
 - Açık bir `<dialog>` yürümeyi kendiliğinden durdurur.
 - `.jpg .png .webp .glb .mp3` dosyaları `import` edilince offline build'e gömülür.

@@ -4,9 +4,9 @@ import { createSign } from '../core/sign.js'
 import { createGear } from './gear.js'
 
 const ITEMS = [
-  { id: 'coat', label: 'Önlük', text: 'Önlük! Dökülen maddeler giysine ve tenine ulaşmaz.' },
-  { id: 'goggles', label: 'Gözlük', text: 'Gözlük! Sıçrayan damlalardan gözlerini korur.' },
-  { id: 'gloves', label: 'Eldiven', text: 'Ve eldiven! Ellerin artık güvende.' }
+  { id: 'coat', label: 'Önlük' },
+  { id: 'goggles', label: 'Gözlük' },
+  { id: 'gloves', label: 'Eldiven' }
 ]
 const STAGE = { x: -4.7, z: 3.4 }
 const smooth = t => t * t * (3 - 2 * t)
@@ -81,16 +81,16 @@ export function createSafetyArea(player, can) {
       player.position.copy(at).setY(.05)
       player.character.root.position.copy(player.position)
       player.character.root.rotation.y = -Math.PI / 2 // Faces the middle of the hall.
-      for (const { id, text } of ITEMS) {
+      for (const { id } of ITEMS) {
         wear(id)
-        if (!await narrate(can, [{ text }])) break
+        if (!await narrate(can, [{ id: 'gear-' + id }])) break
       }
       // If the voice was interrupted, the rest still goes on.
       for (const { id } of ITEMS) if (gear[id][0].mesh.parent === cases[ITEMS.findIndex(item => item.id === id)]) wear(id)
       await new Promise(resolve => setTimeout(resolve, 700))
       player.position.y = 0
       shot = null
-      narrate(can, [{ text: 'Harika görünüyorsun! Artık deneye hazırsın.', mood: 'convinced' }, { text: 'Mavi portaldan fizik laboratuvarına geçelim.' }])
+      narrate(can, [{ id: 'gear-done', mood: 'convinced' }, { id: 'gear-next' }])
     },
     update(dt, camera) {
       time += dt

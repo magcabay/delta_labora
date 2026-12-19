@@ -1,10 +1,12 @@
+import clips from 'voice-clips'
+import lines from '../assets/voice/lines.json'
 import { hud } from './hud.js'
 
 const synth = window.speechSynthesis
-let turn = 0
+let turn = 0, stopAudio = null
+let live = location.protocol !== 'file:'
 
 async function turkishVoice() {
-  const find = () => synth.getVoices().find(voice => voice.lang.replace('_', '-').startsWith('tr'))
   if (!synth) return null
   if (!synth.getVoices().length) {
     await Promise.race([
@@ -12,17 +14,45 @@ async function turkishVoice() {
       new Promise(resolve => setTimeout(resolve, 600))
     ])
   }
-  return find()
+  return synth.getVoices().find(voice => voice.lang.replace('_', '-').startsWith('tr'))
 }
 
-/**
- * Reads Turkish text aloud. Without a Turkish voice it waits for the reading time,
- * so captions still work. Browsers allow sound only after a click or key press.
- * @returns {Promise<void>} Resolves at the end
- */
-export async function speak(text) {
+/** Resolves true at the end, or false if the sound could not be played. */
+function play(url) {
+  return new Promise(resolve => {
+    const audio = new Audio(url)
+    const finish = played => {
+      stopAudio = null
+      resolve(played)
+    }
+    stopAudio = () => {
+      audio.pause()
+      finish(true)
+    }
+    audio.onended = () => finish(true)
+    audio.onerror = () => finish(false)
+    audio.play().catch(() => finish(false))
+  })
+}
+
+/** Natural voice from the local server. Empty when no key is set up. */
+async function download(text) {
+  if (!live) return null
+  try {
+    const response = await fetch('/api/speech', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }), signal: AbortSignal.timeout(6000)
+    })
+    if (response.status === 200) return URL.createObjectURL(await response.blob())
+    live = false
+  } catch { /* Offline for now: use the built-in voice. */ }
+  return null
+}
+
+async function speakLocally(text, mine) {
   const voice = await turkishVoice()
   const reading = 1200 + text.length * 62
+  if (mine !== turn) return
   return new Promise(resolve => {
     let timer = setTimeout(resolve, reading)
     if (!voice) return
@@ -40,9 +70,30 @@ export async function speak(text) {
   })
 }
 
+/**
+ * Speaks Turkish text: the recording of the line, else the live voice, else the
+ * computer's own voice, else silence for the reading time.
+ * Browsers allow sound only after a click or key press.
+ * @param {string} text
+ * @param {string} [id] Line in src/assets/voice/lines.json
+ */
+export async function speak(text, id) {
+  const mine = turn
+  if (clips[id] && await play(clips[id])) return
+  if (!id && mine === turn) {
+    const url = await download(text)
+    if (mine !== turn) return
+    const played = url && await play(url)
+    if (url) URL.revokeObjectURL(url)
+    if (played) return
+  }
+  if (mine === turn) await speakLocally(text, mine)
+}
+
 /** Stops the voice and hides the caption. */
 export function hush() {
   turn++
+  stopAudio?.()
   synth?.cancel()
   hud.say('')
 }
@@ -51,19 +102,22 @@ export function hush() {
  * Can says the lines one after another with captions, mood and mouth movement.
  * A new call or hush() interrupts it.
  * @param {ReturnType<typeof import('./can.js').createCan>} can
- * @param {Array<{text:string, mood?:string}>} lines
+ * @param {Array<{id?:string, text?:string, mood?:string}>} list Give an id from lines.json, a text, or both
  * @returns {Promise<boolean>} false when interrupted
  */
-export async function narrate(can, lines) {
+export async function narrate(can, list) {
   hush()
   const mine = turn
-  for (const { text, mood = 'happy' } of lines) {
+  for (const { id, text = lines[id], mood = 'happy' } of list) {
     can.setMood(mood)
     can.talking = true
     hud.say(text)
-    await speak(text)
+    await speak(text, id)
+    if (mine !== turn) {
+      // Whoever interrupted us may already be talking through the same Can.
+      return false
+    }
     can.talking = false
-    if (mine !== turn) return false
     await new Promise(resolve => setTimeout(resolve, 250))
     if (mine !== turn) return false
   }
