@@ -1,6 +1,6 @@
 # Ajan kuralları
 
-1. Önce PROJE_BRIEF.md ve CONTRACTS.md dosyalarını oku.
+1. Önce PROJE_BRIEF.md, CONTRACTS.md ve docs/DESIGN.md dosyalarını oku, kendi ekranlarının görsellerini aç.
 2. Yalnızca kendi modülünün klasörüne dokun: A `src/hub`, B `src/physics`, C `src/teacher`.
 3. Sözleşme veya ortak kod (`src/core`, `scripts`, `test`) değişecekse önce ekibe sor.
 4. Kendi dalında çalış (`modul-a`, `modul-b`, `modul-c`), küçük commit at, `main`'e PR aç.

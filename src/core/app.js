@@ -41,7 +41,7 @@ export async function createApp({ scenes, overlays, start }) {
   const [sky] = await Promise.all([
     new T.TextureLoader().loadAsync(cloudsUrl),
     // Canvas signs need the font before the scenes are built.
-    document.fonts.load('600 72px Oxanium', 'Laboratuvarı ğşİ')
+    document.fonts.load('600 72px Inter', 'Laboratuvarı ğşİ')
   ])
   sky.mapping = T.EquirectangularReflectionMapping
   sky.colorSpace = T.SRGBColorSpace

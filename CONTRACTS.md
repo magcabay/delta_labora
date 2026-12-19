@@ -55,3 +55,4 @@ ama sahne değil, `teacher:open` ile açılan bir katmandır.
 - 30 saniyelik tekrar deneyini C nasıl başlatacak? Öneri: `scene:goto { to: "physics-lab", params: { retry: experimentId } }`.
 - `measurements` alan adları. İskelette `height`, `fallTime`, `ballTime`, `featherTime` var.
 - Hoca yanıtında streaming istenirse API sözleşmesi genişletilmeli.
+- Görsellerde Ay da var, ama sözleşmedeki ortamlar `earth`, `mars`, `vacuum`. Ay istenirse `moon` eklenmesine ekip karar vermeli.

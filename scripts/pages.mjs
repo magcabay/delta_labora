@@ -9,7 +9,7 @@ const read = file => readFileSync(root + file, 'utf8')
 
 /** Route -> entry point and output file inside dist/. */
 export const pages = {
-  '/': { entry: 'src/main.js', out: 'index.html', title: 'Sanal Laboratuvar' },
+  '/': { entry: 'src/main.js', out: 'index.html', title: 'KanıtlaAI' },
   '/dev/hub': { entry: 'src/dev/hub.js', out: 'dev/hub.html', title: 'Dev • Hub' },
   '/dev/physics': { entry: 'src/dev/physics.js', out: 'dev/physics.html', title: 'Dev • Fizik' },
   '/dev/teacher': { entry: 'src/dev/teacher.js', out: 'dev/teacher.html', title: 'Dev • Hoca' }
@@ -22,7 +22,7 @@ const loader = Object.fromEntries(
 
 function notices() {
   const files = ['LICENSE', 'CREDITS.md', 'node_modules/three/LICENSE',
-    'node_modules/@fontsource/oxanium/LICENSE', 'node_modules/@fontsource/barlow-condensed/LICENSE']
+    'node_modules/@fontsource-variable/inter/LICENSE']
   return files.map(read).join('\n\n').replaceAll('--', '—')
 }
 

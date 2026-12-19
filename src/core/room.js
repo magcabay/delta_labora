@@ -16,7 +16,7 @@ export function disposeTree(node) {
 export function createSign(text, { height = .34, color = '#ffffff', background = '#0d2b3a' } = {}) {
   const canvas = document.createElement('canvas')
   const pen = canvas.getContext('2d')
-  const font = '600 72px Oxanium, sans-serif'
+  const font = '600 72px Inter, sans-serif'
   pen.font = font
   canvas.width = Math.ceil(pen.measureText(text).width) + 80
   canvas.height = 128

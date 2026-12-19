@@ -1,4 +1,6 @@
-# Sanal Laboratuvar
+# KanıtlaAI · Sanal Laboratuvar
+
+![Portal salonu tasarımı](docs/design/02-hub-portallar.jpg)
 
 Laboratuvarı olmayan okulların öğrencileri için tarayıcıda çalışan, yürünebilen 3B laboratuvar.
 Öğrenci deneyi kendisi yapar, sonucu yapay zeka hocaya sesle anlatır ve onu ikna ederse konuyu geçer.
@@ -40,7 +42,7 @@ Deneyler örnek veri gönderir, hoca henüz modele bağlı değildir.
 - [ ] B · Yerçekimi ve tüy-gülle deneyleri, grafik ([görev](docs/GOREV-B-FIZIK.md))
 - [ ] C · Sesli hoca, ikna, soru, bilgi kartı ([görev](docs/GOREV-C-HOCA.md))
 
-Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
+Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
 
 ## Emeği geçenler
 

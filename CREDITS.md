@@ -17,5 +17,5 @@ olay yolu ve yapay zeka hoca altyapısı eklendi. Lisans: [LICENSE](LICENSE).
 | Bileşen | Kaynak ve lisans |
 |---|---|
 | 3B motor | [Three.js](https://github.com/mrdoob/three.js) · MIT |
-| Yazı tipleri | [Oxanium](https://fontsource.org/fonts/oxanium), [Barlow Condensed](https://fontsource.org/fonts/barlow-condensed) · SIL Open Font License |
+| Yazı tipi | [Inter](https://rsms.me/inter/) · SIL Open Font License |
 | Gökyüzü | Poly Haven, [Kloofendal 48d Partly Cloudy Pure Sky](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) · CC0 |

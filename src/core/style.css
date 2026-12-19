@@ -1,36 +1,50 @@
-@font-face { font-family: Oxanium; font-weight: 600; src: url('@fontsource/oxanium/files/oxanium-latin-600-normal.woff2') format('woff2') }
-@font-face { font-family: Oxanium; font-weight: 600; src: url('@fontsource/oxanium/files/oxanium-latin-ext-600-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-024F, U+20A0-20CF }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2') format('woff2') }
-@font-face { font-family: 'Barlow Condensed'; font-weight: 800; src: url('@fontsource/barlow-condensed/files/barlow-condensed-latin-ext-800-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-024F, U+20A0-20CF }
+@font-face { font-family: Inter; font-weight: 100 900; src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2') }
+@font-face { font-family: Inter; font-weight: 100 900; src: url('@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-0130, U+0132-024F, U+20A0-20CF }
 
+/* KanıtlaAI theme. See docs/DESIGN.md and use these names in every module. */
 :root {
-  --ink: #0d2b3a;
-  --mint: #4fe3c4;
-  --paper: #f5fafb;
-  --edge: max(20px, env(safe-area-inset-left));
+  --bg: #0a111f;
+  --panel: #16202fe0;
+  --panel-solid: #16202f;
+  --line: #8fb4d93d;
+  --text: #f2f7fc;
+  --muted: #a3b4c8;
+  --blue: #45bdf7;    /* physics, main action */
+  --purple: #a45cf5;  /* chemistry */
+  --green: #27c08a;   /* biology, proven */
+  --amber: #f5a83c;   /* Can is stubborn */
+  --red: #f0616d;     /* wrong */
+  --edge: max(24px, env(safe-area-inset-left));
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body {
   margin: 0;
   overflow: hidden;
-  background: var(--ink);
-  color: var(--paper);
-  font: 600 16px/1.45 Oxanium, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font: 500 16px/1.5 Inter, system-ui, sans-serif;
 }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; outline: none }
-button {
-  border: 0;
-  border-radius: 6px;
-  padding: .6em 1.1em;
-  background: var(--mint);
-  color: var(--ink);
-  font: inherit;
-  cursor: pointer;
-}
-button:hover { background: #7df0d8 }
-button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
-kbd { border: 2px solid currentColor; border-radius: 4px; padding: 0 .45em; font: inherit }
+h2, h3, p { margin: 0 }
+h2 { font-size: 24px; line-height: 1.2; font-weight: 700 }
+a { color: var(--blue) }
+button { font: inherit; cursor: pointer }
+button:disabled { opacity: .45; cursor: default }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px }
+kbd { border: 1px solid currentColor; border-radius: 5px; padding: 0 .5em; font: inherit }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px }
+.btn { border: 0; border-radius: 10px; padding: .65em 1.2em; background: var(--blue); color: #06182a; font-weight: 650 }
+.btn:hover:not(:disabled) { filter: brightness(1.12) }
+.btn.green { background: var(--green); color: #04150e }
+.btn.purple { background: var(--purple); color: #fff }
+.btn.ghost { background: #ffffff0f; border: 1px solid var(--line); color: var(--text) }
+.pill { display: inline-block; border: 1px solid var(--line); border-radius: 99px; padding: .2em .85em; background: #ffffff0d; font-size: 14px }
+.pill.active { background: var(--blue); border-color: var(--blue); color: #06182a }
+.pill.done { background: var(--green); border-color: var(--green); color: #04150e }
+.steps { display: flex; align-items: center; gap: 10px }
+.bubble { background: #22384fe6; border: 1px solid #45bdf766; border-radius: 12px; padding: 12px 16px }
 
 .hud { position: fixed; inset: 0; z-index: 1; pointer-events: none }
 .hud button { pointer-events: auto }
