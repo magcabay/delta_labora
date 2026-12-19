@@ -534,6 +534,7 @@ export function createCircuitScene() {
     say('Tamam, ikna oldum! Akım harcanmıyormuş; ampul enerjiyi ışığa ve ısıya dönüştürüyormuş.', 'convinced')
     bus.emit('experiment:done', result)
     const teacher = GUIDES[EXPERIMENTS.circuit]
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Akım ampulden önce de sonra da aynı: akım harcanmaz, enerji ışığa ve ısıya dönüşür. Tahminin “${GUESSES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçüm onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: EXPERIMENTS.circuit, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
@@ -667,7 +668,7 @@ export function createCircuitScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Pil', 'Ampulden önce', 'Ampulden sonra'], empty: 'Henüz ölçüm yok. Ampermetreyi devreye tak.',
+        stages: STAGES, theory: THEORY, columns: ['Pil', 'Ampulden önce', 'Ampulden sonra'], empty: 'Henüz ölçüm yok. Ampermetreyi devreye tak.', journal: { id: 'circuit', title: 'Elektrik devresi' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

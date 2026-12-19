@@ -648,6 +648,7 @@ export function createFaradayScene() {
     say('Tamam, ikna oldum! Yıldırımda seni lastik değil, metal kabuk koruyor.', 'convinced')
     if (result) bus.emit('experiment:done', result)
     const teacher = result && GUIDES[ID]
+    pad.finish()
     pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Plastik kabinde ${FIELD} kV/m, metal kafeste lastikli de lastiksiz de 0 kV/m. Koruyan lastik değil, yükü dışından toprağa ileten metal kabuk. Tahminin “${GUESSES[guess]}” idi${guess === 1 ? ', kanıtladın' : '; ölçüm onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: ID, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
@@ -767,7 +768,7 @@ export function createFaradayScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
-        stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.',
+        stages: STAGES, theory: THEORY, columns: ['Kabin', 'İçerideki alan', 'Sensör'], empty: 'Henüz ölçüm yok. Kolu çek.', journal: { id: 'faraday', title: 'Yıldırım kafesi' },
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }),
         onSelect: () => picking && choose(picking.ids[focus] ?? null),
         onStep(by) { if (picking) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + picking.ids.length) % picking.ids.length }

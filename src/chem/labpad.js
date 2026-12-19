@@ -33,9 +33,9 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
   let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
   const rows = new Map()
-  let learned = [], reached = 0
+  let learned = [], reached = 0, wrong = 0, stuck = null // stuck: the question that took the most tries
   // A page is written only once there is something in it, so opening an experiment never wipes the old one.
-  const keep = (patch = {}) => journal && (reached || rows.size || learned.length || Object.keys(patch).length) && save(journal.id, { title: journal.title, stages, columns, stage: reached, score, possible, seconds, rows: [...rows.values()], learned, done: false, ...patch })
+  const keep = (patch = {}) => journal && (reached || rows.size || learned.length || Object.keys(patch).length) && save(journal.id, { title: journal.title, stages, columns, stage: reached, score, possible, seconds, rows: [...rows.values()], learned, wrong, stuck, done: false, ...patch })
 
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
@@ -110,8 +110,9 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     get score() { return points() },
     open() {
       if (!root.isConnected) document.body.append(root)
-      score = possible = seconds = reached = 0
+      score = possible = seconds = reached = wrong = 0
       learned = []
+      stuck = null
       rows.clear()
       drawData()
       paused = false
@@ -187,6 +188,9 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
           if (!right) {
             button.disabled = true
             tries++
+            wrong++
+            if (tries >= (stuck?.tries ?? 1)) stuck = { stem, tries }
+            keep()
             onWrong?.()
             return
           }
@@ -259,7 +263,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     get saved() { return journal ? entry(journal.id) : null },
     /** Brings back points, time, the table and the answers of a saved page. */
     resume(page) {
-      ({ score = 0, possible = 0, seconds = 0, learned = [] } = page)
+      ({ score = 0, possible = 0, seconds = 0, learned = [], wrong = 0, stuck = null } = page)
       reached = page.stage ?? 0
       rows.clear()
       for (const row of page.rows ?? []) rows.set(row[0], row)
