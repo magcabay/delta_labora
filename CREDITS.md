@@ -164,3 +164,7 @@ SOFTWARE.
 
 SAMPLES RELEASED UNDER [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/)
 ```
+
+## Magenta soruları
+
+Deney sonu sınavlarındaki "Magenta TYT" etiketli üç soru (MC-TYT-FIZ-U01-K03-0009, MC-TYT-BIY-U06-K04-0002, MC-TYT-KIM-U08-K01-0011) Magenta Campus Yayınları TYT soru bankasından, yayınevinin sahibi Miraç Özcan Ağcabay'ın izniyle alındı; hakları yayınevinindir. Seçenek açıklamaları Labora için yazıldı. Diğer sorular ekip tarafından yazıldı; ÖSYM sorularından metin alınmadı.

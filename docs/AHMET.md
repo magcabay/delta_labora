@@ -2,14 +2,20 @@
 
 Bu dosya tek başına yeterlidir: kurulum, komut, yapılacaklar ve bitiş ölçütü burada.
 
-## Yeni görevler (19 Aralık akşamı, Miraç)
+## Yeni görevler (19 Aralık gece, Miraç): yalnız bu liste geçerli
 
-Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
+Eski görevlerin bitti: devre, yay, yıldırım kafesi, piyano ve gitar `main`'de ve katalogda. Ellerine sağlık! Teslim 20 Aralık 12:00, **08:00'den sonra yeni özellik yok.** Önce `git pull origin main`.
 
-1. PR 13'ü `main` ile güncelle (fizik deneyleri yeni tasarımda). PR 10 PR 13'ün içindeyse kapat.
-2. `/dev/physics` tarayıcı testi "Mars'a Işınlan" adımında takılıyor; düzelt, `node test/browser.mjs` baştan sona geçsin.
-3. Her fizik deneyinin tabletine `journal: { id, title }` ekle (Defterim'e kaydetsin) ve sona `src/chem/exam.js` gibi bir YKS tarzı soru koy.
-4. Odayı yeniden yapma: `createLabRoom` kullan; pencere, duvar ekranında görev brifingi (`drawBriefing`) ve tıkla-git (`createStations`) hazır.
+**Ses kayıtları ve soru yazımı Miraç'ta, bunlara dokunma.** Sınav soruları hazır, sen yalnız deneye bağlayacaksın.
+
+- [ ] **1. Üç deneyi baştan sona oyna:** devre, yay, yıldırım kafesi. Ana sayfadan gir, yanlış cevap da ver, H tuşuyla çık, yeniden gir. Takılan ya da üst üste binen her şeyi düzelt. Ekranı 1280×720 yapıp da bak.
+- [ ] **2. Sınavı bağla:** `pad.home(...)` bittikten sonra, `finish()` çağrısından önce `await stoppable(examSection(pad, ask, TESTS.circuit, say))` ekle (`TESTS.spring`, `TESTS.faraday`). Örnek: `src/physics/music-lab.js`. `ask` doğru seçeneği 0 sayar ve ilk seçilenin asıl sırasını döndürür; senin dosyandaki `ask` böyle değilse `music-lab.js`'tekini kullan.
+- [ ] **3. Gitar:** akort adımını ve sonrasını sona kadar oyna. Ölçer, "%NaN" ve karışan piyano notaları düzeltildi (`docs/DURUM.md`); bozulan bir şey var mı bak.
+- [ ] **4. Deney raporu:** her deneyin sonunda "Deney raporu (PDF)" düğmesine bas, tablo ve grafik doğru mu bak. Yanlışsa `src/chem/report-data.js` içindeki satırı Miraç'a yaz.
+- [ ] **5. `/dev/physics` testi:** `ONLY=/dev/physics node test/browser.mjs` "Mars'a Işınlan" adımında takılıyordu; düzelt.
+- [ ] **6. PR 10:** yerini PR 13 aldı, kapat.
+
+Sıra önemli: yetişmezse 1 ve 2 yeter. Bitince `main`'e PR aç ve Miraç'a yaz.
 
 ## Başlangıç (bir kez)
 

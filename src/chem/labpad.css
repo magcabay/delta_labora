@@ -108,3 +108,5 @@ dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinit
   .lab .ask { top: 148px }
   .lab .ask-open { top: 268px }
 }
+/* On a low screen a long sheet reaches the step bar, which would cover its title. */
+@media (max-height: 840px) { .lab:has(.pd-sheet:not([hidden])) .pd-bar { visibility: hidden } }

@@ -42,7 +42,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 - [x] **Deneyden çıkış:** konu kartı açıkken "⌂ Deneyler" çalışmıyordu; kart artık kilitlemiyor (`src/chem/lesson.js`).
 - [x] **Gerçekçilik (orta):** oda, sıvılar, NASA Dünyası; mat nitril eldiven ve dokuma önlük (`hand.js`), kenarı parlayan gerçek cam (`glassy`, `kit.js`), ayrıntılı uydu ve kafes kule (`orbit-game.js`), ince Samanyolu (`space.js`).
 - [x] **Hikaye (az):** deney “görev çağrısı” filmiyle açılır (`src/chem/film.js`): hareketli görüntü, arayanın sesi, altyazı, “Geç”. Arayan görünmez (karakter yok kuralı).
-- [x] **Deney içi sorular (az):** her hazır deneyin sonunda 4 soruluk sınav (`src/chem/exam.js` `TESTS`, `examSection`); sonuç Defterim'e yazılıyor. Sorular Magenta TYT yayınlarından (Miraç'ın yayınevi) eklenecek: klasör yolu bekleniyor.
+- [x] **Deney içi sorular (az):** her hazır deneyin sonunda 4 soruluk sınav (`src/chem/exam.js` `TESTS`, `examSection`); sonuç Defterim'e yazılıyor. Magenta TYT'den (Miraç'ın yayınevi) deneye uyan birer soru eklendi.
 - [x] **Can'a sor her deneyde doğru konudan cevap verir:** eskiden uydu ve gezegende de alkali bilgisi veriyordu; artık tabletin Teori sayfasını kullanır. Sesli sohbette deney bekler, cevap yarıda kesilmez (sahte mikrofonla denendi, gerçek mikrofonla denenmedi).
 - [x] **Can'ın özeti:** sınavdan sonra öğrencinin cevaplarına göre özet (`summary`, `exam.js`), Defterim'e yazılır.
 - [x] **Ahmet'in deneyleri:** müzik (PR 17) ve devre, yay, yıldırım kafesi (PR 13) main'de ve katalogda.
@@ -88,7 +88,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
    - `/dev/world` için `npm start` bir kez yeniden başlatılmalı (sayfa listesi açılışta okunuyor).
 2b. [x] **Giriş üç adım** (`src/hub/index.js`): tanıtım ve "Hadi deney yapalım" → "Seninle tanışalım" (ad) → "Merhaba …! Hangi dersi seçiyorsun?" ve kartlar. Deneyden dönünce doğrudan listeye gelir.
 2c. [x] Yeni ad **Labora**, logo erlenmeyer (`src/core/hud.js`). Kanıt kartının arkası da Labora oldu (Akın). `src/core/style.css` yorumundaki eski ad Gemini'nin dosyası olduğu için bırakıldı.
-2d. [ ] YKS soruları: `~/Downloads/CS_AYT_SAY_2018_2026.pdf` ve `CS_TYT_2018_2026.pdf` (MEB derlemesi). Uydu için AYT sayfa 143–145: soru 81 (2021), 82 (2024). ÖSYM hakkı: GitHub'a koymadan önce Miraç karar verecek.
+2d. [x] Sınav soruları: deneylere uyan üç Magenta sorusu ve uydu için konusu çıkmış sorulara benzeyen, bizim yazdığımız bir soru eklendi (`TESTS`, `exam.js`). ÖSYM metni kopyalanmadı, çünkü repo GitHub'da. Devre, yay ve kafes için üçer soru hazır; deneye Ahmet bağlıyor.
 3. [x] **Uydu yeni düzende** (`src/planet/orbit-lab.js`, sahne `orbit-lab`): hikaye → tahmin → masadaki Dünya hologramına dalış → eski büyük Dünya (`orbit-game.js`, `host` kipi) → her atıştan sonra "Neden?" → yerçekimini kapat → Can'ı ikna → Evde dene (ipe bağlı top). Tam dairede altın halka ve konfeti, Dünya'nın arkasında güneş. Eski uzay salonu (`planet-lab`) duruyor ama katalogda yok.
 3b. [x] **Hikayeler:** her deneyin `story` alanı (`experiments.js`), deney sayfasında "Görevin" kutusu, Can başta söyler.
 3c. [x] Girişte ses yok: `sfx` girişte yalnız tıklama çalar, Can susar.
