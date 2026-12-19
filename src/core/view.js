@@ -12,8 +12,11 @@ export function createView(renderer, scene, camera) {
   composer.addPass(new RenderPass(scene, camera))
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
-  const ratios = [1.5, 1, .75]
-  let level = 0, slow = 0
+  // Steps down on a slow machine: sharpness first, then the glow and moving shadows.
+  const ratios = [1.5, 1, .75, .75]
+  // Phones, tablets and small machines start one step lower.
+  const weak = matchMedia('(pointer: coarse)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4
+  let level = weak ? 1 : 0, slow = 0
   function resize() {
     const ratio = Math.min(ratios[level], devicePixelRatio)
     renderer.setPixelRatio(ratio)
@@ -24,17 +27,27 @@ export function createView(renderer, scene, camera) {
     camera.aspect = innerWidth / innerHeight
     camera.updateProjectionMatrix()
   }
+  function lower() {
+    level++
+    if (level >= 2 && target.samples) {
+      target.samples = 0
+      target.dispose()
+    }
+    // The last step keeps the shadows that are drawn and stops drawing new ones.
+    if (level === ratios.length - 1) renderer.shadowMap.autoUpdate = false
+    resize()
+  }
   resize()
   window.addEventListener('resize', resize)
   return {
     render(dt) {
-      composer.render(dt)
-      // About 90 slow frames in a row (under 33 fps) lower the resolution one step.
+      if (level === ratios.length - 1) renderer.render(scene, camera)
+      else composer.render(dt)
+      // About 60 slow frames in a row (under 33 fps) lower the quality one step.
       slow = dt > .03 ? slow + 1 : Math.max(0, slow - 2)
-      if (slow > 90 && level < ratios.length - 1) {
+      if (slow > 60 && level < ratios.length - 1) {
         slow = 0
-        level++
-        resize()
+        lower()
       }
     }
   }
