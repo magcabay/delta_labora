@@ -43,6 +43,7 @@ export function createGravityExperiment(tower, { travel, stage, report }) {
     </dl>
     <div class="lp-clock"><span>t =</span><strong>0,000 s</strong></div>
     <p class="lp-formula">g = 2h / t²</p>
+    <p class="lp-assume">Varsayım: ilk hızsız, hava direnci yok</p>
     <button type="button" class="btn lp-drop">Topu Bırak <kbd>Boşluk</kbd></button>
     <div class="lp-graph"></div>
     <table class="lp-trials">

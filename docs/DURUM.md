@@ -72,6 +72,7 @@ Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
 - 5 · Yerçekimsiz gösterim: vakum deneyinden sonra tüy-gulle panelinde "Yerçekimini Kapat · g = 0". Öğrenci `gravity: 0` ile süzülür (yerinde kalır, aynı yöne bakar; cam tüplerin içinden geçemez). Bırakılan top ve tüy tepede kalır, kronometre işler ama ölçüm kaydedilmez. "Yerçekimini Aç" deyince cisimler bulundukları yerden düşer. Mars'a gidince veya sahneden çıkınca yerçekimi geri gelir.
 - 6 · Kısa tekrar (sahnede, 3B): `scene:goto { to: "physics-lab", params: { retry: experimentId } }` gelince deney kendiliğinden yapılır, sonunda "Hocaya Anlat" hazır olur. Tüy-gulle: malzemeler tüplerde, Oda B önceden vakum, iki tüp birlikte bırakılır (ışınlanma dahil ~12 s). Yerçekimi: Dünya'da bırak → Mars'a ışınlan → bırak (~10 s). Sahneden çıkılırsa yarıda durur.
 - Yerçekimi de Can'la: sol yan masada "Yerçekimi deneyine Can'la başla" (E). Can kronometreyi ve demir topu getirtir, paneli açar; Dünya → Mars → sonuç boyunca `gravity-…` repliklerini söyler, sonunda "Hocaya Anlat". Can öğrenciyle Mars'a da gelir. Tüpe doğrudan yürüyen eskisi gibi hemen ölçer (tarayıcı testi bu yolu kullanıyor). İki ders aynı anda başlamaz.
+- Jüri notları (JURI.md, Ahmet 1–2): panel `max-height: calc(100vh - 120px)`; alt düğmeler (Mars/Laboratuvara Dön, Hocaya Anlat, Deneyden Çık) panelin altına yapışık, içerik kayarken hep görünür. Formülün altında "Varsayım: ilk hızsız, hava direnci yok".
 - Panel renkleri aydınlık temaya uyarlandı (sabit renk yok, `color-mix` ile tema değişkenleri); "Mars'a Işınlan" yazısı beyaz.
 
 **Sıradaki**
