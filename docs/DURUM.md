@@ -6,6 +6,18 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 > Ben [Miraç / Ahmet / Akın]. Önce docs/DURUM.md, sonra AGENTS.md, CONTRACTS.md ve docs/EKRANLAR.md dosyalarını oku. `git log --oneline | head -20` ile son işlere bak. Benim bölümümdeki "Sıradaki" listesinin ilk maddesinden devam et. İş bitince bu dosyayı güncelle.
 
+## Miraç: buradan devam (20 Ara gece)
+
+Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edilir.
+
+- [x] **1–2. "Aa" sekmesi ve ana sayfa videoları:** PR `kolay-erisim-duzeltme`.
+- [ ] **3. Kalan 60 ses:** `cd ~/labora-ses && LISTE=kalan.json .venv/bin/python kalan.py kalan-sesler >> kalan.txt` (bitenleri atlar). Puanı 0,25'ten kötü olanı kullanma (`grep -a SONUC kalan.txt`). Sonra: metinleri `kalan.json`'dan `src/assets/voice/lines.json`'a aynı kimlikle ekle, mp3'leri `src/assets/voice/` içine kopyala, build, test, push.
+- [ ] **4. Yayın:** Miraç Neon ve Render hesabını açar (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
+- [ ] **5. Ahmet PR 23** hazır bekliyor: incele, Miraç'a sor, birleştir. PR 19 ve 21 taslak.
+- [ ] **6. Prova:** 3 kez kronometreyle (`docs/DEMO.md`), yedek video, gerçek mikrofon.
+- [ ] **7. 3–5 öğrenci ve 1 öğretmenle 10 dakikalık deneme** (08:00–10:00). 08:00'den sonra yeni özellik yok, teslim 12:00.
+- [ ] **8. Temizlik:** `git worktree remove` ile scratchpad'deki `pr24`; 4190 önizlemesini kapat.
+
 ## Hedef: 20 Aralık 2026, 12:00
 
 | Saat | Miraç | Ahmet | Akın |
@@ -27,7 +39,7 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 ## Kolay erişim, veritabanı, yayın (20 Ara gece, Miraç)
 
 - **Akın'ın arayüzü (PR 24, PR 18 dahil) `main`'de.** Yeni işler güncel `main`'den açılır.
-- **Kolay erişim** (`src/core/ease.js`): kolay okunan yazı, sesli okuma (`L`, "Dinle"), sakin ekran, yavaş konuşma. Sitede sol altta, deneyde üstteki "Aa" düğmesinde. Bir okuma yardımıdır; "tedavi" demeyin.
+- **Kolay erişim** (`src/core/ease.js`): kolay okunan yazı, sesli okuma (`L`, "Dinle"), sakin ekran, yavaş konuşma. Sitede sağ kenarda, deneyde üstteki "Aa" düğmesinde. Bir okuma yardımıdır; "tedavi" demeyin.
 - **Veritabanı:** `DATABASE_URL` varsa hesaplar Postgres'te (`src/web/server/store.mjs`), yoksa `data/accounts.json` içinde. Yayın adımları: [YAYIN.md](YAYIN.md)
 
 ## Ses ve maskot (19 Ara gece, Miraç)
