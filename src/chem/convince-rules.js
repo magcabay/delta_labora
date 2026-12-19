@@ -34,5 +34,14 @@ export const PROOFS = {
       { text: 'Bu hava ısıyı tutar, kaçırmaz', when: / (isi\S*|sicak\S*)( \S+){0,5} (tut\S*|hapse\S*|birak\S*|kacir\S*|kacm\S*|kacam\S*|sakla\S*|kal(ir|iyor\S*))|sera etki\S*/, recap: 'Sera sürgüsünü artırınca sıcaklık yükselmişti.', ask: 'kalın hava ısıya ne yapıyor?' },
       { text: 'Yalnız uzaklığa bakmak yetmez', when: / (uzak\S*|yakin\S*|mesafe\S*)/, recap: 'Merkür yıldıza daha yakın ama Venüs ondan sıcak çıktı.', ask: 'yıldıza uzaklık tek başına yeter mi?' }
     ]
+  },
+  alkali: {
+    stem: 'Can soruyor: “Üçü de aynı metal işte! Potasyum neden alev aldı da lityum yalnızca köpürdü?” Ona kendi cümlelerinle anlat.',
+    convinced: 'İkna oldum! Metaller aynı değilmiş: elektron uzaklaştıkça daha kolay kopuyor.',
+    ideas: [
+      { text: 'Potasyumun atomu daha büyük, son elektronu çekirdekten daha uzakta', when: / (uzak\S*|uzag\S*|buyuk\S*|buyu(r|yor|dukce)\S*|katman\S*|yaricap\S*)/, not: / (lityum\S*)( \S+){0,2} (daha|en) (buyuk|uzak)/, recap: 'Üç atomu yan yana gördün, boyları aynı değildi.', ask: 'potasyumun son elektronu nerede duruyor?' },
+      { text: 'Uzaktaki elektron daha zayıf tutulur ve kolay kopar', when: / ((kolay\S*|rahat\S*|cabuk)( \S+){0,3} (kop\S*|ver(ir|iyor|il)\S*|ayril\S*|birak\S*|kaybed\S*)|(zayif\S*|az|gevsek\S*)( \S+){0,2} (cek\S*|tut\S*)|cekim\S*( \S+){0,3} (azal\S*|zayif\S*))/, recap: 'Elektronları kendi elinle çektin: en az enerjiyi potasyum istedi.', ask: 'uzaktaki elektronu koparmak kolay mı, zor mu?' },
+      { text: 'Elektronunu kolay veren metal suyla daha şiddetli tepkimeye girer', when: / (siddet\S*|hizli\S*|alev\S*|yan(ar|di|iyor)\S*|tepkime\S*|patla\S*)/, recap: 'Potasyumun süresi 5 saniye, lityumunki 48 saniyeydi.', ask: 'elektronu kolay kopan metal suda nasıl davranır?' }
+    ]
   }
 }

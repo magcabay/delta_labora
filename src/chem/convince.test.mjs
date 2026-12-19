@@ -10,6 +10,9 @@ assert.deepEqual(covers('orbit', 'çünkü uydu çok hızlı gidiyor'), [1])
 assert.deepEqual(covers('orbit', 'sürekli Dünya’ya düşüyor aslında', [1]), [1, 2])
 assert.deepEqual(covers('world', 'Merkür daha yakın ama Venüs’ün kalın atmosferi ısıyı tutuyor'), [0, 1, 2])
 assert.deepEqual(covers('world', 'Venüs daha büyük bir gezegen'), [])
+assert.deepEqual(covers('alkali', 'Potasyumun son elektronu çekirdekten daha uzakta, bu yüzden kolay kopuyor ve suyla daha şiddetli tepkimeye giriyor'), [0, 1, 2])
+assert.deepEqual(covers('alkali', 'Çünkü potasyum daha ağır bir metal'), [])
+assert.deepEqual(covers('alkali', 'elektronu zor kopuyor da ondan'), [])
 assert.match(judge(PROOFS.world.ideas, 'bilmiyorum ki ben bunu').reply, /Hadi tekrar dene/)
 
 const theory = '400 km’de yerçekimi yerdekinin %89’u.\nIşık suda yavaşlar.'
@@ -35,4 +38,14 @@ await handleAsk({ question: 'neden', history: [], theory: 'Işık suda yavaşlar
 assert(sent.system.includes('Işık suda yavaşlar.') && !sent.system.includes('fenolftalein'), 'Other experiments do not get the facts of the metals')
 await handleAsk({ question: 'Konuyu özetle.', sum: { known: ['Bilinen'], missed: [{ stem: 'Soru', recap: 'Asıl neden' }] } })
 assert(sent.system.includes('Asıl neden') && sent.system.includes('Bilinen'))
+// Gemini gets the same prompt in its own format.
+process.env.TEACHER_MODEL = 'gemini-3.5-flash-lite'
+let address
+globalThis.fetch = async (url, options) => {
+  address = url
+  sent = JSON.parse(options.body)
+  return new Response(JSON.stringify({ candidates: [{ finishReason: 'STOP', content: { parts: [{ text: 'plan', thought: true }, { text: '{"reply":"Işık yavaşlar.","understood":"none"}' }] } }] }))
+}
+assert.equal((await handleAsk({ question: 'neden', history: [], theory: 'Işık suda yavaşlar.' })).reply, 'Işık yavaşlar.')
+assert(address.endsWith('/gemini-3.5-flash-lite:generateContent') && sent.systemInstruction.parts[0].text.includes('Işık suda yavaşlar.'))
 console.log('Convince checks passed.')

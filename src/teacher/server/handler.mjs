@@ -5,6 +5,7 @@ import { AGAIN, answerLocally, coveredSoFar, knownQuestion, objection, proven, r
 import { isCircuit, isFall, named } from '../results.js'
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/'
 const TIMEOUT = 9000
 // A model on this computer (Ollama): no key, works offline. Only used while there is no TEACHER_API_KEY.
 const LOCAL_URL = 'http://127.0.0.1:11434/api/chat'
@@ -152,6 +153,7 @@ export async function askModel({ studentMessage, history }, system, format, befo
   const talk = history.slice(-MAX_TURNS).map(turn => (turn?.role === 'can' ? 'Can: ' : 'Öğrenci: ') + plain(turn?.text))
   const content = `<konusma>\n${talk.join('\n')}\n</konusma>\nÖnceden tamamlananlar: ${before.join(', ') || 'yok'}\n<son_mesaj>\n${plain(studentMessage)}\n</son_mesaj>`
   if (!process.env.TEACHER_API_KEY) return askLocal(system, format, content)
+  if (process.env.TEACHER_MODEL?.startsWith('gemini')) return askGemini(system, format, content)
   const response = await fetch(API_URL, {
     method: 'POST',
     signal: AbortSignal.timeout(TIMEOUT),
@@ -175,6 +177,26 @@ export async function askModel({ studentMessage, history }, system, format, befo
   const message = await response.json()
   if (message.stop_reason !== 'end_turn') throw Error('Model stopped early: ' + message.stop_reason)
   return checked(message.content.filter(block => block.type === 'text').map(block => block.text).join(''))
+}
+/** Google Gemini, when TEACHER_MODEL starts with "gemini". Over the free limit it answers 429 and the page uses written replies. */
+async function askGemini(system, format, content) {
+  const response = await fetch(GEMINI_URL + encodeURIComponent(process.env.TEACHER_MODEL) + ':generateContent', {
+    method: 'POST',
+    signal: AbortSignal.timeout(TIMEOUT),
+    headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.TEACHER_API_KEY },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: system }] },
+      contents: [{ role: 'user', parts: [{ text: content }] }],
+      generationConfig: {
+        maxOutputTokens: 2048, responseMimeType: 'application/json', responseJsonSchema: format,
+        thinkingConfig: { thinkingLevel: 'low' }
+      }
+    })
+  })
+  if (!response.ok) throw Error(`Gemini API ${response.status}: ${(await response.text()).slice(0, 300)}`)
+  const candidate = (await response.json()).candidates?.[0]
+  if (candidate?.finishReason !== 'STOP') throw Error('Gemini stopped early: ' + candidate?.finishReason)
+  return checked(candidate.content.parts.filter(part => part.text && !part.thought).map(part => part.text).join(''))
 }
 function checked(text) {
   const answer = JSON.parse(text)
