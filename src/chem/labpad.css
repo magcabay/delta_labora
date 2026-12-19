@@ -99,3 +99,11 @@ body:has(dialog.lab[open]) .hud .hud-title, body:has(dialog.lab[open]) .hud .hud
 dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinite }
 @keyframes pd-call { 0%, 100% { box-shadow: 0 0 0 0 #0070d155 } 50% { box-shadow: 0 0 0 9px #0070d100 } }
 @media (prefers-reduced-motion: reduce) { dialog.lab .pd-main { animation: none } }
+
+/* With Defterim in the top bar there is no room for the step bar between the capsules: one line down. */
+@media (max-width: 1500px) and (min-width: 1001px) {
+  .pd-bar { top: 76px }
+  .pd-tools { top: 148px }
+  .lab .ask { top: 148px }
+  .lab .ask-open { top: 268px }
+}
