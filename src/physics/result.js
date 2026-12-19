@@ -72,3 +72,79 @@ export function featherResult(runs) {
     ]
   }
 }
+
+/** Resistance of the lamp in the circuit, ohms. */
+export const LAMP_OHMS = 10
+
+/**
+ * Circuit result once the current was measured on both sides of the lamp with one cell.
+ * graphData: current against voltage, one point per cell the student tried.
+ * @param {Array<{voltage:number, before?:number, after?:number}>} readings
+ */
+export function circuitResult(readings) {
+  const both = readings.findLast(reading => reading.before !== undefined && reading.after !== undefined)
+  if (!both) return null
+  return {
+    experimentId: 'circuit',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: { voltage: both.voltage, resistance: LAMP_OHMS, current: both.before, currentAfter: both.after },
+    graphData: readings
+      .filter(reading => reading.before !== undefined || reading.after !== undefined)
+      .map(reading => ({ x: reading.voltage, y: reading.before ?? reading.after, label: 'Ölçüm' }))
+      .sort((a, b) => a.x - b.x)
+  }
+}
+
+/** Spring stiffness of the spring-and-mass bench, in N/m. */
+export const SPRING_K = 20
+
+/**
+ * Spring result once the three masses were timed on Earth.
+ * graphData: measured period against mass in grams.
+ * @param {Array<{key:string, mass:number, g:number, amplitude:number, stretch:number, tenTime:number, period:number}>} trials
+ */
+export function springResult(trials) {
+  const earth = trials.filter(trial => trial.g === GRAVITY.earth && trial.key === String(trial.mass * 1000)).sort((a, b) => a.mass - b.mass)
+  if (earth.length < 3) return null
+  const moon = trials.find(trial => trial.g === GRAVITY.moon), wide = trials.find(trial => trial.key === 'wide')
+  const round = (value, digits = 3) => Number(value.toFixed(digits))
+  return {
+    experimentId: 'spring',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: {
+      springConstant: SPRING_K,
+      masses: earth.map(trial => trial.mass),
+      stretches: earth.map(trial => round(trial.stretch)),
+      tenOscillations: earth.map(trial => round(trial.tenTime, 2)),
+      periods: earth.map(trial => round(trial.period)),
+      expectedPeriods: earth.map(trial => round(2 * Math.PI * Math.sqrt(trial.mass / SPRING_K))),
+      ...wide && { wideAmplitude: wide.amplitude, wideAmplitudePeriod: round(wide.period) },
+      ...moon && { moonG: GRAVITY.moon, moonStretch: round(moon.stretch), moonPeriod: round(moon.period) }
+    },
+    graphData: earth.map(trial => ({ x: trial.mass * 1000, y: round(trial.period), label: 'Ölçüm' }))
+  }
+}
+
+/**
+ * Faraday cage result once the sensor read the plastic cabin, the cage on tyres and the cage on the plate.
+ * Names follow Akın's faraday questions (PR #9). Fields are in kV/m.
+ * @param {{plastic?:number, tyres?:number, cage?:number, car?:number}} fields
+ */
+export function faradayResult(fields) {
+  const { plastic, tyres, cage, car } = fields
+  if (![plastic, tyres, cage].every(Number.isFinite)) return null
+  return {
+    experimentId: 'faraday',
+    planet: 'earth',
+    g: GRAVITY.earth,
+    measurements: { plasticField: plastic, tyreField: tyres, cageField: cage, ...Number.isFinite(car) && { carField: car } },
+    graphData: [
+      { x: 1, y: plastic, label: 'Plastik kabin' },
+      { x: 2, y: tyres, label: 'Lastikli metal kafes' },
+      { x: 3, y: cage, label: 'Lastiksiz metal kafes' },
+      ...Number.isFinite(car) ? [{ x: 4, y: car, label: 'Metal oyuncak araba' }] : []
+    ]
+  }
+}
