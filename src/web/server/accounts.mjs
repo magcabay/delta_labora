@@ -77,7 +77,7 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
   const people = user => db.users.filter(other => other.watchers?.includes(user.id))
   const shown = user => ({
     id: user.id, name: user.name, email: user.email, role: user.role, grade: user.grade ?? null, hasPassword: Boolean(user.secret),
-    ...(user.role === 'student' ? { watchers: (user.watchers ?? []).map(byId).filter(Boolean).map(({ id, name, role }) => ({ id, name, role })) } : { code: user.code })
+    ...(user.role === 'student' ? { watchers: (user.watchers ?? []).map(byId).filter(Boolean).map(({ id, name, role, tasks }) => ({ id, name, role, ...(role === 'teacher' ? { tasks: tasks ?? [] } : {}) })) } : { code: user.code, ...(user.role === 'teacher' ? { tasks: user.tasks ?? [] } : {}) })
   })
   function newCode() {
     const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -116,14 +116,14 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
 
   /** What a teacher or parent may see. The student agrees by entering their code. */
   function report(student) {
-    const { profile, journal, finds, ideas } = isObject(student.progress) ? student.progress : {}
+    const { profile, journal, finds, ideas, study } = isObject(student.progress) ? student.progress : {}
     const pages = {}
     for (const [id, page] of Object.entries(isObject(journal) ? journal : {}).slice(0, 60)) {
       if (!isObject(page)) continue
-      const { title, stages, stage, score, time, done, date, note, wrong, stuck, learned, exam } = page
-      pages[id] = { title, stages, stage, score, time, done, date, note, wrong, stuck, learned, exam }
+      const { title, stages, stage, score, time, seconds, done, date, note, wrong, stuck, learned, exam } = page
+      pages[id] = { title, stages, stage, score, time, seconds, done, date, note, wrong, stuck, learned, exam }
     }
-    return { id: student.id, name: student.name, grade: student.grade ?? null, seen: student.seen ?? null, progress: { profile: { completedExperiments: profile?.completedExperiments ?? [], cards: profile?.cards ?? [] }, journal: pages, finds: finds ?? [], ideas: ideas ?? [] } }
+    return { id: student.id, name: student.name, grade: student.grade ?? null, seen: student.seen ?? null, progress: { profile: { completedExperiments: profile?.completedExperiments ?? [], cards: profile?.cards ?? [] }, journal: pages, finds: finds ?? [], ideas: ideas ?? [], study: { levels: study?.levels ?? null, tests: study?.tests ?? {} } } }
   }
   async function sendReset(user, link) {
     if (!mail) return log({ to: user.email, link })
@@ -207,9 +207,9 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
     },
     'GET progress': req => ({ body: { progress: must(req, 'student').progress ?? {} } }),
     'PUT progress'(req, body) {
-      const user = must(req, 'student'), { profile, journal, finds, favorites, notebook, ideas } = isObject(body.progress) ? body.progress : {}
+      const user = must(req, 'student'), { profile, journal, finds, favorites, notebook, ideas, study } = isObject(body.progress) ? body.progress : {}
       if (!isObject(profile) || !isObject(journal)) throw fail(400, 'İlerleme verisi eksik.')
-      const progress = { profile, journal, finds, favorites, notebook, ideas }
+      const progress = { profile, journal, finds, favorites, notebook, ideas, study }
       if (Buffer.byteLength(JSON.stringify(progress)) > MAX_PROGRESS) throw fail(413, 'İlerleme verisi çok büyük.')
       user.progress = progress
       user.seen = now()
@@ -228,6 +228,15 @@ export function createAccounts({ file, env = {}, log = () => {}, now = Date.now,
     'POST unfollow'(req, body) {
       const user = must(req, 'student')
       user.watchers = (user.watchers ?? []).filter(id => id !== body.id)
+      save()
+      return { body: { user: shown(user) } }
+    },
+    /** The teacher gives an experiment to the class, or takes it back. The students see it on their own page. */
+    'POST task'(req, body) {
+      const user = must(req, 'teacher'), id = String(body.id ?? '')
+      if (!/^[a-z0-9-]{1,40}$/.test(id)) throw fail(400, 'Bu deney bulunamadı.')
+      const others = (user.tasks ?? []).filter(task => task.id !== id)
+      user.tasks = body.on ? [...others, { id, date: now() }].slice(-20) : others
       save()
       return { body: { user: shown(user) } }
     },

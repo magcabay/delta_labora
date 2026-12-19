@@ -2,7 +2,7 @@
 // Pure functions first (tested in web.test.mjs), then the small part that touches localStorage.
 export const KEYS = {
   profile: 'sanal-laboratuvar:profile', journal: 'labora-journal', finds: 'sanal-laboratuvar:kesifler',
-  notebook: 'sanal-laboratuvar:notebook', favorites: 'labora-favorites', ideas: 'labora-ideas'
+  notebook: 'sanal-laboratuvar:notebook', favorites: 'labora-favorites', ideas: 'labora-ideas', study: 'labora-study'
 }
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const strings = value => Array.isArray(value) ? value.filter(item => typeof item === 'string') : []
@@ -20,7 +20,11 @@ export function merge(local, remote) {
     journal[id] = { ...older, ...newer, note: newer.note || older.note, ...(newer.done || !older.done ? {} : { done: true, score: older.score, time: older.time }) }
     if (journal[id].note === undefined) delete journal[id].note
   }
-  return { profile, journal, finds: union(a.finds, b.finds), favorites: union(a.favorites, b.favorites), ideas: [...new Map([...(Array.isArray(b.ideas) ? b.ideas : []), ...(Array.isArray(a.ideas) ? a.ideas : [])].filter(idea => isObject(idea) && idea.id).map(idea => [idea.id, idea])).values()], notebook: { ...(isObject(b.notebook) ? b.notebook : {}), ...(isObject(a.notebook) ? a.notebook : {}) } }
+  // Level test, test results and notes of src/chem/study.js. The wrong answers of this computer are the newer ones.
+  const mine = isObject(a.study) ? a.study : {}, theirs = isObject(b.study) ? b.study : {}, tests = { ...theirs.tests }
+  for (const [id, test] of Object.entries(mine.tests ?? {})) if ((test.date ?? 0) >= (tests[id]?.date ?? 0)) tests[id] = test
+  const study = { notes: { ...theirs.notes, ...mine.notes }, tests, levels: mine.levels ?? theirs.levels ?? null, wrong: strings(mine.wrong ?? theirs.wrong) }
+  return { profile, journal, study, finds: union(a.finds, b.finds), favorites: union(a.favorites, b.favorites), ideas: [...new Map([...(Array.isArray(b.ideas) ? b.ideas : []), ...(Array.isArray(a.ideas) ? a.ideas : [])].filter(idea => isObject(idea) && idea.id).map(idea => [idea.id, idea])).values()], notebook: { ...(isObject(b.notebook) ? b.notebook : {}), ...(isObject(a.notebook) ? a.notebook : {}) } }
 }
 
 /** Page of "Defterim" that belongs to an experiment. Several share the physics laboratory, so those use their own id. */
@@ -70,7 +74,7 @@ export const addIdea = idea => write(KEYS.ideas, [...ideas(), { ...idea, id: Dat
 export const removeIdea = id => write(KEYS.ideas, ideas().filter(idea => idea.id !== id))
 /** Everything that is saved on this computer. */
 export const snapshot = () => ({
-  profile: read(KEYS.profile, {}), journal: read(KEYS.journal, {}), finds: strings(read(KEYS.finds, [])), favorites: strings(read(KEYS.favorites, [])), notebook: read(KEYS.notebook, {}), ideas: ideas()
+  profile: read(KEYS.profile, {}), journal: read(KEYS.journal, {}), finds: strings(read(KEYS.finds, [])), favorites: strings(read(KEYS.favorites, [])), notebook: read(KEYS.notebook, {}), ideas: ideas(), study: read(KEYS.study, {})
 })
 export function restore(data) {
   for (const [name, key] of Object.entries(KEYS)) write(key, data[name] ?? (['finds', 'favorites', 'ideas'].includes(name) ? [] : {}))

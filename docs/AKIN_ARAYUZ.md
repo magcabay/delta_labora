@@ -10,7 +10,7 @@ kutuları işaretle ve aynı commit'e ekle.
 
 ## Güncel ana sayfa (19 Aralık gece, koyu tek sahne)
 
-Kaynak: Akın'ın ChatGPT görüşmesindeki tasarım. Bütün site koyu: zemin `#030A14`, vurgu `#22D3EE`, ana düğme beyaz, yazı Manrope ve Inter. Serif yazı ve açık mavi paneller yok. Renkler `site.css` başındaki değişkenlerde.
+Kaynak: Akın'ın ChatGPT görüşmesindeki tasarım. Tanıtım sayfaları koyu: zemin `#030A14`, vurgu `#22D3EE`, ana düğme beyaz, yazı Manrope ve Inter. Serif yazı ve açık mavi paneller yok. Renkler `site.css` başındaki değişkenlerde.
 
 - [x] **Yolculuk** (`journey.js`, GSAP ScrollTrigger): kaydırdıkça Dünya uzaklaşır, gece olur, kamera İstanbul'a iner ve su tankı belirir. Kamera, güneş ve şehir ışıkları (gerçek koordinatlar) `scenes.js` içindeki `mountEarth().travel(0..1)`.
 - [x] **Işık deneyi** (`tank.js` çizim, `journey.js` akış): Tahmin et → Dene (açı sürgüsü ya da ışını sürükle, üç ölçüm) → Gözlemle (sin oranı 1,33) → Kanıtla. Açı `src/physics/optics.js` ile hesaplanır. Eski "Can ile tanış", "Nasıl çalışır" ve mini deney bölümlerinin yerine geçti.
@@ -19,6 +19,16 @@ Kaynak: Akın'ın ChatGPT görüşmesindeki tasarım. Bütün site koyu: zemin `
 - [x] Hareket kapalıyken yolculuk yerine iki durağan ekran gösterilir.
 - [x] `npm run test:interface` bu akışı çevrimdışı sınar.
 - [ ] Video: yeni video üretilmedi, harita kartlarında eski beş WebM döngüsü duruyor.
+
+## Paneller (19 Aralık gece, açık tema)
+
+Tanıtım sayfaları koyu kalır. Giriş yapan, demo gezen ya da adını yazan kişi için panel, katalog ve deney sayfaları deney salonunun açık renklerini kullanır (`src/web/panel.css`, `body[data-tone=light]`; kural `index.js` içindeki `drawTone()`).
+
+- **Demo hesap:** `/giris` sayfasında "Demo öğrenci", "Demo öğretmen", "Demo veli". Şifre ve sunucu gerekmez, dosyadan açınca da çalışır. Veriler `demo.js` içinde uydurulmuştur; her sayfada "Demo hesap" şeridi bunu söyler. Ziyaretçinin kendi çalışması `labora-demo` kaydında bekler ve demodan çıkınca geri gelir.
+- **Öğrenci:** Panelim, Kurslarım (derse ya da Maarif becerisine göre), Deneylerim, Defterim (rapor ve formüller), Başarılarım. Seviye testi ve plan Miraç'ın `src/chem/study.js` dosyasından gelir.
+- **Öğretmen:** Sınıfım (önce kime bakmalı), Dersler ve ödevler ("Sınıfa ver" düğmesi, `POST /api/account/task`), Maarif becerileri (öğrenci × beceri tablosu).
+- **Veli:** takıldığı yer, dersler, beceriler, seviye ve test sonuçları, sonraki adım, yazdırılabilir özet.
+- Ders ve beceri hesabı `learning.js` içindedir. Becerilerin deneylerle eşleştirmesi ekibindir, Bakanlık onayı değildir; ekranda da böyle yazar.
 
 ## 1. Amaç
 

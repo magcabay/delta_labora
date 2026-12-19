@@ -50,6 +50,12 @@ try {
     assert.equal(await watcher.innerText('.report header h2'), 'Elif')
     await watcher.locator('[data-print]').waitFor()
   }
+  // The teacher gives an experiment; it waits on the student's own page.
+  await teacher.goto('/ogretmen/dersler')
+  await teacher.click('[data-task=circuit]')
+  await teacher.locator('[data-task=circuit][aria-pressed=true]').waitFor()
+  await student.goto('/panel')
+  await student.locator('.rows .row', { hasText: 'Elektrik devresi' }).waitFor()
   await student.click('.lb-avatar')
   await student.click('.lb-drop-menu .lb-logout')
   await student.waitForURL('/')

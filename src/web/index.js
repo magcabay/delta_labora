@@ -3,6 +3,8 @@ import './site.css'
 import './pages.css'
 import './interface.css'
 import './home.css'
+import './panel.css'
+import { onTravel } from '../chem/study.js'
 import { createBus } from '../core/bus.js'
 import { SCENE_TITLES } from '../core/contracts.js'
 import { hush } from '../core/speech.js'
@@ -13,13 +15,13 @@ import { EASE, escape, icon, logo, modal, motionOff, reveal, setMotion, still, t
 import { snapshot } from './progress.js'
 import { createRouter, here, href, match } from './router.js'
 import { about, missing, privacy, terms } from './about.js'
-import { forgot, login, register } from './auth.js'
+import { forgot, login, register, startOf } from './auth.js'
 import { catalog, detail } from './catalog.js'
 import { home } from './home.js'
-import { badgesPage, notebook, panel, profile } from './student.js'
-import { parent, teacher } from './watchers.js'
+import { badgesPage, courses, experiments, notebook, panel, profile } from './student.js'
+import { lessons, parent, skillMap, teacher } from './watchers.js'
 
-/** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: drawn again when the account changes. */
+/** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: a personal page, always light and drawn again when the account changes. */
 const PAGES = [
   { pattern: '/', title: 'Sanal fen laboratuvarı', page: home },
   { pattern: '/deneyler', title: 'Deneyler', page: catalog },
@@ -27,11 +29,15 @@ const PAGES = [
   { pattern: '/giris', title: 'Giriş yap', page: login, bare: true },
   { pattern: '/kayit', title: 'Kayıt ol', page: register, bare: true },
   { pattern: '/sifremi-unuttum', title: 'Şifremi unuttum', page: forgot, bare: true },
-  { pattern: '/panel', title: 'Kontrol panelim', page: panel, live: true },
+  { pattern: '/panel', title: 'Panelim', page: panel, live: true },
+  { pattern: '/kurslarim', title: 'Kurslarım', page: courses, live: true },
+  { pattern: '/deneylerim', title: 'Deneylerim', page: experiments, live: true },
   { pattern: '/defterim', title: 'Defterim', page: notebook, live: true },
   { pattern: '/basarilarim', title: 'Başarılarım', page: badgesPage, live: true },
   { pattern: '/profil', title: 'Profil ve ayarlar', page: profile, live: true },
   { pattern: '/ogretmen', title: 'Öğretmen paneli', page: teacher, live: true },
+  { pattern: '/ogretmen/dersler', title: 'Dersler ve ödevler', page: lessons, live: true },
+  { pattern: '/ogretmen/beceriler', title: 'Maarif becerileri', page: skillMap, live: true },
   { pattern: '/veli', title: 'Veli paneli', page: parent, live: true },
   { pattern: '/hakkinda', title: 'Hakkında', page: about },
   { pattern: '/gizlilik', title: 'Gizlilik politikası', page: privacy },
@@ -137,6 +143,7 @@ export function startSite({ createApp, scenes, overlays }) {
       leaving ??= createApp({ scenes: { ...scenes, hub }, overlays, start: to, params, bus, store })
       try {
         lab = await leaving
+        onTravel(openPage) // The laboratory set its own way; from a page of the site the address has to change too.
         // The student went back while the laboratory was still loading.
         if (!here().path.startsWith('/laboratuvar/')) bus.emit('scene:goto', { to: 'hub' })
       } catch (error) {
@@ -156,6 +163,14 @@ export function startSite({ createApp, scenes, overlays }) {
     const next = find(params?.play ?? params?.retry)?.id ?? EXPERIMENTS.find(choice => choice.to === to && to !== 'physics-lab')?.id ?? to
     app.go('/laboratuvar/' + next, { replace: true, quiet: true })
   })
+  /** "Deneyde bul" of the study window. */
+  const openPage = page => {
+    const choice = findPage(page)
+    if (!choice) return
+    if (inLab) bus.emit('scene:goto', choice.to === 'physics-lab' ? { to: choice.to, params: { play: choice.id } } : { to: choice.to })
+    else app.start(choice.id)
+  }
+  onTravel(openPage)
   bus.on('experiment:done', () => setTimeout(() => account.push(), 0))
 
   // ——— Pages ———
@@ -190,6 +205,7 @@ export function startSite({ createApp, scenes, overlays }) {
   }
   const account = createAccount({ store, onChange: () => { 
     drawUser()
+    if (current) drawTone()
     window.dispatchEvent(new Event('labora:account'))
     if (current?.live && !here().path.startsWith('/laboratuvar/')) app.refresh()
   } })
@@ -222,6 +238,7 @@ export function startSite({ createApp, scenes, overlays }) {
     current = { path: place.path, live: found?.live }
     document.title = (title ?? 'Sayfa bulunamadı') + ' · Labora'
     site.dataset.bare = String(Boolean(found?.bare))
+    drawTone()
     cleanup.push(view.mount?.(main), quick ? null : reveal(main))
     closeMenu()
     drawMenu()
@@ -234,6 +251,11 @@ export function startSite({ createApp, scenes, overlays }) {
       main.focus({ preventScroll: true })
     }
   }
+  /** The public pages are a night film. Inside, where the student works, it is day, like in the laboratory. */
+  function drawTone() {
+    const { path } = here(), inside = Boolean(account.user || store.name)
+    document.body.dataset.tone = path !== '/' && site.dataset.bare !== 'true' && (current?.live || inside) ? 'light' : 'dark'
+  }
   function scrollToPart(id, jump = false) {
     const part = document.getElementById(id)
     if (!part) return
@@ -244,7 +266,7 @@ export function startSite({ createApp, scenes, overlays }) {
 
   // ——— Navigation bar ———
   function drawMenu() {
-    const { path, anchor } = here(), key = path === '/' && anchor === 'nasil' ? '/#nasil' : path.startsWith('/deney') ? '/deneyler' : path
+    const { path, anchor } = here(), key = path === '/' && anchor === 'nasil' ? '/#nasil' : path === '/deneyler' || path.startsWith('/deney/') ? '/deneyler' : path
     let active = null
     for (const link of menu.querySelectorAll('a[data-path]')) {
       const on = link.dataset.path === key
@@ -255,8 +277,8 @@ export function startSite({ createApp, scenes, overlays }) {
   }
   function drawUser() {
     const { user } = account, name = user?.name || store.name, box = $('.lb-nav-user'), small = $('.lb-menu-user')
-    const home = user?.role === 'teacher' ? ['/ogretmen', 'Öğretmen paneli'] : user?.role === 'parent' ? ['/veli', 'Veli paneli'] : ['/panel', 'Kontrol panelim']
-    const links = [home, ...(user && user.role !== 'student' ? [] : [['/defterim', 'Defterim'], ['/basarilarim', 'Başarılarım']]), ['/profil', 'Profil ve ayarlar']]
+    const home = user?.role === 'teacher' ? ['/ogretmen', 'Sınıfım'] : user?.role === 'parent' ? ['/veli', 'Çocuğum'] : ['/panel', 'Panelim']
+    const links = [home, ...(user && user.role !== 'student' ? [] : [['/kurslarim', 'Kurslarım'], ['/defterim', 'Defterim'], ['/basarilarim', 'Başarılarım']]), ['/profil', 'Profil ve ayarlar']]
     const items = links.map(([path, text]) => `<a href="${href(path)}">${text}</a>`).join('')
     const out = user ? `<button type="button" class="lb-logout">${icon('logout', 18)}Çıkış yap</button>` : `<a href="${href('/giris')}">Giriş yap</a>`
     if (!user && !name) {
@@ -290,6 +312,14 @@ export function startSite({ createApp, scenes, overlays }) {
     burger.setAttribute('aria-label', on ? 'Menüyü kapat' : 'Menüyü aç')
   }
   nav.addEventListener('keydown', event => { if (event.key === 'Escape' && nav.classList.contains('open')) { closeMenu(); burger.focus() } })
+  // The demo bar on top of every personal page.
+  main.addEventListener('click', async event => {
+    const role = event.target.closest('[data-demo-role]')?.dataset.demoRole
+    if (role && role !== account.user?.role && account.demo(role)) return app.go(startOf({ role }))
+    if (!event.target.closest('[data-demo-end]')) return
+    await account.logout()
+    app.labStarted ? location.assign(href('/giris')) : app.go('/giris')
+  })
   $('.lb-skip').onclick = event => { event.preventDefault(); main.focus() }
   const onScroll = () => nav.classList.toggle('slim', scrollY > 24)
   window.addEventListener('scroll', onScroll, { passive: true })

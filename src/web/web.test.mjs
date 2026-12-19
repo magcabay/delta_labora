@@ -27,6 +27,11 @@ assert.equal(both.journal['orbit-lab'].score, 90)
 assert.equal(both.journal['orbit-lab'].note, 'ip')
 assert.equal(both.ideas.length, 2)
 assert.deepEqual(merge(null, 'x').finds, [])
+{
+  const old = { right: 1, total: 5, date: 1 }, fresh = { right: 4, total: 5, date: 2 }
+  const { study } = merge({ study: { tests: { circuit: old }, wrong: [] } }, { study: { tests: { circuit: fresh }, levels: { Kimya: 2 }, wrong: ['x'], notes: { circuit: 'not' } } })
+  assert.deepEqual(study, { notes: { circuit: 'not' }, tests: { circuit: fresh }, levels: { Kimya: 2 }, wrong: [] }, 'The newer test result wins and a solved question stays solved')
+}
 
 // ——— State of a catalog entry ———
 const orbit = { id: 'orbit', to: 'orbit-lab', subject: 'Uzay' }, spring = { id: 'spring', to: 'physics-lab', subject: 'Fizik' }, free = { id: 'free', to: 'free-lab', subject: 'Serbest' }
@@ -73,11 +78,16 @@ try {
   assert.equal((await stranger('progress')).status, 401)
   assert.equal((await student('students')).status, 403)
 
+  assert.equal((await student('task', { id: 'orbit', on: true })).status, 403, 'Only a teacher gives experiments')
   const code = (await teacher('register', { role: 'teacher', name: 'Deniz', email: 'deniz@okul.test', password: 'ogretmen-123' })).data.user.code
   assert.match(code, /^[A-Z0-9]{6}$/)
   assert.deepEqual((await teacher('students')).data.students, [], 'Nobody is visible without the code')
   assert.equal((await student('follow', { code: 'XXXXXX' })).status, 404)
   assert.equal((await student('follow', { code: code.toLowerCase() })).data.user.watchers[0].name, 'Deniz')
+  assert.equal((await teacher('task', { id: '<b>', on: true })).status, 400)
+  assert.equal((await teacher('task', { id: 'orbit', on: true })).data.user.tasks[0].id, 'orbit')
+  assert.equal((await student('me')).data.user.watchers[0].tasks[0].id, 'orbit', 'The student sees what the teacher gave')
+  assert.deepEqual((await teacher('task', { id: 'orbit', on: false })).data.user.tasks, [])
   const [seen] = (await teacher('students')).data.students
   assert.equal(seen.progress.journal['orbit-lab'].score, 90)
   assert.equal(JSON.stringify(seen).includes('elif@okul.test'), false, 'The teacher does not see the address')

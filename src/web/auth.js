@@ -24,7 +24,9 @@ const frame = (app, inside) => `<div class="auth">
 
 const others = `<div class="auth-or"><span>ya da</span></div>
   <button type="button" class="lb-btn ghost wide" data-google>${GOOGLE}Google ile devam et</button><p class="auth-google" hidden></p>
-  <div class="auth-guest"><p>Hesap açmadan dene</p><div class="lb-row"><button type="button" class="lb-btn ghost small" data-demo="student">${icon('flask', 18)}Misafir olarak devam et</button><button type="button" class="lb-btn ghost small" data-demo="parent">${icon('users', 18)}Veli önizlemesi</button></div><small>Çalışman bu tarayıcıda saklanır. Veli önizlemesinde yalnızca bu tarayıcıdaki kayıtlar görünür.</small></div>`
+  <div class="auth-guest"><button type="button" class="lb-link" data-guest>Hesap açmadan kendi çalışmana başla ${icon('right', 18)}</button></div>`
+/** Example accounts: one press, no password. Above the form, so that a visitor sees them at once. */
+const demos = `<section class="auth-demo"><h2>Önce bir bak</h2><p>Şifre yok. Örnek bir hesapla gez.</p><div>${[['student', 'grade', 'Demo öğrenci'], ['teacher', 'book', 'Demo öğretmen'], ['parent', 'users', 'Demo veli']].map(([role, image, text]) => `<button type="button" data-demo="${role}">${icon(image, 22)}${text}</button>`).join('')}</div></section>`
 
 /** Where each role begins. */
 export const startOf = user => user.role === 'teacher' ? '/ogretmen' : user.role === 'parent' ? '/veli' : '/panel'
@@ -42,14 +44,20 @@ function mountFrame(root, app, stay = false) {
     eye.setAttribute('aria-label', on ? 'Şifreyi gizle' : 'Şifreyi göster')
   }
   for (const demo of root.querySelectorAll('[data-demo]')) demo.onclick = () => {
-    if (demo.dataset.demo === 'parent') return app.go('/veli')
+    const role = demo.dataset.demo
+    if (!app.account.demo(role)) return toast('Tarayıcın kayda izin vermiyor, demo açılamadı.', 'error')
+    app.go(startOf({ role }))
+  }
+  const guest = $('[data-guest]')
+  if (guest) guest.onclick = async () => {
+    if (app.account.user?.demo) await app.account.logout()
     if (!app.store.name) app.store.set({ name: 'Misafir' })
     app.go('/panel')
   }
   const google = $('[data-google]'), note = $('.auth-google'), away = $('.auth-away')
   const draw = () => {
     const { available, google: ready, user } = app.account
-    if (user && !stay) return app.go(startOf(user), { replace: true })
+    if (user && !user.demo && !stay) return app.go(startOf(user), { replace: true })
     if (away) away.hidden = available !== false
     if (!google) return
     google.disabled = !ready
@@ -124,7 +132,7 @@ function slideTabs(root, at) {
 
 export function login(app, { query }) {
   return {
-    html: frame(app, `${tabs(0)}<h1>Tekrar hoş geldin</h1>${away}
+    html: frame(app, `${tabs(0)}<h1>Tekrar hoş geldin</h1>${away}${demos}
       <form novalidate><p class="lb-form-note" role="alert" hidden></p>
         ${field({ name: 'email', label: 'E-posta', type: 'email', complete: 'email' })}${field({ name: 'password', label: 'Şifre', type: 'password', complete: 'current-password', check: 'current' })}
         <p class="auth-forgot"><a href="${href('/sifremi-unuttum')}">Şifremi unuttum</a></p><button type="submit" class="lb-btn wide">Giriş yap</button></form>${others}`),

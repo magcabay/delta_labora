@@ -33,7 +33,7 @@ export const privacy = () => ({
     <div class="page-head"><h1>Gizlilik politikası</h1><p>Kısa ve açık: neyi, nerede, neden saklıyoruz.</p></div>
     <h2>Misafir olarak</h2><p>Adın, ölçümlerin, cevapların, notların ve ayarların yalnız bu tarayıcıda saklanır. Hiçbir yere gönderilmez. “Profil ve ayarlar” sayfasından ya da tarayıcı verilerini temizleyerek silersin.</p>
     <h2>Hesap açarsan</h2><p>Adın, e-postan, rolün, yazdıysan sınıfın ve deney ilerlemen, Labora’yı çalıştıran sunucuda saklanır. Okulunda kuruluysa bu, okulun bilgisayarıdır. Şifrenin kendisi saklanmaz; yalnız geri çevrilemeyen bir özeti (scrypt) tutulur.</p>
-    <h2>Öğretmenin ve velin</h2><p>Yalnız kodlarını kendi profiline yazarsan çalışmanı görürler: tamamladığın ve yarım kalan deneyler, takıldığın soru, puan, süre, evde gözlemin ve deney önerilerin. Bağlantıyı istediğin an kaldırırsın.</p>
+    <h2>Öğretmenin ve velin</h2><p>Yalnız kodlarını kendi profiline yazarsan çalışmanı görürler: tamamladığın ve yarım kalan deneyler, takıldığın soru, puan, süre, seviye ve test sonuçların, evde gözlemin ve deney önerilerin. Bağlantıyı istediğin an kaldırırsın.</p>
     <h2>Can ile sohbet</h2><p>Sunucuda yapay zekâ açıksa Can’a yazdıkların ve o andaki deney bilgisi, cevap üretmek için Anthropic’in Claude hizmetine gönderilir. Can’a kişisel bilgi yazma. Yapay zekâ kapalıysa cevaplar bu sayfanın içinden gelir.</p>
     <h2>Mikrofon</h2><p>Sesle sorduğunda konuşmayı tarayıcının kendi ses tanıma özelliği yazıya çevirir. Chrome ve Edge bunun için sesi kendi sunucularına gönderebilir. Labora ses kaydı tutmaz.</p>
     <h2>Çerez ve izleme</h2><p>Tek çerez, giriş yaptığında oturumunu açık tutan çerezdir. Reklam, analiz ve izleme aracı yoktur.</p>
