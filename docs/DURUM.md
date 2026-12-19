@@ -34,12 +34,16 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 
 **Kimya deneyinin yeni akışı** (`src/chem/`): Tanıtım → Hazırlık → Su ve belirteç → Lityum → Sodyum → Potasyum → Atomun içi → Can'ı ikna → Evde dene
 - [x] Katalog girişi, adım çubuğu, görev kartı, üç metal, atomdan elektron koparma
-- [ ] Gerçekçi kol ve kavrama (`hand.js`: omuz-dirsek-bilek, bardak kavrama)
-- [ ] Gerçekçi dökme ve iki elle köpüklü el yıkama
-- [ ] Can'ın ekranda deneyi anlattığı tanıtım
-- [ ] Hazırlık köşesi ve istasyonlar arasında yürüme (tıkla ya da WASD)
-- [ ] Her aşamada kontrol listesi
-- [ ] "Neden?" zinciri ve "Evde dene" bölümü
+- [x] Gerçekçi kol ve kavrama (`hand.js`: omuz-dirsek-bilek, bardak kavrama)
+- [x] Gerçekçi dökme ve iki elle köpüklü el yıkama
+- [x] Can'ın ekranda deneyi anlattığı tanıtım
+- [x] Hazırlık köşesi ve istasyonlar arasında yürüme (tıkla ya da WASD)
+- [x] Her aşamada kontrol listesi
+- [x] "Neden?" zinciri ve "Evde dene" bölümü
+
+- [x] Yanlış cevapta Can konuyu özetler, nedenini anlatır, "Hadi tekrar dene" der (`recap`, `src/chem/index.js`)
+- [ ] Miraç'ın göndereceği YKS çıkmış sorularından uygun olanları deneylere yerleştir
+- [ ] Can'ı ikna bölümünde aynı düzen: öğrenci anlatır, Can eksik nedeni söyler, özetler, tekrar sorar (Akın'ın PR 9'una bağlı)
 
 **Sonra sırayla:** serbest laboratuvar (iki madde birleştir, tehlikelide Can durdurur ve nedenini anlatır; sonuçlar hazır listeden, yapay zeka uydurmaz) → yay ve kütle deneyi → uyduyu aynı düzene geçirme → soru ya da fotoğraftan deney.
 **Onay bekleyen:** Akın'ın PR 9'u (Can'ı ikna, `GUIDES.alkali`) yalnız Miraç onaylayınca birleştirilir.

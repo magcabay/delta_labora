@@ -9,7 +9,7 @@ dialog.lab kbd { font: 600 12px/1 Inter, sans-serif; padding: 4px 7px; border-ra
 .pd-bar li { position: relative; display: flex; align-items: center; gap: 8px; color: #8494a4 }
 .pd-bar li + li::before { content: ''; position: absolute; left: -15px; top: 50%; width: 10px; height: 2px; background: #cfdae5 }
 .pd-bar li b { display: grid; place-content: center; width: 28px; height: 28px; border-radius: 50%; background: #e6ecf2; font-size: 14px }
-.pd-bar li span { display: none; font-size: 15px; font-weight: 650; color: #013d70 }
+.pd-bar li span { display: none; white-space: nowrap; font-size: 15px; font-weight: 650; color: #013d70 }
 .pd-bar .now b { background: #0070d1; color: #fff }
 .pd-bar .now span { display: inline }
 .pd-bar .done b { background: #1d8f55; color: #fff }
@@ -33,6 +33,15 @@ dialog.lab kbd { font: 600 12px/1 Inter, sans-serif; padding: 4px 7px; border-ra
 .pd-page p { margin: 0 0 12px }
 .pd-page .pd-hint { margin: 0; padding: 12px 14px; border-radius: 12px; background: #fff3dd; color: #6b4200 }
 .pd-page .pd-small { margin: 10px 0 0; font-size: 14px; color: #5a6878 }
+.pd-tasks { display: grid; gap: 7px; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #e1e9f1; list-style: none; font-size: 15.5px; color: #6a7a8a }
+.pd-tasks:empty { display: none }
+.pd-tasks li { display: flex; align-items: center; gap: 10px }
+.pd-tasks li::before { content: ''; flex: none; display: grid; place-content: center; width: 20px; height: 20px; border: 2px solid #b8c7d6; border-radius: 6px; color: #fff; font-size: 13px; font-weight: 800; line-height: 1 }
+.pd-tasks .now { color: #14202e; font-weight: 650 }
+.pd-tasks .now::before { border-color: #0070d1 }
+.pd-tasks .done::before { content: '✓'; border-color: #1d8f55; background: #1d8f55 }
+.pd-row { display: flex; gap: 10px; margin-top: 4px }
+dialog.lab .pd-quiet { border: 0; background: none; color: #0070d1; font-weight: 600; padding: 13px 8px }
 .pd-options { display: grid; gap: 8px }
 .pd-options button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1.5px solid #cdd8e4; border-radius: 13px; background: #fff; color: #14202e; text-align: left; line-height: 1.3 }
 .pd-options button:hover:not(:disabled) { border-color: #2f7fe0; background: #f1f7ff }
@@ -63,6 +72,10 @@ dialog.lab .pd-main:hover { background: #005cae }
 .pd-sheet h2 { margin: 0 0 8px; color: #013d70; font-size: 34px; line-height: 1.12; letter-spacing: -.025em }
 .pd-sheet p { margin: 0 0 14px }
 .pd-sheet ul { margin: 0 0 18px; padding-left: 22px }
+.pd-sheet ol { display: grid; gap: 8px; margin: 0 0 16px; padding-left: 24px }
+.pd-sheet .pd-safe { padding: 10px 14px; border-radius: 12px; background: #fff3dd; color: #6b4200 }
+.pd-sheet label { display: grid; gap: 8px; font-weight: 600 }
+.pd-sheet textarea { padding: 12px 14px; border: 1.5px solid #b9cfe4; border-radius: 12px; font: 500 17px/1.4 Inter, sans-serif; resize: vertical }
 .pd-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px }
 .pd-actions button { padding: 13px 22px; border-radius: 13px; border: 1.5px solid #cdd8e4; background: #fff; color: #14202e; font-weight: 600 }
 body:has(.pd-sheet:not([hidden])) .hud-say { display: none }

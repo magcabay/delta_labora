@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
+/** Middle of the wash basin. */
+export const SINK = { x: -3.22, z: 1.3 }
 const BENCH = .92, BACK = -2.6, WIDE = 3.6, TALL = 3
 const ELEMENTS = `1H,18He/1Li,2Be,13B,14C,15N,16O,17F,18Ne/1Na,2Mg,13Al,14Si,15P,16S,17Cl,18Ar/1K,2Ca,3Sc,4Ti,5V,6Cr,7Mn,8Fe,9Co,10Ni,11Cu,12Zn,13Ga,14Ge,15As,16Se,17Br,18Kr/1Rb,2Sr,3Y,4Zr,5Nb,6Mo,7Tc,8Ru,9Rh,10Pd,11Ag,12Cd,13In,14Sn,15Sb,16Te,17I,18Xe/1Cs,2Ba,4Hf,5Ta,6W,7Re,8Os,9Ir,10Pt,11Au,12Hg,13Tl,14Pb,15Bi,16Po,17At,18Rn`
 
@@ -71,10 +73,24 @@ export function createLabRoom(kit) {
     box(.012, .74, .01, dark, x, .48, BACK + .625)
     box(.26, .02, .03, steel, x + .4, .76, BACK + .64, .008)
   }
-  // Sink and tap.
-  box(.62, .02, .42, dark, -.95, .932, BACK + .36, .008)
-  const tap = new T.CatmullRomCurve3([[0, 0, 0], [0, .3, 0], [0, .4, .07], [0, .38, .17], [0, .33, .18]].map(p => new T.Vector3(...p)))
-  const faucet = put(new T.TubeGeometry(tap, 40, .014, 12), steel, -.95, .93, BACK + .16, true)
+  // Changing corner on the left wall: a white basin with a tap, a hook for the coat, a mirror-like panel.
+  const basin = new T.LatheGeometry([[0, .012], [.12, .014], [.19, .05], [.215, .12], [.225, .125], [.232, .118], [.2, .03], [.13, 0], [0, 0]].map(([x, y]) => new T.Vector2(x, y)), 64)
+  put(basin, new T.MeshPhysicalMaterial({ color: 0xf4f7fa, roughness: .12, clearcoat: 1, side: T.DoubleSide }), SINK.x, .95, SINK.z, true)
+  put(new T.CylinderGeometry(.022, .022, .004, 24), steel, SINK.x, .966, SINK.z)
+  const tap = new T.CatmullRomCurve3([[0, 0, 0], [0, .3, 0], [.03, .38, 0], [.12, .39, 0], [.17, .34, 0]].map(p => new T.Vector3(...p)))
+  const faucet = new T.Group()
+  faucet.add(new T.Mesh(new T.TubeGeometry(tap, 40, .015, 14), steel), new T.Mesh(new T.CylinderGeometry(.03, .034, .02, 24), steel), new T.Mesh(new T.CapsuleGeometry(.008, .07, 6, 12).rotateX(Math.PI / 2).translate(0, .2, .05), steel))
+  faucet.position.set(SINK.x - .17, .95, SINK.z)
+  group.add(faucet)
+  box(.03, .74, 1.5, dark, -WIDE + .03, 1.66, SINK.z, .012)
+  box(.02, .66, 1.42, teal, -WIDE + .045, 1.66, SINK.z, .008)
+  box(.14, .1, .1, white, SINK.x - .12, 1.03, SINK.z - .31, .02)
+  // Front wall with the door, behind the student.
+  box(WIDE * 2, TALL, .1, wall, 0, TALL / 2, 4.45)
+  box(WIDE * 2, .045, .02, orange, 0, 2.42, 4.39)
+  box(1.1, 2.2, .06, dark, 0, 1.1, 4.39, .03)
+  box(.96, 2.1, .05, white, 0, 1.06, 4.37, .03)
+  box(.4, .5, .05, teal, 0, 1.55, 4.35, .04)
 
   // Wall niche with lit shelves and glassware.
   const NX = 1.35, NW = 2.5
@@ -89,7 +105,8 @@ export function createLabRoom(kit) {
   })
 
   // Screen with the periodic table.
-  const screen = new T.MeshBasicMaterial({ map: periodicTable() })
+  const table = periodicTable()
+  const screen = new T.MeshBasicMaterial({ map: table })
   box(1.94, 1.06, .05, dark, -1.35, 1.78, BACK + .06, .03)
   put(new T.PlaneGeometry(1.86, .98), screen, -1.35, 1.78, BACK + .09)
 
@@ -138,6 +155,11 @@ export function createLabRoom(kit) {
   const lamps = [[sun, 2.1], [air, 1.35]], glows = [[strip, strip.color.clone()], [teal, null]]
   return {
     group, faucet,
+    /** Shows another picture on the wall screen; null brings the periodic table back. */
+    show(map) {
+      screen.map = map ?? table
+      screen.needsUpdate = true
+    },
     /** Dims the room for flames and for the atoms. 1 bright, 0 dark. */
     set light(value) {
       for (const [lamp, full] of lamps) lamp.intensity = full * value

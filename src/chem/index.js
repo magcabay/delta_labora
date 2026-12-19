@@ -12,21 +12,29 @@ import { ATOMS, createAtoms } from './atoms.js'
 import { createHand } from './hand.js'
 import { STOP, createTimeline, loadKit } from './kit.js'
 import { createLabPad } from './labpad.js'
-import { createLabRoom } from './lab-room.js'
-import { DISH, METALS, createWater } from './water.js'
+import { SINK, createLabRoom } from './lab-room.js'
+import { SLIDES, createSlides } from './slides.js'
+import { DISH, METALS, createStream, createWater } from './water.js'
 
-const BENCH = DISH.y, FOV = 50, TASKS = 21, SAFE = 8 // px: a longer move of the mouse turns the view.
+const BENCH = DISH.y, FOV = 50, TASKS = 26, SAFE = 8 // px: a longer move of the mouse turns the view.
+// Where the student stands and looks. A change of the view is a walk.
 const VIEWS = {
-  bench: { eye: [.04, 1.64, 1.3], look: [.04, 1.13, -.3] },
-  dish: { eye: [-.02, 1.5, .78], look: [-.0, 1.02, -.08] },
-  sink: { eye: [-.95, 1.55, -1.15], look: [-.95, 1.06, -2.3] },
-  board: { eye: [-.75, 1.72, .35], look: [-1.6, 1.74, -2.5] },
+  door: { eye: [-.3, 1.62, 3.7], look: [-.3, 1.4, -1] },
+  intro: { eye: [-1.1, 1.62, 1.5], look: [-1.62, 1.6, -2.5], fov: 37 },
+  prep: { eye: [-1.95, 1.6, 1.4], look: [-3.5, 1.26, 1.4], fov: 54 },
+  wash: { eye: [-2.74, 1.54, 1.3], look: [-3.24, 1.1, 1.3] },
+  bench: { eye: [.2, 1.62, 1.02], look: [.2, 1.08, -.25], fov: 52 },
+  dish: { eye: [.02, 1.48, .74], look: [.02, 1.0, -.08] },
+  board: { eye: [-.75, 1.72, .9], look: [-1.5, 1.74, -2.5] },
   atoms: { eye: [.02, 1.62, 1.5], look: [.02, 1.5, -.35] }
 }
-const REST = { at: [.6, 1.13, .5], turn: [-.12, .45, .1] }
+const PLACE = { water: [.6, .2], indicator: [.84, .22] }, STEP = .68 // m
+/** Where Can floats in every view. */
+const GUIDE = { intro: [-.28, 1.3, -1.35], door: [-.28, 1.3, -1.35], prep: [-3.25, 1.38, .1], wash: [-3.25, 1.38, .1], bench: [1.08, 1.3, -1.3] }
 const { damp, clamp } = T.MathUtils
 const THEORY = `<h3>Alkali metaller</h3><p>Lityum, sodyum ve potasyum periyodik tablonun 1A grubundadır. Son katmanlarında yalnızca bir elektron vardır ve tepkimede onu verirler.</p><h3>Suyla tepkime</h3><p>Metal + su → baz + hidrojen gazı</p><p>2Na + 2H₂O → 2NaOH + H₂</p><h3>Fenolftalein</h3><p>Asitte ve nötr suda renksiz, bazda pembe olan bir belirteçtir.</p><h3>Neden yağda saklanır?</h3><p>Havadaki nem ve oksijenle bile tepkimeye girerler. Yağ onları korur.</p>`
-const STAGES = ['Hazırlık', 'Su ve belirteç', 'Lityum', 'Sodyum', 'Potasyum', 'Atomun içi']
+const STAGES = ['Tanıtım', 'Hazırlık', 'Su', 'Lityum', 'Sodyum', 'Potasyum', 'Atomun içi', 'Evde dene']
+const GUESSES = ['Lityum', 'Sodyum', 'Potasyum', 'Hepsi aynı']
 const ORDER = ['lithium', 'sodium', 'potassium']
 const SEEN = { lithium: 'Yavaşça köpürdü', sodium: 'Eriyip kaydı', potassium: 'Mor alevle yandı' }
 
@@ -35,18 +43,26 @@ const SEEN = { lithium: 'Yavaşça köpürdü', sodium: 'Eriyip kaydı', potassi
  * @returns {import('../core/contracts.js').LabScene}
  */
 export function createChemScene() {
+  const waterline = new T.Plane(new T.Vector3(0, -1, 0), 9) // Cuts the water in the beaker: its surface stays level.
   const group = new T.Group(), timeline = createTimeline(), items = new Map()
-  const ray = new T.Raycaster(), mouse = new T.Vector2(), box = new T.Box3(), spot = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), aim = new T.Vector3()
-  let ctx, kit, room, water, hand, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
-  let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = -1, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0
-  const handGoal = { at: new T.Vector3(...REST.at), turn: new T.Euler(...REST.turn) }, handAt = new T.Vector3(...REST.at), handTurn = new T.Quaternion(), turnGoal = new T.Quaternion()
+  const ray = new T.Raycaster(), mouse = new T.Vector2(), box = new T.Box3(), spot = new T.Vector3(), eye = new T.Vector3(), look = new T.Vector3(), aim = new T.Vector3(0, 0, -1), roam = new T.Vector3()
+  let ctx, kit, room, water, hand, left, stream, slides, floor, pad, can, atoms, tongs, dropper, flask, chunk, marker, arrows = []
+  let view = 'bench', turn = { x: 0, y: 0 }, goal = null, hover = null, focus = -1, held = null, drag = null, done = 0, live = false, light = 1, lightGoal = 1, pulling = null, fov = 62, guess = 0, carry = null, scrub = null, rested = true, walked = 0, facing = null, arrived = null
   const times = {}
   const props = {}
   let keyHeld = false, dressed = false
-  const key = event => { if (event.code === 'Enter') keyHeld = event.type === 'keydown' }
+  const walking = new Set()
+  const key = event => {
+    const down = event.type === 'keydown'
+    if (event.code === 'Enter') keyHeld = down
+    if (/^Key[WASD]$/.test(event.code) && !/INPUT|TEXTAREA/.test(event.target.tagName)) walking[down ? 'add' : 'delete'](event.code)
+  }
 
   const say = (text, mood = 'happy') => { narrate(can, [{ text, mood }]) }
-  const step = () => pad.progress(++done / TASKS)
+  const step = () => {
+    pad.progress(++done / TASKS)
+    pad.tick()
+  }
   /** Clickable object. lift: height of its label above its origin. */
   function item(id, name, object, lift) {
     items.set(id, { id, name, object, lift })
@@ -60,13 +76,14 @@ export function createChemScene() {
     water = createWater()
     group.add(room.group)
     item('dish', 'Cam kap', water.group, DISH.h + .05)
-    flask = item('water', 'Saf su', kit.piece(1.05, 'beaker_large'), .37)
-    flask.position.set(...places(-.36, -.3))
-    const fill = new T.Mesh(new T.CylinderGeometry(.045, .045, .2, 32).translate(0, .105, 0), new T.MeshStandardMaterial({ color: 0x8fd0ea, transparent: true, opacity: .5, roughness: .1, depthWrite: false }))
+    flask = item('water', 'Saf su', kit.piece(1.15, 'beaker_med'), .2)
+    flask.position.set(...places(...PLACE.water))
+    const fill = new T.Mesh(new T.CylinderGeometry(.042, .042, .112, 40).translate(-.003, .06, 0), new T.MeshStandardMaterial({ color: 0x5fb9e0, transparent: true, opacity: .62, roughness: .1, depthWrite: false, side: T.DoubleSide, clippingPlanes: [waterline] }))
     fill.name = 'fill'
+    fill.renderOrder = 2
     flask.add(fill)
     const bottle = item('indicator', 'Fenolftalein', kit.piece(2.1, 'bottle_dark_e'), .29)
-    bottle.position.set(...places(-.13, -.5))
+    bottle.position.set(...places(...PLACE.indicator))
     dropper = kit.piece(2.1, 'bottle_dark_e_dropper')
     bottle.add(dropper)
     dropper.scale.setScalar(1)
@@ -86,7 +103,7 @@ export function createChemScene() {
     }
     ORDER.forEach((id, i) => {
       const jar = item(id, METALS[id].name, kit.piece(2.5, 'bottle_clear_a', 'bottle_content_c', 'bottle_clear_lid'), .25)
-      jar.position.set(...places(.62 + i * .17, -.2 + i * .02))
+      jar.position.set(...places(.6 + i * .18, -.24 + i * .03))
       jar.rotation.y = -.35 - i * .08
       const name = label(METALS[id].symbol, '#ff9d2e')
       name.position.y = .03
@@ -100,9 +117,9 @@ export function createChemScene() {
         jar.add(piece)
       }
     })
-    // Coat on the wall, goggles and gloves on the bench. They stay away once the student wears them.
+    // Changing corner: coat on the hook, goggles and gloves beside the basin. They stay away once the student wears them.
     const gear = createGear()
-    for (const [id, name, size, lift, at, spin] of [['coat', 'Önlük', 1.1, .42, [-.14, 1.56, -2.1], Math.PI], ['goggles', 'Koruyucu gözlük', .75, .12, [.5, BENCH + .035, .08], 2.8], ['gloves', 'Eldiven', .8, .12, [.8, BENCH + .02, .1], .3]]) {
+    for (const [id, name, size, lift, at, spin] of [['coat', 'Önlük', 1.1, .42, [-3.4, 1.52, 1.98], -Math.PI / 2], ['goggles', 'Koruyucu gözlük', .75, .12, [-3.24, 1, .78], -Math.PI / 2 - .25], ['gloves', 'Eldiven', .8, .12, [-3.2, .985, .5], -Math.PI / 2 + .3]]) {
       const object = props[id] = new T.Group()
       for (const { mesh, show } of gear[id]) {
         mesh.position.set(...show)
@@ -115,16 +132,21 @@ export function createChemScene() {
       item(id, name, object, lift)
     }
     const hook = new T.Mesh(new T.TorusGeometry(.03, .006, 8, 24, 4.5), new T.MeshStandardMaterial({ color: 0x8a97a5, metalness: .9, roughness: .3 }))
-    hook.position.set(-.14, 1.9, -2.1)
+    hook.position.set(-3.45, 1.88, 1.98)
+    hook.rotation.y = Math.PI / 2
     group.add(hook)
     items.set('tap', { id: 'tap', name: 'Musluk', object: room.faucet, lift: .46 })
     hand = createHand(kit.hand)
+    left = createHand(kit.hand, -1)
+    stream = createStream()
+    slides = createSlides()
+    group.add(stream.mesh, left.group)
     tongs = kit.piece(1.25, 'clamp_tool')
     tongs.rotation.y = -Math.PI / 2
     tongs.position.set(0, -.006, 0)
     tongs.visible = false
     hand.root.add(tongs)
-    group.add(hand.root)
+    group.add(hand.group)
     atoms = createAtoms()
     group.add(atoms.group)
     for (const id of ORDER) items.set('atom-' + id, { id: 'atom-' + id, name: ATOMS[id].name + ' elektronu', object: atoms.atoms[id].root, lift: -.45, hidden: true })
@@ -133,10 +155,15 @@ export function createChemScene() {
     group.add(can.root)
     marker = new T.Mesh(new T.TorusGeometry(1, .035, 8, 72).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(0x3aa0ff).multiplyScalar(1.6), transparent: true }))
     group.add(marker)
+    // Ring on the floor: the next station.
+    floor = new T.Group()
+    for (const [r, thick] of [[.3, .022], [.2, .012]]) floor.add(new T.Mesh(new T.TorusGeometry(r, thick, 8, 64).rotateX(Math.PI / 2).scale(1, .3, 1), new T.MeshBasicMaterial({ color: new T.Color(0x2f9dff).multiplyScalar(1.7) })))
+    floor.add(new T.Mesh(new T.CylinderGeometry(.3, .3, 1.1, 48, 1, true).translate(0, .55, 0), new T.MeshBasicMaterial({ color: 0x3aa8ff, transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false })))
+    item('walk', '', floor, .45).visible = false
     // Blue arrows on the edge of the bench change the view.
     const shape = new T.Shape()
     for (const [i, [x, y]] of [[-.05, -.03], [0, .03], [.05, -.03], [.05, -.005], [0, .055], [-.05, -.005]].entries()) i ? shape.lineTo(x, y) : shape.moveTo(x, y)
-    arrows = [['board', 'Periyodik tabloya bak', -.72, -.5, .5], ['bench', 'Tezgâha dön', -1.05, -.75, -2.2]].map(([to, name, x, z, spin]) => {
+    arrows = [['board', 'Periyodik tabloya bak', -.45, -.6, .5], ['bench', 'Tezgâha dön', -1.05, -.75, -2.2]].map(([to, name, x, z, spin]) => {
       const arrow = new T.Mesh(new T.ExtrudeGeometry(shape, { depth: .012, bevelSize: .003, bevelThickness: .003, bevelSegments: 2 }).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: new T.Color(0x2f8dff).multiplyScalar(1.3) }))
       arrow.rotation.y = spin
       item('go-' + to, name, arrow, .07).position.set(x, BENCH + .004, z)
@@ -144,24 +171,27 @@ export function createChemScene() {
     })
     arrows[1].arrow.position.set(-1.35, 1.12, BACK_EDGE)
     arrows[1].arrow.rotation.set(Math.PI / 2, 0, Math.PI)
-    water.group.traverse(node => { node.userData.item = 'dish' })
   }
   const BACK_EDGE = -2.4
 
-  /** Moves the hand; resolves on arrival. */
-  async function reach(at, turnTo = [-.35, .25, .05], seconds = .6) {
-    handGoal.at.set(...at)
-    handGoal.turn.set(...turnTo)
+  /** Moves the hand; resolves on arrival. turn: [pitch, yaw, roll] on top of the natural direction of the arm. */
+  async function reach(at, turnTo = [0, 0, 0], seconds = .6) {
+    rested = false
+    hand.goal.at.set(...at)
+    hand.goal.turn = turnTo
     await timeline.wait(seconds)
   }
   const retreat = () => {
-    handGoal.at.set(...REST.at)
-    handGoal.turn.set(...REST.turn)
+    rested = true
+    hand.goal.turn = [0, .1, 0]
   }
-  function hold(name) {
+  /** name: what the student holds. object stands upright in the hand: grip in the space of the hand, high: from its foot to the grip. */
+  function hold(name, pose = name ? 'pinch' : 'relaxed', object = null, grip, high) {
     held = name
     pad.held(name)
-    hand.pose(name ? 'pinch' : 'relaxed')
+    hand.pose(pose)
+    carry = object && { object, grip, high, tilt: 0 }
+    if (object) group.attach(object)
   }
   /** Waits until the student picks this object. */
   const click = id => new Promise((resolve, reject) => { goal = { id, resolve, reject } })
@@ -176,12 +206,14 @@ export function createChemScene() {
     if (goal?.id === id) {
       const { resolve } = goal
       goal = null
+      roam.set(0, 0, 0)
+      turn = { x: 0, y: 0 }
       focus = -1
       sfx('click')
       resolve()
     } else if (goal) {
       sfx('land')
-      hud.toast(held ? `Elinde ${held} var. Önce onu ${items.get(goal.id).name === 'Cam kap' ? 'cam kaba götür' : 'bırak'}.` : `Önce: ${items.get(goal.id).name}. Mavi halkayı takip et.`, 2.6)
+      hud.toast(held ? `Elinde ${held} var. Önce onu ${items.get(goal.id).name === 'Cam kap' ? 'cam kaba götür' : 'bırak'}.` : `Önce: ${items.get(goal.id).name}`, 2.6)
     }
   }
 
@@ -200,97 +232,176 @@ export function createChemScene() {
     object.scale.setScalar(size)
     step()
   }
-  async function dress() {
-    if (dressed) {
-      done += 4
-      return
+  /** The student walks to the next station: click on the ring or WASD. */
+  async function walk(to, name, text) {
+    const { eye: from } = VIEWS[to]
+    pad.mission('Yürü: ' + name, text, 'Yerdeki mavi halkaya tıkla. İstersen W, A, S, D ile kendin yürü.')
+    items.get('walk').name = name
+    floor.position.set(from[0], .02, from[2])
+    floor.visible = true
+    facing = new T.Vector3(from[0], .4, from[2])
+    await click('walk')
+    floor.visible = false
+    facing = null
+    view = to
+    await new Promise((resolve, reject) => { arrived = { resolve, reject } })
+  }
+  async function present() {
+    view = 'intro'
+    for (const [i, { title, say: words }] of SLIDES.entries()) {
+      slides.draw(i)
+      room.show(slides.map)
+      pad.mission(title, words)
+      say(words)
+      if (await stoppable(pad.choose(i < SLIDES.length - 1 ? 'Devam' : 'Anladım', ...i < SLIDES.length - 1 ? ['Tanıtımı geç'] : []))) break
     }
-    await put('coat', 'Önlüğünü giy', 'Duvarda asılı beyaz önlüğe tıkla.')
-    hand.wear({ coat: true })
-    pad.mission('Ellerini yıka', 'Arkadaki musluğa tıkla.')
-    await click('tap')
-    view = 'sink'
-    await reach([-.92, 1.08, -2.2], [.1, .75, .25], .9)
-    sfx('water')
-    await timeline.tween(2.4, t => {
-      water.drip(-.95 - DISH.x, .33, -2.26 - DISH.z, [.8, .93, 1], 4)
-      handGoal.turn.z = .25 + Math.sin(t * 30) * .35
-    }, t => t)
-    view = 'bench'
-    retreat()
     step()
-    await put('goggles', 'Gözlüğünü tak', 'Tezgâhtaki koruyucu gözlüğe tıkla.')
+    room.show(null)
+    say(`${ctx.store.name || 'Arkadaşım'}, bence üçü de suda aynı davranır. Atarsın, dibe batar. Bu kadar!`, 'stubborn')
+    guess = await ask({ title: 'Önce tahmin et', stem: 'Hangi metal suda en şiddetli tepkimeyi verir?', options: GUESSES, open: true })
+    step()
+    await ask({ title: 'Neden böyle düşündün?', stem: 'Tahmininin gerekçesini seç. Deneyin sonunda ona geri döneceğiz.', options: ['Atomu daha büyük', 'Daha hafif bir metal', 'Hepsi aynı ailede', 'Emin değilim, deneyip göreceğim'], open: true })
+    step()
+  }
+  async function wash() {
+    pad.mission('Ellerini yıka', 'Musluğa tıkla.')
+    await click('tap')
+    view = 'wash'
+    const under = new T.Vector3(SINK.x, 1.28, SINK.z), still = new T.Vector3()
+    sfx('water')
+    left.pose('flat')
+    hand.pose('flat')
+    rested = false
+    scrub = { amount: 0, power: 0, phase: 0, jet: 0 }
+    pad.mission('Köpürt ve ovala', 'Fareyi hızlı hızlı sağa sola oynat.', 'Klavyede Enter tuşunu basılı tut. Gerçekte bu iş en az 20 saniye sürer.')
+    await new Promise((resolve, reject) => Object.assign(scrub, { resolve, reject, under, still }))
+    stream.set(under, still, 1, 0)
+    left.soap(0)
+    hand.soap(0)
+    scrub = null
+    hand.pose('relaxed')
+    retreat()
+    view = 'prep'
+    step()
+  }
+  /** Both hands rub under the tap. The movement of the mouse makes the foam. */
+  function rub(dt) {
+    const { under, still } = scrub
+    if (!under) return
+    scrub.power = damp(scrub.power, keyHeld ? 1 : 0, 2.5, dt)
+    scrub.amount += dt * (.09 + scrub.power * .2)
+    scrub.phase += dt * (2.5 + scrub.power * 13)
+    const { amount, phase } = scrub, soapy = amount > .16 && amount < .74, foamy = amount < .16 ? 0 : amount < .74 ? (amount - .16) / .5 : Math.max(0, 1 - (amount - .74) / .2)
+    scrub.jet = damp(scrub.jet, soapy ? 0 : 1, 7, dt)
+    stream.set(under, still, 1.135, .0085 * scrub.jet)
+    const slide = Math.sin(phase) * .026, round = Math.cos(phase) * .01
+    hand.goal.at.set(SINK.x - .07 + slide, 1.115 + round, SINK.z - .024)
+    left.goal.at.set(SINK.x - .07 - slide, 1.105 - round, SINK.z + .024)
+    hand.goal.turn = [-.1, .12, -1.35]
+    left.goal.turn = [-.1, .12, -1.5]
+    hand.soap(foamy)
+    left.soap(foamy)
+    if (Math.random() < dt * 9) water.drip(SINK.x - DISH.x + (Math.random() - .5) * .12, .18, SINK.z - DISH.z + (Math.random() - .5) * .1, [.92, .97, 1], 1)
+    if (Math.random() < dt * 2) sfx(soapy ? 'bubble' : 'water')
+    if (amount >= 1) scrub.resolve()
+  }
+  async function dress() {
+    await walk('prep', 'Hazırlık köşesi', 'Deneyden önce hazırlanacağız. Mavi halkaya tıkla.')
+    await put('coat', 'Önlüğünü giy', 'Askıdaki beyaz önlüğe tıkla.')
+    hand.wear(false, true)
+    left.wear(false, true)
+    await wash()
+    await put('goggles', 'Gözlüğünü tak', 'Koruyucu gözlüğe tıkla.')
     pad.goggles(true)
     await put('gloves', 'Eldivenini giy', 'Son parça: mavi eldivene tıkla.')
-    hand.wear({ coat: true, gloves: true })
+    hand.wear(true, true)
+    left.wear(true, true)
     dressed = true
-    say('Hazırsın! Şimdi görelim bakalım.', 'happy')
+    say('Hazırsın! Tezgâha geçelim.', 'happy')
   }
   async function pour() {
-    pad.mission('Kabı suyla doldur', 'Saf su kabına tıkla ve eline al.', 'Mavi halka, sıradaki malzemenin altında yanar.')
+    pad.mission('Su kabını al', 'Saf su kabına tıkla.', 'Mavi halka, sıradaki malzemenin altında yanar.')
     await click('water')
-    hand.pose('pinch')
-    const home = flask.position.clone()
-    await reach([home.x + .055, BENCH + .22, home.z + .05], [.02, .42, 0])
-    hold('saf su')
-    const carry = flask.position.clone(), hover = new T.Vector3(DISH.x - .2, BENCH + .3, DISH.z)
+    const [x, z] = PLACE.water, HIGH = .075, grip = new T.Vector3(-.004, -.058, .03), fill = flask.getObjectByName('fill')
+    hand.pose('flat')
+    const beside = [x + .06, BENCH + HIGH, z - .02]
+    await reach([x + .16, BENCH + HIGH + .03, z], [0, .1, -Math.PI / 2], .5)
+    await reach(beside, [0, .1, -Math.PI / 2], .4)
+    hand.pose('grasp')
+    await timeline.wait(.25)
+    hold('saf su', 'grasp', flask, grip, HIGH)
+    await reach([x + .02, BENCH + .3, z - .02], [0, .1, -Math.PI / 2], .5)
     step()
     pad.mission('Suyu dök', 'Şimdi cam kaba tıkla.')
-    flask.lifted = true
-    await timeline.tween(.45, t => { flask.position.lerpVectors(home, carry.set(home.x + .04, BENCH + .16, home.z + .1), t); follow(flask) })
     await click('dish')
-    const start = flask.position.clone()
-    await timeline.tween(.7, t => { flask.position.lerpVectors(start, hover, t); follow(flask) })
-    await timeline.tween(.5, t => { flask.rotation.z = -1.25 * t; follow(flask) })
+    view = 'dish'
+    const over = [DISH.x + .2, BENCH + .33, DISH.z + .0], lip = new T.Vector3(), push = new T.Vector3(-.28, -.05, 0)
+    await reach(over, [0, .1, -Math.PI / 2], .8)
+    // The beaker tips until the water reaches the lip; then the angle decides how much is left.
+    const tip = tilt => {
+      carry.tilt = tilt
+      hand.goal.turn = [0, .1, -Math.PI / 2 + tilt]
+    }
+    await timeline.tween(.7, t => tip(t * .62))
     sfx('pour')
-    const fill = flask.getObjectByName('fill')
-    await timeline.tween(2.4, t => {
-      water.level = t
-      water.ripple(.35)
-      fill.scale.y = 1 - t * .85
-      water.drip(-.2 + .31, DISH.h + .14, 0, [.75, .92, 1], 4)
+    await timeline.tween(3, t => {
+      tip(.62 + t * 1.05)
+      lip.set(-.052, .139, 0).applyQuaternion(flask.quaternion).add(flask.position)
+      const flow = Math.min(1, t * 8, (1 - t) * 6), surface = BENCH + .011 + .105 * water.level
+      stream.set(lip, push, surface, .011 * flow, Math.min(1, t * 9))
+      const fall = Math.sqrt(Math.max(0, (lip.y - surface) / 4.9))
+      if (t > .1 && t < .95) water.splash(lip.x + push.x * fall - DISH.x, lip.z - DISH.z)
+      water.level = clamp((t - .08) / .86, 0, 1)
     }, t => t)
-    await timeline.tween(.4, t => { flask.rotation.z = -1.25 * (1 - t); follow(flask) })
-    const end = flask.position.clone()
-    await timeline.tween(.7, t => { flask.position.lerpVectors(end, home, t); follow(flask) })
-    flask.lifted = false
-    hold(null)
+    stream.set(lip, push, 0, 0)
+    fill.visible = false
+    await timeline.tween(.5, t => tip(1.67 * (1 - t)))
+    view = 'bench'
+    await reach([x + .02, BENCH + .2, z - .02], [0, .1, -Math.PI / 2], .7)
+    await reach(beside, [0, .1, -Math.PI / 2], .4)
+    hold(null, 'flat')
+    flask.position.set(x, BENCH, z)
+    flask.rotation.set(0, 0, 0)
+    await reach([x + .16, BENCH + HIGH + .05, z], [0, .1, -Math.PI / 2], .35)
+    hand.pose('relaxed')
     retreat()
     step()
   }
-  const follow = object => {
-    object.updateMatrixWorld()
-    handGoal.at.copy(object.localToWorld(spot.set(.05, .17, .05)))
-    handGoal.turn.set(.02, .42, object.rotation.z * .35)
-  }
   async function indicate() {
-    pad.mission('Belirteç ekle', 'Fenolftalein şişesinden damlalığı al.', 'Koyu cam şişe, su kabının arkasında.')
+    pad.mission('Belirteç ekle', 'Fenolftalein şişesinden damlalığı al.', 'Koyu cam şişe, su kabının yanında.')
     await click('indicator')
-    const bottle = items.get('indicator').object
-    hand.pose('pinch')
-    await reach([bottle.position.x + .01, BENCH + .24, bottle.position.z + .01], [-.12, .4, 0])
-    hand.root.attach(dropper)
-    hold('damlalık')
-    await timeline.tween(.4, t => handGoal.at.set(bottle.position.x + .05, BENCH + .24 + t * .16, bottle.position.z + t * .14))
+    const bottle = items.get('indicator').object, { x, z } = bottle.position, TOP = .225
+    await reach([x, BENCH + TOP + .07, z + .01], [-.25, 0, 0], .6)
+    await reach([x, BENCH + TOP, z], [-.25, 0, 0], .3)
+    hold('damlalık', 'pinch', dropper, new T.Vector3(), TOP)
+    await reach([x - .04, BENCH + .42, z], [-.15, 0, 0], .6)
     step()
     pad.mission('Üç damla damlat', 'Cam kaba tıkla.')
     await click('dish')
-    await reach([DISH.x, BENCH + .4, DISH.z + .03], [-.12, .35, 0], .7)
+    view = 'dish'
+    await reach([DISH.x, BENCH + .42, DISH.z + .03], [-.15, 0, 0], .8)
     for (let i = 0; i < 3; i++) {
-      water.drip(0, DISH.h + .1, .0, [.92, .95, 1], 2)
+      water.drip(0, DISH.h + .1, .03, [.92, .95, 1], 1)
       await timeline.wait(.28)
       sfx('bubble')
       water.ripple(.3)
-      await timeline.wait(.3)
+      await timeline.wait(.4)
     }
-    await reach([bottle.position.x + .01, BENCH + .28, bottle.position.z + .01], [-.12, .4, 0], .7)
-    bottle.attach(dropper)
-    dropper.position.set(0, 0, 0)
-    dropper.rotation.set(0, 0, 0)
-    dropper.scale.setScalar(1)
+    view = 'bench'
+    await reach([x, BENCH + .4, z], [-.15, 0, 0], .7)
+    await reach([x, BENCH + TOP, z], [-.25, 0, 0], .4)
+    home()
     hold(null)
     retreat()
     step()
+  }
+  /** The dropper back in its bottle. */
+  function home() {
+    carry = null
+    items.get('indicator').object.add(dropper)
+    dropper.position.set(0, 0, 0)
+    dropper.rotation.set(0, 0, 0)
+    dropper.scale.setScalar(1)
   }
   async function drop(id) {
     const metal = METALS[id], jar = items.get(id).object
@@ -301,21 +412,21 @@ export function createChemScene() {
     const lid = jar.lid
     await timeline.tween(.4, t => { lid.position.set(.05 * t, .02 * Math.sin(t * Math.PI), .03 * t) })
     await timeline.tween(.3, t => { lid.position.y = -.054 * t })
-    await reach([jar.position.x + .0, BENCH + .33, jar.position.z + .1], [-1.15, .1, 0], .7)
+    await reach([jar.position.x, BENCH + .34, jar.position.z + .08], [-.95, 0, 0], .7)
     chunk = water.createPiece(id)
     chunk.scale.setScalar(.0165)
     chunk.position.set(0, -.008, -.168)
     hand.root.add(chunk)
     hold(metal.name.toLocaleLowerCase('tr') + ' parçası')
     sfx('take')
-    await reach([.46, 1.24, .16], [-.35, .45, 0], .6)
+    await reach([.44, 1.22, .22], [-.1, .2, 0], .6)
     timeline.tween(.5, t => lid.position.set(.05 * (1 - t), -.054 * (1 - t), .03 * (1 - t)))
     step()
     pad.mission('Suya bırak', `Cam kaba tıkla ve ${metal.name.toLocaleLowerCase('tr')} parçasını bırak. Dikkatle izle.`)
     await click('dish')
     view = 'dish'
     turn = { x: 0, y: 0 }
-    await reach([DISH.x + .02, BENCH + .25, DISH.z + .2], [-.45, .08, 0], .8)
+    await reach([DISH.x + .02, BENCH + .26, DISH.z + .19], [-.35, .05, 0], .8)
     if (metal.burns) lightGoal = .3
     const reaction = water.react(id, chunk, seconds => pad.record(id, metal.name, `${seconds.toLocaleString('tr-TR', { maximumFractionDigits: 0 })} s`, '…'))
     chunk.scale.setScalar(.0165)
@@ -343,7 +454,8 @@ export function createChemScene() {
     await timeline.wait(1.6)
     view = 'bench'
   }
-  const ask = question => stoppable(pad.ask(question))
+  /** A wrong answer is not the end: Can sums the idea up and the student tries again. */
+  const ask = question => stoppable(pad.ask({ ...question, onWrong: () => question.recap && say(question.recap + ' Hadi tekrar dene!', 'thinking') }))
   /** The tablet waits for a button; leaving the laboratory ends that wait too. */
   let cancel = null
   const stoppable = promise => new Promise((resolve, reject) => {
@@ -376,47 +488,64 @@ export function createChemScene() {
   }
 
   async function lesson() {
-    const student = ctx.store.name || 'Arkadaşım'
+    const stage = (index, ...list) => {
+      pad.stage(index)
+      pad.tasks(list)
+    }
     pad.progress(0)
-    await stoppable(new Promise(resolve => pad.sheet(
-      '<h2>Suya atılan metaller</h2><p>Can, bütün metallerin suda aynı davrandığını söylüyor. Üç metali suya bırak ve onu çürüt.</p><ul><li>Metallerin suyla tepkimesini karşılaştır</li><li>Suyun neden renk değiştirdiğini bul</li><li>Atomun içine bakıp nedenini keşfet</li></ul>',
-      [['Deneye başla', resolve]])))
-    pad.closeSheet()
-    say(`${student}, bütün metaller suda aynı davranır. Atarsın, dibe batar. Bu kadar!`, 'stubborn')
-    guess = await ask({ title: 'Önce tahmin et', stem: 'Hangi metal suda en şiddetli tepkimeyi verir?', options: ['Lityum', 'Sodyum', 'Potasyum', 'Hepsi aynı'], open: true })
-    step()
-    pad.stage(0)
-    await dress()
-    pad.stage(1)
+    stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
+    await present()
+    stage(1, 'Önlüğünü giy', 'Ellerini yıka', 'Gözlüğünü tak', 'Eldivenini giy')
+    if (dressed) done += 4
+    else await dress()
+    await walk('bench', 'Deney tezgâhı', 'Her şey hazır. Mavi halkaya tıkla ve tezgâha geç.')
+    stage(2, 'Su kabını al', 'Suyu dök', 'Belirteci al', 'Üç damla damlat')
     await pour()
     await indicate()
-    pad.stage(2)
+    stage(3, 'Lityum parçası al', 'Suya bırak ve izle', 'Rengi açıkla', 'Neden batmadı?')
     await drop('lithium')
     await ask({
-      title: 'Ne oldu?', stem: 'Lityumun geçtiği yerlerde su pembe oldu. Bu ne anlatır?', options: ['Suda asit oluştu', 'Suda baz oluştu', 'Lityum pembe bir metaldir'], correct: 1,
+      recap: 'Asit H⁺, baz OH⁻ verir. Metal sudan hidrojeni koparınca geriye OH⁻ kalır.', title: 'Ne oldu?', stem: 'Lityumun geçtiği yerlerde su pembe oldu. Bu ne anlatır?', options: ['Suda asit oluştu', 'Suda baz oluştu', 'Lityum pembe bir metaldir'], correct: 1,
       why: ['Fenolftalein asitte renksiz kalır.', 'Doğru. Fenolftalein bazda pembeleşir: suda lityum hidroksit oluştu.', 'Kavanoza bak: lityum gri renkli.']
     })
     step()
-    pad.stage(3)
+    await ask({
+      recap: 'Yüzmek yoğunluk işidir. Sudan az yoğun olan yüzer, çok yoğun olan batar.', title: 'Neden batmadı?', stem: 'Can “dibe batar” demişti. Lityum neden suyun üstünde kaldı?', options: ['Yoğunluğu sudan az', 'Suyla hiç karışmadığı için', 'Metaller hep yüzer'], correct: 0,
+      why: ['Doğru. Lityumun yoğunluğu 0,53 g/cm³, suyunki 1 g/cm³.', 'Karışmayan şeyler de batabilir: taş gibi.', 'Demir bir çiviyi düşün: batar.']
+    })
+    step()
+    stage(4, 'Sodyum parçası al', 'Suya bırak ve izle', 'Gazı bul', 'Nasıl kaydı?')
     await refresh()
     await drop('sodium')
     await ask({
-      title: 'Hangi gaz?', stem: 'Metal suyla tepkimeye girince çıkan kabarcıklar hangi gazdır?', options: ['Oksijen', 'Karbondioksit', 'Hidrojen'], correct: 2,
+      recap: 'Gaz, tepkimeye giren maddelerden gelir. Suda yalnız hidrojen ve oksijen var; karbon yoksa karbondioksit çıkamaz.', title: 'Hangi gaz?', stem: 'Metal suyla tepkimeye girince çıkan kabarcıklar hangi gazdır?', options: ['Oksijen', 'Karbondioksit', 'Hidrojen'], correct: 2,
       why: ['Denkleme bak: 2Na + 2H₂O → 2NaOH + …', 'Ortamda karbon yok.', 'Doğru. Metal, sudaki hidrojeni açığa çıkarır.']
     })
     step()
-    pad.stage(4)
+    await ask({
+      recap: 'Bir cisim ancak bir kuvvet onu iterse hızlanır. Metalin altından ne çıkıyordu?', title: 'Nasıl kaydı?', stem: 'Sodyuma kimse dokunmadı. Suyun üstünde nasıl hareket etti?', options: ['Çıkan gaz onu itti', 'Kabın camı onu çekti', 'Su akıyordu'], correct: 0,
+      why: ['Doğru. Altından çıkan hidrojen onu iter. Tepkimenin ısısı da sodyumu eritip top yapar.', 'Cam metali çekmez.', 'Su duruyordu, kabı kimse oynatmadı.']
+    })
+    step()
+    stage(5, 'Potasyum parçası al', 'Suya bırak ve izle')
     await refresh()
     await drop('potassium')
     view = 'bench'
-    say(guess === 2 ? 'Bunu bilmiştin! Ama neden potasyum bu kadar öfkeli?' : 'Hiçbirimiz bunu beklemiyorduk! Neden potasyum bu kadar öfkeli?', 'thinking')
+    say(guess === 2 ? 'Bunu bilmiştin! Ama neden potasyum bu kadar öfkeli?' : 'Bunu beklemiyorduk! Neden potasyum bu kadar öfkeli?', 'thinking')
     await timeline.wait(1.4)
-    pad.stage(5)
+    stage(6, 'Lityumun elektronu', 'Sodyumun elektronu', 'Potasyumun elektronu', 'Nedenini bul')
     await pluck()
     await ask({
-      title: 'Neden?', stem: 'Potasyumun elektronu neden en kolay koptu?', options: ['Çekirdekten en uzakta olduğu için', 'Potasyum en hafif atom olduğu için', 'Potasyumda hiç proton olmadığı için'], correct: 0,
+      recap: 'Çekirdek artı, elektron eksi yüklüdür. Aradaki uzaklık artınca çekim zayıflar.', title: 'Neden?', stem: 'Potasyumun elektronu neden en kolay koptu?', options: ['Çekirdekten en uzakta olduğu için', 'Potasyum en hafif atom olduğu için', 'Potasyumda hiç proton olmadığı için'], correct: 0,
       why: ['Doğru. Atom büyüdükçe son elektron çekirdekten uzaklaşır ve daha zayıf tutulur.', 'Tam tersi: üçünün en ağırı potasyum.', 'Potasyumun çekirdeğinde 19 proton var.']
     })
+    step()
+    stage(7, 'Evde dene')
+    await stoppable(pad.home({
+      title: 'Evde dene: mor lahana belirteci', safe: 'Bir yetişkinle yap. Metalleri evde asla deneme.',
+      steps: ['Mor lahanayı doğra, bir yetişkin üzerine sıcak su döksün. 10 dakika bekletip süz.', 'Mor suyu iki bardağa paylaştır.', 'Birine sirke, ötekine bir kaşık karbonat ekle.'],
+      ask: 'Hangi bardak ne renk oldu? Fenolftaleine benziyor mu, neden?'
+    }))
     step()
     finish()
   }
@@ -433,7 +562,7 @@ export function createChemScene() {
     say('Demek metaller aynı değilmiş! Elektron uzaklaştıkça daha kolay kopuyor.', 'convinced')
     bus.emit('experiment:done', { experimentId: EXPERIMENTS.alkali })
     const teacher = GUIDES[EXPERIMENTS.alkali]
-    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Lityumdan potasyuma inildikçe atom büyür, son elektron kolay kopar ve tepkime şiddetlenir. Süren ${pad.time}.</p>${pad.table}`, [
+    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Lityumdan potasyuma inildikçe atom büyür, son elektron kolay kopar ve tepkime şiddetlenir. Tahminin “${GUESSES[guess]}” idi${guess === 2 ? ', kanıtladın' : '; deney onu değiştirdi'}. Süren ${pad.time}.</p>${pad.table}`, [
       ...teacher ? [["Can'ı ikna et", () => { pad.closeSheet(); bus.emit('teacher:open', { experimentId: EXPERIMENTS.alkali, result }) }]] : [],
       ['Deneylere dön', () => bus.emit('scene:goto', { to: 'hub' })],
       ['Tekrar yap', start]
@@ -442,8 +571,8 @@ export function createChemScene() {
   function stop() {
     live = false
     goal?.reject(STOP)
-    pulling?.reject(STOP)
-    goal = pulling = null
+    for (const waiting of [pulling, arrived, scrub]) waiting?.reject?.(STOP)
+    goal = pulling = arrived = scrub = carry = facing = null
     cancel?.(STOP)
     cancel = null
     timeline.clear()
@@ -455,23 +584,25 @@ export function createChemScene() {
     stop()
     water.reset()
     done = 0
-    view = 'bench'
+    view = 'intro'
+    roam.set(0, 0, 0)
     turn = { x: 0, y: 0 }
     light = lightGoal = 1
-    flask.position.set(...places(-.36, -.3))
+    stream.set(spot, spot, 0, 0)
+    floor.visible = false
+    room.show(null)
+    left.soap(0)
+    hand.soap(0)
+    flask.position.set(...places(...PLACE.water))
     flask.rotation.set(0, 0, 0)
-    flask.getObjectByName('fill').scale.y = 1
-    const bottle = items.get('indicator').object
-    bottle.add(dropper)
-    dropper.position.set(0, 0, 0)
-    dropper.rotation.set(0, 0, 0)
-    dropper.scale.setScalar(1)
+    flask.getObjectByName('fill').visible = true
+    home()
     for (const id of ORDER) {
       items.get(id).object.lid.position.set(0, 0, 0)
       items.get('atom-' + id).hidden = true
     }
     atoms.group.visible = tongs.visible = false
-    hand.wear({ coat: dressed, gloves: dressed })
+    for (const side of [hand, left]) side.wear(dressed, dressed)
     for (const object of Object.values(props)) object.visible = !dressed
     pad.open()
     pad.goggles(false)
@@ -484,7 +615,7 @@ export function createChemScene() {
 
   // The mouse: a short press selects, a longer move turns the view.
   const pointer = event => mouse.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2)
-  const usable = () => [...items.values()].filter(({ id, hidden, object }) => !hidden && object.visible && id !== 'go-' + view && (atoms.group.visible ? id.startsWith('atom-') : true) && (view === 'board' ? id.startsWith('go-') : true) && (id !== 'go-bench' || view === 'board') && (id !== 'tap' || !dressed))
+  const usable = () => [...items.values()].filter(({ id, hidden, object }) => !hidden && object.visible && id !== 'go-' + view && (atoms.group.visible ? id.startsWith('atom-') : true) && (view === 'board' ? id.startsWith('go-') : true) && (id !== 'go-bench' || view === 'board') && (id !== 'tap' || !dressed) && (id !== 'go-board' || view === 'bench'))
   function under() {
     ray.setFromCamera(mouse, ctx.camera)
     let best = null, near = Infinity
@@ -505,6 +636,7 @@ export function createChemScene() {
     drag.electron = Boolean(electron)
   }
   function pointermove(event) {
+    if (scrub) scrub.power = Math.min(1, scrub.power + Math.hypot(event.movementX, event.movementY) / 500)
     pointer(event)
     if (!drag) return
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
@@ -512,8 +644,8 @@ export function createChemScene() {
     drag.x = event.clientX
     drag.y = event.clientY
     if (drag.far < SAFE || pad.paused || drag.electron) return
-    turn.x = clamp(turn.x + dx * .0032, -.75, .75)
-    turn.y = clamp(turn.y + dy * .0028, -.4, .4)
+    turn.x = clamp(turn.x + dx * .0032, -2.8, 2.8)
+    turn.y = clamp(turn.y + dy * .0028, -.6, .6)
   }
   function pointerup(event) {
     if (!drag) return
@@ -535,6 +667,7 @@ export function createChemScene() {
     if (!entry || pad.paused || !live || (!goal && !entry.id.startsWith('go-'))) return pad.tag(null)
     const at = entry.id.startsWith('atom-') ? spot.copy(atoms.electronAt(entry.id.slice(5))).setY(spot.y + .05) : entry.object.getWorldPosition(spot).setY(spot.y + entry.lift)
     at.project(ctx.camera)
+    if (at.z > 1) return pad.tag(null)
     pad.tag(entry.name, (at.x + 1) / 2 * innerWidth, (1 - at.y) / 2 * innerHeight, goal?.id === entry.id)
   }
 
@@ -559,8 +692,9 @@ export function createChemScene() {
       fov = ctx.camera.fov
       ctx.camera.fov = FOV
       ctx.camera.updateProjectionMatrix()
-      eye.set(...VIEWS.bench.eye).add({ x: 0, y: .1, z: .5 })
-      aim.set(...VIEWS.bench.look)
+      eye.set(...VIEWS.door.eye)
+      aim.set(0, -.05, -1).normalize()
+      ctx.renderer.localClippingEnabled = true
       document.exitPointerLock?.()
       listen(true)
       start()
@@ -570,6 +704,8 @@ export function createChemScene() {
       if (!pad.paused) {
         timeline.update(dt)
         water.update(dt)
+        stream.update(dt)
+        if (scrub) rub(dt)
         atoms.update(dt)
         if (pulling) {
           const { atom, seconds, resolve } = pulling
@@ -585,27 +721,57 @@ export function createChemScene() {
       light = damp(light, lightGoal, 3, dt)
       room.light = light
       ctx.scene.environmentIntensity = .35 * light
-      // Camera: the chosen view, turned by dragging, with a small drift that follows the mouse.
-      const { eye: from, look: to } = VIEWS[view], k = 1 - Math.exp(-3.2 * dt)
-      eye.lerp(spot.set(from[0] + mouse.x * .03, from[1] + mouse.y * .015, from[2]), k)
-      look.set(...to).sub(spot.set(...from))
-      look.applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
+      // Camera: the student walks to the chosen view. Dragging turns the head, WASD walks freely.
+      const { eye: from, look: to, fov: wide = FOV } = VIEWS[view], time = performance.now() / 1000
+      const way = { x: walking.has('KeyD') - walking.has('KeyA'), z: walking.has('KeyW') - walking.has('KeyS') }
+      if ((way.x || way.z) && !pad.paused && !scrub && !atoms.group.visible) {
+        look.copy(aim).setY(0).normalize()
+        roam.addScaledVector(look, way.z * 1.7 * dt).addScaledVector(spot.set(-look.z, 0, look.x), way.x * 1.7 * dt)
+        roam.x = clamp(from[0] + roam.x, -2.75, 2.75) - from[0]
+        roam.z = clamp(from[2] + roam.z, .74, 4) - from[2]
+      }
+      spot.set(from[0] + mouse.x * .03, from[1] + mouse.y * .015, from[2]).add(roam).sub(eye)
+      const far = spot.length(), pace = Math.min(far * 3.4, 1.75)
+      if (far > .0001) eye.addScaledVector(spot, pace * dt / far)
+      const before = walked
+      if (pace > .35) walked += pace * dt
+      if (Math.floor(walked / STEP) > Math.floor(before / STEP)) sfx('step')
+      if (arrived && far < .12) {
+        const { resolve } = arrived
+        arrived = null
+        resolve()
+      }
+      if (goal?.id === 'walk' && roam.lengthSq() > .04 && Math.hypot(eye.x - floor.position.x, eye.z - floor.position.z) < .5) choose('walk')
+      if (facing) look.subVectors(facing, eye)
+      else look.set(...to).sub(spot.set(...from))
+      look.normalize().applyAxisAngle(T.Object3D.DEFAULT_UP, turn.x)
       look.y += Math.tan(turn.y) * Math.hypot(look.x, look.z)
-      aim.lerp(look.add(spot), k)
+      aim.lerp(look.normalize(), 1 - Math.exp(-3.6 * dt)).normalize()
       camera.position.copy(eye)
+      camera.position.y += Math.sin(walked / STEP * Math.PI * 2) * .013 * Math.min(1, pace)
       camera.up.set(0, 1, 0)
-      camera.lookAt(aim)
-      // Hand, with the calm movement of breathing.
-      const time = performance.now() / 1000, ease = 1 - Math.exp(-9 * dt), hidden = view === 'board' || view === 'atoms'
-      spot.copy(handGoal.at)
-      spot.y += Math.sin(time * 1.4) * .003 - (hidden ? .7 : 0)
-      handAt.lerp(spot, ease)
-      handTurn.slerp(turnGoal.setFromEuler(handGoal.turn), ease)
-      hand.root.position.copy(handAt)
-      hand.root.quaternion.copy(handTurn)
-      hand.update(dt)
+      camera.lookAt(look.copy(camera.position).add(aim))
+      if (Math.abs(camera.fov - wide) > .05) {
+        camera.fov = damp(camera.fov, wide, 3, dt)
+        camera.updateProjectionMatrix()
+      }
+      camera.updateMatrixWorld()
+      // A hand without work hangs at the side of the view and breathes.
+      const away = ['board', 'atoms', 'intro', 'door'].includes(view) ? .5 : 0, breath = Math.sin(time * 1.4) * .004 + Math.sin(walked / STEP * Math.PI) * .012
+      if (rested) hand.goal.at.set(.27, -.27 - away + breath, -.56).applyMatrix4(camera.matrixWorld)
+      if (!scrub) left.goal.at.set(-.3, -.75, -.4).applyMatrix4(camera.matrixWorld)
+      hand.update(dt, camera)
+      left.update(dt, camera)
+      if (carry) {
+        const { object, grip, high, tilt } = carry
+        object.rotation.set(0, 0, tilt)
+        object.position.copy(hand.root.localToWorld(spot.copy(grip))).sub(look.set(0, high, 0).applyQuaternion(object.quaternion))
+      }
+      // The level of the water in the beaker: at rest a line on the glass, tipped the height of the lip.
+      waterline.constant = Math.min(flask.position.y + .115, spot.set(-.052, .139, 0).applyQuaternion(flask.quaternion).add(flask.position).y)
       can.root.visible = view !== 'atoms'
-      can.root.position.set(1.08, 1.3 + Math.sin(time) * .01, -1.3)
+      const seat = GUIDE[view] ?? GUIDE.bench
+      can.root.position.lerp(spot.set(seat[0], seat[1] + Math.sin(time) * .01, seat[2]), 1 - Math.exp(-2.4 * dt))
       can.update(dt, camera.position)
 
       hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
@@ -613,7 +779,7 @@ export function createChemScene() {
       ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
       const target = goal && items.get(goal.id)
       label(hover ?? usable()[focus] ?? target)
-      marker.visible = Boolean(target) && !goal.id.startsWith('atom-')
+      marker.visible = Boolean(target) && !/^(atom-|walk|tap|coat|gog|glo)/.test(goal.id)
       if (marker.visible) {
         const size = goal.id === 'dish' ? DISH.r + .045 : .085
         marker.position.set(target.object.position.x, BENCH + (goal.id === 'dish' ? .012 : .008), target.object.position.z)

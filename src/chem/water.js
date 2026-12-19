@@ -49,6 +49,45 @@ function createParticles(count, glow) {
   }
 }
 
+/** Running water as one smooth jet: it falls in a curve, gets thinner and wobbles. */
+export function createStream() {
+  const uniforms = { from: { value: new T.Vector3() }, push: { value: new T.Vector3() }, floor: { value: 0 }, wide: { value: 0 }, head: { value: 0 }, time: { value: 0 } }
+  const mesh = new T.Mesh(new T.CylinderGeometry(1, 1, 1, 20, 40, true).translate(0, .5, 0), new T.ShaderMaterial({
+    uniforms, transparent: true, depthWrite: false, side: T.DoubleSide,
+    vertexShader: `uniform vec3 from, push; uniform float floor, wide, head, time; varying vec3 n, w; varying float t;
+      void main() {
+        t = uv.y;
+        float fall = (push.y + sqrt(push.y * push.y + 19.6 * (from.y - floor))) / 9.8, s = t * fall * head;
+        vec3 mid = from + push * s - vec3(0., 4.9 * s * s, 0.);
+        float r = wide / sqrt(1. + 5. * s / max(fall, .01)) * (1. + .16 * sin(t * 34. - time * 30. + position.x * 2.) + .1 * sin(t * 61. - time * 47.));
+        r *= mix(1., 1.9, smoothstep(.93, 1., t * head));
+        n = normalize(vec3(position.x, 0., position.z)); vec4 p = modelMatrix * vec4(mid + n * r * vec3(1., 0., 1.), 1.);
+        w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p;
+      }`,
+    fragmentShader: `varying vec3 n, w; varying float t; uniform float time;
+      void main() {
+        vec3 v = normalize(cameraPosition - w); float edge = 1. - abs(dot(normalize(vec3(n.x, .15 * sin(t * 40. - time * 32.), n.z)), v));
+        gl_FragColor = vec4(mix(vec3(.5, .74, .84), vec3(1.15), pow(edge, 1.6)), .3 + .6 * pow(edge, 1.3));
+      }`
+  }))
+  mesh.frustumCulled = false
+  mesh.renderOrder = 5
+  mesh.visible = false
+  return {
+    mesh,
+    /** wide: radius at the lip in m, 0 closes it. head: how far the first water has fallen, 0 to 1. */
+    set(from, push, floor, wide, head = 1) {
+      uniforms.from.value.copy(from)
+      uniforms.push.value.copy(push)
+      uniforms.floor.value = floor
+      uniforms.wide.value = wide
+      uniforms.head.value = head
+      mesh.visible = wide > .0003
+    },
+    update(dt) { uniforms.time.value += dt }
+  }
+}
+
 /**
  * Glass dish with water that turns pink where a base forms, and the three metals.
  * seconds: real time of a rice-sized piece; show: time on the screen. Typical values, not a measurement of one sample.
@@ -139,6 +178,13 @@ export function createWater() {
     /** Drops of indicator or poured water. */
     drip(x, y, z, color, amount = 1) {
       for (let i = 0; i < amount; i++) matter.add({ x: x + any(.012), y: y - Math.random() * .05, z: z + any(.012), vy: -.5, pull: 5, life: .5, size: .017, color, alpha: .8, floor: LEVEL * level })
+    },
+    /** Splash where the jet meets the water. Local x and z. */
+    splash(x, z) {
+      uniforms.at.value.set(x, z)
+      uniforms.stir.value = .5
+      for (let i = 0; i < 2; i++) matter.add({ x: x + any(.03), y: LEVEL * level + .004, z: z + any(.03), vx: any(.5), vy: .35 + Math.random() * .5, vz: any(.5), pull: 6, life: .3, size: .005 + Math.random() * .006, color: [.9, .97, 1], alpha: .8, floor: LEVEL * level })
+      matter.add({ x: x + any(.05), y: LEVEL * level * Math.random(), z: z + any(.05), vy: .05, life: .5, size: .01, color: [.95, 1, 1], alpha: .5 })
     },
     ripple(strength) { uniforms.stir.value = strength },
     clean() { clearing = 1.4 },

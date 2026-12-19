@@ -1,6 +1,7 @@
 import { sfx } from '../core/sfx.js'
 import './labpad.css'
 
+const NOTE = 'sanal-laboratuvar:evde-dene'
 const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 6.1 6.6.9-4.8 4.6 1.2 6.6-5.9-3.2-5.9 3.2 1.2-6.6L2.500 9.600l6.600-.9z"/></svg>'
 
@@ -28,7 +29,7 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
     <section class="pd-sheet" hidden></section>`
   const $ = selector => root.querySelector(selector), page = name => $(`[data-page="${name}"]`)
   const sheet = $('.pd-sheet'), tag = $('.pd-tag'), held = $('.pd-held')
-  let score = 0, possible = 0, hint = '', paused = false, seconds = 0
+  let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
   const rows = new Map()
 
   function show(name) {
@@ -43,6 +44,10 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
   function progress(share) {
     $('.pd-share i').style.width = share * 100 + '%'
     $('.pd-share b').textContent = '%' + Math.round(share * 100)
+  }
+  function drawTasks() {
+    const list = page('mission').querySelector('.pd-tasks')
+    if (list) list.innerHTML = tasks.map((text, i) => `<li class="${i < finished ? 'done' : i === finished ? 'now' : ''}">${text}</li>`).join('')
   }
   const points = () => possible ? Math.round(score / possible * 100) : 0
   function drawData() {
@@ -73,7 +78,7 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
   }
   root.addEventListener('cancel', event => event.preventDefault())
   function keydown(event) {
-    if (!root.open || document.querySelector('dialog:modal')) return
+    if (!root.open || /TEXTAREA/.test(event.target.tagName) || document.querySelector('dialog:modal')) return
     const button = event.target.closest?.('button')
     if (event.code === 'Escape') {
       event.preventDefault()
@@ -123,15 +128,35 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
     },
     /** Puts the safety goggles in front of the eyes. */
     goggles(on) { root.classList.toggle('goggled', on) },
+    /** Checklist of the stage under every mission. tick() marks the next line. */
+    tasks(list) {
+      tasks = list
+      finished = 0
+      drawTasks()
+    },
+    tick() {
+      finished++
+      drawTasks()
+    },
+    /** Waits for the button under the mission. Resolves with the number of the pressed one. */
+    choose(...labels) {
+      const row = Object.assign(document.createElement('div'), { className: 'pd-row' })
+      page('mission').querySelector('.pd-tasks').before(row)
+      return new Promise(resolve => {
+        row.append(...labels.map((label, i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? 'pd-quiet' : 'pd-main', textContent: label, onclick: () => resolve(i) })))
+        row.firstElementChild.focus()
+      })
+    },
     /** Next mission. text tells what to do, help is the hint behind "!". */
     mission(title, text, help = '') {
       hint = help
-      page('mission').innerHTML = `<h2>${title}</h2><p>${text}</p>${help ? '<p class="pd-hint" hidden></p>' : ''}`
+      page('mission').innerHTML = `<h2>${title}</h2><p>${text}</p>${help ? '<p class="pd-hint" hidden></p>' : ''}<ol class="pd-tasks"></ol>`
+      drawTasks()
       if (help) page('mission').querySelector('.pd-hint').textContent = hint
       show('mission')
     },
     /** Runs until the right answer. Resolves with the first chosen index. open: every answer is fine (a prediction). */
-    ask({ title = 'Soru', stem, options, correct, why, open = false }) {
+    ask({ title = 'Soru', stem, options, correct, why, open = false, onWrong }) {
       page('mission').innerHTML = `<h2>${title}</h2><p>${stem}</p><div class="pd-options">${options.map((text, i) => `<button type="button"><kbd>${i + 1}</kbd>${text}</button>`).join('')}</div><p class="pd-why" hidden></p>`
       show('mission')
       root.classList.add('asking')
@@ -150,6 +175,7 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
           if (!right) {
             button.disabled = true
             tries++
+            onWrong?.()
             return
           }
           for (const other of buttons) {
@@ -188,6 +214,22 @@ export function createLabPad({ stages, theory, onSelect, onStep, onPause, onHome
     held(text) {
       held.hidden = !text
       held.textContent = text ? 'Elinde: ' + text : ''
+    },
+    /** A safe test at home. The student writes what happened now or later; the note stays on this computer. */
+    home({ title, safe, steps, ask }) {
+      const saved = (() => { try { return localStorage.getItem(NOTE) ?? '' } catch { return '' } })()
+      sheet.hidden = false
+      sheet.innerHTML = `<h2>${title}</h2><p class="pd-safe">${safe}</p><ol>${steps.map(text => `<li>${text}</li>`).join('')}</ol><label>${ask}<textarea rows="3" maxlength="600"></textarea></label><div class="pd-actions"><button type="button" class="pd-main">Gözlemimi kaydet</button><button type="button">Sonra deneyeceğim</button></div>`
+      const field = sheet.querySelector('textarea'), [save, later] = sheet.querySelectorAll('button')
+      field.value = saved
+      return new Promise(resolve => {
+        save.onclick = () => {
+          if (!field.value.trim()) return field.focus()
+          try { localStorage.setItem(NOTE, field.value.trim()) } catch { /* Private mode: the note is not kept. */ }
+          resolve(true)
+        }
+        later.onclick = () => resolve(false)
+      })
     },
     /** Large sheet in the middle. buttons: [label, action] */
     sheet(html, buttons) {
