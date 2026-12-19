@@ -1,6 +1,5 @@
 import * as T from 'three'
 import { confetti } from '../core/confetti.js'
-import { TESTS, examSection } from '../chem/exam.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
 import { createBench } from './bench.js'
@@ -220,7 +219,7 @@ export function createBiodiversityScene() {
     world.bright = null
     await night(bench, false)
     confetti()
-    await stoppable(examSection(pad, ask, TESTS.biodiversity, say))
+    await bench.exam(TOPICS.biodiversity)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: kendi sayımın', safe: 'Bir yetişkinle yap. Canlılara dokunma, yalnız bak ve yaz.',
       steps: ['İki yer seç: örneğin park ve kaldırım kenarı.', 'Her yerde 10 dakika bekle. Gördüğün kuşları ya da böcekleri türüne göre say.', 'Tür sayısını ve en kalabalık türün payını karşılaştır.', 'Ertesi gün aynı saatte yinele. Yeni bir tür çıktı mı?'],

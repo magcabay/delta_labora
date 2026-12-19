@@ -290,6 +290,9 @@ Son güncelleme: 19 Aralık 2026
 
 **Bitti**
 - Yeni ana sayfa ve koyu site teması, dal `claude/chatgpt-interface-design-af409b` (PR 18'in üstüne kurulu, `main` birleştirildi): Dünya'dan İstanbul'a inen kaydırma sahnesi, su tankında ışık deneyi, büyük deney kapakları. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
+- **Fotosentez laboratuvarı** (`src/bio/photosynthesis.js`, sahne `plant-lab`, kimlik `photosynthesis`) katalogda: tahmin → düzeneği kur → lambayı yaklaştırıp kabarcık say → artış neden durdu → karbonat → karanlık → sınav → Evde dene → Can'ı ikna. Sayılar örnek modeldir (`leaf.js`). Can tarafı, deney raporu ve "Kaldığın yerden devam et" hazır.
+- Üç biyoloji deneyinin sonunda sınav: kendi yazdığımız dörder soru (`src/bio/exam.js`), ardından varsa çıkmış ÖSYM sorusu (`TESTS`, `src/chem/exam.js`). Ortak `examSection` kullanılır.
+- **Miraç'a:** `src/chem/study-data.js` içinde `plant-lab` yok, çünkü Magenta seçkisinde fotosentez sorusu yok. Soru kimlikleri gelince fotosentez de çalışma planına ve Maarif becerilerine girer.
 - Hücre bölünmesi ve biyoçeşitlilikte "Kaldığın yerden devam et" (Issue 30): her adımın başından, puan ve tabloyla sürer (`comeBack()` `src/bio/bench.js` içinde). Test: `node src/bio/resume.test.mjs`
 - Demo öğrenci, öğretmen ve veli girişi; klasörlü çalışma alanı (girişte ve üst çubukta Panelim açılır; öğrenci, öğretmen ve velide aynı düzen), dersler ve Maarif becerileri, açık tema (koyu tema üst çubukta seçenek). Öğretmen sınıfa deney verebilir. Seviye testi, plan ve test sonuçları hesaba kaydedilir. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
 - Yeni Kâşif: Gemini çizimlerinden (ön, yan, arka) Blender ile kurulan iskeletli model; duruş, yürüme, koşma, önlüklü hâli ve yeni portre. Araçlar ve tarifler `docs/design/characters-v2/`

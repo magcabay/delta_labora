@@ -73,6 +73,12 @@ export const QUICK = [
     stem: 'İki bölgede de 20 canlı saydık. Sence çeşitlilikleri kesin eşit midir?',
     options: ['Evet, eşittir', 'Hayır, türlere bakmak gerekir'],
     words: [/ (evet|esittir|aynidir)/, / (hayir|tur|bakmak|degil)/]
+  },
+  {
+    id: 'photosynthesis-closer', experimentId: TOPICS.photosynthesis, correct: 1,
+    stem: 'Lambayı durmadan yaklaştırsak kabarcıklar hep artar mı?',
+    options: ['Evet, hep artar', 'Hayır, bir yerde durur'],
+    words: [/ (evet|hep|artar)/, / (hayir|durur|sinir|artmaz)/]
   }
 ]
 

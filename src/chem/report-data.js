@@ -9,6 +9,7 @@ export const REPORTS = {
   faraday: { subject: 'Fizik', aim: 'Yıldırımda içeridekini neyin koruduğunu, tek bir şeyi değiştirerek sınamak.', tools: 'Yüksek gerilim üreteci, plastik ve metal kabin, alan sensörü', graph: { x: null, y: 1, name: 0 }, controlled: 'Gerilim (1 000 000 V)' },
   'bio-lab': { subject: 'Biyoloji', aim: 'Soğan kökünde hücre bölünmesinin evrelerini saymak ve ilacın hangi evreyi durdurduğunu bulmak.', tools: 'Mikroskop, soğan kökü preparatı, ilaçlı preparat', graph: { x: null, y: 1, name: 0 } },
   'field-lab': { subject: 'Biyoloji', aim: 'Üç bölgenin canlı çeşitliliğini fotokapan sayımıyla karşılaştırmak.', tools: 'Fotokapan, tanı anahtarı', controlled: 'Kapan sayısı ve süresi' },
+  'plant-lab': { subject: 'Biyoloji', aim: 'Işık arttıkça su bitkisinin çıkardığı oksijenin nasıl değiştiğini ve artışı neyin sınırladığını bulmak.', tools: 'Su bitkisi, ölçekli bardak, LED lamba, cetvel, karbonat', graph: { x: 1, y: 2 }, controlled: 'Bitki, su miktarı ve sıcaklık' },
   'piano-lab': { subject: 'Fizik · Müzik', aim: 'Notaların frekanslarını ölçüp bir oktavın ve yarım sesin oranını bulmak.', tools: 'Piyano, frekans ölçer', graph: { x: null, y: 1, name: 0 } },
   'guitar-lab': { subject: 'Fizik · Müzik', aim: 'Bir telin sesinin inceliğini neyin belirlediğini bulmak.', tools: 'Gitar, frekans ölçer', graph: { x: 0, y: 3, rows: row => row[1] === '60,0 N' } }
 }

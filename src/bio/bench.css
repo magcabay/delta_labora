@@ -14,3 +14,8 @@
 .bench .pd-sheet { z-index: 3 }
 /* The lesson window shows the same words. */
 body:has(dialog.bench[open]):has(dialog.ls[open]) .hud-say { display: none }
+/* Exam questions are long: a wider tablet shows all five options. */
+@media (min-width: 1001px) {
+  .lab.bench.exam .labpad { width: 560px }
+  body:has(dialog.bench.exam[open]) .hud-say { left: calc(50% + 290px); max-width: min(620px, calc(100vw - 632px)) }
+}

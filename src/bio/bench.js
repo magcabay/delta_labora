@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { gaze } from '../core/motion.js'
 import { createAsk } from '../chem/ask.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
@@ -11,6 +12,7 @@ import { save } from '../core/journal.js'
 import { disposeTree } from '../core/room.js'
 import { hush, narrate } from '../core/speech.js'
 import { fold } from '../teacher/concepts.js'
+import { EXAM } from './exam.js'
 import './bench.css'
 
 export const BENCH = .92
@@ -75,6 +77,14 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
         return order[answer]
       } finally { quiz = null }
     },
+    /** The exam at the end: our questions about this experiment, then the past ÖSYM question if there is one. */
+    async exam(topic) {
+      const { classList } = bench.pad.root
+      bench.pad.tasks([])
+      classList.add('exam')
+      await bench.stoppable(examSection(bench.pad, bench.ask, [...EXAM[topic], ...TESTS[topic] ?? []], bench.say))
+      classList.remove('exam')
+    },
     /** Can explains the topic first, with pictures. */
     lesson: () => bench.stoppable(leavable(teach({ slides, say: bench.say }))),
     /** Registers something the student can take. height: where its label floats. */
@@ -105,6 +115,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
   function begin() {
     stop()
     bench.pad.open()
+    bench.pad.root.classList.remove('exam')
     chat.reset()
     bench.pad.held(null)
     bench.pad.tasks([])
