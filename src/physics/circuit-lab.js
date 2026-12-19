@@ -8,14 +8,17 @@ import { sfx } from '../core/sfx.js'
 import { hush, narrate } from '../core/speech.js'
 import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
-import { STOP, createTimeline, loadKit } from '../chem/kit.js'
+import { STOP, createTimeline, loadKit, inView } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
+import { drawBriefing } from '../chem/briefing.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
+import { ROOM_SPOTS, createStations } from '../chem/stations.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
 import { VOLTS, label, makeCell, makeFuse, makeLamp, makeMeter, makeSwitch, makeWire, standard } from './circuit-parts.js'
 import { decimal } from './fall.js'
 import { LAMP_OHMS, circuitResult } from './result.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { CIRCUIT_LESSON } from './lessons.js'
 
 const BENCH = .928 // Top of the mat on the student's bench
@@ -38,7 +41,9 @@ const SLOTS = {
 /** The ammeter clips on either side of the lamp. The current reaches "before" first. */
 const PROBES = { before: { x: .3, z: LOOP.back, label: 'Ampulden önce' }, after: { x: -.3, z: LOOP.back, label: 'Ampulden sonra' } }
 const FUSE = { x: LOOP.left, z: (LOOP.back + LOOP.front) / 2 }
-const STAGES = ['Tanıtım', 'Devre kur', 'Ölç', 'Pil değiştir', 'Kısa devre', 'Evde dene'], TASKS = 22
+const STAGES = ['Tanıtım', 'Devre kur', 'Ölç', 'Pil değiştir', 'Kısa devre', 'Evde dene'], TASKS = 23
+/** The mission on the wall screen at the start. */
+const MISSION = { from: 'Okul tiyatrosu · Işık ekibi', title: 'Akım ampulde biter mi?', goal: 'Sahne ışığı sönük yanıyor. Devreyi kur, akımı ampulden önce ve sonra ölç; ampulün akımı harcayıp harcamadığını kanıtla.', facts: ['Pil: 1,5 / 3 / 4,5 V', 'Ampul: 10 Ω', 'Ölçü: ampermetre'] }
 const GUESSES = ['Öncekinden az', 'Öncekiyle aynı', 'Sıfır olur']
 const THEORY = `<h3>Basit elektrik devresi</h3><p>Pil, anahtar, ampul ve kablolar kesintisiz bir yol kurarsa devre kapalıdır ve akım dolaşır. Yol bir yerden kopunca akım her yerde durur.</p>
   <h3>Ohm yasası</h3><p>I = V / R. Akım (amper) gerilimle (volt) artar, dirençle (ohm) azalır. Ampulün direnci 10 Ω.</p>
@@ -121,6 +126,8 @@ export function createCircuitScene() {
   let state = { closed: false, volts: 0, ohms: 0, amps: 0 }, switchOn = false, fuseOk = true
 
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
+  const stations = createStations() // A click on the wall screen or the window glides the camera there
+  let brief = null
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const step = () => {
     pad.progress(Math.min(1, ++done / TASKS))
@@ -131,6 +138,7 @@ export function createCircuitScene() {
   // ---- The board -----------------------------------------------------------------------------
   function build(kit) {
     room = createLabRoom(kit)
+    brief = drawBriefing(MISSION)
     screen = schematic()
     group.add(room.group)
     rig.position.copy(RIG)
@@ -358,14 +366,21 @@ export function createCircuitScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Elektrik devresi', 'Bir el feneri firması yeni lambasını deniyor. Mühendisler soruyor: ampul akımı tüketiyor mu? Devreyi kur, akımı ölç ve cevabı sen bul.'],
+      ['Elektrik devresi', 'Okul tiyatrosunun sahne ışığı sönük yanıyor. Herkes akımın ampulde bittiğini söylüyor. Devreyi kur, akımı iki yerden ölç ve doğrusunu sen bul.'],
       ['Devre', 'Pil, anahtar, ampul ve kabloyla bir devre kuracağız. Duvardaki ekranda devrenin şeması var.'],
       ['Ampermetre', 'Sarı alet ampermetre. Akımı ölçer. Onu ampulün önüne ve arkasına takıp akımı karşılaştıracağız.'],
       ['Güvenlik', 'Biz yalnız düşük gerilimli pil kullanırız. Prizdeki elektrik öldürür: prizle asla deneme yapma!']
     ]
     for (const [i, [title, words]] of slides.entries()) {
+      if (i === 1) room.show(screen) // After the mission, the experiment's own picture
       pad.mission(title, words)
       say(words)
+      if (!i) {
+        // Nothing lies over the mission on the wall screen while the camera arrives there.
+        pad.root.classList.add('down')
+        await stoppable(timeline.wait(4.5))
+        pad.root.classList.remove('down')
+      }
       if (await stoppable(pad.choose(i < slides.length - 1 ? 'Devam' : 'Anladım', ...i < slides.length - 1 ? ['Tanıtımı geç'] : []))) break
     }
     // Before the experiment Can teaches the topic like a short video; a wrong answer opens the matching slide again.
@@ -507,6 +522,10 @@ export function createCircuitScene() {
 
   async function lesson() {
     pad.progress(0)
+    await stoppable(inView())
+    // Open on the window, then glide to the mission on the wall screen.
+    eye.copy(ROOM_SPOTS[1].eye)
+    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
     await present()
     stage(1, 'Pili tak', 'Anahtarı tak', 'Kabloyu tak', 'Ampulü tak', 'Anahtarı kapat', 'Neden yandı?')
@@ -517,7 +536,10 @@ export function createCircuitScene() {
     await cells()
     stage(4, 'Tahmin et', 'Kabloyu tak', 'Sigortayı açıkla', 'Onar')
     await short()
-    stage(5, 'Evde dene')
+    stage(5, 'Sınav', 'Evde dene')
+    // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
+    await stoppable(examSection(pad, ask, TESTS.circuit, say)) // Miraç's four questions; the result goes into Defterim
+    step()
     await stoppable(pad.home({
       title: 'Evde dene: folyo devresi', safe: 'Yalnız 1,5 V kalem pil kullan. Prize, şarj aletine ve büyük pillere asla dokunma.',
       steps: ['Alüminyum folyodan iki şerit kes.', 'Bir el feneri ampulünü ya da LED’i pilin iki ucuna şeritlerle bağla.', 'Bir şeridi ortadan kes, sonra yeniden birleştir.'],
@@ -530,6 +552,7 @@ export function createCircuitScene() {
     const { bus } = ctx, result = circuitResult(readings)
     pad.progress(1)
     pad.stage(STAGES.length)
+    pad.finish() // Defterim: done, with the score and the time
     confetti()
     sfx('win')
     say('Tamam, ikna oldum! Akım harcanmıyormuş; ampul enerjiyi ışığa ve ısıya dönüştürüyormuş.', 'convinced')
@@ -581,7 +604,8 @@ export function createCircuitScene() {
     retreat()
     turn = { x: 0, y: 0 }
     view = 'intro'
-    room.show(screen)
+    room.show(brief)
+    pad.root.classList.remove('down')
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
   }
@@ -638,7 +662,10 @@ export function createCircuitScene() {
     const far = drag?.far ?? SAFE
     drag = null
     pointer(event)
-    if (far < SAFE) choose(under())
+    if (far >= SAFE) return
+    const id = stations.away ? null : under()
+    if (id) choose(id)
+    else stations.click(mouse, ctx.camera)
   }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
@@ -689,6 +716,7 @@ export function createCircuitScene() {
       aim.set(...VIEWS.intro.look).sub(eye).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -712,6 +740,7 @@ export function createCircuitScene() {
       camera.position.set(eye.x + clamp(mouse.x, -1, 1) * .02, eye.y, eye.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
+      stations.update(dt, camera, spot)
       camera.updateMatrixWorld()
 
       if (hand.goal.rest) {
@@ -752,7 +781,7 @@ export function createCircuitScene() {
 
       hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
       if (hover) focus = -1
-      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
+      ctx.renderer.domElement.style.cursor = hover || stations.hover(mouse, camera) ? 'pointer' : 'grab'
       const id = live && picking && !pad.paused ? hover ?? picking.ids[focus] : null
       if (!id) return pad.tag(null)
       box.setFromObject(items.get(id).object).getCenter(spot)
@@ -763,6 +792,7 @@ export function createCircuitScene() {
     exit() {
       stop()
       listen(false)
+      stations.unmount()
       pad.close()
       room.show(null)
       ctx.camera.fov = fov

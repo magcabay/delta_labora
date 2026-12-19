@@ -13,7 +13,7 @@ import { fold } from '../teacher/concepts.js'
 import { hush, narrate } from '../core/speech.js'
 import { ATOMS, createAtoms } from './atoms.js'
 import { createHand } from './hand.js'
-import { STOP, createTimeline, loadKit } from './kit.js'
+import { createTimeline, inView, loadKit, STOP } from './kit.js'
 import { createAsk } from './ask.js'
 import { createLabPad } from './labpad.js'
 import { SINK, createLabRoom } from './lab-room.js'
@@ -25,16 +25,8 @@ import { createChart3d } from './chart3d.js'
 import { convince } from './convince.js'
 import { PROOFS } from './convince-rules.js'
 import { drawBriefing } from './briefing.js'
-import { film } from './film.js'
-import campus from '../assets/window-campus.webp'
-import reaction from '../assets/choose-alkali.webp'
 
 // The story of the experiment, as a call for help.
-const CALL = { from: 'Okul laboratuvarı', accent: '#ff9d2e', shots: [
-  { image: campus, focus: '60% 40%', text: 'Merhaba, okuldan arıyorum. Depoyu toplarken üç kavanozun etiketi düştü!' },
-  { image: reaction, focus: '40% 60%', text: 'İçlerinde lityum, sodyum ve potasyum var. Üçü de suyla tepkimeye giriyor.' },
-  { image: campus, focus: '30% 60%', text: 'Hangisi hangisi, bilmeden rafa koyamam. Güvenle deneyip bulur musun?' }
-] }
 
 const BENCH = DISH.y, FOV = 50, TASKS = 27, SAFE = 8 // px: a longer move of the mouse turns the view.
 // Where the student stands and looks. A change of the view is a walk.
@@ -310,7 +302,7 @@ export function createChemScene() {
   async function present() {
     // Labster-like opening: the view out of the window, then the mission on the wall screen.
     view = 'window'
-    await stoppable(film(CALL))
+    await stoppable(inView())
     room.show(drawBriefing({ from: 'Okul laboratuvarı', title: 'Etiketsiz kavanozlar', goal: 'Depoda üç kavanozun etiketi düşmüş. Suya atarak hangisinin lityum, sodyum ve potasyum olduğunu bul.', facts: ['3 metal: Li, Na, K', 'Belirteç: fenolftalein', 'Önce güvenlik'], accent: '#ff9d2e' }))
     say(`${ctx.store.name || 'Arkadaşım'}, laboratuvara hoş geldin! Bugün önemli bir görevimiz var.`)
     await timeline.wait(2.6)

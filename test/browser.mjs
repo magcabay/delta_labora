@@ -65,7 +65,6 @@ try {
   await input.fill('Elif')
   await input.press('Enter')
   await inScene(player, 'chem-lab')
-  await player.locator('dialog.fm .fm-skip').click() // Skip the story film.
   await player.locator('.hud-name', { hasText: 'Elif' }).waitFor()
   // One invalid pixel in a shader spreads over the whole picture through the bloom.
   const blank = () => player.evaluate(() => new Promise(resolve => requestAnimationFrame(() => {
@@ -113,8 +112,6 @@ try {
       await study.getByRole('button', { name: 'Deneyde bul' }).click()
       await page.locator('.st-waiting').waitFor()
       await page.locator('dialog.lab[open]').waitFor()
-      const film = page.locator('dialog.fm .fm-skip') // Not every experiment has a story film.
-      if (await film.waitFor({ timeout: 4000 }).then(() => true, () => false)) await film.click()
       if (await page.locator('dialog.ls .ls-next').isVisible()) await page.locator('dialog.ls .ls-next').press('Enter')
       await page.locator('.st-waiting').waitFor({ state: 'visible' })
       await page.waitForTimeout(1500)
@@ -134,7 +131,6 @@ try {
       await inScene(page, 'orbit-lab')
       // Story, prediction, the hologram, then the big Earth; the tablet asks why after the shot.
       const pad = page.locator('dialog.lab[open]'), press = name => pad.getByRole('button', { name }).click()
-      await page.locator('dialog.fm .fm-skip').click() // Skip the story film.
       await press('Göreve başla')
       await page.locator('dialog.ls .ls-next').press('Enter') // Skip Can's lesson.
       await press('Var, yerdekine yakın')
@@ -303,8 +299,6 @@ try {
       for (const [id, empty] of [['circuit', 'Ampermetreyi devreye tak'], ['spring', 'Kütle as, çek'], ['faraday', 'Kolu çek']]) {
         await page.evaluate(play => window.lab.bus.emit('scene:goto', { to: 'physics-lab', params: { play } }), id)
         await page.locator('dialog.lab[open]').waitFor()
-        const skip = page.locator('dialog.fm .fm-skip')
-        if (await skip.waitFor({ timeout: 6000 }).then(() => true, () => false)) await skip.click()
         await page.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')
 await page.locator('dialog.lab[open]', { hasText: empty }).waitFor()
         await shot(page, 'physics-' + id)

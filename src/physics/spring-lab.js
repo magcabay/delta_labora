@@ -7,14 +7,17 @@ import { sfx } from '../core/sfx.js'
 import { hush, narrate } from '../core/speech.js'
 import { createAsk } from '../chem/ask.js'
 import { createHand } from '../chem/hand.js'
-import { STOP, createTimeline, loadKit } from '../chem/kit.js'
+import { STOP, createTimeline, loadKit, inView } from '../chem/kit.js'
 import { createLabPad } from '../chem/labpad.js'
+import { drawBriefing } from '../chem/briefing.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { remind, teach } from '../chem/lesson.js'
+import { ROOM_SPOTS, createStations } from '../chem/stations.js'
 import { GUIDES, fold } from '../teacher/concepts.js'
 import { label, standard } from './circuit-parts.js'
 import { GRAVITY, decimal } from './fall.js'
 import { SPRING_K, springResult } from './result.js'
+import { TESTS, examSection } from '../chem/exam.js'
 import { SPRING_LESSON } from './lessons.js'
 
 const ID = 'spring' // Not in EXPERIMENTS yet; Miraç adds it with the catalog line.
@@ -30,7 +33,9 @@ const VIEWS = {
   close: { eye: [.26, 1.46, .75], look: [.44, 1.36, -.3], fov: 42 }
 }
 const SAFE = 8
-const STAGES = ['Tanıtım', 'Kütle as', 'Karşılaştır', 'Daha çok çek', 'Ay', 'Evde dene'], TASKS = 26
+const STAGES = ['Tanıtım', 'Kütle as', 'Karşılaştır', 'Daha çok çek', 'Ay', 'Evde dene'], TASKS = 27
+/** The mission on the wall screen at the start. */
+const MISSION = { from: 'Oyun parkı · Tasarım ekibi', title: 'Yaylı salıncak', goal: 'Ağır çocukla hafif çocuk aynı hızda mı sallanır? Kütle değişince bir salınımın süresi nasıl değişir, ölçerek göster.', facts: ['Yay: k = 20 N/m', 'Kütle: 100, 200, 400 g', 'Ölçü: 10 salınım'] }
 const GUESSES = ['Daha hızlı', 'Aynı hızda', 'Daha yavaş']
 const THEORY = `<h3>Yayın uzaması</h3><p>Asılan kütlenin ağırlığı yayı uzatır: x = m·g / k. Bu yayın sertliği k = 20 N/m. Kütle 2 katı olunca uzama da 2 katı olur.</p>
   <h3>Periyot</h3><p>Bir gidip gelme bir salınımdır; süresi periyottur (T). T = 2π·√(m / k). Kütle 4 katı olunca periyot √4 = 2 katı olur.</p>
@@ -152,6 +157,8 @@ export function createSpringScene() {
   let hung = null, gravity = GRAVITY.earth, stretch = 0, swing = { amp: 0, t0: 0 }, holding = null, clock = 0, timing = null, shown = ''
 
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
+  const stations = createStations() // A click on the wall screen or the window glides the camera there
+  let brief = null
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   /** Moves the progress bar; tick also checks the next box in the task list. */
   const step = (tick = true) => {
@@ -165,6 +172,7 @@ export function createSpringScene() {
   // ---- The stand -----------------------------------------------------------------------------
   function build(kit) {
     room = createLabRoom(kit)
+    brief = drawBriefing(MISSION)
     screen = poster()
     group.add(room.group)
     rig.position.copy(STAND)
@@ -366,13 +374,20 @@ export function createSpringScene() {
   async function present() {
     view = 'intro'
     const slides = [
-      ['Yay ve kütle', 'Bir oyuncak firması yaylı, zıplayan bir bebek yapıyor. Bebek ne kadar hızlı sallanacak: kütle bunu nasıl değiştirir? Yaya kütle as, salınımları say ve cevabı sen bul.'],
+      ['Yay ve kütle', 'Bir oyun parkı yaylı salıncak yapıyor. Ağır çocukla hafif çocuk aynı hızda mı sallanır? Yaya kütle as, salınımları say ve cevabı sen bul.'],
       ['Yay', 'Yayın sertliği k = 20 N/m. Kütle asınca yay uzar; arkadaki cetvel uzamayı gösterir.'],
       ['Periyot', 'Bir gidip gelme bir salınımdır, süresi periyottur. Tek salınım çok kısa; 10 salınımın süresini ölçüp 10’a böleceğiz.']
     ]
     for (const [i, [title, words]] of slides.entries()) {
+      if (i === 1) room.show(screen) // After the mission, the experiment's own picture
       pad.mission(title, words)
       say(words)
+      if (!i) {
+        // Nothing lies over the mission on the wall screen while the camera arrives there.
+        pad.root.classList.add('down')
+        await stoppable(timeline.wait(4.5))
+        pad.root.classList.remove('down')
+      }
       if (await stoppable(pad.choose(i < slides.length - 1 ? 'Devam' : 'Anladım', ...i < slides.length - 1 ? ['Tanıtımı geç'] : []))) break
     }
     // Before the experiment Can teaches the topic like a short video; a wrong answer opens the matching slide again.
@@ -475,6 +490,10 @@ export function createSpringScene() {
 
   async function lesson() {
     pad.progress(0)
+    await stoppable(inView())
+    // Open on the window, then glide to the mission on the wall screen.
+    eye.copy(ROOM_SPOTS[1].eye)
+    aim.copy(ROOM_SPOTS[1].look).sub(eye).normalize()
     stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
     await present()
     stage(1, '100 g', '200 g', '400 g')
@@ -483,7 +502,10 @@ export function createSpringScene() {
     await wide()
     stage(4, 'Tahmin et', 'Ay’a ayarla', 'Ölç', 'Nedenini söyle')
     await moon()
-    stage(5, 'Evde dene')
+    stage(5, 'Sınav', 'Evde dene')
+    // Before the home sheet, as in the other labs: the sheet stays open after pad.home() and would cover the exam.
+    await stoppable(examSection(pad, ask, TESTS.spring, say)) // Miraç's four questions; the result goes into Defterim
+    step()
     await stoppable(pad.home({
       title: 'Evde dene: lastik salıncak', safe: 'Lastiği yüzüne doğru germe. Bir yetişkinle dene.',
       steps: ['Bir lastiği kapı koluna ya da kaleme as.', 'Ucuna küçük bir poşet bağla, içine 2 bozuk para koy.', 'Poşeti biraz çekip bırak. 10 salınımı say, telefonla süresini ölç.', 'Parayı 8’e çıkar ve yeniden ölç.'],
@@ -496,6 +518,7 @@ export function createSpringScene() {
     const { bus } = ctx, result = springResult(trials)
     pad.progress(1)
     pad.stage(STAGES.length)
+    pad.finish() // Defterim: done, with the score and the time
     confetti()
     sfx('win')
     say('Tamam, ikna oldum! Ağır kütle daha yavaş sallanıyor: periyot kütlenin kareköküyle büyüyor.', 'convinced')
@@ -545,7 +568,8 @@ export function createSpringScene() {
     retreat()
     turn = { x: 0, y: 0 }
     view = 'intro'
-    room.show(screen)
+    room.show(brief)
+    pad.root.classList.remove('down')
     live = true
     lesson().catch(error => { if (error !== STOP) throw error })
   }
@@ -601,7 +625,10 @@ export function createSpringScene() {
     const far = drag?.far ?? SAFE
     drag = null
     point(event)
-    if (far < SAFE) choose(under())
+    if (far >= SAFE) return
+    const id = stations.away ? null : under()
+    if (id) choose(id)
+    else stations.click(mouse, ctx.camera)
   }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
@@ -637,6 +664,7 @@ export function createSpringScene() {
       aim.set(...VIEWS.intro.look).sub(eye).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -661,6 +689,7 @@ export function createSpringScene() {
       camera.position.set(eye.x + clamp(mouse.x, -1, 1) * .02, eye.y, eye.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
+      stations.update(dt, camera, spot)
       camera.updateMatrixWorld()
 
       if (hand.goal.rest) {
@@ -693,7 +722,7 @@ export function createSpringScene() {
 
       hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
       if (hover) focus = -1
-      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
+      ctx.renderer.domElement.style.cursor = hover || stations.hover(mouse, camera) ? 'pointer' : 'grab'
       const id = live && picking && !pad.paused ? hover ?? picking.ids[focus] : null
       if (!id) return pad.tag(null)
       box.setFromObject(items.get(id).object).getCenter(spot)
@@ -704,6 +733,7 @@ export function createSpringScene() {
     exit() {
       stop()
       listen(false)
+      stations.unmount()
       pad.close()
       room.show(null)
       ctx.camera.fov = fov
