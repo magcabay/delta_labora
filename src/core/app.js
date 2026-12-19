@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { openJournal } from './journal.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { setBakeRenderer } from './bake.js'
 import { createBus } from './bus.js'
@@ -67,6 +68,8 @@ export async function createApp({ scenes, overlays, start }) {
   window.addEventListener('keydown', ({ code }) => { if (code === 'KeyH' && document.querySelector('dialog.target[open], dialog.lab[open]') && !document.querySelector('dialog:modal')) goHome() })
   const profile = () => openProfile(ctx)
   hud.onProfile(profile)
+  // Defterim: the page of each ready experiment; its button opens that experiment again.
+  hud.onJournal(() => openJournal(to => bus.emit('scene:goto', { to })))
 
   watchChallenges(ctx)
   const manager = createSceneManager(ctx, { scenes, overlays })

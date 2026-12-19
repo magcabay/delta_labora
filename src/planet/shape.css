@@ -7,3 +7,10 @@
 .wd-temp.good { background: color-mix(in srgb, #1f9d63 18%, transparent); }
 .wd-worlds { flex-wrap: wrap; }
 .wd-worlds button.on { outline: 2px solid #2f7df6; }
+
+/* Never lost: the line that says what to do and the controls that need a hand now. */
+.wd-do { margin: 6px 0 10px; padding: 9px 12px; border-radius: 10px; background: #e8f2ff; color: #0b3d75; font-weight: 650 }
+.wd-sliders label.wd-now { border-radius: 10px; outline: 2px solid #0070d1; outline-offset: 4px; animation: wd-call 1.6s ease-in-out infinite }
+.wd-worlds button.wd-next { outline: 2px solid #0070d1; animation: wd-call 1.6s ease-in-out infinite }
+@keyframes wd-call { 50% { outline-color: #0070d133 } }
+@media (prefers-reduced-motion: reduce) { .wd-sliders label.wd-now, .wd-worlds button.wd-next { animation: none } }

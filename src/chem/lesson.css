@@ -39,3 +39,7 @@
 @keyframes ls-rise { from { translate: 0 0; opacity: 1 } to { translate: 0 -70px; opacity: 0 } }
 @keyframes ls-fade { to { opacity: 1 } }
 @media (prefers-reduced-motion: reduce) { .ls *, .ls-art * { animation: none !important } .ls-art .draw { stroke-dashoffset: 0 } .ls-art .fade { opacity: 1 } }
+
+/* "Masaya dön" while the camera looks at the wall screen or out of the window. */
+.st-back { position: fixed; top: 76px; left: 50%; translate: -50% 0; z-index: 20; padding: 12px 22px; border: 0; border-radius: 99px; background: #0070d1; color: #fff; font: 650 16px Inter, sans-serif; box-shadow: 0 10px 30px #0b1e3a40; cursor: pointer }
+.st-back[hidden] { display: none }

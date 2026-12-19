@@ -11,6 +11,10 @@ import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { WORLD_LESSON } from '../chem/lessons.js'
+import { drawBriefing } from '../chem/briefing.js'
+import { EXAM } from '../chem/exam.js'
+import { createStations } from '../chem/stations.js'
+import { save } from '../core/journal.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
 import { DISH } from '../chem/water.js'
@@ -51,21 +55,26 @@ const mixPalette = (out, from, to, t) => out.forEach((color, i) => color.forEach
 export function createShapeScene() {
   const group = new T.Group(), timeline = createTimeline(), spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3()
   const world = { d: 1, a: .3, sera: 33, water: .6 }
-  let air, ctx, room, can, hand, left, pad, chat, planet, star, glow, sliders = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = { x: 0 }
+  let air, ctx, room, can, hand, left, pad, chat, planet, star, glow, sliders = null, quiz = null, fov = FOV, drag = null, turn = { x: 0, y: 0 }, mouse = new T.Vector2()
   let stops = [], watch = null, seen = new Set(), live = false
   const stoppable = promise => Promise.race([promise, new Promise((_, reject) => stops.push(reject))])
   const say = (text, mood = 'happy') => narrate(can, [{ text, mood }])
   // While Can teaches the topic, the camera circles the hologram like a film.
   let touring = false, tourMix = 0, tourTime = 0
   const tourAt = new T.Vector3(), tourLook = new T.Vector3()
+  // Labster-like opening: the camera glides from the door to the bench while the wall screen shows the mission.
+  const OPEN_FROM = new T.Vector3(-1.5, 1.85, 2.7), OPEN_WINDOW = new T.Vector3(3.6, 1.7, .1), OPEN_LOOK = new T.Vector3(-1.2, 1.7, -2.4), MISSION = { from: 'Gezegen Keşif Ekibi', title: 'Yaşanabilir gezegen', goal: 'İnsanların yaşayabileceği bir gezegen tasarla: okyanusları ne donmalı ne kaynamalı.', facts: ['Su: 0–100 °C', 'Yıldıza uzaklık', 'Sera etkisi'], accent: '#7CFFB2' }
+  let opening = 1
+  const stations = createStations()
   async function lesson() {
     touring = true
     tourTime = 0
-    try { await stoppable(teach({ slides: WORLD_LESSON, say })) } finally { touring = false }
+    stations.enabled = false
+    try { await stoppable(teach({ slides: WORLD_LESSON, say })) } finally { touring = false; stations.enabled = true }
   }
 
   function build(kit) {
-    room = createLabRoom(kit)
+    room = createLabRoom(kit, { view: 'space' })
     const base = new T.Mesh(new T.CylinderGeometry(.12, .145, .04, 48), new T.MeshStandardMaterial({ color: 0x2b343f, roughness: .4, metalness: .4 }))
     base.position.set(CENTER.x, BENCH + .02, CENTER.z)
     const ring = new T.Mesh(new T.RingGeometry(.09, .105, 64).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0x2f9dff }))
@@ -121,7 +130,7 @@ export function createShapeScene() {
     sliders = document.createElement('div')
     sliders.className = 'wd-sliders'
     const row = (key, name, min, max, step) => `<label>${name}<input type="range" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${world[key]}" ${lock ? 'disabled' : ''}><output data-out="${key}"></output></label>`
-    sliders.innerHTML = row('d', 'Yıldıza uzaklık', .3, 2, .01) + row('sera', 'Sera etkisi', 0, 520, 1) + row('water', 'Su miktarı', 0, 1, .01) + '<p class="wd-temp"></p>'
+    sliders.innerHTML = '<p class="wd-do" hidden></p>' + row('d', 'Yıldıza uzaklık', .3, 2, .01) + row('sera', 'Sera etkisi', 0, 520, 1) + row('water', 'Su miktarı', 0, 1, .01) + '<p class="wd-temp"></p>'
     sliders.oninput = event => {
       world[event.target.dataset.key] = Number(event.target.value)
       world.a = .3
@@ -130,6 +139,14 @@ export function createShapeScene() {
     }
     pad.root.querySelector('[data-page="mission"] h2 + p').after(sliders)
     draw()
+  }
+  /** Never lost: says what to do now and makes those sliders glow. */
+  function point(keys, text) {
+    if (!sliders) return
+    sliders.querySelectorAll('label').forEach(label => label.classList.toggle('wd-now', keys.includes(label.querySelector('input').dataset.key)))
+    const line = sliders.querySelector('.wd-do')
+    line.hidden = !text
+    line.textContent = text
   }
   function set(values, seconds = 1.4) {
     const from = { ...world }
@@ -160,91 +177,124 @@ export function createShapeScene() {
   const until = test => stoppable(new Promise(resolve => { watch = key => { if (test(key)) { watch = null; resolve() } } }))
 
   async function run() {
+    opening = 0
+    room.show(drawBriefing(MISSION))
     Object.assign(world, WORLDS.Dünya)
     seen = new Set()
+    // Defterim keeps the step: the student may go on from there, with the points and the table.
+    const saved = pad.saved
     step(0)
     pad.tasks([])
-    pad.mission('Görev: yaşanabilir gezegen', 'Bir uzay ajansı insanların yaşayabileceği bir gezegen tasarlamanı istiyor. Okyanusları ne donmalı ne kaynamalı.')
-    await stoppable(pad.choose('Göreve başla'))
-    pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
-    await lesson()
-    say(`${ctx.store.name || 'Arkadaşım'}, bence iş basit: yıldıza en yakın gezegen en sıcaktır! Hadi bir gezegen şekillendirelim, görürsün.`)
-    const guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “Yıldıza en yakın gezegen en sıcaktır!” Sence doğru mu?', options: ['Evet, yakın olan hep daha sıcaktır', 'Hayır, başka şeyler de sıcaklığı değiştirir', 'Emin değilim'], open: true })
+    let from = 0, guess = saved?.guess ?? 2
+    if (saved && !saved.done && saved.stage > 0 && saved.stage < STAGES.length) {
+      pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${STAGES[saved.stage]}” adımında kalmıştın. Ölçümlerin, cevapların ve puanın defterinde duruyor.`)
+      if (await stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) === 0) {
+        from = saved.stage
+        pad.resume(saved)
+        step(from)
+      }
+    }
+    if (from < 1) {
+      pad.mission('Görev: yaşanabilir gezegen', 'Bir uzay ajansı insanların yaşayabileceği bir gezegen tasarlamanı istiyor. Okyanusları ne donmalı ne kaynamalı.')
+      await stoppable(pad.choose('Göreve başla'))
+      pad.mission('Konuyu dinle', 'Can önce konuyu anlatıyor. İstersen “Geç” ile hemen başla.')
+      await lesson()
+      say(`${ctx.store.name || 'Arkadaşım'}, bence iş basit: yıldıza en yakın gezegen en sıcaktır! Hadi bir gezegen şekillendirelim, görürsün.`)
+      guess = await ask({ title: 'Önce tahmin et', stem: 'Can diyor ki: “Yıldıza en yakın gezegen en sıcaktır!” Sence doğru mu?', options: ['Evet, yakın olan hep daha sıcaktır', 'Hayır, başka şeyler de sıcaklığı değiştirir', 'Emin değilim'], open: true })
+      save('world-lab', { guess })
+    }
 
-    step(1)
-    pad.mission('Gezegenini şekillendir', 'Sürgüleri kaydır, gezegenin nasıl değiştiğine bak.', 'Uzaklığı artırınca gezegen donar, sera etkisini artırınca ısınır.')
-    pad.tasks(['Gezegeni yıldızdan uzaklaştır ya da yaklaştır', 'Sera etkisini değiştir', 'Su sıvı kalsın: 0–100 °C ve biraz su'])
-    controls()
-    await until(key => key === 'd')
-    pad.tick()
-    sfx('take')
-    await until(key => key === 'sera')
-    pad.tick()
-    sfx('take')
-    if (!liquid()) await until(liquid)
-    pad.tick()
-    sfx('win')
-    say(`${celsius(temperature())}: suyun sıvı kaldı. Okyanuslar dalgalanıyor!`)
-    await timeline.wait(1.6)
-    sliders = null
-    await ask({
-      title: 'Neden?', stem: 'Gezegeni yıldızdan uzaklaştırınca neden soğudu?',
-      options: ['Uzaktaki gezegene daha az ışık düşer', 'Uzayın uzak yerleri soğuk bir gazla dolu', 'Uzaklaşan gezegenin suyu azalır', 'Yıldız uzaktaki gezegeni görmez'],
-      why: ['Evet. Işık her yöne yayılır; uzaklık 2 katına çıkınca düşen ışık 4 kat azalır.', 'Uzay neredeyse boştur; ısıyı getiren yıldızın ışığıdır.', 'Su sürgüsünü değiştirmedin, yine de soğudu.', 'Yıldız ışığını her yöne saçar, kimseyi “görmez”.'],
-      recap: 'Gezegeni ısıtan yıldızın ışığıdır. Uzaklaştıkça bu ışık geniş bir alana yayılır ve gezegene daha az düşer.'
-    })
-    await ask({
-      title: 'Neden?', stem: 'Suyun sıvı kalması için neye dikkat ettin?',
-      options: ['Sıcaklık 0 ile 100 °C arasında: su ne dondu ne kaynadı', 'Suyu en çoğa getirmek yeter', 'Gezegeni yıldıza en yakına getirmek gerekir', 'Sera etkisini sıfırlamak gerekir'],
-      why: ['Doğru. 0 °C altında buz, 100 °C üstünde buhar olur.', 'Çok su da donar ya da kaynar; önemli olan sıcaklık.', 'En yakında su kaynar ve buhar olur.', 'Sera etkisi sıfırken Dünya bile −18 °C olurdu.'],
-      recap: 'Su 0 °C’de donar, 100 °C’de kaynar. Sıcaklığı bu aralıkta tutunca okyanus kalır.'
-    })
+    if (from < 2) {
+      step(1)
+      pad.mission('Gezegenini şekillendir', 'Sürgüleri kaydır, gezegenin nasıl değiştiğine bak.', 'Uzaklığı artırınca gezegen donar, sera etkisini artırınca ısınır.')
+      pad.tasks(['Gezegeni yıldızdan uzaklaştır ya da yaklaştır', 'Sera etkisini değiştir', 'Su sıvı kalsın: 0–100 °C ve biraz su'])
+      controls()
+      point(['d'], '1. Parlayan “Yıldıza uzaklık” sürgüsünü sağa ya da sola kaydır.')
+      await until(key => key === 'd')
+      pad.tick()
+      sfx('take')
+      point(['sera'], '2. Şimdi “Sera etkisi” sürgüsünü kaydır: hava ısıyı ne kadar tutuyor?')
+      await until(key => key === 'sera')
+      pad.tick()
+      sfx('take')
+      point(['d', 'sera', 'water'], '3. Sıcaklık 0 ile 100 °C arasına gelsin ve biraz su olsun. Aşağıdaki sıcaklığa bak.')
+      if (!liquid()) await until(liquid)
+      point([], '')
+      pad.tick()
+      sfx('win')
+      say(`${celsius(temperature())}: suyun sıvı kaldı. Okyanuslar dalgalanıyor!`)
+      await timeline.wait(1.6)
+      sliders = null
+      await ask({
+        title: 'Neden?', stem: 'Gezegeni yıldızdan uzaklaştırınca neden soğudu?',
+        options: ['Uzaktaki gezegene daha az ışık düşer', 'Uzayın uzak yerleri soğuk bir gazla dolu', 'Uzaklaşan gezegenin suyu azalır', 'Yıldız uzaktaki gezegeni görmez'],
+        why: ['Evet. Işık her yöne yayılır; uzaklık 2 katına çıkınca düşen ışık 4 kat azalır.', 'Uzay neredeyse boştur; ısıyı getiren yıldızın ışığıdır.', 'Su sürgüsünü değiştirmedin, yine de soğudu.', 'Yıldız ışığını her yöne saçar, kimseyi “görmez”.'],
+        recap: 'Gezegeni ısıtan yıldızın ışığıdır. Uzaklaştıkça bu ışık geniş bir alana yayılır ve gezegene daha az düşer.'
+      })
+      await ask({
+        title: 'Neden?', stem: 'Suyun sıvı kalması için neye dikkat ettin?',
+        options: ['Sıcaklık 0 ile 100 °C arasında: su ne dondu ne kaynadı', 'Suyu en çoğa getirmek yeter', 'Gezegeni yıldıza en yakına getirmek gerekir', 'Sera etkisini sıfırlamak gerekir'],
+        why: ['Doğru. 0 °C altında buz, 100 °C üstünde buhar olur.', 'Çok su da donar ya da kaynar; önemli olan sıcaklık.', 'En yakında su kaynar ve buhar olur.', 'Sera etkisi sıfırken Dünya bile −18 °C olurdu.'],
+        recap: 'Su 0 °C’de donar, 100 °C’de kaynar. Sıcaklığı bu aralıkta tutunca okyanus kalır.'
+      })
+    }
 
-    step(2)
-    say('Şimdi gerçek gezegenlere bakalım. Merkür yıldıza en yakın, o yüzden en sıcak olmalı!', 'thinking')
-    pad.mission('Gerçek gezegenleri karşılaştır', 'Dört gezegenin hepsine bak. Sıcaklıklar “Veri” sekmesine yazılır.')
-    pad.tasks(Object.keys(WORLDS).map(name => `${name}: ${WORLDS[name].d.toLocaleString('tr')} AB`))
-    controls(true)
-    const row = document.createElement('div')
-    row.className = 'pd-row wd-worlds'
-    sliders.after(row)
-    await stoppable(new Promise(resolve => {
-      for (const name of Object.keys(WORLDS)) row.append(Object.assign(document.createElement('button'), {
-        type: 'button', className: 'pd-quiet', textContent: name, async onclick() {
-          row.querySelectorAll('button').forEach(button => { button.disabled = true })
-          await set(WORLDS[name]).catch(() => {})
-          const k = temperature()
-          pad.record(name, name, `${WORLDS[name].d.toLocaleString('tr')} AB`, `+${WORLDS[name].sera} K`, celsius(k))
-          this.classList.add('on')
-          seen.add(name)
-          pad.tasks(Object.keys(WORLDS).map(other => `${other}: ${seen.has(other) ? celsius(kelvin(WORLDS[other])) : WORLDS[other].d.toLocaleString('tr') + ' AB'}`))
-          row.querySelectorAll('button').forEach(button => { button.disabled = false })
-          if (name === 'Venüs' && seen.has('Merkür') || name === 'Merkür' && seen.has('Venüs')) say('Bir dakika… Venüs, Merkür’den daha sıcak mı? Ama Merkür daha yakın!', 'thinking')
+    if (from < 3) {
+      step(2)
+      say('Şimdi gerçek gezegenlere bakalım. Merkür yıldıza en yakın, o yüzden en sıcak olmalı!', 'thinking')
+      pad.mission('Gerçek gezegenleri karşılaştır', 'Dört gezegenin hepsine bak. Sıcaklıklar “Veri” sekmesine yazılır.')
+      pad.tasks(Object.keys(WORLDS).map(name => `${name}: ${WORLDS[name].d.toLocaleString('tr')} AB`))
+      controls(true)
+      const row = document.createElement('div')
+      row.className = 'pd-row wd-worlds'
+      sliders.after(row)
+      queueMicrotask(() => row.firstElementChild?.classList.add('wd-next'))
+      await stoppable(new Promise(resolve => {
+        for (const name of Object.keys(WORLDS)) row.append(Object.assign(document.createElement('button'), {
+          type: 'button', className: 'pd-quiet', textContent: name, async onclick() {
+            row.querySelectorAll('button').forEach(button => { button.disabled = true })
+            await set(WORLDS[name]).catch(() => {})
+            const k = temperature()
+            pad.record(name, name, `${WORLDS[name].d.toLocaleString('tr')} AB`, `+${WORLDS[name].sera} K`, celsius(k))
+            this.classList.add('on')
+            seen.add(name)
+            pad.tasks(Object.keys(WORLDS).map(other => `${other}: ${seen.has(other) ? celsius(kelvin(WORLDS[other])) : WORLDS[other].d.toLocaleString('tr') + ' AB'}`))
+            row.querySelectorAll('button').forEach(button => { button.disabled = false })
+            if (name === 'Venüs' && seen.has('Merkür') || name === 'Merkür' && seen.has('Venüs')) say('Bir dakika… Venüs, Merkür’den daha sıcak mı? Ama Merkür daha yakın!', 'thinking')
+            row.querySelector('.wd-next')?.classList.remove('wd-next')
+          row.querySelector('button:not(.on)')?.classList.add('wd-next')
           if (seen.size === 4) resolve()
-        }
+          }
+        }))
       }))
-    }))
-    sliders = null
-    await ask({
-      title: 'Neden?', stem: 'Merkür yıldıza daha yakın. Venüs neden ondan daha sıcak?',
-      options: ['Venüs’ün kalın karbondioksit havası ısıyı tutuyor: sera etkisi', 'Venüs aslında yıldıza daha yakın', 'Venüs daha büyük olduğu için ısınır', 'Venüs’ün suyu kaynayıp onu ısıtıyor'],
-      why: ['Evet. Merkür’ün havası yok, ısı uzaya kaçar. Venüs’ün örtüsü ısıyı hapseder.', 'Tabloya bak: Merkür 0,39 AB, Venüs 0,72 AB.', 'Büyüklük sıcaklığı bu kadar değiştirmez; asıl fark havada.', 'Venüs’te sıvı su yok, kurudu.'],
-      recap: 'Uzaklık tek başına yetmez. Merkür’ün havası yoktur, ısı uzaya kaçar: yaklaşık 165 °C. Venüs’ün kalın karbondioksit örtüsü ısıyı tutar: 460 °C’nin üstü.'
-    })
+      sliders = null
+      await ask({
+        title: 'Neden?', stem: 'Merkür yıldıza daha yakın. Venüs neden ondan daha sıcak?',
+        options: ['Venüs’ün kalın karbondioksit havası ısıyı tutuyor: sera etkisi', 'Venüs aslında yıldıza daha yakın', 'Venüs daha büyük olduğu için ısınır', 'Venüs’ün suyu kaynayıp onu ısıtıyor'],
+        why: ['Evet. Merkür’ün havası yok, ısı uzaya kaçar. Venüs’ün örtüsü ısıyı hapseder.', 'Tabloya bak: Merkür 0,39 AB, Venüs 0,72 AB.', 'Büyüklük sıcaklığı bu kadar değiştirmez; asıl fark havada.', 'Venüs’te sıvı su yok, kurudu.'],
+        recap: 'Uzaklık tek başına yetmez. Merkür’ün havası yoktur, ısı uzaya kaçar: yaklaşık 165 °C. Venüs’ün kalın karbondioksit örtüsü ısıyı tutar: 460 °C’nin üstü.'
+      })
 
-    step(3)
-    say('Peki, ikna olmak üzereyim. Son bir sorum var.', 'thinking')
-    await ask({
-      title: 'Can’ı ikna et', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
-      options: ['Havasını kalınlaştırıp sera etkisini artırmak', 'Mars’a daha çok su getirmek', 'Mars’ı küçültmek', 'Mars’ın rengini koyulaştırmak yeter, başka şey gerekmez'],
-      why: ['Evet! Kalın hava ısıyı tutar; Venüs bunun aşırı örneği.', 'Su bu sıcaklıkta yalnız buz olur.', 'Küçülmek ısıyı tutmayı zorlaştırır.', 'Koyu renk biraz yardım eder ama havasız ısı yine kaçar.'],
-      recap: 'Sıcaklığı uzaklık, yansıtma ve sera etkisi birlikte belirler. Havası ince olan gezegen ısıyı tutamaz.'
-    })
-    await set({ ...WORLDS.Mars, sera: 80, water: .3 }, 2.2).catch(() => {})
-    sfx('win')
-    confetti()
-    say('İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.')
+    }
 
+    if (from < 4) {
+      step(3)
+      say('Peki, ikna olmak üzereyim. Son bir sorum var.', 'thinking')
+      await ask({
+        title: 'Can’ı ikna et', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
+        options: ['Havasını kalınlaştırıp sera etkisini artırmak', 'Mars’a daha çok su getirmek', 'Mars’ı küçültmek', 'Mars’ın rengini koyulaştırmak yeter, başka şey gerekmez'],
+        why: ['Evet! Kalın hava ısıyı tutar; Venüs bunun aşırı örneği.', 'Su bu sıcaklıkta yalnız buz olur.', 'Küçülmek ısıyı tutmayı zorlaştırır.', 'Koyu renk biraz yardım eder ama havasız ısı yine kaçar.'],
+        recap: 'Sıcaklığı uzaklık, yansıtma ve sera etkisi birlikte belirler. Havası ince olan gezegen ısıyı tutamaz.'
+      })
+      await set({ ...WORLDS.Mars, sera: 80, water: .3 }, 2.2).catch(() => {})
+      sfx('win')
+      confetti()
+      say('İkna oldum! En yakın olan değil, ısıyı en iyi tutan en sıcaktır.')
+
+      await stoppable(new Promise(resolve => setTimeout(resolve, 1800)))
+      say('Şimdi bir sınav sorusu! Gezegenini şekillendiren biri bunu kolay çözer.')
+      await ask(EXAM.world)
+    }
     step(4)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: bardakta sera etkisi', safe: 'Bir yetişkinle yap. Güneşe doğrudan bakma.',
@@ -252,7 +302,8 @@ export function createShapeScene() {
       ask: 'Hangisi daha ılıktı? Sence neden?'
     }))
     step(5)
-    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Yıldıza yakınlık tek başına yetmez: hava ısıyı tutar. Tahminin “${['evet', 'hayır', 'emin değilim'][guess]}” idi${guess === 1 ? ', kanıtladın' : '; deney onu değiştirdi'}. ${tried ? 'Gözlemin kaydedildi.' : 'Evde denemeyi unutma.'} Süren ${pad.time}.</p>${pad.table}`, [
+    pad.finish()
+    pad.sheet(`<h2>Kanıtladın! Puanın %${pad.score}</h2><p>Yıldıza yakınlık tek başına yetmez: hava ısıyı tutar. Tahminin “${['evet', 'hayır', 'emin değilim'][guess]}” idi${guess === 1 ? ', kanıtladın' : '; deney onu değiştirdi'}. ${tried ? 'Gözlemin defterine kaydedildi.' : 'Evde denemeyi unutma; gözlemini sonra Defterim’e yazabilirsin.'} Süren ${pad.time}.</p>${pad.table}`, [
       ['Yeniden şekillendir', () => { pad.closeSheet(); start() }], ['Deneylere dön', () => ctx.bus.emit('scene:goto', { to: 'hub' })]
     ])
   }
@@ -296,7 +347,7 @@ export function createShapeScene() {
   // ---- Mouse: drag to look around -----------------------------------------------------------
   const pointerdown = event => { drag = { x: event.clientX, y: event.clientY, far: 0 } }
   function pointermove(event) {
-    mouse.x = event.clientX / innerWidth * 2 - 1
+    mouse.set(event.clientX / innerWidth * 2 - 1, 1 - event.clientY / innerHeight * 2)
     if (!drag) return
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     Object.assign(drag, { x: event.clientX, y: event.clientY, far: drag.far + Math.hypot(dx, dy) })
@@ -304,7 +355,11 @@ export function createShapeScene() {
     turn.x = clamp(turn.x + dx * .0044, -2.8, 2.8)
     turn.y = clamp(turn.y + dy * .0036, -.6, .6)
   }
-  const pointerup = () => { drag = null }
+  function pointerup(event) {
+    const far = drag?.far ?? SAFE
+    drag = null
+    if (far < SAFE && opening >= 1 && event.target === ctx.renderer.domElement) stations.click(mouse, ctx.camera)
+  }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
     canvas[change]('pointerdown', pointerdown)
@@ -319,6 +374,7 @@ export function createShapeScene() {
       ctx = context
       build(await loadKit())
       pad = createLabPad({
+        journal: { id: 'world-lab', title: 'Gezegenini şekillendir' },
         stages: STAGES, theory: THEORY, columns: ['Gezegen', 'Uzaklık', 'Sera', 'Sıcaklık'], empty: 'Henüz gezegen yok. Karşılaştırma adımında dolar.',
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }), onSelect() {}, onStep() {}
       })
@@ -336,6 +392,7 @@ export function createShapeScene() {
       aim.subVectors(LOOK, EYE).normalize()
       document.exitPointerLock?.()
       listen(true)
+      stations.mount()
       start()
     },
     update(dt) {
@@ -352,6 +409,18 @@ export function createShapeScene() {
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
       tourMix += ((touring ? 1 : 0) - tourMix) * (1 - Math.exp(-1.6 * dt))
+      if (opening < 1) {
+        // First the view out of the window, then the mission on the wall screen, then the bench.
+        opening = Math.min(1, opening + dt / 9)
+        const smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t), e = smooth((opening - .3) / .7)
+        tourAt.copy(camera.position)
+        camera.position.lerpVectors(OPEN_FROM, tourAt, e)
+        if (opening < .55) tourLook.lerpVectors(OPEN_WINDOW, OPEN_LOOK, smooth((opening - .12) / .43))
+        else tourLook.copy(OPEN_LOOK).lerp(spot, smooth((opening - .55) / .45))
+        camera.lookAt(tourLook)
+      }
+      stations.update(dt, camera, spot)
+      ctx.renderer.domElement.style.cursor = stations.hover(mouse, camera) ? 'pointer' : 'grab'
       if (tourMix > .002) {
         tourTime += dt
         const angle = Math.sin(tourTime * .22) * .85, ease = tourMix * tourMix * (3 - 2 * tourMix)
@@ -396,7 +465,9 @@ export function createShapeScene() {
     },
     exit() {
       stop()
+      room.show(null)
       listen(false)
+      stations.unmount()
       pad.close()
       ctx.camera.fov = fov
       ctx.camera.updateProjectionMatrix()

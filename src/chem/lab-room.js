@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import campus from '../assets/window-campus.webp'
+import space from '../assets/window-space.webp'
 
 /** Middle of the wash basin. */
 export const SINK = { x: -3.22, z: 1.3 }
@@ -37,8 +39,66 @@ function periodicTable() {
   return map
 }
 
-/** Clean grey and white laboratory with an orange line around the room. */
-export function createLabRoom(kit) {
+// Pictures for the big window, by view name. A view without a picture is drawn.
+const VIEWS = { campus, space }
+
+/** A drawn view for when there is no picture: a sky over hills, or Earth seen from orbit. */
+function drawnView(view) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1500, height: 500 }), g = canvas.getContext('2d')
+  if (view === 'space') {
+    g.fillStyle = '#02040d'
+    g.fillRect(0, 0, 1500, 500)
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = `rgba(255,255,255,${.3 + (i % 7) / 10})`
+      g.fillRect((i * 389) % 1500, (i * 151) % 330, i % 9 ? 1.5 : 3, i % 9 ? 1.5 : 3)
+    }
+    const air = g.createRadialGradient(750, 1650, 1250, 750, 1650, 1330)
+    air.addColorStop(0, '#5fb4ff')
+    air.addColorStop(.5, '#2a6fd0aa')
+    air.addColorStop(1, '#2a6fd000')
+    g.fillStyle = air
+    g.fillRect(0, 0, 1500, 500)
+    const earth = g.createRadialGradient(600, 1500, 900, 750, 1650, 1260)
+    earth.addColorStop(0, '#0b2c66')
+    earth.addColorStop(.85, '#1f66b8')
+    earth.addColorStop(1, '#8fd0ff')
+    g.fillStyle = earth
+    g.beginPath()
+    g.arc(750, 1650, 1250, 0, 7)
+    g.fill()
+    const sun = g.createRadialGradient(1180, 395, 0, 1180, 395, 260)
+    sun.addColorStop(0, '#fff8e0')
+    sun.addColorStop(.15, '#ffd27a99')
+    sun.addColorStop(1, '#ffd27a00')
+    g.fillStyle = sun
+    g.fillRect(0, 0, 1500, 500)
+  } else {
+    const sky = g.createLinearGradient(0, 0, 0, 500)
+    sky.addColorStop(0, '#7db7ee')
+    sky.addColorStop(.6, '#cfe6f7')
+    sky.addColorStop(1, '#eef6fb')
+    g.fillStyle = sky
+    g.fillRect(0, 0, 1500, 500)
+    for (const [y, color, wave] of [[300, '#8fb79a', 60], [350, '#6f9f7d', 40], [400, '#5b8a69', 30]]) {
+      g.fillStyle = color
+      g.beginPath()
+      g.moveTo(0, 500)
+      for (let x = 0; x <= 1500; x += 30) g.lineTo(x, y - Math.sin(x / 210 + y) * wave)
+      g.lineTo(1500, 500)
+      g.fill()
+    }
+    g.fillStyle = '#9fcbe8'
+    g.fillRect(0, 440, 1500, 60)
+  }
+  return new T.CanvasTexture(canvas)
+}
+
+/**
+ * Clean grey and white laboratory with an orange line around the room.
+ * @param {object} kit
+ * @param {{ view?: 'campus' | 'space' }} [options] What the big window on the right wall looks out on.
+ */
+export function createLabRoom(kit, { view = 'campus' } = {}) {
   const group = new T.Group()
   const standard = (color, roughness = .6, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness })
   const wall = standard(0xc9ced3, .75), white = standard(0xe8ebee, .35), dark = standard(0x2b343f, .5, .2), drawer = standard(0x4a5563, .55), steel = standard(0xb9c3cd, .25, .9), orange = new T.MeshStandardMaterial({ color: 0xe8762c, roughness: .5, emissive: 0xe8762c, emissiveIntensity: .25 })
@@ -65,6 +125,16 @@ export function createLabRoom(kit) {
   box(WIDE * 2, .34, .3, white, 0, 2.66, BACK + .15, .04)
   box(WIDE * 2, .03, .03, strip, 0, 2.5, BACK + .28)
   put(new T.PlaneGeometry(WIDE * 2, 7).rotateX(Math.PI / 2), standard(0xb4bbc2, .8), 0, TALL, .9)
+
+  // Big window on the right wall, like the research stations of Labster.
+  const picture = VIEWS[view]
+  const outside = picture ? new T.TextureLoader().load(picture) : drawnView(view)
+  outside.colorSpace = T.SRGBColorSpace
+  const WZ = .3, WW = 3.9, WH = 1.3, WY = 1.72
+  box(.08, WH + .12, WW + .12, dark, WIDE - .02, WY, WZ, .03)
+  put(new T.PlaneGeometry(WW, WH).rotateY(-Math.PI / 2), new T.MeshBasicMaterial({ map: outside, toneMapped: false }), WIDE - .065, WY, WZ)
+  for (const z of [-.5, .5]) box(.05, WH, .04, white, WIDE - .08, WY, WZ + z * WW / 3, .01)
+  box(.12, .04, WW, white, WIDE - .1, WY - WH / 2 - .01, WZ, .01)
 
   // Counter along the back wall.
   box(WIDE * 2, .06, .72, white, 0, .9, BACK + .36, .02, true)
