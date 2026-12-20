@@ -27,6 +27,7 @@ import { createOrbitGame } from './orbit-game.js'
 import { hud } from '../core/hud.js'
 import { GRAVITY_LEFT } from './orbits.js'
 import { save } from '../core/journal.js'
+import { geoMission, GEO } from './geo.js'
 
 const BENCH = DISH.y, SAFE = 8
 const EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.2, 1.25, -.3), FOV = 50
@@ -201,7 +202,7 @@ export function createOrbitLabScene() {
     }))
     onHolo = null
     step(1)
-    pad.tasks(['Uyduyu düşmeden döndür', 'Tam daire: hep 400 km yukarıda', 'Yerçekimini kapat ve izle'])
+    pad.tasks(['Uyduyu düşmeden döndür', 'Tam daire: hep 400 km yukarıda', 'Yerçekimini kapat ve izle', 'Bonus: Türksat’ı Türkiye’nin üstünde tut'])
     await dive()
     toSpace(true)
     game.start()
@@ -228,6 +229,12 @@ export function createOrbitLabScene() {
       confetti()
     }
     await stoppable(new Promise(resolve => setTimeout(resolve, 600)))
+    // Bonus: a satellite high enough turns with the Earth. The past ÖSYM question of the exam asks about it.
+    const geo = geoMission(pad, say)
+    stops.push(geo.stop)
+    const height = await geo.done
+    pad.record('Türksat', `${GEO.speed(height).toLocaleString('tr', { maximumFractionDigits: 2 })} km/s`, `Yerdurağan · ${height.toLocaleString('tr')} km`)
+    pad.tick()
     await stoppable(examSection(pad, ask, TESTS.orbit, say))
     step(5)
     const tried = await stoppable(pad.home({
