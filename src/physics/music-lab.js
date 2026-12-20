@@ -47,7 +47,7 @@ const BENCH = DISH.y, SAFE = 8, FOV = 50
 /** Each experiment shows one instrument, right of the tablet on the left. */
 const VIEW = {
   piano: { eye: new T.Vector3(.42, 1.3, .44), look: new T.Vector3(.34, .95, -.08) },
-  guitar: { eye: new T.Vector3(.25, 1.52, .62), look: new T.Vector3(.23, .96, -.42) }
+  guitar: { eye: new T.Vector3(.15, 1.52, .62), look: new T.Vector3(.13, .96, -.42) }
 }
 /** Piano: two octaves from Do4, white keys from the left end. */
 const PIANO = { x: .215, z: .02, white: .0235, low: 60, high: 83 }
@@ -383,7 +383,8 @@ function createMusicScene(kind) {
     hand.pose('flat')
     hand.goal.at.copy(at)
     hand.goal.turn = [0, .1, -Math.PI / 2]
-    await timeline.wait(.35)
+    // Leaving the room clears the timeline; the hand needs no more than that.
+    try { await timeline.wait(.35) } catch { return }
     hand.pose('relaxed')
     hand.goal.rest = true
   }

@@ -19,6 +19,7 @@ Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edil
 - [x] **3h. Önce güvenlik (PR 60):** her deney 3 kurallık güvenlik kartıyla açılır (`src/chem/safety.js`), deney başına bir kez. Ahmet ve Akın kurallarını kontrol edecek (issue 48, 49).
 - [x] **3i. Canlıya alma: Cloud Run (PR 62).** Render yok. `Dockerfile` yerelde derlendi ve denendi; adımlar `docs/YAYIN.md` içinde. `main`'e birleşen her şey kendiliğinden yayına çıkar. Hesap, ödeme ve anahtarlar Miraç'ta.
 - [x] **3j.** Akın'ın PR 64'ü (57 dahil) birleşti. PR 65: hesaplar Cloud Storage kovasında (Supabase yok). PR 68: Can, kendi sorusuna verilen doğru kısa cevabı sayar, aynı soruyu tekrar sormaz; ikna ekranında sınır 3 kelime.
+- [x] **3k.** PR 56 (Ahmet) `ctx.camera` düzeltmesiyle birleşti. PR 71: tarayıcı testindeki Kolay erişim adımı artık takılmıyor (L'ye yeniden basar). Ahmet PR 67 (müzik "Yakında") ve 70'i (uydu videosu) kendisi birleştirdi. Açık: PR 66 (Akın, testten geçti, Miraç onayı bekliyor), PR 52 (Ahmet, taslak).
 - [ ] **3c. 404:** Miraç bazı deneylerde gördü; tarama bulamadı. Bulunursa deney silinmez, dersinin sonuna "Yakında" ile gider.
 - [x] **3d. Akın PR 42** (fotosentez) birleşti.
 - [ ] **4. Yayın:** Miraç Supabase (ya da Neon) ve Render hesabını açar (kart isterse durulur) (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
@@ -209,7 +210,20 @@ Son güncelleme: 19 Aralık 2026
 
 ## Ahmet (fizik)
 
-Son güncelleme: 19 Aralık 2026 · Dal: `modul-b`
+Son güncelleme: 20 Aralık 2026, 04:00 · Dal: `modul-b-sinama` (Issue 48)
+
+**Issue 48: altı deney öğrenci gibi oynandı (20 Ara gece)**
+- Nasıl: `/deney/<id>` → "Deneye başla" → ad → deney; yanlış cevaplar da verildi, ortada H ile çıkıldı, Panelim'den "Devam et" ile dönülüp "Kaldığın yerden devam et" seçildi, sınav, Evde dene, sonuç ve "Deney raporu (PDF)". 1280×720 ve 375×812'de; devre, yay, yıldırım kafesi, ışığın kırılması, piyano, gitar.
+- Sonuç: altısı da sona varıyor; konsol hatası, 404 ve "böyle bir deney yok" çıkmadı; kaldığın yerden devam her deneyde çalışıyor; rapor grafiklerinin altısı doğru; sınav cevap anahtarları doğru; Can'ın kayıtlı cümleleri ekrandaki yazıyla aynı.
+- Düzeltildi (`src/physics`):
+  - Yay, telefonda: ölçüm adımında yakın kamera kronometreyi "Bana sor" düğmesinin altına sokuyordu, sayaç görünmüyordu. Dar ekranda tezgâh görünümü kalıyor (`spring-lab.js`).
+  - PR 19 buraya alındı: gitarda kamera burguları gösterir, deneyden hızlı çıkınca "STOP" hatası olmaz (`music-lab.js`). PR 19 ve PR 21 (şarkılar, yeni özellik, hub'a dokunuyor) kapatıldı.
+- Miraç'a (ortak kod ya da soru yazımı, dokunmadım):
+  1. **Sınav eksik:** ışığın kırılmasında yalnız ÖSYM sorusu var ("Sınav 1/1"); iki YKS tarzı soru yok (`TESTS.refraction`). Piyanoda ÖSYM sorusu yok, üç soru da YKS tarzı (`PIANO_TEST`, `music-lab.js`).
+  2. **Rapor:** "Sonuç ve yorum"da `<sub>` etiketleri düz yazı çıkıyor: devrede "E<sub>I</sub> > …", yayda "T<sub>B</sub>: Artar …". `report.js` metni çizmeden önce etiketleri ayıklamalı. Kırılma grafiğinde sağdaki "Hava → zeytinyağı" etiketi kâğıttan taşıyor.
+  3. **Tablet kaydırması:** uzun bir sorudan sonra (ÖSYM) yeni sayfa aşağı kaydırılmış açılıyor, "Sınav bitti" başlığı görünmüyor (yay, gitar). Sayfa değişince tablet en üste dönmeli (`labpad.js`).
+  4. **375 px telefon:** üst çubukta "Ses", "Aa" ve "Deneyler (H)" ekran dışında kalıyor (sağ kenar 544 px); aşama çubuğu solda kesiliyor; Can'ın konuşma balonunun üstüne "Bana sor" ve Can düğmesi biniyor, "Evde dene" ve "Kanıtladın" kâğıtlarının da üstüne biniyor (`hud`, `labpad.css`, `ask.css`).
+  5. Eski not geçersiz: "Mars'a Işınlan" düğmesi artık yok.
 
 **Bitti**
 - 0 · Tahmin (POE) kartı (`prediction.js`). Tüy ve Gülle masasına yaklaşınca açılır; üst çubukta `hud.steps(0)`.

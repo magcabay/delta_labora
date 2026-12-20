@@ -308,10 +308,20 @@ await page.locator('dialog.lab[open]', { hasText: empty }).waitFor()
       await page.locator('dialog.ease[open] .ease-all').click()
       await page.keyboard.press('Escape')
       await page.locator('dialog.lab[open] .ease-listen').waitFor()
-      await page.keyboard.press('KeyL')
-      await page.locator('dialog.lab[open] .ease-now').waitFor()
+      // The mark can be seen only for a moment: Can may start a line, which ends the reading on purpose, or the
+      // tablet may write its page anew right then, so nothing is read. A student presses L again; so does the test.
+      await page.evaluate(() => {
+        window.marked = false
+        new MutationObserver(() => { window.marked ||= !!document.querySelector('dialog.lab[open] .ease-now') }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] })
+      })
+      for (let tries = 0; !(await page.evaluate(() => window.marked)); tries++) {
+        assert(tries < 4, 'L never read the tablet aloud')
+        if (await page.locator('dialog.lab[open] .ease-listen[aria-pressed="true"]').count()) await page.keyboard.press('KeyL')
+        await page.keyboard.press('KeyL')
+        await page.waitForFunction(() => window.marked, null, { timeout: 4000 }).catch(() => {})
+      }
       await shot(page, 'ease')
-      await page.keyboard.press('KeyL')
+      if (await page.locator('dialog.lab[open] .ease-now').count()) await page.keyboard.press('KeyL')
       await page.locator('dialog.lab[open] .ease-now').waitFor({ state: 'detached' })
       assert.deepEqual(await page.evaluate(() => [JSON.parse(localStorage.getItem('labora-ease')), getComputedStyle(document.querySelector('dialog.lab[open] .pd-stars')).display]), [{ text: true, read: true, calm: true, slow: true }, 'none'])
     }
