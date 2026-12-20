@@ -32,3 +32,13 @@
   .hud .hud-top .hud-name { display: none }
 }
 @media (max-width: 420px) { .hud .hud-top .hud-rate { display: none } }
+
+/* What a small top button does (hud.js puts these above the laboratory). */
+.hud-tipbox { position: fixed; z-index: 60; width: max-content; max-width: 240px; margin: 0; padding: 8px 12px; border-radius: 10px; background: #0b1e3a; color: #fff; font: 600 13px/1.35 Inter, sans-serif; pointer-events: none; box-shadow: 0 8px 24px #0005 }
+.hud-tipbox[hidden] { display: none }
+.hud-tips { position: fixed; z-index: 60; top: 76px; right: 16px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; width: min(320px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 16px; background: #fff; color: #0b1e3a; font: 500 14px/1.35 Inter, sans-serif; box-shadow: 0 16px 40px #0004; animation: hud-tips-in .3s ease-out }
+.hud-tips > b { grid-column: 1 / -1; font-size: 15px }
+.hud-tips span { display: contents }
+.hud-tips span b { color: #013d70; white-space: nowrap }
+.hud-tips .btn { grid-column: 1 / -1; justify-self: end; margin-top: 4px }
+@keyframes hud-tips-in { from { opacity: 0; translate: 0 -8px } }
