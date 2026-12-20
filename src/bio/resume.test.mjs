@@ -7,7 +7,7 @@ import { createServer } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { quiet } from '../../scripts/quiet.mjs'
-import { TESTS } from '../chem/exam.js'
+import { TESTS, examOf } from '../chem/exam.js'
 import { EXAM } from './exam.js'
 
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -66,7 +66,7 @@ try {
   }
   /** The whole exam, then "Evde dene" and the last sheet. */
   async function finish(page, entry, { topic, said }) {
-    const questions = [...EXAM[topic], ...TESTS[topic] ?? []]
+    const questions = examOf([...EXAM[topic], ...TESTS[topic] ?? []])
     await press(page, 'Sınava başla')
     for (const [i, { options }] of questions.entries()) {
       await title(page, `Sınav ${i + 1}/${questions.length}`)

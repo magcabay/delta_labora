@@ -77,7 +77,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
         return order[answer]
       } finally { quiz = null }
     },
-    /** The exam at the end: our questions about this experiment, then the past ÖSYM question if there is one. */
+    /** The exam at the end: examSection takes three of these, the past ÖSYM question last if there is one. */
     async exam(topic) {
       const { classList } = bench.pad.root
       bench.pad.tasks([])
