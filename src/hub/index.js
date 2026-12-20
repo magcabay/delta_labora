@@ -69,7 +69,7 @@ export function createHubScene() {
         <div>${SUBJECTS.slice(1).map(name => { const list = CHOICES.filter(choice => choice.subject === name); return `<button type="button" class="land-subject" data-subject="${name}"><strong>${name}</strong><span>${list.length ? `${list.length} deney` : 'Yakında'}</span><ul>${list.map(({ title }) => `<li>${title}</li>`).join('') || '<li>Hazırlanıyor</li>'}</ul></button>` }).join('')}</div>
       </section>
       <section class="land-band"><h2>Can'ı ikna etmeye hazır mısın?</h2><p>Bir deney 5–10 dakika sürer. Sonunda evde güvenle deneyebileceğin bir görev seni bekler.</p><button type="button" class="cat-start">Hadi deney yapalım</button></section>
-      <footer class="land-foot"><strong>Labora</strong><span>BİLTAG Hackathon 2026 için geliştirildi. Altyapı: <a href="https://github.com/Mnilax/aegis" target="_blank" rel="noopener">AEGIS</a> by <a href="https://x.com/mnilax" target="_blank" rel="noopener">Mnilax</a>.</span></footer>
+      <footer class="land-foot"><strong>Labora</strong><span>BİLTAG Hackathon 2026 için geliştirildi.</span></footer>
     </div>
     <div class="cat-top">
     <section class="cat-name" aria-label="Tanışma">

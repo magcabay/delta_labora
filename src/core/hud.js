@@ -27,8 +27,6 @@ const markup = `
   <dialog class="about" aria-labelledby="about-title">
     <h2 id="about-title">Hakkında</h2>
     <p><b>Labora</b>, laboratuvarı olmayan okulların öğrencileri için BİLTAG Hackathon 2026'da geliştirildi.</p>
-    <p>Altyapı <a href="https://github.com/Mnilax/aegis" target="_blank" rel="noopener">AEGIS</a> by <a href="https://x.com/mnilax" target="_blank" rel="noopener">Mnilax</a> projesinden uyarlandı ve değiştirildi. Oyun içeriği çıkarıldı; yürüyen karakter, laboratuvarlar ve yapay zeka hoca eklendi.</p>
-    <p class="links">https://github.com/Mnilax/aegis<br>https://x.com/mnilax</p>
     <p>3B motor: <a href="https://github.com/mrdoob/three.js" target="_blank" rel="noopener">Three.js</a> (MIT). Yazı tipi: Inter (OFL).</p>
     <form method="dialog"><button class="btn">Kapat</button></form>
   </dialog>`

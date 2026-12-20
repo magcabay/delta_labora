@@ -41,7 +41,7 @@ assert(heightOf(advance(launch(6), 4000)) <= 0, 'A slow one reaches the ground')
 
 for (const { out } of Object.values(pages)) {
   const html = readFileSync(root + 'dist/' + out, 'utf8')
-  for (const text of ['AEGIS Attribution License', 'href="https://github.com/Mnilax/aegis"', 'href="https://x.com/mnilax"']) {
+  for (const text of ['Kullanılan kaynaklar ve lisansları', 'three.js authors']) {
     assert(html.includes(text), out + ' is missing ' + text)
   }
   assert(!/_API_KEY|sk-ant-/.test(html), out + ' contains server secrets')

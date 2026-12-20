@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Laboratuvarı olmayan okullar için yürünebilen 3B sanal laboratuvar (BİLTAG Hackathon 2026).",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "SEE LICENSE IN docs/lisanslar.md",
   "engines": {
     "node": ">=22"
   },
