@@ -15,7 +15,7 @@ export const SAFETY = {
   'optics-lab': ['Lazeri asla kendi gözüne ya da bir arkadaşının gözüne tutma.', 'Su tankını masanın ortasında tut; dökülen suyu hemen sil.', 'Yansıyan ışığa dikkat: parlak yüzeyleri ışığın yolundan çek.'],
   'bio-lab': ['Lamı ve lameli kenarlarından tut; cam kırılabilir.', 'Boyayı eldivenle kullan, gözüne ve ağzına değdirme.', 'Mikroskobu iki elinle taşı, ışığı fazla açma.'],
   'field-lab': ['Canlılara dokunma, onları yerinde gözlemle.', 'Fotokapanı ağaca zarar vermeden bağla; doğadan bir şey koparma.', 'Arazide grubundan ayrılma, suyunu yanında taşı.'],
-  'plant-lab': ['Lambayı suya değdirme: su ve elektrik birlikte tehlikelidir.', 'Lamba ısınır, kapatınca soğumasını bekle.', 'Kibritle gaz denemesini yalnız öğretmeninle yap.'],
+  'plant-lab': ['Lambayı suya değdirme: su ve elektrik birlikte tehlikelidir.', 'Parlak lambaya yakından bakma, gözünü yorar.', 'Deney suyunu içme, bitkiye dokunduktan sonra ellerini yıka.'],
   'piano-lab': ['Kulaklığın sesini kısık tut; kulağın uzun süre yüksek seste yorulur.', 'Tuşlara sert vurma, çalgıyı masada sabit tut.', 'Uzun çalışmada ara ver; bileklerini ve parmaklarını dinlendir.'],
   'guitar-lab': ['Teli akort ederken yüzünü burgulara yaklaştırma; tel kopabilir.', 'Teli fazla germe, perdeyi bastırırken parmağını kaydırma.', 'Kulaklığın sesini kısık tut.'],
   'free-lab': ['Evdeki temizlik ürünlerini asla birbirine karıştırma.', 'Her şişenin etiketini oku; kokusunu doğrudan çekme.', 'Odayı havalandır, ellerini yıka.']
