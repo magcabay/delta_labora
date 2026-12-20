@@ -7,3 +7,18 @@
 .cv-can { margin: 10px 0; padding: 10px 14px; border-radius: 4px 16px 16px; background: #fff6dd; color: #0b1e3a }
 .cv textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 2px solid #c9d6e4; border-radius: 13px; color: #0b1e3a; background: #fff; font: 500 16px/1.4 Inter, sans-serif; resize: none }
 .cv textarea:focus { outline: 0; border-color: #0070d1 }
+
+/* Can is convinced: the student's own words over the laboratory for a moment. */
+.cv-win { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: #0b1e3a66; animation: cv-win-fade .3s ease-out }
+.cv-win > div { width: min(560px, 100%); padding: 32px 36px 28px; border-radius: 24px; background: #fbfbf8; color: #0b1e3a; text-align: center; box-shadow: 0 30px 80px #0b1e3a66; animation: cv-win-pop .45s cubic-bezier(.2, 1.4, .4, 1) }
+.cv-win-face { display: block; font-size: 64px; line-height: 1; animation: cv-win-nod 1s ease-in-out .4s 2 }
+.cv-win h2 { margin: 10px 0 6px; color: #0a6b3d; font: 800 40px/1.1 Inter, sans-serif }
+.cv-win p { margin: 0 0 14px; color: #3a4d61; font-size: 18px }
+.cv-win ul { display: grid; gap: 8px; margin: 0 0 20px; padding: 0; list-style: none; text-align: left }
+.cv-win li { padding: 12px 16px; border-left: 4px solid #17a673; border-radius: 10px; background: #e9f7f0; font-size: 18px; font-style: italic; line-height: 1.4 }
+@keyframes cv-win-fade { from { opacity: 0 } }
+@keyframes cv-win-pop { from { opacity: 0; transform: scale(.85) } }
+@keyframes cv-win-nod { 50% { transform: rotate(-10deg) scale(1.1) } }
+@media (prefers-reduced-motion: reduce) { .cv-win, .cv-win > div, .cv-win-face { animation: none } }
+.cv-win-go { padding: 14px 28px; border: 0; border-radius: 12px; background: #0b63c5; color: #fbfbf8; font: 700 18px Inter, sans-serif; cursor: pointer }
+.cv-win-go:focus-visible { outline: 3px solid #35c3f5; outline-offset: 3px }
