@@ -1,14 +1,78 @@
-# Labora · Sanal Laboratuvar
+# Labora · Sanal Fen Laboratuvarı
 
-![Portal salonu tasarımı](docs/design/02-hub-portallar.jpg)
+![Labora ana sayfası: Dünya üzerinde şehirlere yerleşmiş deneyler](docs/screens/home.jpg)
 
-Laboratuvarı olmayan okulların öğrencileri için tarayıcıda çalışan, internetsiz de açılan 3B laboratuvar.
-Öğrenci deneyi kendisi yapar, sonucu yapay zeka hocaya sesle anlatır ve onu ikna ederse konuyu geçer.
+**Laboratuvarı olmayan okulun öğrencisi de deney yapabilsin.**
 
-> Türkiye'de binlerce okulda laboratuvar yok. Labora'da öğrenci deneyi kendi yapar,
-> nedenini kendi cümlesiyle anlatır ve Can'ı ikna ederek anladığını kanıtlar.
+Türkiye'de pek çok okulda fen laboratuvarı yok. Labora tarayıcıda açılan 3B bir laboratuvar.
+Öğrenci deneyi kendi elleriyle yapar, ölçer, grafiğini çizer ve robot arkadaşı **Can**'ı
+kendi cümleleriyle ikna ederek konuyu anladığını kanıtlar.
 
 BİLTAG Hackathon 2026 · Alt Tema 1: Engelsiz Erişim · 07 Sanal Laboratuvar
+
+---
+
+## Fark: cevabı seçmek değil, kanıtlamak
+
+Çoğu eğitim uygulaması şık seçtirir. Labora'da Can bilerek **yanlış bir fikirle** gelir
+("Işık hep dümdüz gider", "Yıldıza en yakın gezegen en sıcaktır").
+Öğrenci deneyde gördüğünü kendi sözleriyle anlatır. Can her eksik fikri tek tek sorar ve
+ancak öğrenci hepsini açıklayınca ikna olur.
+
+![Can ikna oldu: öğrencinin kendi cümleleri ekranda](docs/screens/ikna.jpg)
+
+Bir deney dört adımda ilerler:
+
+1. **Tahmin:** Öğrenci deneyden önce ne olacağını tahmin eder.
+2. **Deney:** Aletleri kendisi kullanır, sürgüleri oynatır, ölçümleri kaydeder.
+3. **Can'ı ikna et:** Sonucun nedenini kendi cümleleriyle, yazarak ya da konuşarak anlatır.
+4. **Soru ve evde dene:** Kısa sınav, ardından evdeki malzemelerle yapılabilecek güvenli bir deney.
+
+## Özellikler
+
+**Öğrenci için**
+- **3B laboratuvar:** Yürüyerek gezilen laboratuvar, gerçek davranan aletler. Lazer suya girince kırılır, metal suda tepkimeye girer, gezegen ısınıp buz tutar.
+- **Can, robot arkadaş:** Deney boyunca adıyla konuşur, "Bana sor" ile her soruyu yanıtlar, takılan öğrenciye ne yapacağını söyler. Konuşmaları sesli okunur ve ekranda yazılı görünür.
+- **Laboratuvar tableti:** Görev, teori ve veri sekmeleri. Her yeni ölçümde tablo dolar, altında grafik çizilir.
+- **Deney raporu:** Milimetrik kâğıtlı, grafikli rapor (PDF) ve başarı belgesi.
+- **Test çöz:** Her konu için 8 soruluk testler; ÖSYM ve YKS tarzı sorular, her cevaptan sonra açıklama. Bilemediği sorunun cevabını öğrenci "Deneyde bul" ile laboratuvarda arar.
+- **Defterim:** Ölçümler, Can'a verilen açıklamalar, evde yapılan gözlemler ve kişisel çalışma planı.
+
+**Öğretmen ve veli için**
+- Sınıf paneli: kim hangi deneyi bitirdi, ortalamalar, **hangi soruda kimlerin takıldığı**.
+- Öğretmen deney verir; veli çocuğunun ilerlemesini kodla takip eder.
+
+![Öğretmen paneli: sınıfın takıldığı yerler](docs/screens/ogretmen.jpg)
+
+**Herkes için**
+- **İnternetsiz açılır:** Uzak sunucudan dosya çekmez. Bağlantı kesilirse Can yazılı kurallarla cevap vermeye devam eder.
+- **Kolay erişim (Aa):** Büyük yazı, kolay okunan metin, hareketleri durdurma, sesli okuma hızı.
+- **Klavyeyle kullanım:** 1–5 ile cevap seçme, Enter ile sıradaki adım, H ile deneylere dönüş, Esc ile duraklatma.
+- **Maarif Modeli:** Deneyler Türkiye Yüzyılı Maarif Modeli becerileriyle eşleşir ([docs/MAARIF.md](docs/MAARIF.md)).
+
+## Deneyler
+
+![Deney kataloğu](docs/screens/deneyler.jpg)
+
+| Ders | Deney |
+|---|---|
+| Fizik | Işığın kırılması · Elektrik devresi · Yay ve kütle · Yıldırım kafesi |
+| Kimya | Suya atılan metaller (lityum, sodyum, potasyum) |
+| Biyoloji | Hücre bölünmesini yakala · Gizli canlıları say · Işığın sınırını bul |
+| Uzay | Uyduyu yörüngeye oturt · Gezegenini şekillendir |
+| Serbest | Kendi deneyini kur |
+
+<p>
+  <img src="docs/screens/veri-grafik.jpg" alt="Tablette ölçüm tablosu ve grafik" width="49%">
+  <img src="docs/screens/test-coz.jpg" alt="Test çöz sayfası" width="49%">
+</p>
+
+## Tasarım
+
+- **Açık ve sade:** Beyaz kartlar, yumuşak gölgeler, tek vurgu rengi. Ana sayfada Dünya; her deney bir şehre yerleşmiş.
+- **Kaybolma yok:** Sıradaki düğme ya da alet hafifçe parlar; her adımda ne yapılacağı tek cümleyle yazar.
+- **Gerçek veri:** Ekrandaki her sayı öğrencinin kendi ölçümünden gelir; uydurma puan ya da istatistik yok.
+- **Fırsat eşitliği:** Zayıf bilgisayarda görüntü kalitesi kendiliğinden düşer, sayfa yine akıcı çalışır.
 
 ## Çalıştırma
 
@@ -19,47 +83,20 @@ npm run setup   # ilk kurulum
 npm start       # http://localhost:4173
 ```
 
-Kod değişince sayfayı yenilemek yeterli. Sunucu kodu değişiyorsa `npm run dev` kullanın.
+`npm run build` sonrasında `dist/index.html` çift tıklayarak, internet olmadan açılır.
 
-| Adres | İçerik |
+## Ekip
+
+| Kişi | Alan |
 |---|---|
-| `/` | Labora ana sayfası |
-| `/deneyler`, `/deney/:id`, `/laboratuvar/:id` | Katalog, deney bilgisi ve 3B deney |
-| `/giris`, `/kayit`, `/sifremi-unuttum` | Hesap işlemleri |
-| `/panel`, `/defterim`, `/basarilarim`, `/profil` | Öğrenci çalışmaları ve ayarlar |
-| `/ogretmen`, `/veli` | Kodla bağlanan öğrencilerin özetleri |
-| `/hakkinda`, `/gizlilik`, `/kosullar` | Proje ve kullanım bilgileri |
-| `/dev/chem`, `/dev/world` | Kimya ve gezegen geliştirme sayfaları |
-| `/dev/hub` | Yalnız hub (A) |
-| `/dev/physics` | Yalnız fizik laboratuvarı (B) |
-| `/dev/teacher` | Yalnız Can, yapay zeka arkadaş (C) |
+| **Miraç** | Ana sayfa, deney kataloğu, uzay ve kimya deneyleri, ortak kod |
+| **Ahmet** | Fizik deneyleri |
+| **Akın** | Can, öğretmen ve veli paneli, biyoloji deneyleri |
 
-`npm run build` sonrasında `dist/index.html` internet olmadan, çift tıklayarak açılır.
-Dosyadan açıldığında adresler `#/deneyler` biçimindedir. Misafir ilerlemesi tarayıcıda tutulur. Hesap ve kodla paylaşım için `npm start` kullanın.
-
-`npm run test:site` geçici hesaplarla kayıt, giriş ve paylaşımı sınar. `npm test` birim testlerini, `npm run test:browser` Chrome testini çalıştırır.
-
-**Kontroller:** Sürükle: etrafa bak · tıkla: kullan · 1–5: cevap seç · H: deneylere dön · Esc: duraklat
-
-## Öne çıkanlar
-
-- Deneyi öğrenci kendi yapar, sonunda nedenini yapay zekâ arkadaşı Can'a kanıtlar.
-- Seviye testi ve öğrenciye göre çalışma planı; her deneyin formül kartı, notları ve testi.
-- Milimetrik kâğıtlı deney raporu (PDF).
-- İnternet olmadan da açılır.
-- [Maarif Modeli becerileriyle eşleşme](docs/MAARIF.md)
-
-### Kim ne yapıyor?
-
-| Kişi | İş | Dal | Klasör | Talimat |
-|---|---|---|---|---|
-| **Miraç** (A) | Portal salonu, isim, önlük/gözlük/eldiven, ortak kod | `modul-a` | `src/hub`, `src/planet`, `src/core` | [PROJE_BRIEF.md](PROJE_BRIEF.md) |
-| **Ahmet** (B) | Fizik laboratuvarı, yerçekimi, tüy-gülle, grafik | `modul-b` | `src/physics` | **[docs/AHMET.md](docs/AHMET.md)** |
-| **Akın** (C) | Can ile sesli sohbet, ikna, soru, kanıt kartı | `modul-c` | `src/teacher` | **[docs/AKIN.md](docs/AKIN.md)** |
-
-**Nerede kaldık: [docs/DURUM.md](docs/DURUM.md)** · Can'ın sesi: [docs/SES.md](docs/SES.md) · 3B model üretme: [docs/GORSEL-URETIM.md](docs/GORSEL-URETIM.md) · Ekran ekran dağılım: [docs/EKRANLAR.md](docs/EKRANLAR.md) · Tasarım: [docs/DESIGN.md](docs/DESIGN.md) · Ekip kuralları ve sözleşme: [CONTRACTS.md](CONTRACTS.md) · Proje tarifi: [PROJE_BRIEF.md](PROJE_BRIEF.md)
+Ekip içi çalışma notları: [docs/DURUM.md](docs/DURUM.md)
 
 ## Emeği geçenler
 
 Altyapı **[AEGIS](https://github.com/Mnilax/aegis) by [Mnilax](https://x.com/mnilax)** projesinden
-uyarlandı ve değiştirildi. Ayrıntılar: [CREDITS.md](CREDITS.md) · [LICENSE](LICENSE)
+uyarlandı ve değiştirildi. 3B motor: [Three.js](https://github.com/mrdoob/three.js) (MIT).
+Ayrıntılar: [CREDITS.md](CREDITS.md) · [LICENSE](LICENSE)
