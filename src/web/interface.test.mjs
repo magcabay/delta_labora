@@ -23,7 +23,8 @@ try {
   await page.waitForSelector('html.calm')
   const earth = first('.hero-stage')
   await earth.press('ArrowLeft')
-  assert.equal(await page.locator('video[data-study]').count(), 5)
+  // Five stations; the satellite one shows a picture while the music clip waits (src/web/home.js).
+  assert.deepEqual([await page.locator('.study').count(), await page.locator('video[data-study]').count()], [5, 4])
   await page.waitForFunction(() => [...document.querySelectorAll('video[data-study]')].every(v => v.paused && v.readyState >= 2))
   const area = await earth.boundingBox()
   await page.mouse.move(area.x + area.width / 2, area.y + area.height * .65)
