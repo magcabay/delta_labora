@@ -1,4 +1,4 @@
-// "Kaldığın yerden devam et" in the two biology experiments: node src/bio/resume.test.mjs (after npm run build).
+// "Kaldığın yerden devam et" in the three biology experiments: node src/bio/resume.test.mjs (after npm run build).
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
@@ -8,20 +8,28 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { quiet } from '../../scripts/quiet.mjs'
 import { TESTS, examOf } from '../chem/exam.js'
+import { EXAM } from './exam.js'
 
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome'].find(path => path && existsSync(path))
 assert(executablePath, 'Set CHROME_PATH to a Chrome executable')
 const LABS = {
   'bio-lab': {
+    topic: 'division',
     stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], first: ['', 'Preparatı yerleştir', 'Profaz bul', 'Hepsini say', 'Sence ne oldu?', 'Mitoz mu, mayoz mu?'],
     rows: [['İnterfaz', '1', '–']], hypothesis: 'En uzun süreni', guess: 1, said: '“en uzun süreni” idi, kanıtladın',
     answers: ['Mitozda 8, mayozda 4']
   },
   'field-lab': {
+    topic: 'biodiversity',
     stages: ['Tahmin', 'Kur', 'Tanı', 'Say', 'Hesapla', 'Sorgula'], first: ['', 'Fotokapanları kur', 'Gece başlıyor', 'Türleri say', 'Çeşitlilik indeksini gör', 'Sıfır ne demek?'],
     rows: [['Ova', '1', '1', '1', '3']], hypothesis: 'Yamaç', guess: 1, said: '“Yamaç” idi, kanıtladın',
     answers: ['Bu yöntemle bu gece görülmedi; orada yaşıyor olabilir']
+  },
+  'plant-lab': {
+    topic: 'photosynthesis',
+    stages: ['Tahmin', 'Kur', 'Ölç', 'Neden', 'Karbonat', 'Karanlık', 'Sınav'], first: ['', 'Düzeneği kur', 'Yaklaştır ve say', 'Artış neden durdu?', 'Önce tahmin et', 'Karanlıkta ne olur?', 'Sınav zamanı'],
+    rows: [['40 cm', '1×', '8', '–']], hypothesis: 'Artar, bir yerde durur', guess: 1, said: '“Artar, bir yerde durur” idi, kanıtladın', answers: []
   }
 }
 
@@ -51,9 +59,61 @@ try {
   const press = (page, text) => page.locator('.pd-page[data-page=mission] button', { hasText: text }).click()
   const title = (page, text) => page.locator('.pd-page[data-page=mission] h2', { hasText: text }).waitFor()
 
+  /** Answers with the option that stands first in the list, the right one. */
+  async function answer(page, text) {
+    await press(page, text)
+    await press(page, 'Devam ·')
+  }
+  /** The whole exam, then "Evde dene" and the last sheet. */
+  async function finish(page, entry, { topic, said }) {
+    const questions = examOf([...EXAM[topic], ...TESTS[topic] ?? []])
+    await press(page, 'Sınava başla')
+    for (const [i, { options }] of questions.entries()) {
+      await title(page, `Sınav ${i + 1}/${questions.length}`)
+      await answer(page, options[0])
+    }
+    await title(page, `Sınav bitti: ${questions.length}/${questions.length}`)
+    await press(page, /^Devam$/)
+    await page.locator('.pd-sheet button', { hasText: 'Sonra deneyeceğim' }).click()
+    await page.locator('.pd-sheet h2', { hasText: 'Puanın' }).waitFor()
+    assert.match(await page.locator('.pd-sheet').innerText(), new RegExp(said))
+    const { done, exam } = await entry()
+    assert.deepEqual([done, exam], [true, `${questions.length}/${questions.length}`])
+  }
+  /** The water plant from the second step to the end, with the keyboard for the things on the bench. */
+  async function playPlant(page) {
+    const take = async text => {
+      await page.locator('.pd-tasks li:not(.done)', { hasText: text }).waitFor()
+      await page.locator('.pd-tag:visible').waitFor().catch(() => {})
+      await page.evaluate(() => document.activeElement?.blur())
+      await page.keyboard.press('ArrowRight')
+      await page.keyboard.press('Enter')
+    }
+    const count = async at => {
+      const slider = page.locator('.leaf input:not(:disabled)')
+      await slider.waitFor()
+      await slider.evaluate((input, at) => { input.value = at; input.dispatchEvent(new Event('input')) }, at)
+      await press(page, '1 dakika say')
+    }
+    await take('Su bitkisini')
+    await take('Lambayı yak')
+    await answer(page, 'Oksijen')
+    for (let at = 0; at < 5; at++) await count(at)
+    await press(page, 'Grafiğe baktım')
+    await answer(page, 'Işık yetti')
+    await press(page, 'Kabarcık artar')
+    await take('Karbonatı')
+    await title(page, 'Yeniden say')
+    await count(4)
+    await count(0)
+    await answer(page, 'Yakında karbondioksit')
+    await take('Lambayı söndür')
+    await answer(page, 'Fotosentez durur')
+  }
+
   async function check(id) {
     const lab = LABS[id]
-    for (let stage = 1; stage < 6; stage++) {
+    for (let stage = 1; stage < lab.stages.length; stage++) {
       const { page, entry } = await open(id, stage)
       await title(page, 'Tekrar hoş geldin')
       await press(page, 'Kaldığın yerden devam et')
@@ -66,7 +126,7 @@ try {
         await page.waitForTimeout(2500)
         await page.screenshot({ path: `${process.env.SHOTS}/${id}-${stage}.png` })
       }
-      if (stage === 3) {
+      if (id !== 'plant-lab' && stage === 3) {
         await page.locator('.pd-row button', { hasText: 'Saydım' }).waitFor()
         const names = (await entry()).rows.map(([name]) => name)
         assert.equal(new Set(names).size, names.length, 'A counted row must replace the saved one')
@@ -77,24 +137,17 @@ try {
         const kept = await entry()
         assert.deepEqual([kept.drugGuess, kept.hypothesis], [1, lab.hypothesis])
       }
-      if (stage === 5) {
-        await press(page, lab.answers[0])
-        await press(page, 'Devam ·')
-        await press(page, id === 'bio-lab' ? /^Devam$/ : 'Gördüm')
-        // The past ÖSYM question of the experiment comes before the home test.
-        await title(page, 'Sınav zamanı')
-        await press(page, 'Sınava başla')
-        for (const question of examOf(TESTS[id === 'bio-lab' ? 'division' : 'biodiversity'])) {
-          await page.locator('.pd-options button:not(:disabled)', { hasText: question.options[0] }).first().click()
-          await page.locator('.pd-page > .pd-main').click()
-        }
-        await title(page, 'Sınav bitti')
-        await page.getByRole('button', { name: 'Devam', exact: true }).click()
-        await page.locator('.pd-sheet button', { hasText: 'Sonra deneyeceğim' }).click()
-        await page.locator('.pd-sheet h2', { hasText: 'Puanın' }).waitFor()
-        assert.match(await page.locator('.pd-sheet').innerText(), new RegExp(lab.said))
-        assert.equal((await entry()).done, true)
+      if (id === 'plant-lab' && stage === 1) {
+        await playPlant(page)
+        await finish(page, entry, lab)
+        assert.deepEqual((await entry()).rows.map(row => row.slice(2)), [[8, 8], [16, '–'], [32, '–'], [34, '–'], [34, 84]])
       }
+      if (id !== 'plant-lab' && stage === 5) {
+        await answer(page, lab.answers[0])
+        await press(page, id === 'bio-lab' ? /^Devam$/ : 'Gördüm')
+        await finish(page, entry, lab)
+      }
+      if (id === 'plant-lab' && stage === 6) await finish(page, entry, lab)
       await page.close()
     }
     // From the beginning, an old page without a guess, and a finished page.
@@ -102,12 +155,14 @@ try {
     await press(again.page, 'Baştan başla')
     await title(again.page, 'Görev:')
     await again.page.close()
-    const finished = await open(id, 6, { done: true })
+    const finished = await open(id, lab.stages.length, { done: true })
     await title(finished.page, 'Görev:')
     await finished.page.close()
     console.log(id, 'goes on from every step')
   }
-  await Promise.all(Object.keys(LABS).map(check))
+  // Two at a time: more 3D pages at once are too slow for the time limits.
+  const queue = process.argv[2] ? [process.argv[2]] : Object.keys(LABS).reverse()
+  await Promise.all([1, 2].map(async () => { while (queue.length) await check(queue.shift()) }))
 } finally {
   await browser?.close()
   server.kill()

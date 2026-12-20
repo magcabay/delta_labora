@@ -3,6 +3,7 @@ import orbit from '../assets/choose-orbit.webp'
 import alkali from '../assets/choose-alkali.webp'
 import division from '../assets/choose-division.webp'
 import biodiversity from '../assets/choose-biodiversity.webp'
+import photosynthesis from '../assets/choose-photosynthesis.webp'
 import free from '../assets/choose-free.webp'
 import world from '../assets/choose-world.webp'
 import refraction from '../assets/choose-refraction.webp'
@@ -56,6 +57,9 @@ export const CHOICES = [
   { id: EXPERIMENTS.biodiversity, to: 'field-lab', subject: 'Biyoloji', minutes: 8, tease: '20 canlı, ama eşit değil', story: 'Uzak gezegen Astakos IV’te bir üs kurulacak. Canlı çeşitliliği en yüksek bölgeye dokunulmayacak. O bölgeyi sen bulacaksın.', title: 'Gizli canlıları say', text: 'Üç bölgeye fotokapan kur, gece çıkan canlıları tanı ve çeşitliliği karşılaştır.', claim: 'Hayvanı çok olan yer daha çeşitlidir!', image: biodiversity,
     about: 'Üç bölgede de 20 canlı var, ama çeşitlilikleri aynı değil. Canlıları tanı anahtarıyla bulur, türleri sayar ve çeşitlilik indeksini karşılaştırırsın. Sonra hiç görünmeyen bir canlının gerçekten yok olup olmadığını sorgularsın.',
     goals: ['Tanı anahtarıyla bir canlının adını bulursun', 'Tür zenginliği ile dengeyi ayırırsın', 'Görmemenin yokluk kanıtı olmadığını açıklarsın', 'Evinin çevresinde kendi sayımını yaparsın'], level: 'Ortaokul ve lise' },
+  { id: EXPERIMENTS.photosynthesis, to: 'plant-lab', subject: 'Biyoloji', minutes: 8, tease: '16 kat ışık, 4 kat kabarcık', story: 'Bir akvaryumcu, bitkiler daha çok oksijen üretsin diye en güçlü lambayı alacak. Parasını harcamadan önce ışığın sınırını sen bulacaksın.', title: 'Işığın sınırını bul', text: 'Lambayı su bitkisine yaklaştır, oksijen kabarcıklarını say ve artışın neden durduğunu bul.', claim: 'Işığı yaklaştırdıkça bitki hep hızlanır, sınırı yok!', image: photosynthesis,
+    about: 'Lambayı adım adım yaklaştırır, dakikadaki kabarcığı sayar ve grafiğini çizersin. Artış durunca suya karbonat ekler, sınırı neyin koyduğunu bulursun. Sonra lambayı söndürüp bitkinin karanlıkta ne yaptığını sorgularsın.',
+    goals: ['Kabarcıktaki gazın oksijen olduğunu açıklarsın', 'Ölçümünü grafikle yorumlarsın', 'Fotosentezi sınırlayan etkeni bulursun', 'Fotosentez ile solunumu ayırırsın'], level: 'Ortaokul ve lise' },
   { id: EXPERIMENTS.piano, to: 'piano-lab', subject: 'Müzik', minutes: 7, tease: 'La5 tam 880 Hz', story: 'Okul korosu yarın La notasıyla başlayıp bir oktav yukarı çıkacak. Piyanodaki notaların frekansını ölçüp koroyu sen hazırlayacaksın.', title: 'Piyano: oktavın sırrı', text: 'Gerçek piyano sesiyle çal, notaların frekansını ölç, oktavı ve yarım sesi bul.', claim: 'Her tuşta aynı sayıda hertz eklenir!', image: piano,
     about: 'Müzik salonundaki piyanoyu gerçek piyano sesiyle çalarsın. Sonra frekans ölçerle Do4, Do5, La4 ve La5’i ölçer, bir oktavın neden iki kat olduğunu ve yarım seslerin aynı oranla ilerlediğini kendin bulursun.',
     goals: ['Bir oktavın frekansı iki katına çıkardığını kanıtlarsın', 'Oktav arayla notaların neden aynı duyulduğunu açıklarsın', 'Yarım sesin oranını ölçersin', 'Evde bardak ksilofonu yaparsın'], level: 'Ortaokul ve lise' },

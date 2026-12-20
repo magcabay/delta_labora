@@ -64,3 +64,27 @@ export const SURVEY_LESSON = [
       <circle cx="215" cy="115" r="14" fill="${SPECIES.tombik.color}"/><g class="fade late"><circle cx="215" cy="22" r="14" fill="${SPECIES.uzunbacak.color}"/><text x="238" y="27" class="small">kapan bunu görmez</text></g>`)
   }
 ]
+
+const leaf = (x, y) => `<path d="M${x} ${y}q34 -46 88 -30q-8 52 -88 30z" fill="#3fa648"/><path d="M${x} ${y}q40 -14 78 -26" stroke="#bfe8b4" stroke-width="2.5" fill="none"/>`
+const pile = (x, height, color, name, late = '') => `<g class="${late && 'fade late'}"><rect x="${x}" y="${170 - height}" width="46" height="${height}" rx="6" fill="${color}"/><text x="${x + 23}" y="192" text-anchor="middle" class="small">${name}</text></g>`
+export const LEAF_LESSON = [
+  {
+    title: 'Yaprak bir mutfaktır',
+    text: 'Yeşil bitki karbondioksit ile suyu alır, ışığın enerjisiyle besin yapar ve oksijen çıkarır. Buna fotosentez denir. Suyun içindeki bitkide çıkan gazı kabarcık olarak görürüz.',
+    art: svg(`${leaf(136, 136)}<circle cx="60" cy="42" r="20" fill="#ffd24d" class="pulse"/><path d="M82 54L138 92" stroke="#ffd24d" stroke-width="4" stroke-dasharray="8 7"/>
+      <text x="60" y="84" text-anchor="middle" class="small">ışık</text><path d="M46 146h76m-9 -8l9 8l-9 8" stroke="#cfe3f8" stroke-width="3.5" fill="none"/><text x="84" y="174" text-anchor="middle" class="small">karbondioksit + su</text>
+      <path d="M236 122h66m-9 -8l9 8l-9 8" stroke="#9ad7ff" stroke-width="3.5" fill="none"/><text x="276" y="150" text-anchor="middle" class="small">oksijen + besin</text>
+      ${[250, 272, 294].map((x, i) => `<circle cx="${x}" cy="${100 - i * 6}" r="${6 + i}" fill="#9ad7ff" class="rise" style="animation-delay:${i * .6}s"/>`).join('')}`)
+  },
+  {
+    title: 'En az olan belirler',
+    text: 'Bir işi en eksik malzeme sınırlar. Yirmi ekmeğin ve üç peynirin varsa yalnız üç sandviç yaparsın; daha çok ekmek bunu değiştirmez. Bitkide de ışık, karbondioksit ve sıcaklık böyle çalışır.',
+    art: svg(`${pile(70, 130, '#e0a45a', '20 ekmek')}${pile(157, 34, '#ffd24d', '3 peynir')}${pile(244, 34, '#7cffb2', '3 sandviç', 'late')}<path d="M60 136H300" stroke="#ff9fc0" stroke-width="3" stroke-dasharray="7 6" class="pulse"/>`)
+  },
+  {
+    title: 'Gece ve gündüz',
+    text: 'Fotosentez ışık ister. Solunum ise hiç durmaz: bitki gece de gündüz de oksijen kullanır ve karbondioksit verir. Gündüz fotosentez daha hızlı olduğu için bitki dışarıya oksijen bırakır.',
+    art: svg(`<rect width="180" height="230" fill="#2f6fb0"/><circle cx="46" cy="42" r="18" fill="#ffd24d"/><path d="M322 26a20 20 0 1 0 14 34a24 24 0 0 1 -14 -34z" fill="#e8eef8"/>${leaf(46, 130)}${leaf(226, 130)}
+      <text x="90" y="166" text-anchor="middle" class="small">fotosentez: var</text><text x="90" y="190" text-anchor="middle" class="small">solunum: var</text><text x="270" y="166" text-anchor="middle" class="small">fotosentez: yok</text><text x="270" y="190" text-anchor="middle" class="small">solunum: var</text>`)
+  }
+]

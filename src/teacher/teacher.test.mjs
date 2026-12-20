@@ -18,7 +18,8 @@ const RESULTS = {
   orbit: { experimentId: 'orbit', planet: 'earth', g: 8.7, measurements: { height: 400, speed: 7.9, circleSpeed: 7.67, escapeSpeed: 10.85, period: 99 }, graphData: [] },
   alkali: { experimentId: 'alkali', planet: 'earth', g: 9.8, measurements: {}, graphData: [] },
   division: { experimentId: 'division', planet: 'earth', g: 9.8, measurements: { interphaseCells: 54, metaphaseCells: 4, drugMetaphaseCells: 18, metaphaseMinutes: 80 }, graphData: [] },
-  biodiversity: { experimentId: 'biodiversity', planet: 'earth', g: 9.8, measurements: { plainDiversity: 18.5, slopeDiversity: 66.5, forestDiversity: 50, plainSpecies: 3, slopeSpecies: 3 }, graphData: [] }
+  biodiversity: { experimentId: 'biodiversity', planet: 'earth', g: 9.8, measurements: { plainDiversity: 18.5, slopeDiversity: 66.5, forestDiversity: 50, plainSpecies: 3, slopeSpecies: 3 }, graphData: [] },
+  photosynthesis: { experimentId: 'photosynthesis', planet: 'earth', g: 9.8, measurements: { farBubbles: 8, nearBubbles: 34, sodaBubbles: 84, darkBubbles: 0 }, graphData: [] }
 }
 const ask = (id, studentMessage, history = []) => ({ experimentResult: RESULTS[id], studentMessage, history })
 const covers = (id, text) => answerLocally(ask(id, text)).covered
@@ -80,6 +81,15 @@ for (const [id, text, expected] of [
   ['biodiversity', 'Görmemek yok demek değildir', ['algilama_siniri']],
   ['biodiversity', 'İkinci gece uzunbacak çıktı', ['algilama_siniri']],
   ['biodiversity', 'Ormanda uzunbacak yok', []],
+  ['photosynthesis', 'Kabarcıklarda oksijen var', ['gaz_oksijen']],
+  ['photosynthesis', 'Bitki ışıkta oksijen üretiyor', ['gaz_oksijen']],
+  ['photosynthesis', 'Kabarcık karbondioksittir', []],
+  ['photosynthesis', 'Karbondioksit yetmediği için durdu', ['sinir_karbondioksit']],
+  ['photosynthesis', 'Karbonat ekleyince kabarcık arttı', ['sinir_karbondioksit']],
+  ['photosynthesis', 'Işık artınca hep artar', []],
+  ['photosynthesis', 'Karanlıkta fotosentez durur ama solunum devam eder', ['karanlikta_solunum']],
+  ['photosynthesis', 'Gece solunum yapar', ['karanlikta_solunum']],
+  ['photosynthesis', 'Karanlıkta solunum durur', []],
   ['gravity', 'Yerçekimi artınca süre azalır', ['sure_g_ile_ilgili']],
   ['gravity', 'Yerçekimi artınca süre uzar', []],
   ['gravity', 'mars düşük dünya yüksek', []],
@@ -190,6 +200,9 @@ for (const [id, text, persuaded] of [
   ['biodiversity-even', 'L daha çeşitlidir.', false],
   ['biodiversity-even', 'L’de canlılar türlere dengeli dağılmış', true],
   ['biodiversity-zero', 'Tek kapan her şeyi göremez', true],
+  ['photosynthesis-limit', 'Suya karbondioksit kaynağı eklenmelidir.', false],
+  ['photosynthesis-limit', 'Işık yetiyor ama karbondioksit az kalıyor', true],
+  ['photosynthesis-dark', 'Solunum gece de sürer, fotosentez ışık ister', true],
   ['division-count', 'Mitoz sayıyı aynı tutar, mayoz yarıya indirir', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır ama her yerde aynıdır', true],
   ['circuit-rheostat', 'Direnç artınca akım azalır', false],
@@ -346,11 +359,14 @@ console.log('Teacher checks passed.')
     yariya_iner: [['Deride 46, yumurtada 23', true], ['Deride 23, yumurtada 46', false], ['İkisinde de 46', false]],
     tur_sayisi: [['İkinci bahçe, çünkü üç farklı tür var', true], ['İlk bahçe daha çeşitli', false]],
     denge: [['B sınıfı, daha dengeli', true], ['İkisi aynı', false]],
-    algilama_siniri: [['Bilemeyiz, daha uzun beklemek gerek', true], ['Kesinlikle yok', false]]
+    algilama_siniri: [['Bilemeyiz, daha uzun beklemek gerek', true], ['Kesinlikle yok', false]],
+    gaz_oksijen: [['Bitki oksijen verir', true], ['Süs olsun diye', false]],
+    sinir_karbondioksit: [['Kapıları açarım, karbondioksit azalmıştır', true], ['Daha güçlü lamba alırım', false]],
+    karanlikta_solunum: [['Solunum yaptı', true], ['Fotosentez', false]]
   }
-  for (const guide of ['alkali', 'division', 'biodiversity']) GUIDES[guide].concepts.forEach(({ id, recap, example }, i, concepts) => {
+  for (const guide of ['alkali', 'division', 'biodiversity', 'photosynthesis']) GUIDES[guide].concepts.forEach(({ id, recap, example }, i, concepts) => {
     const before = concepts.slice(0, i).map(concept => concept.id)
-    const first = answerLocally(ask(guide, 'metal işte, hücre işte, canlı işte bilmiyorum', [turn('Anlat bakalım.', before)]))
+    const first = answerLocally(ask(guide, 'metal işte, hücre işte, canlı işte, bitki işte bilmiyorum', [turn('Anlat bakalım.', before)]))
     for (const part of [recap, 'Hadi tekrar dene!', example.ask]) assert(first.reply.includes(part), id)
     assert.deepEqual(first.covered, before)
     // Neither the summary nor the question gives the answer away.

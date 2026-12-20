@@ -1,7 +1,7 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 
 /** New experiments. Their scenes are not built yet, so these ids are not in the shared contract. */
-export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali', division: 'division', biodiversity: 'biodiversity' }
+export const TOPICS = { faraday: 'faraday', orbit: 'orbit', alkali: 'alkali', division: 'division', biodiversity: 'biodiversity', photosynthesis: 'photosynthesis' }
 
 /** Lower case, no Turkish accents, no punctuation, one space around every word. */
 export function fold(text) {
@@ -418,6 +418,50 @@ export const GUIDES = {
         },
         says: text => / (gorme|gorulme|gorunme|cekme|sifir)\S* .*(yok .*(degil|gelmez)|olabilir|kanitlama|kanit degil)/.test(text) || / (ikinci|2|ertesi|sonraki) (gece|gun)\S* .*(gor[du]|cik|geldi)/.test(text) ||
           / (kapan|yontem|kamera)\S* .*(goreme|kacir|sinir)/.test(text) || / (daha (cok|uzun|fazla)|tek) gece\S* .*(bekle|gerek|yetme)/.test(text)
+      }
+    ]
+  },
+  [TOPICS.photosynthesis]: {
+    about: / (isi[gk]\S*|lamba\S*|kabarci\S*|oksijen\S*|karbon\S*|co2|bitki\S*|fotosentez\S*|solunum\S*|karanli\S*|gece\S*|yapra\S*|gaz\S*|su\S*|sinir\S*|34|84) /,
+    claim: 'Işığı yaklaştırdıkça bitki hep hızlanır, sınırı yok! Karanlıkta da bitki hiçbir şey yapmadan bekler. Aksini kanıtlayabilir misin?',
+    convinced: 'Tamam, ikna oldum! Işık yetince sınırı karbondioksit koyuyormuş. Karanlıkta da fotosentez duruyor ama solunum sürüyormuş.',
+    concepts: [
+      {
+        id: 'gaz_oksijen',
+        topic: 'Kabarcıktaki gaz',
+        meaning: 'Su bitkisinden ışıkta çıkan kabarcıklar fotosentezin ürettiği oksijendir.',
+        hints: ['Kabarcıklar lamba yanınca başladı. Bitki ışıkla besin yaparken hangi gaz açığa çıkar?', 'Balıkların soluduğu gaz hangisi? Bitki onu ışıkta üretiyor mu?'],
+        recap: 'Fotosentez iki şey üretir: bitkinin kullandığı besin ve dışarıya çıkan bir gaz.',
+        example: {
+          ask: 'Balıklı bir akvaryuma neden canlı su bitkisi koyarlar? Işık açıkken bitki balığa ne sağlar?',
+          says: text => / (oksijen\S*|o2) /.test(text) && !/ (oksijen\S*|o2)( \S+){0,2} (kullan|tuket|harca|azal)/.test(text)
+        },
+        says: text => / (oksijen\S*|o2) /.test(text) && / (kabarci\S*|cik\S*|uret\S*|ver\S*|gaz\S*|fotosentez\S*|olus\S*|yap\S*) /.test(text) && !/ (oksijen\S*|o2) degil/.test(text) && !/ (oksijen\S*|o2)( \S+){0,1} (alir|aliyor|kullan|tuket|harca)/.test(text)
+      },
+      {
+        id: 'sinir_karbondioksit',
+        topic: 'Artış neden durdu?',
+        meaning: 'Işık yeterince artınca hızı karbondioksit sınırlar; karbondioksit eklenince hız yeniden artar.',
+        hints: ['14 cm’de ve 10 cm’de aynı sayıyı buldun. Işık artmıştı, peki ne yetmedi?', 'Karbonat eklenince kabarcık 34’ten 84’e çıktı. Karbonat suya ne sağladı?'],
+        recap: 'Bir işi en eksik malzeme durdurur. Bol olanı daha da artırmak bir şey değiştirmez.',
+        example: {
+          ask: 'Bir serada güneş çok güçlü ama kapılar kapalı, hava hiç değişmiyor. Bitkiler yavaş büyüyor. Daha güçlü lamba mı alırsın, ne yaparsın? Neden?',
+          says: text => / (karbondioksi\S*|karbon dioksi\S*|co2|havalandir\S*|kapi\S*|hava\S*) /.test(text) && !/ (lamba|isik) (alirim|alirdim|takarim|ekler)/.test(text)
+        },
+        says: text => !/ (karbondioksi\S*|karbon dioksi\S*|co2) (onemsiz|fark etmez|degil)/.test(text) &&
+          (/ (karbondioksi\S*|karbon dioksi\S*|co2) .*(yetme|yetmi|yetersiz|bit\S*|az |azdi|azal\S*|eksi\S*|sinir\S*|kalma\S*)/.test(text) || / (karbonat\S*|karbondioksi\S*|karbon dioksi\S*|co2) .*(art\S*|cogal\S*|hizlan\S*|84)/.test(text) && !/ (artma[zd]|artmiyor|hizlanma)/.test(text))
+      },
+      {
+        id: 'karanlikta_solunum',
+        topic: 'Karanlıkta ne olur?',
+        meaning: 'Karanlıkta fotosentez durur, ama bitki solunuma devam eder; solunum gece de gündüz de sürer.',
+        hints: ['Lamba sönünce kabarcık 0 oldu. Duran olay hangisi, süren olay hangisi?', 'Bitkinin hücreleri gece enerjiyi nereden bulur?'],
+        recap: 'Her canlı hücre durmadan enerji ister. Bitkinin hücreleri de gece canlı kalır.',
+        example: {
+          ask: 'Havası sızdırmayan karanlık bir kutuda bitki var. Bir gün sonra kutudaki oksijen azalmış. Bunu hangi olay yaptı?',
+          says: text => / solunum\S* /.test(text) && !/ solunum\S* (degil|dur\S*|yapma\S*)/.test(text)
+        },
+        says: text => / (solunum\S*|nefes\S*) /.test(text) && / (sur\S*|devam|yap\S*|hep|her zaman|durma\S*|gece\S*|karanli\S*) /.test(text) && !/ (solunum\S*|nefes\S*)( da| de)? (dur(du|ur|uyor)|yapma\S*|yok|alma[zd]\S*|biter)/.test(text)
       }
     ]
   }
