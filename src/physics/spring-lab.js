@@ -732,7 +732,7 @@ export function createSpringScene() {
         pad.update(dt)
       }
       // On a phone the close view puts the stopwatch under Can's talk button; the bench view keeps it in sight.
-      const { eye: [x, y, z], look: [lx, ly, lz], fov: wide } = VIEWS[close && view === 'bench' && camera.aspect >= 1 ? 'close' : view]
+      const { eye: [x, y, z], look: [lx, ly, lz], fov: wide } = VIEWS[close && view === 'bench' && ctx.camera.aspect >= 1 ? 'close' : view]
       if (Math.abs(camera.fov - wide) > .05) {
         camera.fov = damp(camera.fov, wide, 2.5, dt)
         camera.updateProjectionMatrix()
