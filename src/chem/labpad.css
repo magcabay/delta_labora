@@ -131,3 +131,9 @@ dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinit
   .lab .ask-open::before { width: 62px; height: 62px; right: 3px; top: 10px }
   .lab .ask-open img { width: 66px }
 }
+/* Önce güvenlik: the card before the first step. */
+.pd-safety h2 { display: flex; align-items: center; gap: 12px }
+.pd-safety h2::before { content: '!'; display: grid; place-content: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: #ffc845; color: #3d2a00; font-size: 26px; font-weight: 900 }
+.pd-safety ol { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: rule }
+.pd-safety li { position: relative; padding: 12px 14px 12px 50px; border-radius: 14px; background: #fff7e0; counter-increment: rule; line-height: 1.4 }
+.pd-safety li::before { content: counter(rule); position: absolute; left: 14px; top: 11px; display: grid; place-content: center; width: 26px; height: 26px; border-radius: 50%; background: #013d70; color: #fff; font-size: 14px; font-weight: 700 }
