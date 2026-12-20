@@ -3,6 +3,7 @@ import './teacher.css'
 import { EXPERIMENTS } from '../core/contracts.js'
 import { confetti } from '../core/confetti.js'
 import { calm } from '../core/motion.js'
+import { entry, save } from '../core/journal.js'
 import { sfx } from '../core/sfx.js'
 import { hush, speak } from '../core/speech.js'
 import { createCanView } from './can-view.js'
@@ -15,6 +16,8 @@ import { getNotebook } from './notebook.js'
 import { questionsFor } from './questions.js'
 import { createReplay } from './replay.js'
 import { fillEvidence } from './results.js'
+import { CHOICES } from '../hub/experiments.js'
+import { pageId } from '../web/progress.js'
 import { OWN_EXPERIMENT, STEPS as OWN_STEPS, openQuestion, ownExample, readScenario } from './whatif.js'
 
 const TIMEOUT = 12000
@@ -76,6 +79,7 @@ const markup = `
 export function createTeacherOverlay() {
   let ctx, dialog, view = null, mic, replay, notebook
   let result, question, phase, history, visit = 0, busy = false, choice = null
+  let said = [] // The sentences that brought Can a new proof.
   let tries = 0, attempts = 0, explanations = 0, muted = false, talk = 0, spoke = true
   let chatting = false, speaking = false // Voice chat is on; Can is talking.
   let resume = null // The open question while the student repeats the experiment in the laboratory.
@@ -245,7 +249,7 @@ export function createTeacherOverlay() {
   /** The physics laboratory repeats the experiment; its "Hocaya Anlat" leads back to the same question. */
   function repeatInLab() {
     const { experimentId } = result
-    resume = { experimentId, question, attempts, explanations }
+    resume = { experimentId, question, attempts, explanations, said }
     dialog.close()
     ctx.bus.emit('scene:goto', { to: 'physics-lab', params: { retry: experimentId } })
   }
@@ -272,6 +276,8 @@ export function createTeacherOverlay() {
     }, showProofs(covered, []))
   }
   function win() {
+    const choice = CHOICES.find(({ id }) => id === result.experimentId), page = choice && pageId(choice)
+    if (page && entry(page)) save(page, { proof: [...new Set(said)].map(text => /[.!?…]$/.test(text) ? text : text + '.').join(' ') }) // For the report and for “Önce ve şimdi”.
     ctx.bus.emit('teacher:persuaded', { experimentId: result.experimentId, questionId: question.id })
     offer('Kanıt kartını al', () => {
       show('card')
@@ -361,6 +367,7 @@ export function createTeacherOverlay() {
 
     const { covered, persuaded } = score(required(result, explaining ? question : null), answer.covered)
     const progress = covered.some(id => !before.includes(id))
+    if (progress || persuaded) said.push(studentMessage)
     if (!persuaded) showProofs(covered, before)
     if (explaining && !persuaded && ++tries >= MAX_EXPLANATIONS) {
       return startReplay('Beni henüz ikna edemedin, {ad}. Deneyi bir daha izleyelim, sonra soruya dönelim.')
@@ -509,6 +516,7 @@ export function createTeacherOverlay() {
       history = []
       busy = false
       tries = attempts = explanations = 0
+      said = []
       $('.say').classList.remove('busy')
       $('textarea').value = ''
       $('.log').replaceChildren()
@@ -516,7 +524,7 @@ export function createTeacherOverlay() {
       if (!dialog.open) dialog.showModal()
       showEvidence()
       if (back) {
-        ({ question, attempts, explanations } = back)
+        ({ question, attempts, explanations, said } = back)
         return startQuestion()
       }
       show('persuade')

@@ -7,6 +7,7 @@ import { CARDS } from '../teacher/questions.js'
 import { card, liveCards } from './cards.js'
 import { READY, findPage } from './catalog-data.js'
 import { darkTheme, escape, icon, modal, motionOff, setMotion, setTheme, toast } from './dom.js'
+import { firstAndNow } from './first.js'
 import { studyOf } from './learning.js'
 import { addIdea, badges, clear, ideas, pageId, removeIdea, snapshot } from './progress.js'
 import { day, spent, summary } from './report.js'
@@ -203,13 +204,14 @@ const progressViews = at => views('İlerleme', [['sayilar', '/ilerlemem', 'trend
 export function progress(app) {
   const away = elsewhere(app)
   if (away) return away
-  const { courses, skills } = summary(snapshot()), { levels, tests } = studentSummary()
+  const { courses, skills, pages } = summary(snapshot()), { levels, tests } = studentSummary()
   return {
     html: frame(app.account.user, '/ilerlemem', `<div class="page-head"><h1>İlerlemem</h1></div>${progressViews('sayilar')}
       <div class="tiles"><section class="tile"><h2>Dersler</h2>${skillList(courses)}</section>
         <section class="tile"><h2>Seviyem</h2>${levels ? levelList(levels) : '<p>On kısa soru, not yok.</p>'}<button type="button" class="lb-btn small ghost" data-plan>${levels ? 'Çalışma planım' : 'Seviye testine başla'}</button></section>
         <section class="tile"><h2>Maarif becerileri</h2>${skillList(skills.slice(0, 6))}${MAARIF}</section>
-        <section class="tile"><h2>Testler</h2>${tests.length ? `<ul class="results">${tests.map(({ id, title, right, total }) => `<li><span>${escape(title)}</span><b>${right}/${total}</b><button type="button" class="lb-link" data-study="${id}" aria-label="${escape(title)}: formüller ve test">Aç</button></li>`).join('')}</ul>` : empty('book', 'Henüz test yok', 'Testler ders klasörlerinde.')}</section></div>`),
+        <section class="tile"><h2>Testler</h2>${tests.length ? `<ul class="results">${tests.map(({ id, title, right, total }) => `<li><span>${escape(title)}</span><b>${right}/${total}</b><button type="button" class="lb-link" data-study="${id}" aria-label="${escape(title)}: formüller ve test">Aç</button></li>`).join('')}</ul>` : empty('book', 'Henüz test yok', 'Testler ders klasörlerinde.')}</section></div>
+      ${firstAndNow(pages)}`),
     mount: root => live(root, app)
   }
 }

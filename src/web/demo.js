@@ -38,6 +38,9 @@ export function demoProgress(now = Date.now()) {
   const pages = journal({ 'orbit-lab': [9, 92, 6, 1], 'optics-lab': [6, 84, 8, 2, true], 'world-lab': [3, 88, 9, 1], circuit: { step: 2, ago: 1, wrong: 2, stuck: true, minutes: 5 } }, now)
   pages['optics-lab'].note = 'Bardağa su koyunca dipteki para yeniden göründü. Suyu yavaş dökünce para kaymadı.'
   pages['optics-lab'].learned = ['Işık suda yavaşladığı için yolu bükülür.']
+  Object.assign(pages['orbit-lab'], { hypothesis: 'Yok, uzayda yerçekimi yoktur', proof: 'Yukarıda da yerçekimi var. Uydu hep düşüyor ama yana çok hızlı gittiği için yere yetişemiyor.' })
+  Object.assign(pages['world-lab'], { hypothesis: 'Evet, yakın olan hep daha sıcaktır', proof: 'Venüs daha uzakta ama kalın atmosferi ısıyı tutuyor. O yüzden Merkür’den daha sıcak.' })
+  pages['optics-lab'].hypothesis = 'Dümdüz devam eder'
   return {
     profile: { name: 'Elif', completedExperiments: ['orbit', 'refraction', 'world'], cards: [] }, journal: pages, finds: [], favorites: ['alkali'], notebook: {},
     ideas: [{ id: 'demo-1', name: 'Gölge saati', question: 'Gölgenin boyu gün içinde nasıl değişir?', how: 'Her saat başı bir çubuğun gölgesini ölçerim.', date: now - 4 * DAY }],
