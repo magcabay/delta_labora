@@ -30,7 +30,7 @@ const { levels, plan, tests, wrong, notes, skills } = studentSummary()
 Önce `docs/DESIGN.md` en baştaki **Yeni tasarım dili** bölümünü oku; her yeni iş onu temel alır. Ana mesaj: eğitimde fırsat eşitliği. Laboratuvar Labster kadar gerçekçi olmalı.
 
 1. İki biyoloji deneyi katalogda; kapaklar laboratuvarın içinden çekildi. Daha iyi kapağın varsa `src/assets/choose-division.webp` ve `choose-biodiversity.webp` olarak gönder.
-2. İki biyoloji deneyine sonda YKS tarzı birer soru ekle (`src/chem/exam.js` örneği) ve gezegen deneyindeki gibi "Kaldığın yerden devam et" (`pad.saved`, `pad.resume`).
+2. (Bitti, fotosentezle birlikte üç deney) İki biyoloji deneyine sonda YKS tarzı birer soru ekle (`src/chem/exam.js` örneği) ve gezegen deneyindeki gibi "Kaldığın yerden devam et" (`pad.saved`, `pad.resume`).
 3. Can'ı ikna ekranında konuşurken parlayan mikrofon gibi küçük cilalar istenirse Miraç'ın yedeğinde örnek var; sor.
 4. Ahmet'in yeni fizik deneyleri için Can tarafını (iddia, kavramlar, kart) hazırla.
 
@@ -102,7 +102,7 @@ En önemli farkımız görüntü değil: **öğrencinin anladığını yapay zek
   - Bitirilen deneyler, kanıtlanan ve zorlanılan kavramlar, "ilk cevabım → şimdiki açıklamam", sıradaki öneri.
   - Her sayı gerçek veriden gelir (`experiment:done`, `teacher:persuaded`, `covered` / `missing`). Veri yoksa "Henüz deney yapmadın" yazar.
   - Kayıt yalnız bu bilgisayarda (`localStorage`, `sanal-laboratuvar:ilerleme`). Ad değişince sıfırlanır.
-- [ ] **3. Fotosentez deneyi** (`src/bio/`, kimlik `photosynthesis`)
+- [x] **3. Fotosentez deneyi** (`src/bio/`, kimlik `photosynthesis`)
   - Can'ın iddiası: "Işığı yaklaştırdıkça bitki hep hızlanır, sınırı yok!"
   - Öğrenci lambayı su bitkisine yaklaştırır, dakikadaki oksijen kabarcığını sayar. Bir noktada artış durur, çünkü CO₂ yetmez. Karbonat ekleyince yeniden artar.
   - Sorular: Kabarcık hangi gaz? Artış neden durdu? Karanlıkta bitki ne yapar?

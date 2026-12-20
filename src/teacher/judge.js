@@ -65,6 +65,18 @@ export function objection(concepts, missing, history, question) {
 }
 
 /**
+ * The ideas that the written rules find in a message, read together with Can's last question: a short answer
+ * such as "yüzeyinde dolaşıyor" is whole when it answers "Yük metalin neresinde dolaşıyor?".
+ */
+export function byRules(concepts, studentMessage, history) {
+  const asked = fold(lastSaid(history))
+  // A rule may hold for the whole message or for one part: "Süre kısaysa çekim büyük, uzunsa küçük."
+  const parts = [studentMessage, ...studentMessage.split(/[.;!?]|,(?!\d)| ama | fakat /)].map(fold)
+  return concepts.filter(({ says, example }) => parts.some(part => says?.(part, asked) ||
+    (example && asked.includes(fold(example.ask)) && example.says(part)))).map(concept => concept.id)
+}
+
+/**
  * Can without the model: keyword rules and written replies. Runs on the server when there is
  * no API key and in the browser when the server or the internet is down.
  * @param {import('../core/contracts.js').TeacherRequest} request
@@ -77,14 +89,11 @@ export function answerLocally(request) {
   }
   const { experimentResult, studentMessage, history } = request
   const question = knownQuestion(request), concepts = required(experimentResult, question)
-  const before = score(concepts, coveredSoFar(history)), asked = fold(lastSaid(history))
+  const before = score(concepts, coveredSoFar(history))
   if (repeatsOption(studentMessage, question)) {
     return { reply: 'Bu şıkkın kendisi, {ad}. Nedenini kendi sözlerinle anlat.', ...before }
   }
-  // A rule may hold for the whole message or for one part: "Süre kısaysa çekim büyük, uzunsa küçük."
-  const parts = [studentMessage, ...studentMessage.split(/[.;!?]|,(?!\d)| ama | fakat /)].map(fold)
-  const found = concepts.filter(({ says, example }) => parts.some(part => says?.(part, asked) ||
-    (example && asked.includes(fold(example.ask)) && example.says(part)))).map(concept => concept.id)
+  const found = byRules(concepts, studentMessage, history)
   const now = score(concepts, [...before.covered, ...found, ...proven(concepts, [], studentMessage, experimentResult)])
   if (now.persuaded) return { reply: (question ?? GUIDES[experimentResult.experimentId]).convinced, ...now }
 

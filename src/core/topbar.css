@@ -25,3 +25,10 @@
 .hud .hud-top .hud-name { padding-left: 9px }
 @media (max-width: 1100px) { .hud .hud-steps .pill:not(.active) { display: none } }
 @media (max-width: 640px) { .hud .hud-logo > div { display: none } .hud .hud-logo { padding: 5px } }
+/* Phones: the capsules stay on one line inside the screen. */
+@media (max-width: 640px) {
+  .hud .hud-top { gap: 6px }
+  .hud .hud-top .btn { padding: 8px 11px; font-size: 13px; white-space: nowrap }
+  .hud .hud-top .hud-name { display: none }
+}
+@media (max-width: 420px) { .hud .hud-top .hud-rate { display: none } }

@@ -11,7 +11,7 @@ import { SCENE_TITLES } from '../core/contracts.js'
 import { hush } from '../core/speech.js'
 import { createStore } from '../core/store.js'
 import { createAccount } from './account.js'
-import { EXPERIMENTS, find, findPage } from './catalog-data.js'
+import { EXPERIMENTS, SOON, find, findPage } from './catalog-data.js'
 import { EASE, darkTheme, escape, icon, loadTheme, logo, modal, motionOff, reveal, setMotion, setTheme, still, toast } from './dom.js'
 import { snapshot } from './progress.js'
 import { createRouter, here, href, match } from './router.js'
@@ -180,6 +180,7 @@ export function startSite({ createApp, scenes, overlays }) {
   const openPage = page => {
     const choice = findPage(page)
     if (!choice) return
+    if (choice.soon) return void toast(SOON)
     if (inLab) bus.emit('scene:goto', choice.to === 'physics-lab' ? { to: choice.to, params: { play: choice.id } } : { to: choice.to })
     else app.start(choice.id)
   }
@@ -200,6 +201,7 @@ export function startSite({ createApp, scenes, overlays }) {
     get labStarted() { return Boolean(lab || leaving) },
     /** Into the experiment. Can speaks to the student by name, so a guest is asked once. */
     start(id) {
+      if (find(id)?.soon) return void toast(SOON)
       if (store.name) return app.go('/laboratuvar/' + id)
       const dialog = modal(`<form class="lb-name"><h2>Sana nasıl seslenelim?</h2><p>Can deney boyunca seninle adınla konuşur. Adın yalnız bu bilgisayarda kalır.</p>
         <label class="lb-field"><span>Adın</span><input name="name" maxlength="24" autocomplete="given-name" required></label>
@@ -227,6 +229,12 @@ export function startSite({ createApp, scenes, overlays }) {
   function show(place, { back, y, quick = false }) {
     const room = match('/laboratuvar/:id', place.path)
     if (room) {
+      // An experiment marked soon (src/hub/experiments.js) opens its page, which says "Yakında", not the laboratory.
+      const soon = find(room.id)?.soon ? find(room.id) : EXPERIMENTS.find(choice => choice.soon && choice.to === room.id)
+      if (soon) {
+        toast(SOON)
+        return void app.go('/deney/' + soon.id, { replace: true })
+      }
       if (find(room.id) || Object.hasOwn(scenes, room.id)) {
         closeMenu()
         return void enterLab(room.id)

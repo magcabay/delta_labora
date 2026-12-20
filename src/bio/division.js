@@ -1,6 +1,6 @@
 import * as T from 'three'
+import picture from '../assets/choose-division.webp'
 import { confetti } from '../core/confetti.js'
-import { TESTS, examSection } from '../chem/exam.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
 import { createBench } from './bench.js'
@@ -171,6 +171,39 @@ export function createDivisionScene() {
     await timeline.wait(.5)
   }
   const bars = counts => `<div class="eye-bars">${ORDER.map(id => `<div style="--tint:${PHASES[id].color};--share:${counts[id] / 54}"><span>${PHASES[id].name}</span><i></i><b>${counts[id]}</b></div>`).join('')}</div>`
+  /** The student names the phase of five cells before the computer colours the rest. */
+  async function classify(bench) {
+    const { pad, say, stoppable, timeline } = bench, cells = layout('normal'), box = document.createElement('div')
+    const order = ['metafaz', 'interfaz', 'telofaz', 'profaz', 'anafaz'], phases = cells.map(({ phase }) => phase)
+    pad.mission('Hepsini say: önce sen', 'Çerçeveli hücre hangi evrede? Beş hücreyi sen adlandır, kalanını bilgisayar saysın.')
+    box.className = 'eye-sort'
+    box.innerHTML = ORDER.map(id => `<button type="button" data-phase="${id}"><i style="background:${PHASES[id].color}"></i>${PHASES[id].name}</button>`).join('') + '<p role="status"></p>'
+    pad.root.querySelector('[data-page="mission"] h2 + p').after(box)
+    const note = box.querySelector('p')
+    eye.clearMarks()
+    eye.zoom(1.5)
+    for (const [i, phase] of order.entries()) {
+      const index = phases.lastIndexOf(phase)
+      eye.look(index)
+      eye.mark(index, '#14202e')
+      note.textContent = `${i + 1} / ${order.length}`
+      await stoppable(new Promise(resolve => {
+        box.onclick = ({ target }) => {
+          const named = target.closest('button')?.dataset.phase
+          if (named === phase) return resolve()
+          if (!named) return
+          sfx('land')
+          say(WRONG[phase] + ' Bir daha bak!', 'thinking')
+        }
+      }))
+      box.onclick = null
+      sfx('take')
+      eye.mark(index, PHASES[phase].color)
+      note.textContent = `Doğru: ${PHASES[phase].sign}.`
+      await timeline.wait(.9)
+    }
+    eye.look(null)
+  }
   /** Colours every cell by its phase while the bars grow. */
   async function count(bench, key) {
     const { pad, timeline } = bench, cells = layout(key), counts = Object.fromEntries(ORDER.map(id => [id, 0]))
@@ -282,6 +315,7 @@ export function createDivisionScene() {
     if (from <= 3) {
       step(3)
       pad.tasks([])
+      await classify(bench)
       pad.mission('Hepsini say', `${COUNT} hücrenin hepsi evresine göre boyanıyor.`)
       await count(bench, 'normal')
       await stoppable(pad.choose('Saydım'))
@@ -354,7 +388,7 @@ export function createDivisionScene() {
     confetti()
     eye.hide()
     bench.view = null
-    await stoppable(examSection(pad, ask, TESTS.division, say))
+    await bench.exam(TOPICS.division)
     const tried = await stoppable(pad.home({
       title: 'Evde dene: trafik ışığı sayımı', safe: 'Bunu pencereden ya da kaldırımda, bir yetişkinle yap. Yola yaklaşma.',
       steps: ['Bir trafik ışığı seç. Yoksa evdeki bir kişinin ne yaptığını izle.', 'Gözünü kapat, içinden rastgele bir sayıya kadar say, aç ve rengi yaz. 20 kez yinele.', 'Sonra saatle her rengin kaç saniye yandığını ölç.', 'En çok gördüğün renk, en uzun yanan renk mi?'],
@@ -376,6 +410,7 @@ export function createDivisionScene() {
 
   return createBench({
     id: 'bio-lab', title: 'Hücre bölünmesini yakala', stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], theory: THEORY, slides: DIVISION_LESSON,
+    mission: { from: 'İlaç laboratuvarı', title: 'Kök neden durdu?', goal: 'Paklitaksele batırılan soğan kökü uzamayı bıraktı. Mikroskopla bak ve ilacın hangi evreyi durdurduğunu bul.', facts: ['72 hücre', '4 evre', 'İki preparat'], image: picture },
     columns: ['Evre', 'İlaçsız', 'İlaçlı'], empty: 'Henüz sayım yok. “Say” adımında dolar.',
     where: () => `Hücre bölünmesi: ${eye.open ? 'mikroskopta soğan kökü hücreleri' : 'preparat hazırlama'}`,
     build, start, run,

@@ -80,7 +80,7 @@ const PARTS = {
 /** part: ozet, deneyler, gelisim or rapor (the printable sheet). tabs: what stands between the name and the part. */
 export function childPage(student, part, tabs = '') {
   const report = summary(student.progress)
-  if (part === 'rapor') return `${tabs && head(student, report) + tabs}${sheet(student.progress, student.name, student)}`
+  if (part === 'rapor') return `${tabs ? head(student, report) + tabs : '<h1 class="lb-sr">Rapor</h1>'}${sheet(student.progress, student.name, student)}`
   return head(student, report) + tabs + (report.pages.length || report.done.length ? PARTS[part](report) : empty('flask', 'Henüz deney yapmadı', 'İlk deneyden sonra burası dolar.'))
 }
 /** The courses of one student as folders, or the experiments of the open folder. */

@@ -126,11 +126,20 @@ function readSpring(text, said) {
   if (/ kutle\S* (dort|4) kat/.test(said)) return { facts: 'Aynı ideal yayda kütle dört katına çıkarsa denge uzaması dört katına, periyot iki katına çıkar.' }
   return null
 }
-const READERS = { [EXPERIMENTS.spring]: readSpring, [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision, [TOPICS.biodiversity]: readSurvey }
+
+function readLeaf(text, said) {
+  if (/ (sicak|sicaklik|soguk|isit|buz)\S* /.test(said)) return { facts: 'Sıcaklık da bir sınırdır. Soğukta fotosentez yavaşlar, ılıkta hızlanır; çok sıcakta enzimler bozulur ve hız yeniden düşer.' }
+  if (/ (yesil|kirmizi|mavi|renk)\S* /.test(said)) return { facts: 'Yapraklar en çok kırmızı ve mavi ışığı kullanır. Yeşil ışığın bir bölümünü yansıttıkları için bize yeşil görünürler; yeşil lambada kabarcık azalır.' }
+  if (/ (karanlik|karanlig|gece|sondur)\S* /.test(said)) return { facts: 'Karanlıkta fotosentez durur, kabarcık çıkmaz. Solunum ise sürer: bitki oksijen alır, karbondioksit verir.' }
+  if (/ (karbonat|karbondioksi|co2|gazoz|soda)\S* /.test(said)) return { facts: 'Işık bolken karbondioksiti artırmak kabarcığı artırır. Ama bunun da bir sınırı vardır; ayrıca çok karbonat suyu bitkiye zararlı yapar.' }
+  return null
+}
+
+const READERS = { [EXPERIMENTS.spring]: readSpring, [EXPERIMENTS.circuit]: readCircuit, [TOPICS.faraday]: readCage, [TOPICS.orbit]: readOrbit, [TOPICS.alkali]: readAlkali, [TOPICS.division]: readDivision, [TOPICS.biodiversity]: readSurvey, [TOPICS.photosynthesis]: readLeaf }
 const EXAMPLES = {
   [EXPERIMENTS.spring]: "Ay’da denesek ne olur?",
   [EXPERIMENTS.circuit]: 'İki ampul bağlasak ne olur?', [TOPICS.faraday]: 'Yıldırım uçağa düşse ne olur?',
-  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?', [TOPICS.division]: 'Yaprağa baksak ne olur?', [TOPICS.biodiversity]: 'Daha çok kapan koysak ne olur?'
+  [TOPICS.orbit]: 'Uydu yavaşlasa ne olur?', [TOPICS.alkali]: 'Sezyum atsak ne olur?', [TOPICS.division]: 'Yaprağa baksak ne olur?', [TOPICS.biodiversity]: 'Daha çok kapan koysak ne olur?', [TOPICS.photosynthesis]: 'Suyu ısıtsak ne olur?'
 }
 /** A question that Can can always answer. */
 export const ownExample = ({ experimentId }) => EXAMPLES[experimentId] ?? 'Ay\'da denesek ne olur?'

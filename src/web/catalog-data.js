@@ -29,6 +29,9 @@ export const LEVELS = ['Kolay', 'Orta', 'İleri']
 /** Every experiment that the student can start. */
 export const EXPERIMENTS = CHOICES.map(choice => ({ ...choice, image: covers[choice.id] ?? choice.image, difficulty: choice.difficulty ?? DIFFICULTY[choice.id] ?? 'Orta', middle: /ortaokul/i.test(choice.level), high: /lise/i.test(choice.level) }))
 export const find = id => EXPERIMENTS.find(choice => choice.id === id)
+/** Experiments that open now: those marked soon in src/hub/experiments.js stay in the catalog with "Yakında". */
+export const READY = EXPERIMENTS.filter(choice => !choice.soon)
+export const SOON = 'Bu deney yakında geliyor.'
 /** The experiment behind a page of the notebook. */
 export const findPage = key => EXPERIMENTS.find(choice => pageId(choice) === key)
 
@@ -40,5 +43,5 @@ export function withState(data = snapshot()) {
 export function suggest(list) {
   const proved = new Set(list.filter(({ state }) => state.status === 'done').map(({ subject }) => subject))
   const ease = item => LEVELS.indexOf(item.difficulty)
-  return list.filter(({ state }) => state.status === 'new').sort((a, b) => proved.has(a.subject) - proved.has(b.subject) || ease(a) - ease(b))
+  return list.filter(({ state, soon }) => state.status === 'new' && !soon).sort((a, b) => proved.has(a.subject) - proved.has(b.subject) || ease(a) - ease(b))
 }

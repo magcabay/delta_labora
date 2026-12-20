@@ -1,5 +1,6 @@
 import { EXPERIMENTS } from '../core/contracts.js'
 import { HOURS, PHASES, drawHour } from '../bio/cells.js'
+import { bubbles } from '../bio/leaf.js'
 import { REGIONS, SPECIES, diversity } from '../bio/survey.js'
 import { TOPICS } from './concepts.js'
 import { number, springTrials } from './results.js'
@@ -303,7 +304,34 @@ function createSprings(root, result) {
   }
 }
 
-const FILMS = { [EXPERIMENTS.spring]: createSprings, [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle, [TOPICS.biodiversity]: createPairs }
+/** Three glasses side by side: far lamp, near lamp, near lamp with baking soda. One minute in eight seconds. */
+function createGlasses(root) {
+  const glasses = [['40 cm', 40, false], ['10 cm', 10, false], ['10 cm + karbonat', 10, true]].map(([name, distance, soda]) => ({ name, near: distance < 20, count: bubbles(distance, { soda }) })), MINUTE = 8
+  root.innerHTML = `<svg viewBox="0 0 ${W} 262" role="img" aria-label="Fotosentez canlandırması">${glasses.map(({ name, near }, i) => `<g class="glass" transform="translate(${70 + i * 140} 0)">
+      <circle cx="44" cy="${near ? 46 : 22}" r="${near ? 13 : 7}" fill="#ffc845"/><rect x="-34" y="40" width="68" height="136" rx="8" fill="#9fd6ea55" stroke="#8fb3cc" stroke-width="3"/>
+      <path d="M0 172V98M0 150q-20 -4 -24 -18M0 136q20 -4 24 -18M0 120q-18 -4 -20 -16" stroke="#3fa648" stroke-width="6" stroke-linecap="round" fill="none"/>${'<circle r="4" fill="#ffffff" stroke="#4aa3d0" stroke-width="1.5"/>'.repeat(14)}
+      <text y="204" text-anchor="middle" class="kind"></text><text y="236" text-anchor="middle" class="place">${name}</text></g>`).join('')}</svg>`
+  const groups = [...root.querySelectorAll('.glass')].map(group => ({ balls: [...group.querySelectorAll('circle')].slice(1), label: group.querySelector('.kind') }))
+  return {
+    end: MINUTE + 1.5, slow: 1,
+    note: 'Model canlandırması: üç bardakta aynı anda 1 dakika. Sayılar deneydeki modelle aynı.',
+    draw(time) {
+      groups.forEach(({ balls, label }, i) => {
+        const { count } = glasses[i], seen = Math.min(count, Math.floor(count * time / MINUTE))
+        label.textContent = `${seen} kabarcık`
+        balls.forEach((ball, k) => {
+          // The last bubbles that left the plant, still on their way up.
+          const number = seen - k, age = number > 0 ? time - number / count * MINUTE : 9
+          ball.setAttribute('opacity', age < .9 ? 1 : 0)
+          ball.setAttribute('cx', Math.sin(number * 2.3) * 9)
+          ball.setAttribute('cy', 94 - Math.min(age, 1) * 54)
+        })
+      })
+    }
+  }
+}
+
+const FILMS = { [EXPERIMENTS.spring]: createSprings, [EXPERIMENTS.circuit]: createCircuit, [TOPICS.faraday]: createCages, [TOPICS.orbit]: createOrbits, [TOPICS.alkali]: createMetals, [TOPICS.division]: createCycle, [TOPICS.biodiversity]: createPairs, [TOPICS.photosynthesis]: createGlasses }
 
 /** The short repeat of the experiment: a calculated animation, at most 30 seconds. */
 export function createReplay(root, onEnd) {
