@@ -2,6 +2,7 @@ import refractionVideo from '../assets/study-refraction.webm'
 import springVideo from '../assets/study-spring.webm'
 import divisionVideo from '../assets/study-division.webm'
 import freeVideo from '../assets/study-free.webm'
+import orbitVideo from '../assets/study-orbit.webm'
 import { mountStudies } from './studies.js'
 import orbitCover from '../assets/choose-orbit.webp'
 import { cover } from './cards.js'
@@ -14,7 +15,7 @@ import { href } from './router.js'
 import { mountEarth } from './scenes.js'
 
 // The music clip (study-music.webm) waits with the music experiments, which are "Yakında" for now. A station without a clip shows a picture.
-const clips = { refraction: refractionVideo, spring: springVideo, division: divisionVideo, free: freeVideo }, stills = { orbit: orbitCover }
+const clips = { refraction: refractionVideo, spring: springVideo, division: divisionVideo, free: freeVideo, orbit: orbitVideo }, stills = { orbit: orbitCover }
 
 // Fictional lab assignments, with real city coordinates in degrees.
 const stations = [
