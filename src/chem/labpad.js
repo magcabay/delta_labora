@@ -73,6 +73,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
     for (const item of root.querySelectorAll('.pd-page')) item.hidden = item.dataset.page !== name
+    const shown = page(name)
+    if (shown) shown.scrollTop = 0 // New text starts at its title, not where the long question before it was scrolled to.
     root.classList.remove('down')
   }
   function drawStars() {
