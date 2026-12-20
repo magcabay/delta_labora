@@ -25,7 +25,8 @@ body:has(dialog.bench[open]):has(dialog.ls[open]) .hud-say { display: none }
   body:has(dialog.bench[open]) .hud-say { left: 8px; translate: none; transform: none; width: max-content; max-width: calc(100vw - 92px); padding: 8px 12px; font-size: 14px }
   /* Seven steps and the percentage fit in one row. */
   .lab.bench .pd-bar ol { gap: 3px }
-  .lab.bench .pd-share { flex: none }
+  .lab.bench .pd-share { flex: none; width: 44px }
+  .lab.bench .pd-stars svg { width: 15px; height: 15px }
   /* The card is about the keyboard, and the tablet would cover half of it. */
   .lab.bench .pd-howto { display: none }
   .eye-note:empty { min-height: 0 }
