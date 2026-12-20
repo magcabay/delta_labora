@@ -5,7 +5,7 @@ import { summary } from './report.js'
 import { href } from './router.js'
 
 const SIDES = {
-  student: [['/panel', 'panel', 'Panelim'], ['/kurslarim', 'grade', 'Kurslarım'], ['/deneylerim', 'flask', 'Deneylerim'], ['/defterim', 'notebook', 'Defterim'], ['/ilerlemem', 'trend', 'İlerlemem']],
+  student: [['/panel', 'panel', 'Panelim'], ['/kurslarim', 'grade', 'Kurslarım'], ['/deneylerim', 'flask', 'Deneylerim'], ['/test', 'target', 'Test çöz'], ['/defterim', 'notebook', 'Defterim'], ['/ilerlemem', 'trend', 'İlerlemem']],
   teacher: [['/ogretmen', 'panel', 'Panelim'], ['/ogretmen/dersler', 'grade', 'Dersler'], ['/ogretmen/ogrenciler', 'users', 'Öğrencilerim'], ['/ogretmen/beceriler', 'target', 'Maarif becerileri'], ['/deneyler', 'flask', 'Deneyler']],
   parent: [['/veli', 'panel', 'Panelim'], ['/veli/kurslar', 'grade', 'Kursları'], ['/veli/deneyler', 'flask', 'Deneyleri'], ['/veli/gelisim', 'trend', 'Gelişimi'], ['/veli/rapor', 'print', 'Rapor']]
 }
