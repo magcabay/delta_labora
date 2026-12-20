@@ -374,7 +374,7 @@ export function createShapeScene() {
       build(await loadKit())
       pad = createLabPad({
         journal: { id: 'world-lab', title: 'Gezegenini şekillendir' },
-        stages: STAGES, theory: THEORY, columns: ['Gezegen', 'Uzaklık', 'Sera', 'Sıcaklık'], empty: 'Henüz gezegen yok. Karşılaştırma adımında dolar.',
+        stages: STAGES, theory: THEORY, columns: ['Gezegen', 'Uzaklık', 'Sera', 'Sıcaklık'], plot: { y: 3, title: 'Gezegenlerin sıcaklığı (°C)' }, empty: 'Henüz gezegen yok. Karşılaştırma adımında dolar.',
         onPause: value => { if (value) hush() }, onHome: () => ctx.bus.emit('scene:goto', { to: 'hub' }), onSelect() {}, onStep() {}
       })
       chat = createAsk({

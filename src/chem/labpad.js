@@ -38,7 +38,41 @@ function howTo(root) {
   root.append(card)
 }
 
-export function createLabPad({ stages, theory, columns, empty, onSelect, onStep, onPause, onHome, journal }) {
+const NUMBER = /[-−]?\d+(?:[.,]\d+)?/
+const read = cell => { const found = String(cell).match(NUMBER); return found ? Number(found[0].replace('−', '-').replace(',', '.')) : NaN }
+const COLORS = ['#0b63c5', '#e0702a', '#1f9d63', '#8b5cf6']
+
+/**
+ * A small graph under the data table. plot: { y, title, unit?, label? } draws a bar for each row,
+ * { x, y, title, series? } draws dots joined by a line, one line for each value of column series.
+ */
+export function chart(plot, table) {
+  if (!plot) return ''
+  const rows = table.filter(row => Number.isFinite(read(row[plot.y])) && (!plot.unit || String(row[plot.y]).endsWith(plot.unit)) && (plot.x === undefined || Number.isFinite(read(row[plot.x]))))
+  if (rows.length < 1) return ''
+  const W = 300, H = 150, L = 34, B = 22, T = 10, R = 8
+  const ys = rows.map(row => read(row[plot.y])), low = Math.min(0, ...ys), high = Math.max(...ys, low + 1)
+  const toY = value => T + (H - T - B) * (1 - (value - low) / (high - low))
+  const axis = `<line x1="${L}" y1="${toY(low)}" x2="${W - R}" y2="${toY(low)}"/><line x1="${L}" y1="${T}" x2="${L}" y2="${H - B}"/><text x="${L - 4}" y="${T + 4}" text-anchor="end">${Math.round(high)}</text>${low < 0 ? `${toY(low) - toY(0) > 14 ? `<text x="${L - 4}" y="${H - B}" text-anchor="end">${Math.round(low)}</text>` : ''}<line class="zero" x1="${L}" y1="${toY(0)}" x2="${W - R}" y2="${toY(0)}"/><text x="${L - 4}" y="${toY(0) + 4}" text-anchor="end">0</text>` : `<text x="${L - 4}" y="${H - B + 4}" text-anchor="end">0</text>`}`
+  let marks = ''
+  if (plot.x === undefined) {
+    const step = (W - L - R) / rows.length, width = Math.min(46, step * .6)
+    marks = rows.map((row, i) => { const cx = L + step * (i + .5), y = toY(ys[i]), zero = toY(Math.max(0, low)); return `<rect x="${cx - width / 2}" y="${Math.min(y, zero)}" width="${width}" height="${Math.max(2, Math.abs(zero - y))}" rx="3" fill="${COLORS[i % COLORS.length]}"/><text x="${cx}" y="${H - 6}" text-anchor="middle">${String(row[plot.label ?? 0]).slice(0, 10)}</text><text class="v" x="${cx}" y="${Math.min(y, zero) - 3}" text-anchor="middle">${row[plot.y]}</text>` }).join('')
+  } else {
+    const xs = rows.map(row => read(row[plot.x])), xHigh = Math.max(90, ...xs)
+    const toX = value => L + (W - L - R) * value / xHigh
+    const groups = [...new Set(rows.map(row => row[plot.series ?? 0]))]
+    marks = groups.map((group, g) => {
+      const points = rows.map((row, i) => [xs[i], ys[i], row]).filter(([, , row]) => row[plot.series ?? 0] === group).sort((a, b) => a[0] - b[0])
+      const color = COLORS[g % COLORS.length]
+      return `<polyline fill="none" stroke="${color}" stroke-width="2" points="${points.map(([x, y]) => `${toX(x)},${toY(y)}`).join(' ')}"/>${points.map(([x, y]) => `<circle cx="${toX(x)}" cy="${toY(y)}" r="4" fill="${color}"/>`).join('')}`
+    }).join('') + `<text x="${L}" y="${H - 8}" text-anchor="middle">0°</text><text x="${W - R}" y="${H - 8}" text-anchor="end">${Math.round(xHigh)}°</text><text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle">${plot.xTitle ?? ''} →</text>`
+    if (groups.length > 1) marks += groups.map((group, g) => `<text x="${L + 6}" y="${T + 12 + g * 14}" class="v" style="fill:${COLORS[g % COLORS.length]}">● ${group}</text>`).join('')
+  }
+  return `<figure class="pd-chart"><figcaption>${plot.title}</figcaption><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${plot.title}">${axis}${marks}</svg></figure>`
+}
+
+export function createLabPad({ stages, theory, columns, empty, plot, onSelect, onStep, onPause, onHome, journal }) {
   const root = document.createElement('dialog')
   root.className = 'lab'
   root.setAttribute('aria-label', 'Laboratuvar tableti')
@@ -65,7 +99,18 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     return root.querySelector('.pd-page:not([hidden])')
   }))
   let tasks = [], finished = 0, score = 0, possible = 0, hint = '', paused = false, seconds = 0
-  const rows = new Map()
+  const rows = new Map(), born = performance.now()
+  let freshTimer
+  /** A new measurement: a dot on the Veri tab and a short note, unless the student is looking at it. */
+  function fresh(cells) {
+    if (!page('data').hidden) return
+    $('[data-tab="data"]').classList.add('pd-fresh')
+    const note = $('.pd-new') ?? root.querySelector('.labpad').appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'pd-new' }))
+    note.innerHTML = `<b>Yeni ölçüm</b> ${cells.slice(0, 2).join(' · ')} <span>Veri’de gör →</span>`
+    note.onclick = () => { $('[data-tab="data"]').click(); note.remove() }
+    clearTimeout(freshTimer)
+    freshTimer = setTimeout(() => note.remove(), 4000)
+  }
   let learned = [], reached = 0, wrong = 0, stuck = null // stuck: the question that took the most tries
   // A page is written only once there is something in it, so opening an experiment never wipes the old one.
   // keys: the key of each row, so resume() gives a new reading the same row as before.
@@ -74,6 +119,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
     for (const item of root.querySelectorAll('.pd-page')) item.hidden = item.dataset.page !== name
+    if (name === 'data') { $('[data-tab="data"]').classList.remove('pd-fresh'); $('.pd-new')?.remove() }
     const shown = page(name)
     if (shown) shown.scrollTop = 0 // New text starts at its title, not where the long question before it was scrolled to.
     root.classList.remove('down')
@@ -93,11 +139,11 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   const points = () => possible ? Math.round(score / possible * 100) : 0
   function drawData() {
     if (columns) {
-      page('data').innerHTML = rows.size ? `<table><thead><tr>${columns.map(name => `<th>${name}</th>`).join('')}</tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>` : `<p>${empty}</p>`
+      page('data').innerHTML = rows.size ? `<table><thead><tr>${columns.map(name => `<th>${name}</th>`).join('')}</tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table>${chart(plot, [...rows.values()])}` : `<p>${empty}</p>`
       return
     }
     page('data').innerHTML = rows.size
-      ? `<table><thead><tr><th>Metal</th><th>Süre</th><th>Gözlem</th></tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="pd-small">Pirinç tanesi kadar parça için yaklaşık süreler.</p>`
+      ? `<table><thead><tr><th>Metal</th><th>Süre</th><th>Gözlem</th></tr></thead><tbody>${[...rows.values()].map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="pd-small">Pirinç tanesi kadar parça için yaklaşık süreler.</p>${chart(plot ?? { label: 0, y: 1, unit: ' s', title: 'Suyla tepkime süresi (saniye)' }, [...rows.values()])}`
       : '<p>Henüz ölçüm yok. Deneyi yaptıkça burası kendiliğinden dolar.</p>'
   }
   function pause(value = !paused) {
@@ -266,9 +312,11 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
     },
     /** Adds or replaces one row of the data table. */
     record(key, ...cells) {
+      const changed = rows.get(key)?.join('|') !== cells.join('|')
       rows.set(key, cells)
       drawData()
       keep()
+      if (changed && performance.now() - born > 2500) fresh(cells)
     },
     get table() { return page('data').innerHTML },
     /** Label over an object of the laboratory. x, y in pixels; null hides it. */
