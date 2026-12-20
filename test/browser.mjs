@@ -1,4 +1,4 @@
-import { TESTS } from '../src/chem/exam.js'
+import { TESTS, examOf } from '../src/chem/exam.js'
 // Plays the offline file and the dev pages in Chrome with real key presses.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -279,7 +279,7 @@ try {
       // The exam: YKS-style questions, options shuffled.
       await title('Sınav zamanı')
       await page.getByRole('button', { name: 'Sınava başla' }).click()
-      for (const question of TESTS.alkali) {
+      for (const question of examOf(TESTS.alkali)) {
         await title('Sınav')
         await right(question.options[0])
         await next.click()

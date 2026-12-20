@@ -213,7 +213,14 @@ async function summary(list, missed) {
  * ask(question) must resolve with the original index first chosen (0 is right).
  * @returns {Promise<number>} questions right on the first try
  */
-export async function examSection(pad, ask, list, say) {
+/** The exam a student takes stays three questions long: the past ÖSYM question comes last when there is one. */
+export function examOf(list) {
+  const past = list.filter(one => one.source?.startsWith('ÖSYM')).slice(0, 1)
+  return [...list.filter(one => !past.includes(one)).slice(0, 3 - past.length), ...past]
+}
+
+export async function examSection(pad, ask, all, say) {
+  const list = examOf(all)
   pad.mission('Sınav zamanı', `Bu deneyden ${list.length} soru. İlk denemede doğru bulduğun her soru tam puan. Yanlışta konu kartı açılır.`)
   say?.(`Şimdi sınav! ${list.length} soru, hepsi bu deneyden.`)
   await pad.choose('Sınava başla')
