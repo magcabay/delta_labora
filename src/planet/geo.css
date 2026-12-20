@@ -1,0 +1,19 @@
+.geo-map { display: block; width: min(260px, 60vw); margin: 4px auto 0; overflow: visible }
+.geo-path { fill: none; stroke: #2f80ed; stroke-width: 1.5; stroke-dasharray: 4 5 }
+.geo-ground { fill: #1f6fb2 }
+.geo-land { fill: #4caf6e }
+.geo-home { fill: #e53935; stroke: #fff; stroke-width: 1.5 }
+.geo-sat rect { fill: #f2b544; stroke: #013d70; stroke-width: 1 }
+.geo-beam { stroke: #2eaa5c; stroke-width: 2.5; stroke-linecap: round }
+.geo-beam.lost { stroke: #e5393555; stroke-dasharray: 3 5 }
+.geo-note { margin: 0 0 10px !important; text-align: center; color: #5b6b7d; font-size: 14px }
+.geo-slide { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; font-weight: 600 }
+.geo-slide output { color: #013d70; font-variant-numeric: tabular-nums }
+.geo-slide input { grid-column: 1 / -1; width: 100%; accent-color: #0b6fd0 }
+.geo-read { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0 }
+.geo-read div { padding: 10px 14px; border-radius: 14px; background: #eef4fb }
+.geo-read dt { color: #5b6b7d; font-size: 14px }
+.geo-read dd { margin: 0; color: #013d70; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums }
+.geo-state { min-height: 1.4em; margin: 0 0 4px !important; font-weight: 600 }
+.geo-state.right { color: #1e8a4c }
+.geo-state.wrong { color: #c62828 }
