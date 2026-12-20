@@ -5,6 +5,7 @@ import { entry, save } from '../core/journal.js'
 import { openReport } from './report.js'
 import { openStudy } from './study.js'
 import { medal, openCertificate } from './certificate.js'
+import { safetyCard } from './safety.js'
 
 const NOTE = 'sanal-laboratuvar:evde-dene'
 const POINTS = [10, 8, 6, 4] // For the first, second … try; every later one gets 2.
@@ -73,6 +74,8 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   function show(name) {
     for (const button of root.querySelectorAll('nav button')) button.classList.toggle('on', button.dataset.tab === name)
     for (const item of root.querySelectorAll('.pd-page')) item.hidden = item.dataset.page !== name
+    const shown = page(name)
+    if (shown) shown.scrollTop = 0 // New text starts at its title, not where the long question before it was scrolled to.
     root.classList.remove('down')
   }
   function drawStars() {
@@ -122,6 +125,12 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
   function keydown(event) {
     if (!root.open || /TEXTAREA|INPUT/.test(event.target.tagName) || document.querySelector('dialog:modal')) return
     const button = event.target.closest?.('button')
+    // While the safety card stands, keys reach only the card: Enter agrees, nothing starts behind it.
+    if (!sheet.hidden && sheet.querySelector('.pd-safety')) {
+      if (event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'Escape') event.preventDefault()
+      if (/Enter$/.test(event.code) && !event.repeat) sheet.querySelector('.pd-actions button')?.click()
+      return
+    }
     if (event.code === 'Escape') {
       event.preventDefault()
       pause()
@@ -157,6 +166,7 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       drawStars()
       root.show()
       document.activeElement?.blur()
+      if (journal) safetyCard(this, journal.id)
     },
     close() {
       paused = false
