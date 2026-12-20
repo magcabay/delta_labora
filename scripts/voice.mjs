@@ -49,22 +49,26 @@ export const geminiVoiceReady = () => Boolean(process.env.TEACHER_API_KEY && /^g
 /**
  * Speaks a sentence that has no recording. Each sentence is made once (.voice-cache); after SPEECH_PER_DAY
  * new sentences a day (150 without a setting), or when Google refuses, it returns null and the page uses the
- * voice of the computer.
+ * voice of the computer. The free tier of the voice model allows only about 10 requests a day for each Google
+ * project, so SPEECH_API_KEY may name the key of a project kept for the voice alone.
  * @returns {Promise<Buffer|null>} WAV audio
  */
+let spent429 = ''
 export function geminiVoice(text) {
   const file = CACHE + createHash('sha256').update(GEMINI_VOICE + text).digest('hex').slice(0, 24) + '.wav'
   if (existsSync(file)) return Promise.resolve(readFileSync(file))
   if (running.has(file)) return running.get(file)
   const day = new Date().toISOString().slice(0, 10)
   if (day !== today) [today, used] = [day, 0]
-  if (++used > (Number(process.env.SPEECH_PER_DAY) || 150)) return Promise.resolve(null)
-  const job = fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_VOICE}:generateContent`, {
+  if (day === spent429 || ++used > (Number(process.env.SPEECH_PER_DAY) || 150)) return Promise.resolve(null)
+  const started = Date.now()
+  const once = () => fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_VOICE}:generateContent`, {
     method: 'POST',
-    headers: { 'x-goog-api-key': process.env.TEACHER_API_KEY, 'Content-Type': 'application/json' },
+    headers: { 'x-goog-api-key': process.env.SPEECH_API_KEY || process.env.TEACHER_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ parts: [{ text: 'Samimi, enerjik bir genç gibi söyle: ' + text }] }], generationConfig: { responseModalities: ['AUDIO'] } }),
-    signal: AbortSignal.timeout(12000)
+    signal: AbortSignal.timeout(Math.max(1000, 12000 - (Date.now() - started)))
   }).then(async response => {
+    if (response.status === 429) spent429 = day // The free quota is gone until tomorrow: stop asking.
     if (!response.ok) return null
     const part = (await response.json()).candidates?.[0]?.content?.parts?.find(item => item.inlineData)?.inlineData
     if (!part || !/wav/.test(part.mimeType)) return null
@@ -72,7 +76,9 @@ export function geminiVoice(text) {
     mkdirSync(CACHE, { recursive: true })
     writeFileSync(file, audio)
     return audio
-  }).catch(() => null).finally(() => running.delete(file))
+  }).catch(() => null)
+  // Google now and then refuses one sentence at once; a quick refusal is tried once more, the page still waits.
+  const job = once().then(audio => audio ?? (spent429 !== day && Date.now() - started < 4000 ? once() : null)).finally(() => running.delete(file))
   running.set(file, job)
   return job
 }

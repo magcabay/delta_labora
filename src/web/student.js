@@ -25,12 +25,14 @@ function study(app, open) {
   open()
   document.querySelector('dialog.study')?.addEventListener('close', () => { app.account.push(); if (document.body.classList.contains('on-site')) app.refresh() }, { once: true })
 }
+/** Returns the cleanup: root is the page box that every page shares, so its listener has to go when the page goes. */
 function live(root, app) {
   // Taking a heart off removes the card from Favorilerim.
-  liveCards(root, app, (id, on) => { if (!on) root.querySelector(`.lb-grid [data-id="${id}"]`)?.remove() })
+  const stop = liveCards(root, app, (id, on) => { if (!on) root.querySelector(`.lb-grid [data-id="${id}"]`)?.remove() })
   for (const row of root.querySelectorAll('a[data-start]')) row.addEventListener('click', event => event.preventDefault())
   for (const button of root.querySelectorAll('[data-plan]')) button.onclick = () => study(app, () => openPlan(visit(app)))
   for (const button of root.querySelectorAll('[data-study]')) button.onclick = () => study(app, () => openStudy(button.dataset.study))
+  return stop
 }
 
 /** Skills or courses with a bar: how many of their experiments are finished. */
@@ -102,7 +104,7 @@ export function sheet(app, { key }) {
       ${page.learned.length ? `<section><h2>Kanıtladıklarım</h2><ul class="ticks">${page.learned.map(line => `<li>${icon('check', 18)}${escape(line)}</li>`).join('')}</ul></section>` : ''}
       <section><form class="home-note"><h2><label for="note">Evde gözlemim</label></h2><textarea id="note" rows="3" maxlength="1200" placeholder="Evde ne denedin, ne gördün?">${escape(page.note)}</textarea><button class="lb-btn ghost small">Notu kaydet</button></form></section></article>`),
     mount(root) {
-      live(root, app)
+      const stop = live(root, app)
       root.querySelector('[data-report]')?.addEventListener('click', () => openReport(key, entry(key), app.store.name))
       root.querySelector('[data-print]').onclick = () => print()
       root.querySelector('.home-note').onsubmit = event => {
@@ -111,6 +113,7 @@ export function sheet(app, { key }) {
         app.account.push()
         toast('Notun deftere yazıldı.')
       }
+      return stop
     }
   }
 }
@@ -166,9 +169,9 @@ export function experiments(app, { query }) {
   return {
     html: frame(app.account.user, '/deneylerim', `<div class="page-head"><h1>Deneylerim</h1></div>${views('Görünüm', tabs, at)}${inside}`),
     mount(root) {
-      live(root, app)
+      const stop = live(root, app)
       const box = root.querySelector('.idea-list'), form = root.querySelector('.idea form')
-      if (!form) return
+      if (!form) return stop
       const error = form.querySelector('.lb-error')
       const draw = () => {
         box.innerHTML = ideaList()
@@ -189,6 +192,7 @@ export function experiments(app, { query }) {
         draw()
         toast('Önerin kaydedildi.')
       }
+      return stop
     }
   }
 }

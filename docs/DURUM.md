@@ -11,12 +11,16 @@ Hesap, bilgisayar veya yapay zeka modeli değişince buradan devam edilir. Herke
 Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edilir.
 
 - [x] **1–2. "Aa" sekmesi ve ana sayfa videoları:** PR `kolay-erisim-duzeltme`.
-- [ ] **3. Kalan 60 ses:** `cd ~/labora-ses && LISTE=kalan.json .venv/bin/python kalan.py kalan-sesler >> kalan.txt` (bitenleri atlar). Puanı 0,25'ten kötü olanı kullanma (`grep -a SONUC kalan.txt`). Sonra: metinleri `kalan.json`'dan `src/assets/voice/lines.json`'a aynı kimlikle ekle, mp3'leri `src/assets/voice/` içine kopyala, build, test, push.
-- [ ] **4. Yayın:** Miraç Neon ve Render hesabını açar (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
+- [x] **3. Kalan sesler:** 59 cümle daha eklendi (PR 44), toplam 78; `spring-l4` puanı kötü (0,29), bilgisayar sesiyle okunur.
+- [x] **3b. Gece işleri (20 Ara 00:30–03:00):** paneller (Akın PR 26, 31, 35), "Yarım kalan deneylerim" ve "Favorilerim" (PR 28), uydu, fizik ve biyolojide kaldığın yerden devam (PR 28, 32, 33, 35, 38), gezinme ipucu ve Google'dan ilk ad (PR 34), zor ikna (PR 36), her deneyin sonunda ÖSYM çıkmış sorusu (PR 37, kaynak CREDITS.md), zayıf cihazda kalite düşer (PR 39), kaydı olmayan cümleler Gemini sesiyle (PR 40, günde 150 yeni cümle).
+- [x] **3e. Uydu baştan sona denendi (20 Ara 03:10):** hata yok, 2,5 dk (sınav dahil). **Dikkat:** ücretsiz Gemini sesi her Google projesine günde ~10 cümle veriyor; dolunca bilgisayar sesi (PR 46). Sunum için sese ayrı bir projenin anahtarı `SPEECH_API_KEY`'e yazılmalı ve onunla önceden denenmemeli. Kota Türkiye saatiyle ~11:00'de yenilenir.
+- [ ] **3c. 404:** Miraç bazı deneylerde gördü; tarama bulamadı. Bulunursa deney silinmez, dersinin sonuna "Yakında" ile gider.
+- [ ] **3d. Akın PR 42** (fotosentez): ortak kod ve bio sınavlarına dokunuyor, Miraç'ın onayı bekleniyor.
+- [ ] **4. Yayın:** Miraç Supabase (ya da Neon) ve Render hesabını açar (kart isterse durulur) (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
 - [x] **5. Ahmet PR 23** birleşti. Bulduğu iki rapor grafiği hatası `rapor-grafikleri` dalında düzeltildi. PR 19 ve 21 taslak.
 - [ ] **6. Prova:** 3 kez kronometreyle (`docs/DEMO.md`), yedek video, gerçek mikrofon.
 - [ ] **7. 3–5 öğrenci ve 1 öğretmenle 10 dakikalık deneme** (08:00–10:00). 08:00'den sonra yeni özellik yok, teslim 12:00.
-- [ ] **8. Temizlik:** `git worktree remove` ile scratchpad'deki `pr24`; 4190 önizlemesini kapat.
+- [x] **8. Temizlik** yapıldı. Demo deneyi: **uydu**.
 
 ## Hedef: 20 Aralık 2026, 12:00
 
