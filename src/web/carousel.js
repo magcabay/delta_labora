@@ -71,12 +71,10 @@ export function createCarousel(root) {
     const running = !off && !still() && !hovered && !root.contains(document.activeElement) && !drag && seen && !document.hidden && !busy
     if (running) used += Math.min(100, now - start)
     start = now
-    if (running) bars.style.setProperty('--share', Math.min(1, used / EVERY))
     if (used >= EVERY) go(1)
   }
   function drawPause() {
     pause.hidden = still()
-    bars.style.setProperty('--share', off || still() ? 1 : used / EVERY)
     pause.innerHTML = icon(off ? 'play' : 'pause', 18)
     pause.setAttribute('aria-label', off ? 'Otomatik kaydırmayı başlat' : 'Otomatik kaydırmayı duraklat')
     pause.setAttribute('aria-pressed', off)
