@@ -90,10 +90,15 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     },
     /** Can explains the topic first, with pictures. */
     lesson: () => bench.stoppable(leavable(teach({ slides, say: bench.say }))),
-    /** Registers something the student can take. height: where its label floats. */
-    thing(key, object, name, height = .1) { things.set(key, { object, name, height }) },
+    /** Registers something the student can take. height: where its label floats. crowded: it stands among others, so the click goes to the one nearest to the pointer, not to the one in front. */
+    thing(key, object, name, height = .1, crowded = false) { things.set(key, { object, name, height, crowded }) },
     /** Waits until the student clicks one of these things. */
     pick: (...ids) => new Promise((resolve, reject) => { picking = { ids, resolve, reject } }),
+    /** Nothing on the bench can be clicked any more. */
+    unpick() {
+      picking = null
+      focus = -1
+    },
     async reach(x, y, z, seconds = .55, roll = 0) {
       bench.hand.goal.rest = false
       bench.hand.goal.at.set(x, y, z)
@@ -170,7 +175,8 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     ray.setFromCamera(mouse, ctx.camera)
     let best = null, near = Infinity
     for (const key of open()) {
-      const hit = ray.ray.intersectBox(box.setFromObject(things.get(key).object).expandByScalar(.014), spot), distance = hit ? hit.distanceTo(ctx.camera.position) : Infinity
+      const { object, crowded } = things.get(key), hit = ray.ray.intersectBox(box.setFromObject(object).expandByScalar(crowded ? .005 : .014), spot)
+      const distance = !hit ? Infinity : crowded ? ray.ray.distanceToPoint(box.getCenter(spot)) : hit.distanceTo(ctx.camera.position)
       if (distance < near) [best, near] = [key, distance]
     }
     return best

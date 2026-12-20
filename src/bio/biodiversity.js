@@ -3,37 +3,39 @@ import { confetti } from '../core/confetti.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
 import { createBench } from './bench.js'
-import { createDiorama } from './diorama.js'
+import { createDiorama, createTrap } from './diorama.js'
 import './eyepiece.css'
 import { SURVEY_LESSON } from './lessons.js'
-import { REGIONS, SPECIES, diversity, richness, total } from './survey.js'
+import { REGIONS, SPECIES, diversity, meet, richness, total } from './survey.js'
 
 const KEYS = Object.keys(REGIONS), PLACE = { x: .34, z: -.16 }, VIEW = { at: new T.Vector3(.2, 1.03, -.16), fov: 36 }
 const THEORY = `<h3>Çeşitlilik iki parçadır</h3><ul><li><b>Zenginlik:</b> kaç farklı tür var?</li><li><b>Denge:</b> canlılar türlere ne kadar eşit dağılmış?</li></ul>
   <h3>Çeşitlilik indeksi</h3><p>Rastgele seçilen iki canlının farklı türden olma olasılığı: 1 − Σp². p, türün payıdır.</p>
   <p class="pd-small">Astakos IV, üç canlısı ve sayılar kurgudur. Yöntem ve hesap gerçektir.</p>`
+const ANGLE = Math.PI * .25 // The traps look from the back corner over their region.
 const SHINE = .35 // Same as in core/app.js
 const PLACES = ['Ova', 'Yamaç', 'Orman', 'Üçü eşit']
 const percent = value => '%' + Math.round(value * 100)
 
 /** Camera traps on three regions of a fictional planet: the same total can hide a very different diversity. */
 export function createBiodiversityScene() {
-  let world, dim = 1, dark = 1, carried = null
-  const traps = {}, spot = new T.Vector3()
+  let world, flash, dim = 1, dark = 1, carried = null
+  const traps = {}, lamps = [], spot = new T.Vector3()
 
   function build(bench) {
     world = createDiorama()
     world.group.position.set(PLACE.x, bench.BENCH + .004, PLACE.z)
     bench.group.add(world.group)
-    const body = new T.MeshStandardMaterial({ color: 0x2b343f, roughness: .5 }), lens = new T.MeshStandardMaterial({ color: 0xff5a4a, emissive: 0xff3a2a, emissiveIntensity: 1.4 })
+    flash = new T.PointLight(0xffffff, 0, .9, 2)
+    bench.group.add(flash)
     KEYS.forEach((key, i) => {
-      const trap = new T.Group(), box = new T.Mesh(new T.BoxGeometry(.026, .032, .018).translate(0, .04, 0), body)
-      box.castShadow = true
-      trap.add(box, new T.Mesh(new T.CylinderGeometry(.003, .004, .03, 10).translate(0, .014, 0), body), new T.Mesh(new T.SphereGeometry(.0055, 14, 10).translate(0, .043, -.01), lens))
+      const { trap, led } = createTrap()
+      lamps.push(led)
       trap.home = new T.Vector3(PLACE.x + .2 + i * .06, bench.BENCH + .008, PLACE.z + .2)
       traps[key] = trap
       bench.group.add(trap)
       bench.thing(key, world.tiles[key], REGIONS[key].name, .13)
+      world.animals(key).forEach(({ object }, n) => bench.thing(key + n, object, 'Canlı', .04, true))
     })
   }
   function start() {
@@ -41,7 +43,7 @@ export function createBiodiversityScene() {
     dark = dim = 1
     for (const trap of Object.values(traps)) {
       trap.position.copy(trap.home)
-      trap.rotation.y = 0
+      trap.rotation.y = -.25
     }
   }
   async function place(bench, key) {
@@ -61,7 +63,7 @@ export function createBiodiversityScene() {
     const from = trap.position.clone()
     await timeline.tween(.2, t => {
       trap.position.lerpVectors(from, goal, t)
-      trap.rotation.y = t * .7
+      trap.rotation.y = -.25 + t * (ANGLE + .25)
     })
     sfx('land')
     pad.held(null)
@@ -70,17 +72,30 @@ export function createBiodiversityScene() {
   }
   const under = (pad, node) => pad.root.querySelector('[data-page="mission"] h2 + p').after(node)
   const bars = (rows, most) => `<div class="eye-bars">${rows.map(([name, value, text, tint]) => `<div style="--tint:${tint};--share:${value / most}"><span>${name}</span><i></i><b>${text}</b></div>`).join('')}</div>`
+  /** The trap of a region takes a photo. */
+  function snap(key) {
+    flash.position.copy(world.stand(key, spot)).add(flash.up.clone().multiplyScalar(.06))
+    flash.position.z += .03
+    flash.intensity = .16
+    sfx('click')
+  }
+  /** Closer to one region; a narrow screen needs a wider look. */
+  const closer = (x, y, fov) => innerWidth < 900 ? { at: new T.Vector3(x, y - .08, PLACE.z), fov: fov * 1.7 } : { at: new T.Vector3(x - .055, y, PLACE.z), fov }
   async function night(bench, on) {
     dark = on ? .22 : 1
     world.night = on
-    await bench.timeline.wait(on ? 2.4 : 1.2)
+    await bench.timeline.wait(on ? 1.6 : 1.2)
+    if (on) for (const key of KEYS) {
+      snap(key)
+      await bench.timeline.wait(.45)
+    }
   }
   /** Puts the model as it is at the start of a later step. */
   function prepare(stage) {
     if (stage < 2) return
     for (const key of KEYS) {
       traps[key].position.copy(world.stand(key, spot))
-      traps[key].rotation.y = .7
+      traps[key].rotation.y = ANGLE
     }
     if (stage < 3) return
     dark = .22
@@ -90,6 +105,7 @@ export function createBiodiversityScene() {
   async function identify(bench) {
     const { ask, pad, say, timeline } = bench
     const key = (title, stem, options, right, recap) => ask({ title, stem, options: right ? [...options].reverse() : options, why: ['Evet, anahtarın bu kolundan gidiyoruz.', 'Bir daha bak: canlı yavaşça dönüyor.'], recap })
+    bench.view = closer(PLACE.x, 1.15, 27)
     say('Kapan bir şey çekmiş! Adını ezberden söyleme, anahtarı izle.', 'surprised')
     for (const [species, wing, leg] of [['pulkanat', 0], ['tombik', 1, 0], ['uzunbacak', 1, 1]]) {
       world.look(species)
@@ -100,20 +116,91 @@ export function createBiodiversityScene() {
       await timeline.wait(1.3)
     }
     world.look(null)
+    bench.view = VIEW
+  }
+  /** The student looks for one animal of every species; a species that was found lights up and the trap gives its number. */
+  async function search(bench, key) {
+    const { pad, timeline } = bench, { name, counts } = REGIONS[key], crowd = world.animals(key), box = document.createElement('div'), found = new Set()
+    const there = Object.keys(SPECIES).filter(species => counts[species]), ids = crowd.map((_, n) => key + n)
+    let note = '', helped = false
+    const draw = () => {
+      box.innerHTML = bars(Object.entries(SPECIES).map(([id, { name, color }]) => [found.has(id) ? name : '?', found.has(id) ? counts[id] : 0, found.has(id) ? counts[id] : '', color]), 20) + `<p class="eye-note" role="status">${note}</p>`
+    }
+    function take(species) {
+      found.add(species)
+      world.lit = [...found].map(one => key + ':' + one)
+      note = `${SPECIES[species].name}: kapanın kaydında ${counts[species]} tane.`
+      snap(key)
+      sfx('take')
+      draw()
+    }
+    bench.view = closer(PLACE.x + world.tiles[key].position.x, .985, 16.5)
+    while (found.size < there.length) {
+      pad.mission('Türleri say: ' + name, 'Her türden bir canlı bul ve tıkla. Başka tür kalmadıysa düğmeye bas.')
+      under(pad, box)
+      draw()
+      const none = bench.stoppable(pad.choose('Başka tür yok'))
+      document.activeElement?.blur() // Enter takes the animal that the arrow keys chose.
+      let answer
+      while (found.size < Object.keys(SPECIES).length && typeof (answer = await Promise.race([none, bench.pick(...ids)])) === 'string') {
+        const { species } = crowd[answer.slice(key.length)]
+        if (!found.has(species)) take(species)
+        else {
+          note = `Bu da ${SPECIES[species].name}. Onu saydık, farklı birini ara.`
+          draw()
+        }
+      }
+      bench.unpick()
+      const missing = there.filter(species => !found.has(species))
+      if (!missing.length) break
+      if (helped) missing.forEach(take)
+      else {
+        helped = true
+        note = 'Bir tür daha var. Parlayıp zıplayan canlıya bak.'
+        world.lit = missing.map(one => key + ':' + one)
+      }
+    }
+    if (there.length < Object.keys(SPECIES).length) {
+      note = `Doğru: ${name} kapanında yalnız ${there.length} tür var.`
+      draw()
+    }
+    pad.record(name, name, ...Object.values(counts), total(counts))
+    await timeline.wait(1.5)
+    world.lit = []
   }
   async function count(bench) {
-    const { pad, timeline } = bench, box = document.createElement('div'), seen = new Set()
-    under(pad, box)
-    for (const species of Object.keys(SPECIES)) {
-      world.bright = species
-      sfx('take')
-      seen.add(species)
-      box.innerHTML = KEYS.map(key => `<h3>${REGIONS[key].name}</h3>` + bars(Object.entries(SPECIES).map(([id, { name, color }]) => [name, seen.has(id) ? REGIONS[key].counts[id] : 0, seen.has(id) ? REGIONS[key].counts[id] : '', color]), 20)).join('')
-      await timeline.wait(1.8)
-    }
-    world.bright = null
-    for (const key of KEYS) pad.record(REGIONS[key].name, REGIONS[key].name, ...Object.values(REGIONS[key].counts), total(REGIONS[key].counts))
+    for (const key of KEYS) await search(bench, key)
+    bench.view = VIEW
+    bench.pad.mission('Türleri say', 'Üç kapanın bütün kaydı:')
+    const box = document.createElement('div')
+    under(bench.pad, box)
+    box.innerHTML = KEYS.map(key => `<h3>${REGIONS[key].name}</h3>` + bars(Object.entries(SPECIES).map(([id, { name, color }]) => [name, REGIONS[key].counts[id], REGIONS[key].counts[id], color]), 20)).join('')
     sfx('win')
+  }
+  /** Two animals with closed eyes, again and again: how often they differ is the index. */
+  async function pairs(bench, help) {
+    const { pad, stoppable, timeline } = bench, box = document.createElement('div'), tally = Object.fromEntries(KEYS.map(key => [key, 0]))
+    let drawn = 0
+    const dot = species => `<i style="background:${SPECIES[species].color}" title="${SPECIES[species].name}"></i>`
+    function draw(times) {
+      const last = {}
+      for (; drawn < times; drawn++) for (const key of KEYS) {
+        const pair = last[key] = [meet(REGIONS[key].counts), meet(REGIONS[key].counts)]
+        if (pair[0] !== pair[1]) tally[key]++
+      }
+      if (last.ova) box.innerHTML = `<div class="eye-pairs">${KEYS.map(key => `<div><span>${REGIONS[key].name}</span><em>${last[key].map(dot).join('')}</em><span>${last[key][0] === last[key][1] ? 'aynı tür' : '<b>farklı</b>'}</span><b>${tally[key]}/${drawn}</b></div>`).join('')}</div>`
+    }
+    pad.mission('Çeşitlilik indeksini gör', 'Gözünü kapat ve her bölgeden iki canlı seç. Aynı türden mi çıkacak?', help)
+    await stoppable(pad.choose('İki canlı seç'))
+    draw(1)
+    sfx('take')
+    pad.mission('Bir seçim yetmez', 'Şans yanıltabilir. Çok kez seç ve “farklı” çıkanları say.', help)
+    under(pad, box)
+    await stoppable(pad.choose('100 kez seç'))
+    await timeline.tween(2.6, t => draw(Math.round(1 + t * 99)))
+    sfx('win')
+    await timeline.wait(1.2)
+    return tally
   }
 
   async function run(bench) {
@@ -168,7 +255,6 @@ export function createBiodiversityScene() {
 
     if (from <= 3) {
       step(3)
-      pad.mission('Türleri say', 'Her tür sırayla parlıyor.')
       await count(bench)
       say('Üçünde de 20 canlı var. Demek ki üçü de eşit çeşitli. Bitti!', 'happy')
       await stoppable(pad.choose('Saydım'))
@@ -182,7 +268,8 @@ export function createBiodiversityScene() {
 
     if (from <= 4) {
       step(4)
-      pad.mission('Çeşitlilik indeksini gör', 'Gözünü kapatıp iki canlı seçsen, farklı türden olma olasılığı ne?', 'İndeks 1 − Σp². Yamaç için: 1 − (0,35² + 0,35² + 0,30²) = 0,665.')
+      const help = 'İndeks 1 − Σp². Yamaç için: 1 − (0,35² + 0,35² + 0,30²) = 0,665.', tally = await pairs(bench, help)
+      pad.mission('Hesap ne diyor?', `100 seçimde “farklı” sayın: Ova ${tally.ova}, Yamaç ${tally.yamac}, Orman ${tally.orman}. Formül olasılığı doğrudan verir:`, help)
       const box = document.createElement('div')
       under(pad, box)
       await timeline.tween(1.6, t => {
@@ -210,13 +297,16 @@ export function createBiodiversityScene() {
     await night(bench, false)
     await night(bench, true)
     world.late = true
-    world.bright = 'uzunbacak'
+    world.lit = ['orman:uzunbacak']
+    bench.view = closer(PLACE.x + world.tiles.orman.position.x, .985, 16.5)
+    snap('orman')
     sfx('win')
     await timeline.wait(1.4)
     say('İşte orada! Orman’da bir Uzunbacak! Görmemek, yok demek değilmiş.', 'surprised')
     pad.record('Orman, 2. gece', 'Orman, 2. gece', '–', '–', 'görüldü', '')
     await stoppable(pad.choose('Gördüm'))
-    world.bright = null
+    world.lit = []
+    bench.view = VIEW
     await night(bench, false)
     confetti()
     await bench.exam(TOPICS.biodiversity)
@@ -254,6 +344,8 @@ export function createBiodiversityScene() {
       bench.room.light = dim
       bench.ctx.scene.environmentIntensity = SHINE * dim // The reflections get dark with the lamps.
       world.update(dt, time)
+      flash.intensity *= Math.exp(-9 * dt)
+      for (const { material } of lamps) material.emissiveIntensity = dark < 1 ? 1.6 + Math.sin(time * 4) * .5 : .3
       if (carried) carried.trap.position.copy(bench.hand.root.position).add(carried.from)
     }
   })

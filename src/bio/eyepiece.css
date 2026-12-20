@@ -21,3 +21,11 @@
 /* What Can says stays readable in front of the eyepiece. */
 body:has(.eye:not([hidden])) .hud { z-index: 3 }
 body:has(.eye:not([hidden])) .hud-say { bottom: 18px; left: calc(50% + 190px); max-width: min(620px, calc(100vw - 440px)); font-size: 17px }
+
+/* Biodiversity: what the trap says, and pairs of animals taken by chance. */
+.eye-note { min-height: 2.6em; margin: 0 0 10px !important; color: #3b4754; font-size: 15px }
+.eye-pairs { display: grid; gap: 10px; margin: 6px 0 14px; font-size: 15px }
+.eye-pairs > div { display: grid; grid-template-columns: 56px 44px 1fr auto; align-items: center; gap: 10px }
+.eye-pairs em { display: flex; gap: 4px }
+.eye-pairs i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 -3px 0 #0002 }
+.eye-pairs div > b { font-variant-numeric: tabular-nums }

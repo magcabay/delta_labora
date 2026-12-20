@@ -133,6 +133,18 @@ try {
         await page.waitForTimeout(2500)
         await page.screenshot({ path: `${process.env.SHOTS}/${id}-${stage}.png` })
       }
+      if (id === 'field-lab' && stage === 3) for (const region of ['Ova', 'Yamaç', 'Orman']) {
+        // Nothing was clicked: the missing species light up, then the trap gives them.
+        await title(page, 'Türleri say: ' + region)
+        await press(page, 'Başka tür yok')
+        await page.locator('.eye-note', { hasText: 'Bir tür daha var' }).waitFor()
+        if (region === 'Orman') {
+          await page.keyboard.press('ArrowRight')
+          await page.keyboard.press('Enter')
+          await page.locator('.eye-note', { hasText: 'Tombik: kapanın kaydında 10 tane' }).waitFor()
+        }
+        await press(page, 'Başka tür yok')
+      }
       if (id !== 'plant-lab' && stage === 3) {
         await page.locator('.pd-row button', { hasText: 'Saydım' }).waitFor()
         const names = (await entry()).rows.map(([name]) => name)
