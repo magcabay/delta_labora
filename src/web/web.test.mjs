@@ -6,6 +6,7 @@ import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { badges, merge, pageId, stateOf } from './progress.js'
+import { FIRST } from './first-questions.js'
 import { href, match, parse } from './router.js'
 import { createAccounts } from './server/accounts.mjs'
 import { openStore } from './server/store.mjs'
@@ -38,6 +39,10 @@ assert.deepEqual(merge(null, 'x').finds, [])
 const orbit = { id: 'orbit', to: 'orbit-lab', subject: 'Uzay' }, spring = { id: 'spring', to: 'physics-lab', subject: 'Fizik' }, free = { id: 'free', to: 'free-lab', subject: 'Serbest' }
 assert.equal(pageId(spring), 'spring')
 assert.equal(stateOf(orbit, {}).status, 'new')
+// Every question of “Önce ve şimdi” belongs to a real notebook page.
+const choices = [...readFileSync(new URL('../hub/experiments.js', import.meta.url), 'utf8').matchAll(/id: (?:EXPERIMENTS\.|')(\w+)'?, to: '([^']+)'/g)].map(([, id, to]) => pageId({ id, to }))
+assert(choices.length > 10)
+for (const page of Object.keys(FIRST)) assert(choices.includes(page), 'No experiment writes the page ' + page)
 assert.equal(stateOf(orbit, { journal: { 'orbit-lab': { stage: 1, stages: ['Tanı', 'Dene'], done: false } } }).note, 'Dene adımında')
 assert.equal(stateOf(orbit, { profile: { completedExperiments: ['orbit'] } }).status, 'done')
 assert.equal(stateOf(free, { finds: ['a', 'b'] }).share, .2)

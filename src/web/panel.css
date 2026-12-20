@@ -82,3 +82,19 @@ body.on-site[data-tone=light] { background: #f1f6fb }
 .site .map thead th:first-child { padding-left: 0; text-align: left }
 .report, .report .two { grid-template-columns: minmax(0, 1fr) }
 @media (min-width: 761px) { .report .two { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+/* ——— The first guess beside the explanation of today ——— */
+.then { margin-top: 36px }
+.then > h2 { margin-bottom: 16px }
+.then ul { display: grid; gap: 14px }
+.then li { padding: 20px 22px; border: 1px solid var(--edge-line); border-radius: 14px; background: var(--card) }
+.site .then h3 { margin: 0; font-size: 17px }
+.then-ask { margin-top: 4px; color: var(--dim); font-size: 15px }
+.then li > div { display: grid; grid-template-columns: minmax(0, 2fr) 20px minmax(0, 3fr); align-items: center; gap: 14px; margin-top: 14px }
+.then li > div > div { align-self: stretch; padding: 14px 16px; border: 1px solid var(--edge-line); border-radius: 12px }
+.then li .icon { color: var(--p) }
+.then li .told { border-color: var(--p); background: var(--p-soft) }
+.then li .wait { border-style: dashed; color: var(--dim) }
+.then small { display: block; margin-bottom: 4px; color: var(--dim); font-size: 14px }
+.then li p { overflow-wrap: anywhere }
+@media (max-width: 700px) { .then li > div { grid-template-columns: minmax(0, 1fr); justify-items: stretch } .then li > div > .icon { justify-self: center; rotate: 90deg } }
