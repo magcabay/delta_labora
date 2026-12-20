@@ -112,7 +112,7 @@ export function createDivisionScene() {
       slide.scale.setScalar(1.35)
       slides[key] = slide
       bench.group.add(slide)
-      bench.thing(key, slide, name, .05)
+      bench.thing(key, slide, name, .05, { how: `Mikroskobun sağındaki ${key === 'drug' ? 'mor' : 'pembe'} etiketli lama tıkla. Onu mikroskobun tablasına koyacağız.` })
     }
     eye = createEyepiece(bench.pad.root)
   }
@@ -161,21 +161,25 @@ export function createDivisionScene() {
     pad.root.querySelector('[data-page="mission"] h2 + p').after(knob)
     const input = knob.lastElementChild, off = () => Math.abs(input.value - target) / 60
     eye.blur(off())
+    const tell = () => `Netlik düğmesini yavaşça ${input.value < target ? 'sağa' : 'sola'} çek. Hücre duvarları keskin görününce bırak.`
+    let misses = 0
+    bench.help(tell, tell)
     await stoppable(new Promise(resolve => {
       input.oninput = () => eye.blur(Math.max(0, off() - .05))
-      input.onchange = () => off() < .09 && resolve()
+      input.onchange = () => off() < .13 ? resolve() : ++misses % 2 || bench.say(tell(), 'thinking')
     }))
+    bench.help()
     input.disabled = true
     eye.blur(0)
     sfx('take')
     await timeline.wait(.5)
   }
   const bars = counts => `<div class="eye-bars">${ORDER.map(id => `<div style="--tint:${PHASES[id].color};--share:${counts[id] / 54}"><span>${PHASES[id].name}</span><i></i><b>${counts[id]}</b></div>`).join('')}</div>`
-  /** The student names the phase of five cells before the computer colours the rest. */
+  /** The student names the phase of three cells before the computer colours the rest. */
   async function classify(bench) {
     const { pad, say, stoppable, timeline } = bench, cells = layout('normal'), box = document.createElement('div')
-    const order = ['metafaz', 'interfaz', 'telofaz', 'profaz', 'anafaz'], phases = cells.map(({ phase }) => phase)
-    pad.mission('Hepsini say: önce sen', 'Çerçeveli hücre hangi evrede? Beş hücreyi sen adlandır, kalanını bilgisayar saysın.')
+    const order = ['metafaz', 'interfaz', 'telofaz'], phases = cells.map(({ phase }) => phase)
+    pad.mission('Hepsini say: önce sen', 'Çerçeveli hücre hangi evrede? Üç hücreyi sen adlandır, kalanını bilgisayar saysın.')
     box.className = 'eye-sort'
     box.innerHTML = ORDER.map(id => `<button type="button" data-phase="${id}"><i style="background:${PHASES[id].color}"></i>${PHASES[id].name}</button>`).join('') + '<p role="status"></p>'
     pad.root.querySelector('[data-page="mission"] h2 + p').after(box)
@@ -187,20 +191,28 @@ export function createDivisionScene() {
       eye.look(index)
       eye.mark(index, '#14202e')
       note.textContent = `${i + 1} / ${order.length}`
+      let misses = 0
+      const tell = () => {
+        box.querySelector(`[data-phase="${phase}"]`).classList.add('told')
+        return `Söyleyeyim: ${PHASES[phase].sign.toLocaleLowerCase('tr')}. “${PHASES[phase].name}” düğmesine bas.`
+      }
+      bench.help(tell, tell)
       await stoppable(new Promise(resolve => {
         box.onclick = ({ target }) => {
           const named = target.closest('button')?.dataset.phase
           if (named === phase) return resolve()
           if (!named) return
           sfx('land')
-          say(WRONG[phase] + ' Bir daha bak!', 'thinking')
+          say(++misses < 2 ? WRONG[phase] + ' Bir daha bak!' : tell(), 'thinking')
         }
       }))
       box.onclick = null
+      bench.help()
+      box.querySelector('.told')?.classList.remove('told')
       sfx('take')
       eye.mark(index, PHASES[phase].color)
       note.textContent = `Doğru: ${PHASES[phase].sign}.`
-      await timeline.wait(.9)
+      await timeline.wait(.7)
     }
     eye.look(null)
   }
@@ -212,7 +224,7 @@ export function createDivisionScene() {
     eye.clearMarks()
     eye.zoom(.4)
     let done = 0
-    await timeline.tween(4.5, t => {
+    await timeline.tween(3, t => {
       while (done < t * COUNT) {
         const { phase } = cells[done]
         counts[phase]++
@@ -237,7 +249,7 @@ export function createDivisionScene() {
   async function watchCycle(bench) {
     const film = { hour: 0 }
     eye.film = film
-    await bench.timeline.tween(15, t => { film.hour = t * HOURS }, t => t)
+    await bench.timeline.tween(8, t => { film.hour = t * HOURS }, t => t)
   }
 
   async function run(bench) {
@@ -282,16 +294,27 @@ export function createDivisionScene() {
         pad.mission(`${title} bul`, `Aradığın: <b>${sign.toLocaleLowerCase('tr')}</b>. O hücreye tıkla.`, 'Görüntüyü sürükleyebilir, tekerlekle büyütebilirsin.')
         pad.tasks(FINDS.map(id => PHASES[id].name))
         for (let i = 0; i < FINDS.indexOf(phase); i++) pad.tick()
+        let misses = 0
+        // Puts a frame around one right cell and brings it to the middle.
+        const tell = () => {
+          const index = cells.findIndex(cell => cell.phase === phase)
+          eye.mark(index, '#14202e')
+          eye.look(index)
+          return `Söyleyeyim: çerçeve içine aldığım hücre ${title.toLocaleLowerCase('tr')}. Ona tıkla.`
+        }
+        bench.help(tell, tell)
         await stoppable(new Promise(resolve => {
           eye.onCell = index => {
             const found = cells[index].phase
             if (found === phase) {
               eye.mark(index, color)
+              eye.look(null)
+              bench.help()
               eye.onCell = null
               return resolve()
             }
             sfx('land')
-            say(WRONG[found] + ' Hadi tekrar dene!', 'thinking')
+            say(++misses < 2 ? WRONG[found] + ' Hadi tekrar dene!' : tell(), 'thinking')
           }
         }))
         sfx('take')

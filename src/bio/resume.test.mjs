@@ -133,6 +133,9 @@ try {
         await page.waitForTimeout(2500)
         await page.screenshot({ path: `${process.env.SHOTS}/${id}-${stage}.png` })
       }
+      // Nobody clicks for 20 seconds: Can says what to do.
+      const plain = { 'bio-lab': [2, 'çerçeve içine aldığım hücre'], 'plant-lab': [5, 'Cetvelin üstündeki lambaya tıkla'], 'field-lab': [1, 'bölgesine tıkla'] }[id]
+      if (stage === plain[0]) await page.locator('.hud-say', { hasText: plain[1] }).waitFor()
       if (id === 'field-lab' && stage === 3) for (const region of ['Ova', 'Yamaç', 'Orman']) {
         // Nothing was clicked: the missing species light up, then the trap gives them.
         await title(page, 'Türleri say: ' + region)
@@ -147,9 +150,11 @@ try {
       }
       if (id === 'bio-lab' && stage === 3) {
         await page.locator('.eye-sort button', { hasText: 'Profaz' }).click() // The wrong one: the first cell stays.
-        await page.locator('.eye-sort p', { hasText: '1 / 5' }).waitFor()
-        for (const [i, name] of ['Metafaz', 'İnterfaz', 'Telofaz', 'Profaz', 'Anafaz'].entries()) {
-          await page.locator('.eye-sort p', { hasText: `${i + 1} / 5` }).waitFor()
+        await page.locator('.eye-sort p', { hasText: '1 / 3' }).waitFor()
+        await page.locator('.eye-sort button', { hasText: 'Anafaz' }).click() // The second one: Can gives the answer.
+        await page.locator('.eye-sort .told', { hasText: 'Metafaz' }).waitFor()
+        for (const [i, name] of ['Metafaz', 'İnterfaz', 'Telofaz'].entries()) {
+          await page.locator('.eye-sort p', { hasText: `${i + 1} / 3` }).waitFor()
           await page.locator('.eye-sort button', { hasText: name }).click()
         }
       }
@@ -170,6 +175,13 @@ try {
         assert.deepEqual((await entry()).rows.map(row => row.slice(2)), [[8, 8], [16, '–'], [32, '–'], [34, '–'], [34, 84]])
       }
       if (id !== 'plant-lab' && stage === 5) {
+        // Two wrong answers: the topic first, then the right one by name.
+        const wrong = page.locator('.pd-options button:not(:disabled)', { hasNotText: lab.answers[0] }).first()
+        await wrong.click()
+        await page.locator('.ls-next').click()
+        await wrong.click()
+        await page.locator('.pd-options .told', { hasText: lab.answers[0] }).waitFor()
+        assert.equal(await page.locator('.ls').count(), 0)
         await answer(page, lab.answers[0])
         await press(page, id === 'bio-lab' ? /^Devam$/ : 'Gördüm')
         await finish(page, entry, lab)
