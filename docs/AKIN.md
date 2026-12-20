@@ -52,7 +52,7 @@ API anahtarı için `.env.example` dosyasını `.env` adıyla kopyala ve anahtar
 
 ## Yapay zeka aracına ilk komut (kopyala-yapıştır)
 
-> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/DURUM.md ve docs/AKIN.md dosyalarını oku. docs/design içindeki eski görselleri kullanma. Yalnızca src/teacher ve src/bio klasörlerine dokun ve modul-c dalında çalış. docs/AKIN.md içindeki "Görevlerin" listesini sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
+> Ben Akın. PROJE_BRIEF.md, CONTRACTS.md, AGENTS.md, docs/DESIGN.md, docs/DURUM.md ve docs/AKIN.md dosyalarını oku. Yalnızca src/teacher ve src/bio klasörlerine dokun ve modul-c dalında çalış. docs/AKIN.md içindeki "Görevlerin" listesini sırayla uygula. Her maddeden sonra /dev/teacher sayfasında dene, testleri çalıştır ve commit at. Sözleşme ya da ortak kod değişmesi gerekirse dur ve bana sor. API anahtarını asla istemci koduna koyma.
 
 Yeni oturum açınca şunu yaz: "AGENTS.md ve docs/AKIN.md dosyalarını oku, `git log` ile nerede kaldığımıza bak ve sıradaki maddeden devam et."
 
