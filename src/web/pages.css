@@ -22,7 +22,7 @@ figcaption { margin-top: 10px; color: var(--dim); font-size: 14px }
 .lb-progress { display: flex; gap: 4px; margin-top: 24px }
 .lb-progress button { flex: 1; max-width: 72px; height: 28px; padding: 0; border: 0; background: none }
 .lb-progress i, .lb-film-parts i { display: block; position: relative; height: 4px; border-radius: 2px; background: var(--field); overflow: hidden }
-.lb-progress [aria-current] i::after { content: ''; position: absolute; inset: 0; background: var(--p); transform: scaleX(var(--share)); transform-origin: left }
+.lb-progress i { transition: background-color .3s } .lb-progress [aria-current] i { background: var(--p) }
 
 .tabs button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--field); border-radius: 22px; background: var(--card); color: var(--ink); font-weight: 500; transition: background-color .2s, color .2s, border-color .2s }
 .tabs button:hover { border-color: var(--p) }

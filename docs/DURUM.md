@@ -280,6 +280,8 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 
 ## Akın (Can ile sohbet)
 
+- [x] Ana sayfadaki "Başka bir deney seç" çubuklarında seçili deneyin çubuğu tamamen renkli; eskiden sayaç gibi doluyor, fare üstündeyken ucunda kalıyordu.
+
 - [x] Ortak alt bilgiden etkinlik ve altyapı metni kaldırıldı.
 
 - [x] Koyu Dünya açılışı, diğer bölümlerde açık mavi tema ve 11 deney için yeni kapak görselleri.
