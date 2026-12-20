@@ -13,8 +13,6 @@
     "start": "node scripts/serve.mjs",
     "dev": "node --watch scripts/serve.mjs",
     "build": "node scripts/build.mjs",
-    "voice": "node scripts/record-voice.mjs",
-    "images": "node scripts/images.mjs",
     "test": "node test/unit.mjs && node src/web/web.test.mjs",
     "test:interface": "npm run build && node src/web/interface.test.mjs",
     "test:site": "node src/web/flows.test.mjs",

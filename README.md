@@ -74,16 +74,40 @@ Bir deney dört adımda ilerler:
 - **Gerçek veri:** Ekrandaki her sayı öğrencinin kendi ölçümünden gelir; uydurma puan ya da istatistik yok.
 - **Fırsat eşitliği:** Zayıf bilgisayarda görüntü kalitesi kendiliğinden düşer, sayfa yine akıcı çalışır.
 
-## Çalıştırma
+## Kurulum
 
-Node.js 22 veya üstü ve Chrome gerekir.
+Node.js 22 veya üstü ve güncel bir Chrome ya da Edge gerekir.
 
 ```sh
-npm run setup   # ilk kurulum
+npm run setup   # bağımlılıkları kurar, derler ve testleri çalıştırır
 npm start       # http://localhost:4173
 ```
 
+Ayarlar isteğe bağlıdır: `.env.example` dosyasını `.env` adıyla kopyalayıp doldurun.
+Ayar olmadan da bütün deneyler çalışır; Can yazılı kurallarla cevap verir.
+
 `npm run build` sonrasında `dist/index.html` çift tıklayarak, internet olmadan açılır.
+
+| Komut | Ne yapar |
+|---|---|
+| `npm start` | Yerel sunucuyu açar |
+| `npm run build` | Tek dosyalık, internetsiz çalışan sürümü üretir |
+| `npm test` | Birim testleri |
+| `npm run test:browser` | Deneyleri Chrome'da baştan sona oynayan tarayıcı testi |
+
+## Proje yapısı
+
+| Klasör | İçerik |
+|---|---|
+| `src/web` | Site: ana sayfa, katalog, Test çöz, öğrenci, öğretmen ve veli panelleri |
+| `src/core` | Ortak parçalar: sahne yöneticisi, üst çubuk, ses, kolay erişim |
+| `src/physics` | Fizik deneyleri |
+| `src/chem` | Kimya deneyi ve laboratuvar tableti |
+| `src/bio` | Biyoloji deneyleri |
+| `src/planet`, `src/hub` | Uzay deneyleri ve deney kataloğu |
+| `src/teacher` | Can: soru yanıtlama, ikna değerlendirmesi, öğretmen raporu |
+| `scripts` | Derleme ve yerel sunucu |
+| `test` | Birim ve tarayıcı testleri |
 
 ## Ekip
 
@@ -93,10 +117,12 @@ npm start       # http://localhost:4173
 | **Ahmet** | Fizik deneyleri |
 | **Akın** | Can, öğretmen ve veli paneli, biyoloji deneyleri |
 
-Ekip içi çalışma notları: [docs/DURUM.md](docs/DURUM.md)
-
 ## Emeği geçenler
 
 Altyapı **[AEGIS](https://github.com/Mnilax/aegis) by [Mnilax](https://x.com/mnilax)** projesinden
 uyarlandı ve değiştirildi. 3B motor: [Three.js](https://github.com/mrdoob/three.js) (MIT).
-Ayrıntılar: [CREDITS.md](CREDITS.md) · [LICENSE](LICENSE)
+Ayrıntılar: [CREDITS.md](CREDITS.md)
+
+## Lisans
+
+[LICENSE](LICENSE)
