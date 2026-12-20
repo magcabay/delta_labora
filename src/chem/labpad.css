@@ -149,3 +149,20 @@ dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinit
 }
 /* Can's talk button would lie over the card on a short screen; it comes back with the experiment. */
 .lab:has(.pd-sheet:not([hidden]) .pd-safety) .ask-open { visibility: hidden }
+
+/* A new measurement: a dot on the Veri tab and a short note over the tablet. */
+.labpad nav button.pd-fresh::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #e0702a; vertical-align: 2px; animation: pd-pulse 1s ease-in-out 3 }
+.labpad .pd-new { position: absolute; left: 12px; right: 12px; top: -52px; display: flex; align-items: center; gap: 8px; padding: 10px 14px; border: 0; border-radius: 12px; background: #0b1e3a; color: #fff; font: 500 14px/1.3 Inter, sans-serif; text-align: left; box-shadow: 0 10px 26px #0004; animation: pd-new-in .25s ease-out; cursor: pointer }
+.labpad .pd-new b, .labpad .pd-new span { flex: none; white-space: nowrap }
+.labpad .pd-new i { flex: 1; min-width: 0; overflow: hidden; font-style: normal; text-overflow: ellipsis; white-space: nowrap }
+.labpad .pd-new span { color: #7fd0ff; font-weight: 700 }
+@keyframes pd-new-in { from { opacity: 0; translate: 0 8px } }
+@keyframes pd-pulse { 50% { scale: 1.6 } }
+.pd-chart { max-width: 380px; margin: 14px 0 4px }
+.pd-chart figcaption { margin-bottom: 4px; color: #013d70; font-weight: 700; font-size: 14px }
+.pd-chart svg { display: block; width: 100%; height: auto; overflow: visible }
+.pd-chart line { stroke: #9aa8b8; stroke-width: 1 }
+.pd-chart line.zero { stroke-dasharray: 3 3 }
+.pd-chart text { fill: #5a6878; font: 500 10px Inter, sans-serif }
+.pd-chart text.v { fill: #0b1e3a; font-weight: 700 }
+@media (prefers-reduced-motion: reduce) { .labpad nav button.pd-fresh::after, .labpad .pd-new { animation: none } }
