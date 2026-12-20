@@ -106,7 +106,7 @@ export function createLabPad({ stages, theory, columns, empty, plot, onSelect, o
     if (!page('data').hidden) return
     $('[data-tab="data"]').classList.add('pd-fresh')
     const note = $('.pd-new') ?? root.querySelector('.labpad').appendChild(Object.assign(document.createElement('button'), { type: 'button', className: 'pd-new' }))
-    note.innerHTML = `<b>Yeni ölçüm</b> ${cells.slice(0, 2).join(' · ')} <span>Veri’de gör →</span>`
+    note.innerHTML = `<b>Yeni ölçüm</b><i>${cells.slice(0, 2).join(' · ')}</i><span>Veri’de gör →</span>`
     note.onclick = () => { $('[data-tab="data"]').click(); note.remove() }
     clearTimeout(freshTimer)
     freshTimer = setTimeout(() => note.remove(), 4000)
