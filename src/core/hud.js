@@ -15,9 +15,9 @@ const markup = `
     <div><strong class="hud-brand">Labora</strong><span class="hud-title pill"></span></div></div>
     <ol class="hud-steps steps" hidden></ol>
     <button type="button" class="hud-name btn ghost" title="Profilim"></button>
-    <button type="button" class="hud-book btn ghost" title="Ölçümlerin, cevapların, evde gözlemlerin">Defterim</button>
-    <button type="button" class="hud-rate btn ghost" title="Can'ın konuşma hızı"></button>
-    <button type="button" class="hud-home btn">⌂ Deneyler (H)</button>
+    <button type="button" class="hud-book btn ghost" data-tip="Ölçümlerin, cevapların ve evde gözlemlerin burada">Defterim</button>
+    <button type="button" class="hud-rate btn ghost" data-tip="Can'ın konuşma hızı: tıkla, değişsin"></button>
+    <button type="button" class="hud-home btn" data-tip="Deneyi bırakıp listeye dön">⌂ Deneyler (H)</button>
     <button type="button" class="hud-about btn ghost">Hakkında</button>
   </header>
   <p class="hud-say panel" role="status" hidden><b>Can</b><span></span></p>
@@ -42,6 +42,37 @@ function createHud() {
   const warp = createWarp(fade.querySelector('canvas'))
   let toastTimer
   $('.hud-rate').after(easeButton('hud-ease btn ghost'))
+  $('.hud-ease')?.setAttribute('data-tip', 'Kolay erişim: büyük yazı, kolay okuma, sessiz mod')
+  // In the first laboratory a short note says what the small buttons do; it goes by itself.
+  const TIPS = 'labora-hud-tips'
+  const firstLab = new MutationObserver(() => {
+    const scene = document.body.dataset.scene
+    if (!scene || scene === 'hub' || navigator.webdriver) return
+    firstLab.disconnect()
+    try { if (localStorage.getItem(TIPS)) return; localStorage.setItem(TIPS, '1') } catch { return }
+    const note = Object.assign(document.createElement('div'), { className: 'hud-tips panel', role: 'note' })
+    note.innerHTML = '<b>Üstteki düğmeler</b><span><b>Defterim</b> ölçümlerin ve cevapların</span><span><b>Ses 1×</b> Can\'ın konuşma hızı</span><span><b>Aa</b> büyük ve kolay okunan yazı</span><span><b>⌂ Deneyler</b> listeye dönüş</span><button type="button" class="btn">Tamam</button>'
+    const close = () => note.remove()
+    note.querySelector('button').onclick = close
+    setTimeout(close, 12000)
+    document.body.append(note) // Above the laboratory, which covers the top bar's layer.
+  })
+  firstLab.observe(document.body, { attributes: true, attributeFilter: ['data-scene'] })
+  // The words of a small button, at once on hover or keyboard focus, above everything.
+  const tip = Object.assign(document.createElement('p'), { className: 'hud-tipbox', hidden: true })
+  tip.setAttribute('role', 'tooltip')
+  document.body.append(tip)
+  const showTip = event => {
+    const button = event.target.closest?.('[data-tip]')
+    if (!button) return
+    const box = button.getBoundingClientRect()
+    tip.textContent = button.dataset.tip
+    tip.hidden = false
+    tip.style.top = box.bottom + 8 + 'px'
+    tip.style.right = Math.max(8, innerWidth - box.right) + 'px'
+  }
+  const hideTip = () => { tip.hidden = true }
+  for (const [kind, action] of [['pointerover', showTip], ['focusin', showTip], ['pointerout', hideTip], ['focusout', hideTip], ['click', hideTip]]) $('.hud-top').addEventListener(kind, action)
   $('.hud-about').onclick = () => $('.about').showModal()
   // speech.js imports this file, so its functions are only called after both have loaded.
   const rate = $('.hud-rate'), drawRate = value => { rate.textContent = `Ses ${String(value).replace('.', ',')}×` }
