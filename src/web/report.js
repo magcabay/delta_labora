@@ -33,7 +33,7 @@ export function clean(data) {
 
 /** Everything the panels show. Scores and times only come from pages that really have them. */
 export function summary(raw) {
-  const data = clean(raw), list = withState(data), done = list.filter(({ state }) => state.status === 'done'), open = list.filter(({ state }) => state.status === 'open').sort((a, b) => b.state.date - a.state.date)
+  const data = clean(raw), list = withState(data), done = list.filter(({ state }) => state.status === 'done'), open = list.filter(({ state, soon }) => state.status === 'open' && !soon).sort((a, b) => b.state.date - a.state.date)
   const pages = Object.entries(data.journal).map(([key, page]) => ({ key, choice: findPage(key), ...page })).sort((a, b) => b.date - a.date)
   const scores = done.map(({ state }) => count(state.score)).filter(value => value !== undefined)
   const seconds = pages.reduce((sum, page) => sum + (page.seconds ?? minutes(page.time)), 0)
