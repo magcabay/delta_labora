@@ -1,7 +1,7 @@
 // Server only. Never import this file from browser code: it reads TEACHER_API_KEY.
 import { GUIDES, TOPICS, fold } from '../concepts.js'
 import { OWN_EXPERIMENT, STEPS, UNSAFE, openQuestion, readScenario } from '../whatif.js'
-import { AGAIN, answerLocally, coveredSoFar, knownQuestion, objection, proven, repeatsOption, required, score } from '../judge.js'
+import { AGAIN, answerLocally, byRules, coveredSoFar, knownQuestion, objection, proven, repeatsOption, required, score } from '../judge.js'
 import { isCircuit, isFall, named } from '../results.js'
 
 const API_URL = 'https://api.anthropic.com/v1/messages'
@@ -270,7 +270,9 @@ export async function handleTeacher(body) {
   })
   if (!answer) return written
   if (!Array.isArray(answer.covered) || (!local && !Array.isArray(answer.contradicted))) throw Error('Model answer has the wrong shape')
-  const found = repeatsOption(studentMessage, question) ? [] : proven(concepts, answer.covered, studentMessage, experimentResult)
+  // The model quotes the student; a short answer to Can's own question has too few words to quote, so the
+  // written rules read it too. Without this Can asked the same question again after the right answer.
+  const found = repeatsOption(studentMessage, question) ? [] : [...new Set([...proven(concepts, answer.covered, studentMessage, experimentResult), ...byRules(concepts, studentMessage, history)])]
   const now = score(concepts, [...before, ...found].filter(id => local || !answer.contradicted.includes(id)))
 
   // The words must agree with the decision that the code made.
