@@ -1,0 +1,7 @@
+.pd-medal { display: flex; align-items: center; gap: 16px; margin: 0 0 14px; padding: 14px 18px; border-radius: 18px; background: linear-gradient(135deg, #fff8e1, #eef4fb) }
+.pd-medal-icon { flex: none; animation: pd-medal .9s cubic-bezier(.2, 1.6, .4, 1) both }
+.pd-medal b { display: block; color: #013d70; font-size: 20px }
+.pd-medal small { color: #5b6b7d; font-size: 15px }
+@keyframes pd-medal { from { transform: scale(.2) rotate(-40deg); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .pd-medal-icon { animation: none } }
+.cert .rp-sheets canvas { width: min(560px, 100%) }
