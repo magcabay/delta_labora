@@ -1,5 +1,27 @@
 # Siteyi yayına alma
 
+## Seçilen yol: Google Cloud Run
+
+Sunucu: **Cloud Run** (Gemini anahtarıyla aynı Google projesi, "Default Gemini Project"). Veritabanı: **Supabase**. Hazır dosya: `Dockerfile` (yerelde derlendi ve denendi).
+
+Ücret: projede ödeme hesabı bağlı olmalı; ayda 2 milyon istek ve bolca işlemci süresi ücretsiz, bu trafik onun çok altında. İstek yokken kapanır, uyanması birkaç saniye ("Laboratuvar hazırlanıyor" ekranı görünür).
+
+1. **Supabase**: proje aç (bölge Frankfurt) → Project Settings → Database → Connection string (URI, *Session pooler*). Bu adres şifredir: sohbete, GitHub'a yazma.
+2. **Cloud Run** (console.cloud.google.com/run) → *Deploy container* → *Continuously deploy from a repository* → *Set up with Cloud Build*:
+   - GitHub'ı bağla, depo `sanal-laboratuvar`, dal `^main$`, Build type **Dockerfile** (yol `/Dockerfile`).
+   - Service name `labora`, bölge `europe-west1`, Authentication: **Allow public access**.
+   - Billing: *Request-based*. Scaling: en az **0**, en çok **2** kopya (masrafı sınırlar).
+   - Container → port **8080**, bellek **1 GiB**, CPU 1.
+   - Variables: `TEACHER_MODEL=gemini-3.5-flash-lite`, `AI_PER_DAY=450`, `TEACHER_API_KEY`, `DATABASE_URL` (Supabase), `PUBLIC_URL` (bir sonraki adımda).
+3. Create → birkaç dakika sonra adres çıkar: `https://labora-….run.app`. Bu adresi `PUBLIC_URL` olarak ekle (Edit & deploy new revision).
+4. Dene: kayıt ol → çıkış → giriş → bir deney aç → Can'a soru sor. Sağlık: `/saglik` → `ok`.
+5. **Sunum günü:** Edit → Scaling → en az **1** kopya: hiç uyumaz (gün boyu birkaç lira). Sunumdan sonra 0'a geri al.
+6. Yeni sürüm: `main`'e her birleştirme kendiliğinden dağıtılır.
+
+Aşağıdaki "Bilmeniz gerekenler", Supabase ve Google girişi aynen geçerli; "Render'a" yazan yerlerde Cloud Run → Edit → Variables kullanın, redirect adresi `https://labora-….run.app/api/account/google/callback` olur.
+
+## Eski yol: Render
+
 Sunucu: **Render** (ücretsiz web servisi). Veritabanı: **Neon** (ücretsiz Postgres). İkisi de GitHub hesabıyla açılır. Ayarlar hazır: `render.yaml`, `src/web/server/store.mjs`.
 
 1. **Neon** (neon.com): proje aç, bölge Frankfurt. "Connection string" adresini kopyala. Bu adres şifredir: sohbete, GitHub'a yazma.
