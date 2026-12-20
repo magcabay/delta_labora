@@ -7,6 +7,7 @@ import { STOP, createTimeline, loadKit } from '../chem/kit.js'
 import { remind, teach } from '../chem/lesson.js'
 import { createLabPad } from '../chem/labpad.js'
 import { createLabRoom } from '../chem/lab-room.js'
+import { STUDY } from '../chem/study-data.js'
 import { createCan } from '../core/can.js'
 import { save } from '../core/journal.js'
 import { disposeTree } from '../core/room.js'
@@ -35,6 +36,8 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     const { resolve } = picking
     picking = null
     focus = -1
+    // Who takes something knows how it works; the card would cover the cells in the microscope.
+    bench.pad.root.querySelector('.pd-howto button')?.click()
     resolve(key)
     return true
   }
@@ -116,6 +119,9 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     stop()
     bench.pad.open()
     bench.pad.root.classList.remove('exam')
+    // The card for the first visit also names walking and the wheel; at this bench the student stays in one place.
+    const howTo = bench.pad.root.querySelector('.pd-howto ul')
+    if (howTo) howTo.innerHTML = '<li><b>Sürükle:</b> etrafına bak</li><li><b>Tıkla:</b> aleti al</li><li><b>Ok tuşları ve Enter:</b> aleti klavyeyle seç</li><li><b>Görev kartı</b> sıradaki adımı söyler</li>'
     chat.reset()
     bench.pad.held(null)
     bench.pad.tasks([])
@@ -216,6 +222,12 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
         onStep(by) { if (open().length) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + open().length) % open().length }
       })
       bench.pad.root.classList.add('bench')
+      // Without formulas and a test of its own (src/chem/study-data.js) that button would open nothing.
+      const { sheet } = bench.pad
+      if (!STUDY[id]) bench.pad.sheet = (...content) => {
+        sheet(...content)
+        for (const button of bench.pad.root.querySelectorAll('.pd-sheet .pd-actions button')) if (button.textContent === 'Formüller ve test') button.remove()
+      }
       // Letters typed for Can or into the notebook are no shortcuts: an "h" must not leave the laboratory.
       bench.pad.root.addEventListener('keydown', event => { if (event.target.matches('textarea, input:not([type="range"])')) event.stopPropagation() })
       build(bench, kit)

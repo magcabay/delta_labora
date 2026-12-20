@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { quiet } from '../../scripts/quiet.mjs'
 import { TESTS, examOf } from '../chem/exam.js'
+import { STUDY } from '../chem/study-data.js'
 import { EXAM } from './exam.js'
 
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -77,6 +78,9 @@ try {
     await page.locator('.pd-sheet button', { hasText: 'Sonra deneyeceğim' }).click()
     await page.locator('.pd-sheet h2', { hasText: 'Puanın' }).waitFor()
     assert.match(await page.locator('.pd-sheet').innerText(), new RegExp(said))
+    // Without data of its own the button would open nothing.
+    const id = await page.evaluate(() => document.body.dataset.scene)
+    assert.equal(await page.locator('.pd-sheet button', { hasText: 'Formüller ve test' }).count(), STUDY[id] ? 1 : 0, id)
     const { done, exam } = await entry()
     assert.deepEqual([done, exam], [true, `${questions.length}/${questions.length}`])
   }
@@ -95,7 +99,9 @@ try {
       await slider.evaluate((input, at) => { input.value = at; input.dispatchEvent(new Event('input')) }, at)
       await press(page, '1 dakika say')
     }
+    await page.locator('.pd-howto', { hasText: 'Ok tuşları ve Enter' }).waitFor()
     await take('Su bitkisini')
+    await page.locator('.pd-howto').waitFor({ state: 'detached' })
     await take('Lambayı yak')
     await answer(page, 'Oksijen')
     for (let at = 0; at < 5; at++) await count(at)
