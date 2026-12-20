@@ -138,7 +138,6 @@ export function createCircuitScene() {
     pad.progress(Math.min(1, ++done / TASKS))
     pad.tick()
   }
-  const world = (x, y, z) => rig.localToWorld(new T.Vector3(x, y, z))
 
   // ---- The board -----------------------------------------------------------------------------
   function build(kit) {
@@ -331,14 +330,18 @@ export function createCircuitScene() {
     hand.pose('relaxed')
     retreat()
   }
+  /** Changes the fuse: the pinching fingertips close on the top of its glass, as when a part is taken, never in the board. */
   async function newFuse() {
+    const fuse = items.get('fuse').object, at = rig.localToWorld(fuse.position.clone())
+    const glass = { grip: Math.max(.02, box.setFromObject(fuse).max.y - at.y) }
     hand.pose('pinch')
-    await reach(world(FUSE.x, .1, FUSE.z), .5)
-    await reach(world(FUSE.x, .05, FUSE.z), .3)
+    await pinchAt(glass, at, .06, .5)
+    await pinchAt(glass, at, 0, .3)
     fuseOk = true
     sfx('click')
     evaluate()
     hand.pose('relaxed')
+    await pinchAt(glass, at, .06, .25)
     retreat()
   }
   /** Puts a part straight into a slot or probe, without the hand. */
