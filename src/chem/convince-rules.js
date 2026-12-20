@@ -12,8 +12,10 @@ export function judge(ideas, message, before = []) {
   const covered = ideas.map((_, i) => i).filter(i => before.includes(i) || (enough && ideas[i].when.test(said) && !ideas[i].not?.test(said)))
   const missing = ideas.findIndex((_, i) => !covered.includes(i))
   if (missing < 0) return { covered, reply: '' }
-  const { recap, ask } = ideas[missing], start = covered.length > before.length ? 'Bunu kabul ediyorum! Ama bir neden eksik.' : enough ? 'Henüz ikna olmadım.' : 'Biraz daha uzun anlat.'
-  return { covered, reply: `${start} ${recap} Hadi tekrar dene: ${ask}` }
+  const { recap, ask } = ideas[missing], accepted = covered.length > before.length
+  // After an accepted idea Can asks the next question; "try again" is only for an answer he did not take.
+  if (accepted) return { covered, reply: `Bunu kabul ediyorum! Peki, ${ask}` }
+  return { covered, reply: `${enough ? 'Henüz ikna olmadım.' : 'Biraz daha uzun anlat.'} ${recap} Hadi tekrar dene: ${ask}` }
 }
 
 export const PROOFS = {

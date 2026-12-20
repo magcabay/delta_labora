@@ -290,6 +290,9 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       sheet.innerHTML = `<h2>${title}</h2><p class="pd-safe">${safe}</p><ol>${steps.map(text => `<li>${text}</li>`).join('')}</ol><label>${ask}<textarea rows="3" maxlength="600"></textarea></label><div class="pd-actions"><button type="button" class="pd-main">Gözlemimi kaydet</button><button type="button">Sonra deneyeceğim</button></div>`
       const field = sheet.querySelector('textarea'), [save, later] = sheet.querySelectorAll('button')
       field.value = saved
+      // The sheet starts at its title, also when the browser moves the focus into the field.
+      sheet.scrollTop = 0
+      requestAnimationFrame(() => { sheet.scrollTop = 0 })
       return new Promise(resolve => {
         save.onclick = () => {
           if (!field.value.trim()) return field.focus()
