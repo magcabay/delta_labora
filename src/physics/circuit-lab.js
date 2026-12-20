@@ -30,6 +30,8 @@ const VIEWS = {
   bench: { eye: [.04, 1.38, .5], look: [-.1, .9, -.4], fov: 50 },
   close: { eye: [.1, 1.3, .3], look: [.02, .93, -.4], fov: 38 }
 }
+// Under the tips of thumb, index and middle finger in the pinch pose, in the hand's own space: the top of a held part is here.
+const GRIP = new T.Vector3(-.015, -.03, .035)
 const SAFE = 8, PART = 1.3 // Parts are drawn a little larger than the board so they read from the bench
 const LOOP = { left: -.6, right: .6, back: -.1, front: .34 }, TRAY = -.42, DOTS = 28
 /** Where parts plug in, in the order the current goes round from the + end of the cell. */
@@ -121,7 +123,7 @@ function schematic() {
  */
 export function createCircuitScene() {
   const group = new T.Group(), rig = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
-  const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), held = new T.Vector3(), eye = new T.Vector3(...VIEWS.intro.eye), items = new Map()
+  const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), held = new T.Vector3(), pinch = new T.Vector3(), facing = new T.Quaternion(), eye = new T.Vector3(...VIEWS.intro.eye), items = new Map()
   let ctx, room, can, hand, left, pad, chat, dots, fuseGlass, fuseWire, screen, fov = 62
   let picking = null, carry = null, hover = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, view = 'bench', close = false, quiz = null, live = false, done = 0, flash = 0, flow = 0, guess = 0
   let stops = [], back = false // back: going on from the step saved in Defterim
@@ -270,12 +272,19 @@ export function createCircuitScene() {
     await timeline.wait(seconds)
   }
   const retreat = () => { hand.goal.rest = true }
+  /** Brings the pinching fingertips `lift` above the top of the part standing at `at`. */
+  function pinchAt(part, at, lift, seconds) {
+    hand.root.getWorldQuaternion(facing)
+    return reach(at.clone().add(spot.set(0, part.grip + lift, 0)).sub(pinch.copy(GRIP).applyQuaternion(facing)), seconds)
+  }
   /** The hand takes a part and puts it where it belongs: a slot, a probe or back on the tray. */
   async function move(part, to) {
     const from = rig.localToWorld(part.group.position.clone())
+    // Height of the part: the fingertips close on its top, never lower than 2 cm above the board.
+    part.grip = Math.max(.02, box.setFromObject(part.group).max.y - from.y)
     hand.pose('flat')
-    await reach(from.clone().add(spot.set(0, .09, .03)), .55)
-    await reach(from.clone().add(spot.set(0, .035, .02)), .3)
+    await pinchAt(part, from, .06, .55)
+    await pinchAt(part, from, 0, .3)
     hand.pose('pinch')
     sfx('take')
     pad.held(part.name)
@@ -290,9 +299,9 @@ export function createCircuitScene() {
     carry = part
     const target = to === 'home' ? part.home : (SLOTS[to] ?? PROBES[to])
     const goal = rig.localToWorld(new T.Vector3(target.x, 0, target.z))
-    await reach(from.clone().add(spot.set(0, .12, .03)), .3)
-    await reach(goal.clone().add(spot.set(0, .12, .03)), .6)
-    await reach(goal.clone().add(spot.set(0, .04, .02)), .3)
+    await pinchAt(part, from, .08, .3)
+    await pinchAt(part, goal, .08, .6)
+    await pinchAt(part, goal, 0, .3)
     carry = null
     part.group.rotation.y = to === 'home' ? 0 : SLOTS[to]?.turn ?? 0
     if (to === 'home') part.group.position.copy(part.home)
@@ -305,7 +314,7 @@ export function createCircuitScene() {
     sfx('click')
     pad.held(null)
     hand.pose('relaxed')
-    await reach(goal.clone().add(spot.set(0, .1, .06)), .25)
+    await pinchAt(part, goal, .06, .25)
     retreat()
     evaluate()
   }
@@ -822,9 +831,10 @@ export function createCircuitScene() {
       hand.update(dt, camera)
       left.update(dt, camera)
       if (carry) {
-        // The part hangs under the pinching fingers.
-        rig.worldToLocal(hand.root.localToWorld(held.set(0, -.03, -.06)))
-        carry.group.position.set(held.x, held.y - .03, held.z)
+        // The part hangs under the pinching fingertips, held by its top.
+        hand.root.localToWorld(held.copy(GRIP)).y -= carry.grip
+        rig.worldToLocal(held)
+        carry.group.position.copy(held)
       }
 
       // The lamp glows with the power I²R, the dots run with the current, the lever swings.
