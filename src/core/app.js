@@ -84,7 +84,8 @@ export async function createApp({ scenes, overlays, start, params, bus = createB
     if (input.pressed('KeyH')) goHome()
     if (input.pressed('KeyP')) profile()
     manager.update(dt)
-    if (!manager.covered) view.render(dt) // A page hides the canvas: save the battery.
+    // A page, the report, the certificate or the formulas hide the room: drawing it behind them only makes them stutter.
+    if (!manager.covered && !document.querySelector('dialog.rp[open], dialog.study[open]')) view.render(dt)
     input.endFrame()
   })
   await manager.goto({ to: start, params })

@@ -26,9 +26,20 @@ function solveInLab(page, id, back) {
   waiting?.remove()
   waiting = Object.assign(document.createElement('aside'), { className: 'st-waiting' })
   waiting.innerHTML = `<p><b>Sorunun cevabını ara</b>${escape(TRY[id])}</p>`
-  waiting.append(button('Soruya dön', () => { waiting.remove(); waiting = null; back() }, true))
+  const mine = waiting, drop = () => { mine.remove(); watch.disconnect(); if (waiting === mine) waiting = null }
+  const shut = Object.assign(button('×', drop), { className: 'st-shut', title: 'Kapat' })
+  shut.setAttribute('aria-label', 'Uyarıyı kapat')
+  waiting.append(button('Soruya dön', () => { drop(); back() }, true), shut)
   waiting.addEventListener('keydown', event => event.stopPropagation())
   document.body.append(waiting)
+  // The note belongs to the laboratory: once the student has been there and leaves, it goes too.
+  let arrived = false
+  const watch = new MutationObserver(() => {
+    const inLab = document.querySelector('dialog.lab[open]') !== null
+    if (inLab) arrived = true
+    else if (arrived) drop()
+  })
+  watch.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open', 'data-scene'] })
   travel(page)
 }
 

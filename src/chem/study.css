@@ -63,3 +63,4 @@ body:has(dialog:modal) .st-waiting { visibility: hidden }
   .study dl div, .st-plan li { grid-template-columns: 1fr; gap: 4px }
   .st-levels li { grid-template-columns: 1fr 70px 50px }
 }
+.st-waiting .st-shut { padding: 6px 12px; background: none; color: #3a4d61; font-size: 22px; line-height: 1 }
