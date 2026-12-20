@@ -9,6 +9,7 @@ import { CARDS, QUESTIONS, questionsFor } from './questions.js'
 import { fallen, fallTime } from './replay.js'
 import { QUICK, heardOption, quickQuestion } from './quick.js'
 import { handleTeacher } from './server/handler.mjs'
+import { dropRepeated } from './server/ask.mjs'
 import { OWN_EXPERIMENT, ownExample, readScenario } from './whatif.js'
 
 const RESULTS = {
@@ -406,4 +407,10 @@ console.log('Teacher checks passed.')
   for (const [text, asked, right] of [['yüzeyinde dolaşıyor', where, true], ['toğrağa gitti topraklama sayesinde', gone, true], ['içeri girdi', gone, false], ['yüzeyde kalmaz', where, false]]) {
     assert.equal(byRules(GUIDES.faraday.concepts, text, can(asked)).includes('yuk_dis_yuzeyde'), right, text)
   }
+}
+
+{ // Bana sor: Can does not ask the same closing question twice.
+  const history = [{ role: 'can', text: 'Yavaşlama yönü değiştirir. Sence ışık normale yaklaşır mı, yoksa uzaklaşır mı?' }]
+  assert.equal(dropRepeated('Normal, yüzeye dik çizgidir. Peki ışık suya eğik girince normale yaklaşır mı, yoksa uzaklaşır mı?', history), 'Normal, yüzeye dik çizgidir.')
+  assert.equal(dropRepeated('Normal, yüzeye dik çizgidir. Sence normal neden dik çizilir?', history), 'Normal, yüzeye dik çizgidir. Sence normal neden dik çizilir?')
 }
