@@ -28,7 +28,7 @@ import { drawBriefing } from './briefing.js'
 
 // The story of the experiment, as a call for help.
 
-const BENCH = DISH.y, FOV = 50, TASKS = 27, SAFE = 8 // px: a longer move of the mouse turns the view.
+const BENCH = DISH.y, FOV = 50, TASKS = 24, SAFE = 8 // px: a longer move of the mouse turns the view.
 // Where the student stands and looks. A change of the view is a walk.
 const VIEWS = {
   door: { eye: [-.3, 1.62, 3.7], look: [-.3, 1.4, -1] },
@@ -221,7 +221,18 @@ export function createChemScene() {
     if (object) group.attach(object)
   }
   /** Waits until the student picks this object. */
-  const click = id => new Promise((resolve, reject) => { goal = { id, resolve, reject } })
+  // Waits for the student to pick the item. Lost for 15 s, Can names it, again every 20 s.
+  const click = id => new Promise((resolve, reject) => {
+    const scene = document.body.dataset.scene
+    let timer = 0
+    const nudge = () => {
+      if (goal?.id !== id || document.body.dataset.scene !== scene) return
+      say(id === 'walk' ? `Yerdeki mavi halkaya tıkla ya da Enter'a bas: ${items.get(id).name.toLocaleLowerCase('tr')} tarafına yürüyelim.` : `Şimdi ${items.get(id)?.name.toLocaleLowerCase('tr') || 'parlayan nesne'} lazım: parlayana tıkla ya da Enter'a bas.`, 'thinking')
+      timer = setTimeout(nudge, 20000)
+    }
+    timer = setTimeout(nudge, 15000)
+    goal = { id, resolve: value => { clearTimeout(timer); resolve(value) }, reject: error => { clearTimeout(timer); reject(error) } }
+  })
   function choose(id) {
     if (!id || pad.paused || !live) return
     if (id.startsWith('go-')) {
@@ -320,8 +331,6 @@ export function createChemScene() {
     room.show(null)
     say(`${ctx.store.name || 'Arkadaşım'}, bence üçü de suda aynı davranır. Atarsın, dibe batar. Bu kadar!`, 'stubborn')
     guess = await ask({ title: 'Önce tahmin et', stem: 'Hangi metal suda en şiddetli tepkimeyi verir?', options: GUESSES, open: true })
-    step()
-    await ask({ title: 'Neden böyle düşündün?', stem: 'Tahmininin gerekçesini seç. Deneyin sonunda ona geri döneceğiz.', options: ['Atomu daha büyük', 'Daha hafif bir metal', 'Hepsi aynı ailede', 'Emin değilim, deneyip göreceğim'], open: true })
     step()
   }
   async function wash() {
@@ -570,7 +579,7 @@ export function createChemScene() {
       pad.tasks(list)
     }
     pad.progress(0)
-    stage(0, 'Deneyi tanı', 'Tahmin et', 'Nedenini söyle')
+    stage(0, 'Deneyi tanı', 'Tahmin et')
     await present()
     stage(1, 'Önlüğünü giy', 'Ellerini yıka', 'Gözlüğünü tak', 'Eldivenini giy')
     if (dressed) done += 4
@@ -579,29 +588,19 @@ export function createChemScene() {
     stage(2, 'Su kabını al', 'Suyu dök', 'Belirteci al', 'Üç damla damlat')
     await pour()
     await indicate()
-    stage(3, 'Lityum parçası al', 'Suya bırak ve izle', 'Rengi açıkla', 'Neden batmadı?')
+    stage(3, 'Lityum parçası al', 'Suya bırak ve izle', 'Rengi açıkla')
     await drop('lithium')
     await ask({
       recap: 'Asit H⁺, baz OH⁻ verir. Metal sudan hidrojeni koparınca geriye OH⁻ kalır.', title: 'Ne oldu?', stem: 'Lityumun geçtiği yerlerde su pembe oldu. Bu ne anlatır?', options: ['Suda asit oluştu', 'Suda baz oluştu', 'Lityum pembe bir metaldir'], correct: 1,
       why: ['Fenolftalein asitte renksiz kalır.', 'Doğru. Fenolftalein bazda pembeleşir: suda lityum hidroksit oluştu.', 'Kavanoza bak: lityum gri renkli.']
     })
     step()
-    await ask({
-      recap: 'Yüzmek yoğunluk işidir. Sudan az yoğun olan yüzer, çok yoğun olan batar.', title: 'Neden batmadı?', stem: 'Can “dibe batar” demişti. Lityum neden suyun üstünde kaldı?', options: ['Yoğunluğu sudan az', 'Suyla hiç karışmadığı için', 'Metaller hep yüzer'], correct: 0,
-      why: ['Doğru. Lityumun yoğunluğu 0,53 g/cm³, suyunki 1 g/cm³.', 'Karışmayan şeyler de batabilir: taş gibi.', 'Demir bir çiviyi düşün: batar.']
-    })
-    step()
-    stage(4, 'Sodyum parçası al', 'Suya bırak ve izle', 'Gazı bul', 'Nasıl kaydı?')
+    stage(4, 'Sodyum parçası al', 'Suya bırak ve izle', 'Gazı bul')
     await refresh()
     await drop('sodium')
     await ask({
       recap: 'Gaz, tepkimeye giren maddelerden gelir. Suda yalnız hidrojen ve oksijen var; karbon yoksa karbondioksit çıkamaz.', title: 'Hangi gaz?', stem: 'Metal suyla tepkimeye girince çıkan kabarcıklar hangi gazdır?', options: ['Oksijen', 'Karbondioksit', 'Hidrojen'], correct: 2,
       why: ['Denkleme bak: 2Na + 2H₂O → 2NaOH + …', 'Ortamda karbon yok.', 'Doğru. Metal, sudaki hidrojeni açığa çıkarır.']
-    })
-    step()
-    await ask({
-      recap: 'Bir cisim ancak bir kuvvet onu iterse hızlanır. Metalin altından ne çıkıyordu?', title: 'Nasıl kaydı?', stem: 'Sodyuma kimse dokunmadı. Suyun üstünde nasıl hareket etti?', options: ['Çıkan gaz onu itti', 'Kabın camı onu çekti', 'Su akıyordu'], correct: 0,
-      why: ['Doğru. Altından çıkan hidrojen onu iter. Tepkimenin ısısı da sodyumu eritip top yapar.', 'Cam metali çekmez.', 'Su duruyordu, kabı kimse oynatmadı.']
     })
     step()
     stage(5, 'Potasyum parçası al', 'Suya bırak ve izle')

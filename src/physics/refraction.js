@@ -287,7 +287,14 @@ export function createRefractionScene() {
     pad.progress(index / STAGES.length)
   }
   /** Resolves when test() holds after the slider moved. */
-  const until = test => test() ? Promise.resolve() : stoppable(new Promise(resolve => { watch = () => { if (test()) { watch = null; resolve() } } }))
+  // A student who does not move for a while hears what to do next, again every 20 s.
+  const until = (test, hint) => test() ? Promise.resolve() : stoppable(new Promise(resolve => {
+    const scene = document.body.dataset.scene
+    let timer = 0
+    const nudge = () => { if (document.body.dataset.scene !== scene) return; say(hint, 'thinking'); timer = setTimeout(nudge, 20000) }
+    if (hint) timer = setTimeout(nudge, 15000)
+    watch = () => { if (test()) { clearTimeout(timer); watch = null; resolve() } }
+  }))
   /** A row of buttons under the slider; resolves with the pressed one's index, many times. */
   function buttons(labels, onPress) {
     const row = sliders.querySelector('.pd-row')
@@ -370,11 +377,11 @@ export function createRefractionScene() {
       retreat()
       pad.tick()
       const start = light.angle
-      await until(() => Math.abs(light.angle - start) >= 15)
+      await until(() => Math.abs(light.angle - start) >= 15, 'Tabletteki açı kaydırıcısını sağa ya da sola sürükle: lazer eğilsin.')
       pad.tick()
       sfx('take')
       say('Bak, ışın yüzeyde kırılıyor! Ama dur, belki yalnız eğik tutunca oluyordur. Lazeri dik tut.', 'thinking')
-      await until(() => light.angle < .5)
+      await until(() => light.angle < .5, 'Kaydırıcıyı en sola çek, açı 0° olsun.')
       pad.tick()
       sfx('take')
       await timeline.wait(.8)
@@ -384,12 +391,6 @@ export function createRefractionScene() {
         options: ['Işık suda havadakinden yavaş gider; ışının önce suya giren yanı yavaşlar ve ışın döner', 'Su ışığı aşağı doğru çeker', 'Işık bükülmedi, gözümüz yanıldı', 'Su ışığın bir kısmını yer, kalanı sapar'],
         why: ['Evet. Işık havada saniyede yaklaşık 300 000 km, suda 225 000 km gider. Hız değişince eğik gelen ışığın yönü de değişir.', 'Su ışığı çekmez; dik tuttuğunda ışın hiç sapmadı.', 'Işının izini açıölçerde gördün, gerçekten büküldü.', 'Biraz ışık soğrulur, ama yön değişiminin nedeni hızdır.'],
         recap: 'Işık havadan suya geçerken yavaşlar. Eğik gelen ışığın bir yanı önce yavaşladığı için ışın döner: buna kırılma denir.'
-      })
-      await ask({
-        title: 'Neden?', stem: 'Lazeri suya dik tutunca ışın neden hiç bükülmedi?',
-        options: ['Dik gelen ışığın iki yanı suya aynı anda girer, biri öne geçmez', 'Dik gelince ışık suda yavaşlamaz', 'Dik gelen ışık suya girmez, yansır', 'Lazer dik tutunca güçlenir'],
-        why: ['Doğru. Işık yine yavaşlar ama iki yanı birlikte yavaşladığı için yönü değişmez.', 'Yavaşlar; ama iki yanı birlikte yavaşladığı için dönmez.', 'Işığın çoğu suya girdi, dibe kadar gitti.', 'Lazerin gücü yönünü değiştirmez.'],
-        recap: 'Kırılma için ışığın eğik gelmesi gerekir. Dik gelen ışık yavaşlar ama yönü değişmez.'
       })
     }
 
@@ -430,12 +431,6 @@ export function createRefractionScene() {
         why: ['Evet. Bu sayıya kırılma indisi denir, n = c / v. Snell yasası: n₁ · sin θ₁ = n₂ · sin θ₂.', 'Suyun yoğunluğu 1 g/cm³; bu sayı ışığın hızıyla ilgili.', 'Tersine: ışık suda yavaşlar.', 'Her açıda aynı sayının çıkması bunun bir yasa olduğunu gösterir.'],
         recap: 'Snell yasası: n₁ · sin θ₁ = n₂ · sin θ₂. Suyun kırılma indisi 1,33; ışık suda havadakinden 1,33 kat yavaştır.'
       })
-      await ask({
-        title: 'Neden?', stem: 'Aynı açıda ışın yağda sudakinden daha çok büküldü. Neden?',
-        options: ['Işık yağda sudakinden de yavaş gider; yağın kırılma indisi daha büyük (1,47)', 'Yağ sudan ağır olduğu için', 'Yağ sarı olduğu için', 'Yağ ışığı yukarı iter'],
-        why: ['Evet. İndis büyüdükçe ışık daha çok yavaşlar ve normale daha çok yaklaşır.', 'Yağ sudan hafiftir, suyun üstünde yüzer. Bükülmeyi ağırlık değil, ışığın hızı belirler.', 'Renk, ışığın ne kadar büküleceğini belirlemez.', 'Işık yine aşağı, normale daha yakın gitti.'],
-        recap: 'Kırılma indisi büyüdükçe ışık o ortamda daha yavaş gider ve daha çok bükülür. Yağın indisi 1,47, suyunki 1,33.'
-      })
     }
 
     if (from < 4) {
@@ -449,10 +444,10 @@ export function createRefractionScene() {
       sfx('water')
       controls('<div class="pd-row"></div>')
       pad.tick()
-      await until(() => light.angle >= 30)
+      await until(() => light.angle >= 30, 'Kaydırıcıyı sağa sürükle, açıyı 30 derecenin üstüne çıkar.')
       pad.tick()
       say('Bu sefer ışık normalden uzaklaşıyor! Biraz daha büyüt.', 'thinking')
-      await until(() => outAngle() === null)
+      await until(() => outAngle() === null, 'Biraz daha büyüt: 49 dereceyi geçince ışık dışarı çıkamaz.')
       save()
       pad.tick()
       sfx('win')
@@ -475,7 +470,7 @@ export function createRefractionScene() {
       pad.tasks(['Parayı lazerle vur'])
       controls()
       say('Bak, dipte bir para var. Lazeri parayı gösterecek şekilde tut, ışık dümdüz gider, vurur!', 'happy')
-      await until(() => hit)
+      await until(() => hit, 'Lazeri paraya doğrultma; daha eğik tut. Kaydırıcıyı yavaş yavaş sağa çek, ışın paraya inince dur.')
       pad.tick()
       sfx('win')
       say(`Vurdu! Ama lazer parayı göstermiyordu… ${degrees(light.angle)} ile ışın yüzeyde kırılıp paraya indi.`, 'thinking')

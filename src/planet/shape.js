@@ -177,7 +177,14 @@ export function createShapeScene() {
     pad.progress(n / STAGES.length)
   }
   /** Resolves when test() holds after a slider moved. */
-  const until = test => stoppable(new Promise(resolve => { watch = key => { if (test(key)) { watch = null; resolve() } } }))
+  // A student who does not move for a while hears what to do next, again every 20 s.
+  const until = (test, hint) => stoppable(new Promise(resolve => {
+    const scene = document.body.dataset.scene
+    let timer = 0
+    const nudge = () => { if (document.body.dataset.scene !== scene) return; say(hint, 'thinking'); timer = setTimeout(nudge, 20000) }
+    if (hint) timer = setTimeout(nudge, 15000)
+    watch = key => { if (test(key)) { clearTimeout(timer); watch = null; resolve() } }
+  }))
 
   async function run() {
     room.show(drawBriefing(MISSION))
@@ -214,15 +221,15 @@ export function createShapeScene() {
       pad.tasks(['Gezegeni yıldızdan uzaklaştır ya da yaklaştır', 'Sera etkisini değiştir', 'Su sıvı kalsın: 0–100 °C ve biraz su'])
       controls()
       point(['d'], '1. Parlayan “Yıldıza uzaklık” sürgüsünü sağa ya da sola kaydır.')
-      await until(key => key === 'd')
+      await until(key => key === 'd', 'Tabletteki parlayan “Yıldıza uzaklık” sürgüsünü tutup sağa ya da sola çek.')
       pad.tick()
       sfx('take')
       point(['sera'], '2. Şimdi “Sera etkisi” sürgüsünü kaydır: hava ısıyı ne kadar tutuyor?')
-      await until(key => key === 'sera')
+      await until(key => key === 'sera', 'Şimdi “Sera etkisi” sürgüsünü kaydır.')
       pad.tick()
       sfx('take')
       point(['d', 'sera', 'water'], '3. Sıcaklık 0 ile 100 °C arasına gelsin ve biraz su olsun. Aşağıdaki sıcaklığa bak.')
-      if (!liquid()) await until(liquid)
+      if (!liquid()) await until(liquid, 'İpucu: uzaklığı 1 AB civarına getir, sera etkisini ortalara al. Su sürgüsü de sıfır olmasın.')
       point([], '')
       pad.tick()
       sfx('win')
@@ -234,12 +241,6 @@ export function createShapeScene() {
         options: ['Uzaktaki gezegene daha az ışık düşer', 'Uzayın uzak yerleri soğuk bir gazla dolu', 'Uzaklaşan gezegenin suyu azalır', 'Yıldız uzaktaki gezegeni görmez'],
         why: ['Evet. Işık her yöne yayılır; uzaklık 2 katına çıkınca düşen ışık 4 kat azalır.', 'Uzay neredeyse boştur; ısıyı getiren yıldızın ışığıdır.', 'Su sürgüsünü değiştirmedin, yine de soğudu.', 'Yıldız ışığını her yöne saçar, kimseyi “görmez”.'],
         recap: 'Gezegeni ısıtan yıldızın ışığıdır. Uzaklaştıkça bu ışık geniş bir alana yayılır ve gezegene daha az düşer.'
-      })
-      await ask({
-        title: 'Neden?', stem: 'Suyun sıvı kalması için neye dikkat ettin?',
-        options: ['Sıcaklık 0 ile 100 °C arasında: su ne dondu ne kaynadı', 'Suyu en çoğa getirmek yeter', 'Gezegeni yıldıza en yakına getirmek gerekir', 'Sera etkisini sıfırlamak gerekir'],
-        why: ['Doğru. 0 °C altında buz, 100 °C üstünde buhar olur.', 'Çok su da donar ya da kaynar; önemli olan sıcaklık.', 'En yakında su kaynar ve buhar olur.', 'Sera etkisi sıfırken Dünya bile −18 °C olurdu.'],
-        recap: 'Su 0 °C’de donar, 100 °C’de kaynar. Sıcaklığı bu aralıkta tutunca okyanus kalır.'
       })
     }
 
@@ -283,13 +284,7 @@ export function createShapeScene() {
 
     if (from < 4) {
       step(3)
-      say('Peki, ikna olmak üzereyim. Son bir sorum var.', 'thinking')
-      await ask({
-        title: 'Son soru', stem: 'Mars donuk ve soğuk (yaklaşık −58 °C). Mars’ı ısıtmak için sence ne gerekir?',
-        options: ['Havasını kalınlaştırıp sera etkisini artırmak', 'Mars’a daha çok su getirmek', 'Mars’ı küçültmek', 'Mars’ın rengini koyulaştırmak yeter, başka şey gerekmez'],
-        why: ['Evet! Kalın hava ısıyı tutar; Venüs bunun aşırı örneği.', 'Su bu sıcaklıkta yalnız buz olur.', 'Küçülmek ısıyı tutmayı zorlaştırır.', 'Koyu renk biraz yardım eder ama havasız ısı yine kaçar.'],
-        recap: 'Sıcaklığı uzaklık, yansıtma ve sera etkisi birlikte belirler. Havası ince olan gezegen ısıyı tutamaz.'
-      })
+      say('Peki, ikna olmak üzereyim. Bana kendi cümlelerinle anlat.', 'thinking')
       await set({ ...WORLDS.Mars, sera: 80, water: .3 }, 2.2).catch(() => {})
       const proof = await stoppable(convince({ pad, say, quiet: hush, ...PROOFS.world }))
       if (proof.convinced) {
