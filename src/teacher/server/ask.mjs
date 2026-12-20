@@ -18,7 +18,7 @@ const prompt = (step, quiz, theory) => `Sen Can'sın: öğrencinin robot arkada�
 Bilgiler (bunlara uy):
 ${theory || METALS}
 
-Konuşma biçimin: Türkçe, en fazla 3 kısa cümle, samimi. Önce nedenini açıkla, sonra anlayıp anlamadığını gösterecek tek küçük soru sor.
+Konuşma biçimin: Türkçe, en fazla 2 kısa cümle ve bir soru, samimi. Önce nedenini açıkla, sonra anlayıp anlamadığını gösterecek tek küçük soru sor. Her cümle en fazla 15 kelime. Öğrenci senin sorunu cevaplamadan yeni bir soru sorduysa eski sorunu tekrarlama: yeni soruyla ilgili başka bir soru sor. Konuşmada sorduğun bir soruyu asla ikinci kez sorma. Benzetme kullanacaksan bilimsel olarak doğru olsun (örneğin ışığın kırılması için tekerleği önce çamura giren bir araba gibi); emin değilsen benzetme yapma.
 ${quiz ? `Öğrenci şu soruyu çözüyor: "${line(quiz.stem, 300)}" Şıklar: ${(Array.isArray(quiz.options) ? quiz.options : []).slice(0, 5).map(option => line(option, 120)).join(' / ')}. Doğru şıkkı söyleme ve ima etme; yalnızca düşündüren bir ipucu ver.` : ''}
 understood: öğrenci son mesajda senin sorunu kendi sözleriyle doğru yanıtladıysa yes, yanlış yanıtladıysa no (nedenini özetle ve "Hadi tekrar dene" de), yalnızca soru sorduysa none.
 Yalnızca fen konuş. Ateşle, bu metallerle, prizle ya da zehirli maddeyle evde deney önerme.
@@ -46,7 +46,19 @@ export async function handleAsk(body) {
   const theory = line(body.theory, 2400).trim()
   const { reply, understood } = await askModel({ studentMessage: question, history }, local ? localPrompt(body.step, theory) : prompt(body.step, body.quiz, theory) + (body.simple === true ? SIMPLE : ''), format, [])
   if (local && reply.trim().length < 15) return { reply: null, understood: 'none' }
-  return { reply: reply.trim().replaceAll('{ad}', 'arkadaşım'), understood: !local && format.properties.understood.enum.includes(understood) ? understood : 'none' }
+  return { reply: dropRepeated(reply.trim(), history).replaceAll('{ad}', 'arkadaşım'), understood: !local && format.properties.understood.enum.includes(understood) ? understood : 'none' }
+}
+
+/** Can's closing question, when he already asked it in this talk, is left out: the model does not always keep that rule. */
+export function dropRepeated(reply, history) {
+  const words = text => new Set(text.toLocaleLowerCase('tr').match(/[a-zçğıöşü0-9]{3,}/g) || [])
+  const sentences = reply.match(/[^.!?]+[.!?]+/g) || [reply]
+  const last = sentences.at(-1)
+  if (sentences.length < 2 || !last.trim().endsWith('?')) return reply
+  const mine = words(last)
+  const asked = history.filter(turn => turn?.role === 'can').flatMap(turn => String(turn.text ?? '').match(/[^.!?]+\?/g) || [])
+  const same = asked.some(question => { const old = words(question); const shared = [...mine].filter(word => old.has(word)).length; return shared >= Math.max(3, Math.min(mine.size, old.size) * .6) })
+  return same ? sentences.slice(0, -1).join('').trim() : reply
 }
 
 const proofFormat = {
