@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { gaze } from '../core/motion.js'
+import { calm, gaze } from '../core/motion.js'
 import { createAsk } from '../chem/ask.js'
+import { drawBriefing } from '../chem/briefing.js'
 import { TESTS, examSection } from '../chem/exam.js'
 import { createHand } from '../chem/hand.js'
 import { STOP, createTimeline, loadKit } from '../chem/kit.js'
@@ -18,17 +19,20 @@ import './bench.css'
 
 export const BENCH = .92
 const SAFE = 8, EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.28, 1.08, -.3), FOV = 50
-const { damp, clamp } = T.MathUtils
+/** The start, as in the other laboratories: in through the door, past the window, to the mission on the wall screen. */
+const DOOR = new T.Vector3(-1.5, 1.85, 2.7), WINDOW = new T.Vector3(3.6, 1.7, .1), ARRIVE = 4.5
+const { damp, clamp, smoothstep } = T.MathUtils
 
 /**
  * The student's place at the laboratory bench: room, hands, tablet, Can, mouse and keys. A biology experiment
  * brings its own things (build), its steps (run) and what moves (update).
  * @returns {import('../core/contracts.js').LabScene}
  */
-export function createBench({ id, title, stages, theory, columns, empty, slides, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
+export function createBench({ id, title, stages, theory, columns, empty, slides, mission, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
   const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), things = new Map()
-  let ctx, chat, stops = [], quiz = null, picking = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, fov = 50
+  let ctx, chat, stops = [], quiz = null, picking = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, fov = 50, brief, reading = false, arrived = 0, near = 0
+  const stand = new T.Vector3(), wall = new T.Vector3()
 
   const open = () => picking ? picking.ids : []
   function choose(key) {
@@ -61,9 +65,9 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     /** Asks whether to go on from the saved step. Resolves with the saved page, or null to start from the beginning. */
     async comeBack() {
       const { pad } = bench, saved = pad.saved
-      if (!saved || saved.done || !(saved.stage > 0 && saved.stage < stages.length)) return null
+      if (!saved || saved.done || !(saved.stage > 0 && saved.stage < stages.length)) return atScreen()
       pad.mission(`Tekrar hoş geldin, ${ctx.store.name || 'kaşif'}!`, `Geçen sefer “${stages[saved.stage]}” adımında kalmıştın. Puanın, cevapların ve tablon defterinde duruyor.`)
-      if (await bench.stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) !== 0) return null
+      if (await bench.stoppable(pad.choose('Kaldığın yerden devam et', 'Baştan başla')) !== 0) return atScreen()
       pad.resume({ ...saved, ...saved.mark })
       return saved
     },
@@ -89,7 +93,10 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
       classList.remove('exam')
     },
     /** Can explains the topic first, with pictures. */
-    lesson: () => bench.stoppable(leavable(teach({ slides, say: bench.say }))),
+    lesson() {
+      reading = false
+      return bench.stoppable(leavable(teach({ slides, say: bench.say })))
+    },
     /** Registers something the student can take. height: where its label floats. crowded: it stands among others, so the click goes to the one nearest to the pointer, not to the one in front. */
     thing(key, object, name, height = .1, crowded = false) { things.set(key, { object, name, height, crowded }) },
     /** A thing that follows the pointer while the student drags it: { object, move(x) } with x in the room, or null. */
@@ -109,6 +116,25 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     }
   }
 
+  /** The student reads the mission at the wall screen until the lesson begins. */
+  function atScreen() {
+    reading = true
+    near = 1
+    arrived = calm() ? 1 : 0
+    return null
+  }
+  /** Where the camera stands and looks while the mission is on the screen. A phone has no room beside the tablet. */
+  function toScreen(dt) {
+    near += ((reading ? 1 : 0) - near) * (1 - Math.exp(-2.2 * dt))
+    if (near < .002) return
+    if (!document.querySelector('.hud-fade.on')) arrived = Math.min(1, arrived + dt / ARRIVE)
+    const { camera } = ctx, narrow = innerWidth / innerHeight < 1.25, walk = smoothstep(arrived, .15, 1)
+    stand.set(narrow ? -1.35 : -1.15, 1.7, narrow ? 2.2 : .35).lerp(DOOR, 1 - walk)
+    wall.set(narrow ? -1.35 : -1.86, narrow ? 1.1 : 1.62, -2.4).lerp(WINDOW, 1 - smoothstep(arrived, 0, .75))
+    const ease = near * near * (3 - 2 * near)
+    camera.position.lerp(stand, ease)
+    camera.lookAt(spot.lerp(wall, ease))
+  }
   /** The lesson window holds back the top bar and the H key, so it gets its own way out. */
   function leavable(lesson) {
     const box = [...document.querySelectorAll('dialog.ls')].at(-1), exit = Object.assign(document.createElement('button'), { type: 'button', className: 'ls-exit', textContent: 'Deneyden çık' })
@@ -137,6 +163,8 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     bench.hand.goal.rest = true
     bench.view = null
     turn = { x: 0, y: 0 }
+    reading = false
+    near = 0
     start(bench)
     run(bench).catch(error => { if (error !== STOP) throw error })
   }
@@ -235,6 +263,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
       bench.can = createCan()
       bench.can.root.scale.setScalar(.42)
       bench.can.root.position.set(1.02, 1.42, -.95)
+      bench.room.show(brief = drawBriefing(mission))
       group.add(bench.room.group, bench.hand.group, bench.left.group, bench.can.root)
       bench.pad = createLabPad({
         stages, theory, columns, empty, journal: { id, title },
@@ -275,7 +304,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
         chat.update()
         pad.update(dt)
       }
-      const wide = bench.view?.fov ?? FOV
+      const wide = reading ? FOV : bench.view?.fov ?? FOV
       if (Math.abs(camera.fov - wide) > .05) {
         camera.fov = damp(camera.fov, wide, 2.5, dt)
         camera.updateProjectionMatrix()
@@ -286,6 +315,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
       camera.position.set(EYE.x + clamp(mouse.x, -1, 1) * .02, EYE.y, EYE.z)
       camera.up.set(0, 1, 0)
       camera.lookAt(spot.copy(camera.position).add(aim))
+      toScreen(dt)
       camera.updateMatrixWorld()
       if (hand.goal.rest) {
         hand.goal.turn = [0, .1, 0]
@@ -319,6 +349,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     },
     dispose() {
       bench.pad.dispose()
+      brief.dispose()
       disposeTree(group)
     }
   }

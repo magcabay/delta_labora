@@ -1,4 +1,5 @@
 import * as T from 'three'
+import picture from '../assets/choose-division.webp'
 import { confetti } from '../core/confetti.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
@@ -375,6 +376,7 @@ export function createDivisionScene() {
 
   return createBench({
     id: 'bio-lab', title: 'Hücre bölünmesini yakala', stages: ['Tahmin', 'Hazırla', 'Bul', 'Say', 'İlaç', 'Karşılaştır'], theory: THEORY, slides: DIVISION_LESSON,
+    mission: { from: 'İlaç laboratuvarı', title: 'Kök neden durdu?', goal: 'Paklitaksele batırılan soğan kökü uzamayı bıraktı. Mikroskopla bak ve ilacın hangi evreyi durdurduğunu bul.', facts: ['72 hücre', '4 evre', 'İki preparat'], image: picture },
     columns: ['Evre', 'İlaçsız', 'İlaçlı'], empty: 'Henüz sayım yok. “Say” adımında dolar.',
     where: () => `Hücre bölünmesi: ${eye.open ? 'mikroskopta soğan kökü hücreleri' : 'preparat hazırlama'}`,
     build, start, run,

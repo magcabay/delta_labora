@@ -1,4 +1,5 @@
 import * as T from 'three'
+import picture from '../assets/choose-photosynthesis.webp'
 import { confetti } from '../core/confetti.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
@@ -368,6 +369,7 @@ export function createPhotosynthesisScene() {
 
   return createBench({
     id: 'plant-lab', title: 'Işığın sınırını bul', stages: ['Tahmin', 'Kur', 'Ölç', 'Neden', 'Karbonat', 'Karanlık', 'Sınav'], theory: THEORY, slides: LEAF_LESSON,
+    mission: { from: 'Mahalle akvaryumcusu', title: 'En güçlü lamba şart mı?', goal: 'Bitkiler daha çok oksijen üretsin diye en güçlü lamba alınacak. Işığın ne kadar işe yaradığını ölç.', facts: ['Uzaklık: 40–10 cm', 'Ölçü: kabarcık', 'Sabit: su, bitki'], image: picture },
     columns: ['Uzaklık', 'Işık', 'Normal su', 'Karbonatlı'], empty: 'Henüz sayım yok. “Ölç” adımında dolar.',
     where: () => 'Fotosentez: lamba yaklaştıkça su bitkisinden çıkan oksijen kabarcıklarını sayma',
     build, start, run,

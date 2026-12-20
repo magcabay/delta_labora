@@ -1,4 +1,5 @@
 import * as T from 'three'
+import picture from '../assets/choose-biodiversity.webp'
 import { confetti } from '../core/confetti.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
@@ -8,7 +9,7 @@ import './eyepiece.css'
 import { SURVEY_LESSON } from './lessons.js'
 import { REGIONS, SPECIES, diversity, meet, richness, total } from './survey.js'
 
-const KEYS = Object.keys(REGIONS), PLACE = { x: .34, z: -.16 }, VIEW = { at: new T.Vector3(.2, 1.03, -.16), fov: 36 }
+const KEYS = Object.keys(REGIONS), PLACE = { x: .34, z: -.16 }, WIDE = { at: new T.Vector3(.2, 1.03, -.16), fov: 36 }, NARROW = { at: new T.Vector3(PLACE.x, .8, -.16), fov: 70 }
 const THEORY = `<h3>Çeşitlilik iki parçadır</h3><ul><li><b>Zenginlik:</b> kaç farklı tür var?</li><li><b>Denge:</b> canlılar türlere ne kadar eşit dağılmış?</li></ul>
   <h3>Çeşitlilik indeksi</h3><p>Rastgele seçilen iki canlının farklı türden olma olasılığı: 1 − Σp². p, türün payıdır.</p>
   <p class="pd-small">Astakos IV, üç canlısı ve sayılar kurgudur. Yöntem ve hesap gerçektir.</p>`
@@ -16,6 +17,9 @@ const ANGLE = Math.PI * .25 // The traps look from the back corner over their re
 const SHINE = .35 // Same as in core/app.js
 const PLACES = ['Ova', 'Yamaç', 'Orman', 'Üçü eşit']
 const percent = value => '%' + Math.round(value * 100)
+
+/** On a phone all three regions have to fit above the tablet. */
+const whole = () => innerWidth / innerHeight < 1.25 ? NARROW : WIDE
 
 /** Camera traps on three regions of a fictional planet: the same total can hide a very different diversity. */
 export function createBiodiversityScene() {
@@ -116,7 +120,7 @@ export function createBiodiversityScene() {
       await timeline.wait(1.3)
     }
     world.look(null)
-    bench.view = VIEW
+    bench.view = whole()
   }
   /** The student looks for one animal of every species; a species that was found lights up and the trap gives its number. */
   async function search(bench, key) {
@@ -170,7 +174,7 @@ export function createBiodiversityScene() {
   }
   async function count(bench) {
     for (const key of KEYS) await search(bench, key)
-    bench.view = VIEW
+    bench.view = whole()
     bench.pad.mission('Türleri say', 'Üç kapanın bütün kaydı:')
     const box = document.createElement('div')
     under(bench.pad, box)
@@ -206,7 +210,7 @@ export function createBiodiversityScene() {
   async function run(bench) {
     const { pad, say, ask, step, stoppable, timeline, pick } = bench, name = bench.ctx.store.name || 'Arkadaşım'
     step(0)
-    bench.view = VIEW
+    bench.view = whole()
     const saved = await bench.comeBack(), from = saved?.stage ?? 0
     // An old page may have no guess: then the end does not mention it.
     let guess = saved ? saved.guess ?? PLACES.indexOf(saved.hypothesis) : -1
@@ -306,7 +310,7 @@ export function createBiodiversityScene() {
     pad.record('Orman, 2. gece', 'Orman, 2. gece', '–', '–', 'görüldü', '')
     await stoppable(pad.choose('Gördüm'))
     world.lit = []
-    bench.view = VIEW
+    bench.view = whole()
     await night(bench, false)
     confetti()
     await bench.exam(TOPICS.biodiversity)
@@ -332,6 +336,7 @@ export function createBiodiversityScene() {
 
   return createBench({
     id: 'field-lab', title: 'Gizli canlıları say', stages: ['Tahmin', 'Kur', 'Tanı', 'Say', 'Hesapla', 'Sorgula'], theory: THEORY, slides: SURVEY_LESSON,
+    mission: { from: 'Uzay Keşif Ekibi · Astakos IV', title: 'Gizli canlıları say', goal: 'Gezegene araştırma üssü kurulacak. Canlı çeşitliliği en yüksek bölgeyi bul, oraya dokunulmasın.', facts: ['3 bölge', '3 fotokapan', 'Yalnız gece'], image: picture },
     columns: ['Bölge', ...Object.values(SPECIES).map(({ name }) => name), 'Toplam'], empty: 'Henüz sayım yok. “Say” adımında dolar.',
     where: () => 'Biyoçeşitlilik: üç bölgede fotokapanla sayım',
     build, start, run,
