@@ -87,7 +87,8 @@ try {
   /** The water plant from the second step to the end, with the keyboard for the things on the bench. */
   async function playPlant(page) {
     const take = async text => {
-      await page.locator('.pd-tasks li:not(.done)', { hasText: text }).waitFor()
+      // Every task stands in the list from the start; the thing can be taken only when its line is the next one.
+      await page.waitForFunction(text => document.querySelector('.pd-tasks li:not(.done)')?.textContent.includes(text), text)
       await page.locator('.pd-tag:visible').waitFor().catch(() => {})
       await page.evaluate(() => document.activeElement?.blur())
       await page.keyboard.press('ArrowRight')
