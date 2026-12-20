@@ -19,6 +19,7 @@ Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edil
 - [x] **3h. Önce güvenlik (PR 60):** her deney 3 kurallık güvenlik kartıyla açılır (`src/chem/safety.js`), deney başına bir kez. Ahmet ve Akın kurallarını kontrol edecek (issue 48, 49).
 - [x] **3i. Canlıya alma: Cloud Run (PR 62).** Render yok. `Dockerfile` yerelde derlendi ve denendi; adımlar `docs/YAYIN.md` içinde. `main`'e birleşen her şey kendiliğinden yayına çıkar. Hesap, ödeme ve anahtarlar Miraç'ta.
 - [x] **3j.** Akın'ın PR 64'ü (57 dahil) birleşti. PR 65: hesaplar Cloud Storage kovasında (Supabase yok). PR 68: Can, kendi sorusuna verilen doğru kısa cevabı sayar, aynı soruyu tekrar sormaz; ikna ekranında sınır 3 kelime.
+- [x] **3k.** PR 56 (Ahmet) `ctx.camera` düzeltmesiyle birleşti. PR 71: tarayıcı testindeki Kolay erişim adımı artık takılmıyor (L'ye yeniden basar). Ahmet PR 67 (müzik "Yakında") ve 70'i (uydu videosu) kendisi birleştirdi. Açık: PR 66 (Akın, testten geçti, Miraç onayı bekliyor), PR 52 (Ahmet, taslak).
 - [ ] **3c. 404:** Miraç bazı deneylerde gördü; tarama bulamadı. Bulunursa deney silinmez, dersinin sonuna "Yakında" ile gider.
 - [x] **3d. Akın PR 42** (fotosentez) birleşti.
 - [ ] **4. Yayın:** Miraç Supabase (ya da Neon) ve Render hesabını açar (kart isterse durulur) (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
