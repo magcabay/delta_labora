@@ -92,6 +92,8 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     lesson: () => bench.stoppable(leavable(teach({ slides, say: bench.say }))),
     /** Registers something the student can take. height: where its label floats. crowded: it stands among others, so the click goes to the one nearest to the pointer, not to the one in front. */
     thing(key, object, name, height = .1, crowded = false) { things.set(key, { object, name, height, crowded }) },
+    /** A thing that follows the pointer while the student drags it: { object, move(x) } with x in the room, or null. */
+    slide: null,
     /** Waits until the student clicks one of these things. */
     pick: (...ids) => new Promise((resolve, reject) => { picking = { ids, resolve, reject } }),
     /** Nothing on the bench can be clicked any more. */
@@ -122,6 +124,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
   }
   function begin() {
     stop()
+    bench.slide = null
     bench.pad.open()
     bench.pad.root.classList.remove('exam')
     // The card for the first visit also names walking and the wheel; at this bench the student stays in one place.
@@ -181,15 +184,27 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     }
     return best
   }
+  const onSlide = () => {
+    if (!bench.slide || bench.pad.paused) return false
+    ray.setFromCamera(mouse, ctx.camera)
+    return Boolean(ray.ray.intersectBox(box.setFromObject(bench.slide.object).expandByScalar(.012), spot))
+  }
   function pointerdown(event) {
     pointer(event)
-    drag = { x: event.clientX, y: event.clientY, far: 0 }
+    drag = { x: event.clientX, y: event.clientY, far: 0, slide: onSlide() }
   }
   function pointermove(event) {
     pointer(event)
     if (!drag) return
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     Object.assign(drag, { x: event.clientX, y: event.clientY, far: drag.far + Math.hypot(dx, dy) })
+    if (drag.slide) {
+      if (!bench.slide || bench.pad.paused) return
+      // Where the pointer meets the upright plane through the thing.
+      ray.setFromCamera(mouse, ctx.camera)
+      const depth = (bench.slide.object.getWorldPosition(spot).z - ray.ray.origin.z) / ray.ray.direction.z
+      return bench.slide.move(ray.ray.origin.x + ray.ray.direction.x * depth)
+    }
     if (drag.far < SAFE || bench.pad.paused) return
     turn.x = clamp(turn.x + dx * .0044, -2.8, 2.8)
     turn.y = clamp(turn.y + dy * .0036, -.6, .6)
@@ -285,7 +300,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
 
       const hover = drag?.far >= SAFE || pad.root.querySelector(':hover') ? null : under()
       if (hover) focus = -1
-      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : 'grab'
+      ctx.renderer.domElement.style.cursor = hover ? 'pointer' : drag?.slide || !drag && !pad.root.querySelector(':hover') && onSlide() ? 'ew-resize' : 'grab'
       const key = pad.paused ? null : hover ?? open()[focus]
       if (!key) return pad.tag(null)
       const { object, name, height } = things.get(key)
