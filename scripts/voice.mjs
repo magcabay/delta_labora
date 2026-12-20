@@ -44,7 +44,8 @@ export function liveVoice(text) {
 // Gemini voice for live talk when there is no ElevenLabs voice: the same free key as Can's answers.
 const GEMINI_VOICE = process.env.SPEECH_MODEL || 'gemini-3.8-flash-lite-tts'
 let today = '', used = 0
-export const geminiVoiceReady = () => Boolean(process.env.TEACHER_API_KEY && /^gemini/.test(process.env.TEACHER_MODEL ?? ''))
+// Can may think with Claude and speak with Gemini: SPEECH_API_KEY is then the Google key.
+export const geminiVoiceReady = () => Boolean(process.env.SPEECH_API_KEY || (process.env.TEACHER_API_KEY && /^gemini/.test(process.env.TEACHER_MODEL ?? '')))
 
 /**
  * Speaks a sentence that has no recording. Each sentence is made once (.voice-cache); after SPEECH_PER_DAY
