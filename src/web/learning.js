@@ -5,7 +5,7 @@ import { pageId } from './progress.js'
 
 const COURSES = [
   ['Fizik', 'Fizik', 'Kuvvet, elektrik ve ışık'], ['Kimya', 'Kimya', 'Madde, atom ve tepkimeler'], ['Biyoloji', 'Biyoloji', 'Hücre, canlılar ve ekosistem'],
-  ['Uzay', 'Dünya ve uzay', 'Yörünge, gezegenler ve iklim'], ['Müzik', 'Ses ve müzik', 'Titreşim, frekans ve ses']
+  ['Uzay', 'Dünya ve uzay', 'Yörünge, gezegenler ve iklim']
 ]
 export const studyOf = item => STUDY[pageId(item)] ?? null
 
