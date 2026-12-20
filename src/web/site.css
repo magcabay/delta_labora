@@ -223,3 +223,15 @@ dialog.lb-modal[open] { animation: lb-in .3s var(--ease) }
 }
 @media (prefers-reduced-motion: reduce) { :is(.site, .lb-modal, .lb-toast, .lb-loader), :is(.site, .lb-modal, .lb-loader) *, :is(.site, .lb-modal, .lb-loader) ::after { animation: none !important; transition: none !important } }
 :root.calm :is(.site, .lb-modal, .lb-toast, .lb-loader), :root.calm :is(.site, .lb-modal, .lb-loader) *, :root.calm :is(.site, .lb-modal, .lb-loader) ::after { animation: none !important; transition: none !important }
+
+/* Back to the top, and a scrollbar in the colours of the site. */
+.lb-top { position: fixed; z-index: 30; right: 24px; bottom: 96px; display: flex; align-items: center; gap: 8px; padding: 12px 18px; border: 1px solid var(--edge-line); border-radius: 999px; background: var(--card); color: var(--ink); font: 700 15px Manrope, sans-serif; box-shadow: 0 8px 24px #0006; cursor: pointer; animation: lb-top-in .25s ease-out }
+.lb-top[hidden] { display: none }
+.lb-top:hover { border-color: var(--p); color: var(--p-dark) }
+.lb-top:focus-visible { outline: 3px solid var(--p); outline-offset: 2px }
+@keyframes lb-top-in { from { opacity: 0; translate: 0 12px } }
+@media (max-width: 640px) { .lb-top span { display: none } .lb-top { right: 16px; bottom: 88px; padding: 12px 15px } }
+html:has(body.on-site) { scrollbar-color: #22d3ee66 transparent; scrollbar-width: thin }
+body.on-site::-webkit-scrollbar { width: 10px }
+body.on-site::-webkit-scrollbar-thumb { border-radius: 10px; background: #22d3ee55 }
+body.on-site::-webkit-scrollbar-thumb:hover { background: #22d3ee99 }

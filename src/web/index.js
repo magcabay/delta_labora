@@ -373,6 +373,13 @@ export function startSite({ createApp, scenes, overlays }) {
 
   document.body.classList.add('on-site')
   document.body.append(site, loader)
+  // Far down a long page, one button goes back to the top.
+  const top = Object.assign(document.createElement('button'), { type: 'button', className: 'lb-top', innerHTML: '↑<span>Başa dön</span>', hidden: true })
+  top.setAttribute('aria-label', 'Sayfanın başına dön')
+  top.onclick = () => { window.scrollTo({ top: 0, behavior: motionOff() ? 'auto' : 'smooth' }); document.querySelector('#main')?.focus({ preventScroll: true }) }
+  site.append(top)
+  const showTop = () => { top.hidden = window.scrollY < 600 }
+  window.addEventListener('scroll', showTop, { passive: true })
   let started = false
   const router = createRouter(show)
   drawUser()
