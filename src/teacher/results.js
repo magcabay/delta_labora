@@ -29,7 +29,8 @@ export function named({ planet, g, measurements = {}, experimentId }) {
     number(mass * 1000) + ' g için uzama ' + number(stretch * 100) + ' cm, periyot ' + number(period) + ' s').join('; ') || 'ölçüm yok'
   const extra = { earthTime: ["Dünya'da düşme süresi", 's'], earthG: ["Dünya'da g", 'm/s²'], marsTime: ["Mars'ta düşme süresi", 's'], marsG: ["Mars'ta g", 'm/s²'],
     airBallTime: ['Güllenin havada düşme süresi', 's'], airFeatherTime: ['Tüyün havada düşme süresi', 's'] }
-  const labels = { ...MEASUREMENTS, ...extra }
+  // The satellite flies 400 km up; a falling ball starts a few metres up.
+  const labels = { ...MEASUREMENTS, ...extra, ...(experimentId === EXPERIMENTS.orbit ? { height: ['Yükseklik', 'km'] } : {}) }
   const list = Object.entries(measurements).filter(([key, value]) => labels[key] && Number.isFinite(value) && !(key === 'fallTime' && measurements.marsTime))
     .map(([key, value]) => `${labels[key][0]} ${number(value)} ${labels[key][1]}`)
   if (!measurements.marsG && isFall({ experimentId }) && g > 0) list.push(`${PLACES[planet] ?? planet}: g ${number(g)} m/s²`)

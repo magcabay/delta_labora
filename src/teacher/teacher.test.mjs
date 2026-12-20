@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import { SAMPLE_RESULTS } from '../core/sample-results.js'
 import { drawGraph } from './graph.js'
+import { number } from './results.js'
 import { GUIDES } from './concepts.js'
 import { addName, answerLocally, byRules } from './judge.js'
 import { CARDS, QUESTIONS, questionsFor } from './questions.js'
@@ -280,7 +281,8 @@ try {
   assert.deepEqual(answer, { reply: 'Hmm.', covered: ['g_mars_kucuk'], missing: ['sure_g_ile_ilgili', 'olcum_kaniti'], persuaded: false })
   assert.equal(sent.headers['x-api-key'], 'test-key')
   assert.equal(sent.body.messages[0].content.match(/<\/son_mesaj>/g).length, 1)
-  assert(sent.body.system.includes(String(RESULTS.gravity.measurements.fallTime)))
+  // The model sees the measurements by their Turkish names, never by the names in the code.
+  assert(sent.body.system.includes("Mars'ta düşme süresi " + number(RESULTS.gravity.measurements.marsTime)) && !sent.body.system.includes('marsTime'))
 
   // The model cannot pass a student whose words do not support it.
   const all = quote => GUIDES.gravity.concepts.map(({ id }) => ({ id, quote }))
