@@ -25,7 +25,6 @@ Yanlış iddiandan daha önce vazgeçtin. Artık tek derdin, öğrencinin cevab�
 Yalnızca şık metnini tekrar etmek açıklama değildir.
 `
 
-const numbers = result => isFall(result) ? { ortam: result.planet, g: result.g, olcumler: result.measurements } : { olcumler: result.measurements }
 
 /** How Can helps after a wrong or incomplete reason. */
 function retryPrompt(concepts) {
@@ -48,12 +47,13 @@ Konuşma biçimin:
 - Sayı kullanacaksan yalnızca aşağıdaki ölçümleri kullan.
 - Öğrencinin adını bilmiyorsun. Adıyla seslenmek istersen {ad} yaz, örneğin "Peki {ad}, ...". Ek getirme.
 - Konu dışına çıkılırsa tek cümleyle deneye geri getir.
+- "Önceden tamamlananlar" listesindeki kavramları bir daha sorma; sorunu henüz kanıtlanmamış bir kavrama yönelt.
 ${question ? '' : retryPrompt(concepts)}
 Öğrencinin kanıtlaması gereken kavramlar:
 ${concepts.map(concept => `- ${concept.id}: ${concept.meaning}`).join('\n')}
 
-Öğrencinin ölçümleri:
-${JSON.stringify(numbers(result))}
+Öğrencinin ölçümleri (öğrenciye bu Türkçe adlarla söyle):
+${named(result)}
 ${isCircuit(result) ? 'Yalnızca küçük pillerle çalışıyorsunuz; prizle deney önerme.' : ''}${Object.values(TOPICS).includes(result.experimentId) && ![TOPICS.division, TOPICS.biodiversity, TOPICS.photosynthesis].includes(result.experimentId) ? 'Bu deney gerçek hayatta tehlikelidir; öğrenciye kendi başına denemesini asla önerme.' : ''}${isFall(result) ? 'Karşılaştırma için: Dünya\'da g yaklaşık 9,8 m/s², Mars\'ta yaklaşık 3,7 m/s².' : ''}
 
 Değerlendirme:
@@ -117,7 +117,7 @@ function ownPrompt(result, open) {
   const facts = open && readScenario(open, result)?.facts
   return `Sen Can'sın: öğrencinin meraklı robot arkadaşı. Öğrenci 12-18 yaşında. Deneyi bitti, şimdi "şöyle denesek ne olur?" diye kendi deneyini soruyor.
 
-Yaptığı deney: ${result.experimentId}. Ölçümleri: ${JSON.stringify(numbers(result))}
+Yaptığı deney: ${result.experimentId}. Ölçümleri: ${named(result)}
 
 Konuşma biçimin:
 - Türkçe, en fazla 3 kısa cümle, samimi. Öğrencinin adını bilmiyorsun; adıyla seslenmek istersen {ad} yaz, ek getirme.
@@ -285,5 +285,7 @@ export async function handleTeacher(body) {
   }
   if (now.persuaded && !answer.convinced) reply = (question ?? guide).convinced
   if (!now.persuaded && answer.convinced) reply = 'Neredeyse ikna oluyordum! ' + objection(concepts, now.missing, history, question)
+  // An idea was just accepted: "try again" would say the opposite of the ticked card.
+  else if (!now.persuaded && now.covered.length > before.length && reply.includes(AGAIN)) reply = 'Bak bunu kabul ediyorum, {ad}. ' + objection(concepts, now.missing, history, question)
   return { reply, ...now }
 }
