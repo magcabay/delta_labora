@@ -10,6 +10,7 @@ import './lesson.css'
  * @returns {Promise<void>} when the lesson ends or the student skips it
  */
 export function teach({ slides, say, again }) {
+  document.querySelectorAll('dialog.ls.again').forEach(old => old.dispatchEvent(new Event('cancel', { cancelable: true })))
   const box = document.createElement('dialog')
   box.className = 'ls' + (again ? ' again' : '')
   box.innerHTML = `<p class="ls-kicker">${again ? 'Konuyu hatırla' : 'Konu anlatımı'}</p>
@@ -44,7 +45,8 @@ export function teach({ slides, say, again }) {
     if (mine !== run || !playing) return
     await new Promise(resolve => setTimeout(resolve, 700 / voiceRate()))
     if (mine !== run || !playing) return
-    if (again) return
+    // The reminder is a short note, not a lesson: it leaves by itself once Can has said it.
+    if (again) return setTimeout(() => { if (mine === run && playing && box.isConnected) close() }, 4000 / voiceRate())
     if (i < slides.length - 1) show(i + 1)
     else {
       $('.ls-next').textContent = 'Anladım, deneye geç'
