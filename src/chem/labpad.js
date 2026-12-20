@@ -308,7 +308,9 @@ export function createLabPad({ stages, theory, columns, empty, onSelect, onStep,
       const won = ended && journal ? `<div class="pd-medal">${medal(72)}<span><b>Deney tamamlandı!</b><small>Başarı belgen hazır. İndir ya da yazdır.</small></span></div>` : ''
       sheet.innerHTML = won + html + '<div class="pd-actions"></div>'
       sheet.lastElementChild.append(...buttons.map(([label, action], i) => Object.assign(document.createElement('button'), { type: 'button', className: i ? '' : 'pd-main', textContent: label, onclick: action })))
-      sheet.querySelector('button').focus()
+      // The button gets the keys, but the sheet starts at its title: on a short screen focus would scroll it down.
+      sheet.querySelector('button').focus({ preventScroll: true })
+      sheet.scrollTop = 0
     },
     closeSheet() { sheet.hidden = true },
     /** The saved page of this experiment, to go on from where the student left. */
