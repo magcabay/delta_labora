@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { SAMPLE_RESULTS } from '../core/sample-results.js'
 import { drawGraph } from './graph.js'
 import { GUIDES } from './concepts.js'
-import { addName, answerLocally } from './judge.js'
+import { addName, answerLocally, byRules } from './judge.js'
 import { CARDS, QUESTIONS, questionsFor } from './questions.js'
 import { fallen, fallTime } from './replay.js'
 import { QUICK, heardOption, quickQuestion } from './quick.js'
@@ -374,4 +374,13 @@ console.log('Teacher checks passed.')
     for (const [text, right] of answers[id]) assert.equal(answerLocally(ask(guide, text, [turn(first.reply, before)])).covered.includes(id), right, text)
   })
   assert(!answerLocally(ask('alkali', 'selam nasılsın')).reply.includes('Hadi tekrar dene'))
+}
+
+// With the model on, a short right answer to Can's own question counts too (it was asked again and again).
+{
+  const can = text => [{ role: 'can', text }]
+  const where = 'Neredeyse ikna oluyordum! Elektrik yükü metalin neresinde dolaşıyor olabilir?', gone = 'Yıldırım kafese çarptı ama içeri girmedi. Peki nereye gitti?'
+  for (const [text, asked, right] of [['yüzeyinde dolaşıyor', where, true], ['toğrağa gitti topraklama sayesinde', gone, true], ['içeri girdi', gone, false], ['yüzeyde kalmaz', where, false]]) {
+    assert.equal(byRules(GUIDES.faraday.concepts, text, can(asked)).includes('yuk_dis_yuzeyde'), right, text)
+  }
 }
