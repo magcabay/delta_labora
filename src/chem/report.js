@@ -13,6 +13,16 @@ const tr = value => value.toLocaleString('tr-TR', { maximumFractionDigits: 3 })
  * @param {{ name?: string, byHand?: boolean }} student byHand leaves the graph and the result empty for a pencil
  * @returns {HTMLCanvasElement[]}
  */
+// Lines learned in the lab may carry <sub>/<sup> and other tags: the canvas writes them as plain text.
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', '+': '₊', '-': '₋', a: 'ₐ', e: 'ₑ', o: 'ₒ', x: 'ₓ', h: 'ₕ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', p: 'ₚ', s: 'ₛ', t: 'ₜ' }
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻' }
+const shift = (text, map) => [...text].every(char => map[char.toLowerCase()]) ? [...text].map(char => map[char.toLowerCase()]).join('') : `_${text}`
+export const plain = text => String(text)
+  .replace(/<sub>(.*?)<\/sub>/gi, (_, inner) => shift(inner, SUB))
+  .replace(/<sup>(.*?)<\/sup>/gi, (_, inner) => shift(inner, SUP).replace(/^_/, '^'))
+  .replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '')
+  .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+
 export function drawReport(id, page, { name = '', byHand = false } = {}) {
   const info = REPORTS[id] ?? {}, sheets = []
   let g, y
@@ -59,7 +69,7 @@ export function drawReport(id, page, { name = '', byHand = false } = {}) {
     y += 6
   }
   function paragraph(words, x = LEFT, size = 3.6) {
-    for (const row of lines(words, RIGHT - x, size)) {
+    for (const row of lines(plain(words), RIGHT - x, size)) {
       room(6)
       text(row, x, y, size)
       y += 5.2
@@ -136,7 +146,12 @@ export function drawReport(id, page, { name = '', byHand = false } = {}) {
         } else {
           line(px - 1.6, py - 1.6, px + 1.6, py + 1.6, PEN, .45)
           line(px - 1.6, py + 1.6, px + 1.6, py - 1.6, PEN, .45)
-          if (label) text(label, px + 2.4, py - 1.6, 2.9, 650, PEN)
+          if (label) {
+            // A label that would run off the paper goes on the left of its point.
+            font(2.9, 650)
+            const off = px + 2.4 + g.measureText(label).width / MM > RIGHT + 8
+            text(label, off ? px - 2.4 : px + 2.4, py - 1.6, 2.9, 650, PEN, off ? 'right' : 'left')
+          }
         }
         if (graph.bars) text(tr(value), px, (value < 0 ? py + 4 : py - 1.2), 2.9, 700, PEN, 'center')
       }

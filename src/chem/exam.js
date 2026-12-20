@@ -190,6 +190,17 @@ export const TESTS = {
   ]
 }
 // Every experiment ends with a past ÖSYM question; the ones without an exam get it alone.
+// Işığın kırılması had only its ÖSYM question (Ahmet's tour, issue 48).
+TESTS.refraction = [
+  q('Işık havadan suya eğik olarak geçiyor. Suyun kırılma indisi havanınkinden büyük olduğuna göre ışık için hangisi doğrudur?',
+    ['Yavaşlar ve normale yaklaşarak kırılır', 'Hızlanır ve normalden uzaklaşarak kırılır', 'Yavaşlar ve normalden uzaklaşarak kırılır', 'Hızı değişmez, yalnız yönü değişir', 'Hiç kırılmadan doğrultusunu korur'],
+    ['Doğru! Deneyde gördün: suya giren ışık normale yaklaştı; su ışığı yavaşlatır.', 'Suda ışık yavaşlar, hızlanmaz.', 'Yavaşlayan ışık normale yaklaşır, uzaklaşmaz.', 'Kırılmanın nedeni hızın değişmesidir.', 'Eğik gelen ışık ortam değiştirince kırılır.'],
+    'Kırılma indisi büyük olan ortamda ışık yavaşlar ve normale yaklaşır. Su havadan yoğundur.'),
+  q('Havuzun dibindeki bir para, kenardan bakan birine olduğundan nasıl görünür?',
+    ['Daha yakında, yani daha sığda görünür', 'Daha derinde görünür', 'Olduğu yerde görünür', 'Hiç görünmez', 'Ters dönmüş görünür'],
+    ['Doğru! Sudan havaya çıkan ışık normalden uzaklaşır; göz onu daha yukarıdan geliyor sanır.', 'Işık sudan çıkarken normalden uzaklaşır; görüntü yükselir, alçalmaz.', 'Kırılma görüntünün yerini değiştirir.', 'Işık sudan çıkıp göze ulaşır.', 'Düz bir su yüzeyi görüntüyü ters çevirmez.'],
+    'Sudan havaya geçen ışık normalden uzaklaşır. Göz ışığı düz bir çizgide geliyor sandığı için cisim olduğundan sığ görünür. Kurtarma ekibinin hikayesi buydu.')
+]
 for (const [id, question] of Object.entries(OSYM)) (TESTS[id] ??= []).push(question)
 
 
