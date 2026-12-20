@@ -19,7 +19,7 @@ import stepProve from '../assets/step-prove.webp'
 
 /** Subjects the student can choose. One without an experiment says that it is coming. */
 /** soon: true keeps an experiment in the catalog with "Yakında", but it does not open. Delete the flag to open it again. */
-export const SUBJECTS = ['Tümü', 'Kimya', 'Fizik', 'Uzay', 'Biyoloji', 'Müzik', 'Serbest']
+export const SUBJECTS = ['Tümü', 'Kimya', 'Fizik', 'Uzay', 'Biyoloji', 'Serbest']
 
 /** How every experiment runs. */
 export const STEPS = [
@@ -30,7 +30,7 @@ export const STEPS = [
 ]
 
 /** The catalog. story: the mission in one sentence, as in Labster. claim: the mistake Can defends. Only finished experiments belong here. */
-export const CHOICES = [
+const ALL = [
   { id: EXPERIMENTS.alkali, to: 'chem-lab', subject: 'Kimya', minutes: 8, tease: 'Potasyum mor alevle yanar', story: 'Bir okul deposunda üç kavanozun etiketi düşmüş. İçlerinde lityum, sodyum ve potasyum var. Hangisinin hangisi olduğunu suya atarak bulacaksın.', title: 'Suya atılan metaller', text: 'Üç metali suya bırak, mor alevi izle ve atomun içinde nedenini bul.', claim: 'Bütün metaller suda aynı davranır!', image: alkali,
     about: 'Potasyum suda mor alevle yanar ve sıçrar. Bu yüzden okulda denemek güvenli değildir. Burada üç metali sırayla suya bırakır, farkı görür ve nedenini atomun içinde ararsın.',
     goals: ['Suyun neden pembe olduğunu açıklarsın', 'Çıkan gazın ne olduğunu bulursun', 'Aynı ailenin neden farklı davrandığını kanıtlarsın', 'Evde güvenli bir belirteç denersin'], level: 'Lise 9–12' },
@@ -71,3 +71,5 @@ export const CHOICES = [
     about: 'Mutfaktaki sekiz maddeden ikisini seç, ne olacağını tahmin et ve karıştır. Bir sonuç, ancak nedenini açıklarsan keşif defterine girer.',
     goals: ['On keşfi nedeniyle birlikte kanıtlarsın', 'Fiziksel ve kimyasal değişimi ayırırsın', 'Hangi maddelerin asla karıştırılmadığını öğrenirsin'], level: 'Ortaokul ve lise' }
 ]
+/** The music experiments (piano, guitar) wait outside the catalog until they are ready; their scenes stay in the code. */
+export const CHOICES = ALL.filter(choice => choice.subject !== 'Müzik')

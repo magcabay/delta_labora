@@ -353,7 +353,7 @@ export function createLabPad({ stages, theory, columns, empty, plot, onSelect, o
     },
     /** Large sheet in the middle. buttons: [label, action] */
     sheet(html, buttons) {
-      if (ended && journal) buttons = [...buttons.slice(0, 1), ['Başarı belgesi', () => openCertificate({ name: studentName(), title: journal.title, score: points(), time: clock() })], ['Deney raporu (PDF)', () => openReport(journal.id, entry(journal.id), studentName())], ['Formüller ve test', () => openStudy(journal.id)], ...buttons.slice(1)]
+      if (ended && journal) buttons = [...buttons.slice(0, 1), ['Başarı belgesi', () => openCertificate({ name: studentName(), title: journal.title, score: points(), time: clock() })], ['Deney raporu (PDF)', () => openReport(journal.id, entry(journal.id), studentName())], ['Formüller ve test', () => openStudy(journal.id)], ['Test çöz', () => location.assign('/test?deney=' + encodeURIComponent(journal.id))], ...buttons.slice(1)]
       sheet.hidden = false
       // A finished lab opens with the medal: the moment the student earned something.
       const won = ended && journal ? `<div class="pd-medal">${medal(72)}<span><b>Deney tamamlandı!</b><small>Başarı belgen hazır. İndir ya da yazdır.</small></span></div>` : ''
