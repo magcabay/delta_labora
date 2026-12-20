@@ -316,6 +316,7 @@ Parçalar okul elektrik setine göre modellendi (`circuit-parts.js`): pil yuvas�
 Son güncelleme: 19 Aralık 2026
 
 **Bitti**
+- **Test çöz** (`/test`, issue 76): Fizik, Kimya, Biyoloji, Uzay için 8 soruluk test (`src/web/quiz.js`, `quiz-bank.js`). `/test?konu=Fizik` konuyu, `/test?deney=orbit` yalnız o deneyin sorularını açar; deney sonundaki düğme bunu kullanabilir. Sorular `exam.js`, `study-data.js` ve `src/bio/exam.js` içinden okunur.
 - Yeni ana sayfa ve koyu site teması, dal `claude/chatgpt-interface-design-af409b` (PR 18'in üstüne kurulu, `main` birleştirildi): Dünya'dan İstanbul'a inen kaydırma sahnesi, su tankında ışık deneyi, büyük deney kapakları. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
 - **Fotosentez laboratuvarı** (`src/bio/photosynthesis.js`, sahne `plant-lab`, kimlik `photosynthesis`) katalogda: tahmin → düzeneği kur → lambayı yaklaştırıp kabarcık say → artış neden durdu → karbonat → karanlık → sınav → Evde dene → Can'ı ikna. Sayılar örnek modeldir (`leaf.js`). Can tarafı, deney raporu ve "Kaldığın yerden devam et" hazır.
 - Üç biyoloji deneyinin sonunda üç soruluk sınav (`examOf`, `src/chem/exam.js`): `src/bio/exam.js` içindeki ilk iki soru ve varsa çıkmış ÖSYM sorusu. Fotosentezde çıkmış soru yok, üçü de bizim.

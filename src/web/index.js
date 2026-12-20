@@ -19,6 +19,7 @@ import { about, missing, privacy, terms } from './about.js'
 import { forgot, login, register, startOf } from './auth.js'
 import { catalog, detail } from './catalog.js'
 import { home } from './home.js'
+import { quiz } from './quiz.js'
 import { badgesPage, courses, experiments, notebook, panel, profile, progress, sheet } from './student.js'
 import { lessons, openInvite, parent, pupil, pupils, skillMap, teacher } from './watchers.js'
 import { frame } from './workspace.js'
@@ -26,8 +27,9 @@ import { frame } from './workspace.js'
 /** Every page: { pattern, title, page(app, params) → { html, mount?(root) → cleanup } }. bare: no footer. live: a personal page, drawn again when the account changes. shared: public, but inside the workspace of someone who is known. */
 const PAGES = [
   { pattern: '/', title: 'Sanal fen laboratuvarı', page: home },
-  { pattern: '/deneyler', title: 'Deneyler', page: catalog, shared: true },
-  { pattern: '/deney/:id', title: ({ id }) => find(id)?.title, page: detail, shared: true },
+  { pattern: '/deneyler', title: 'Deneyler', page: catalog, shared: '/deneyler' },
+  { pattern: '/deney/:id', title: ({ id }) => find(id)?.title, page: detail, shared: '/deneyler' },
+  { pattern: '/test', title: 'Test çöz', page: quiz, shared: '/test' },
   { pattern: '/giris', title: 'Giriş yap', page: login, bare: true },
   { pattern: '/kayit', title: 'Kayıt ol', page: register, bare: true },
   { pattern: '/sifremi-unuttum', title: 'Şifremi unuttum', page: forgot, bare: true },
@@ -53,7 +55,7 @@ const PAGES = [
   { pattern: '/gizlilik', title: 'Gizlilik politikası', page: privacy },
   { pattern: '/kosullar', title: 'Kullanım koşulları', page: terms }
 ]
-const MENU = [['/deneyler', 'Deneyler'], ['/#nasil', 'Nasıl çalışır?'], ['/hakkinda', 'Hakkında']]
+const MENU = [['/deneyler', 'Deneyler'], ['/test', 'Test çöz'], ['/#nasil', 'Nasıl çalışır?'], ['/hakkinda', 'Hakkında']]
 
 function storage() {
   try { return window.localStorage } catch { return null }
@@ -256,7 +258,7 @@ export function startSite({ createApp, scenes, overlays }) {
     for (const stop of cleanup) stop?.()
     cleanup = []
     document.querySelectorAll('.lb-modal[open]').forEach(dialog => dialog.close())
-    main.innerHTML = found?.shared && (account.user || store.name) ? frame(account.user, '/deneyler', view.html) : view.html
+    main.innerHTML = found?.shared && (account.user || store.name) ? frame(account.user, found.shared, view.html) : view.html
     // A personal page has its own side bar; the menu and the footer of the public site step back.
     const inside = site.classList.toggle('inside', Boolean(main.querySelector('.with-side')))
     app.crumbs(inside ? view.crumbs ?? [['', title]] : [])

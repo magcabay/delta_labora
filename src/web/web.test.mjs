@@ -9,6 +9,7 @@ import { badges, merge, pageId, stateOf } from './progress.js'
 import { href, match, parse } from './router.js'
 import { createAccounts } from './server/accounts.mjs'
 import { openStore } from './server/store.mjs'
+import { LENGTH, TOPICS, draw, questionsOf } from './quiz-bank.js'
 
 // ——— Addresses ———
 assert.deepEqual(match('/deney/:id', '/deney/orbit'), { id: 'orbit' })
@@ -138,5 +139,24 @@ try {
   await store.save()
   assert.deepEqual(sent.at(-1), ['user:2'])
   assert.deepEqual((await openStore(pool)).db, { users: [{ id: '1', name: 'Elif\u0000' }, { id: '2', name: 'Deniz' }], sessions: {}, resets: {} })
+}
+// "Test çöz": every subject has a full test, every question one right option and an explanation for each wrong one.
+{
+  const bank = JSON.parse(readFileSync(new URL('../assets/magenta.json', import.meta.url))), hub = readFileSync(new URL('../hub/experiments.js', import.meta.url), 'utf8')
+  const choices = [...hub.matchAll(/id: (?:EXPERIMENTS\.|')(\w+)'?, to: '([^']+)',[^\n]*?subject: '([^']+)'/g)].map(([, id, to, subject]) => ({ id, to, subject }))
+  for (const subject of TOPICS) {
+    const groups = choices.filter(choice => choice.subject === subject).map(choice => ({ choice, questions: questionsOf(choice, pageId(choice), bank) })).filter(({ questions }) => questions.length), all = groups.flatMap(({ questions }) => questions)
+    assert(all.length >= LENGTH, subject + ' has too few questions')
+    assert.equal(new Set(all.map(({ id }) => id)).size, all.length, subject + ' repeats a question')
+    for (const question of all) {
+      assert(question.options[question.answer] && question.html, question.id)
+      question.options.forEach((_, i) => assert(question.why(i).length && question.why(i).every(Boolean), question.id + ' has no explanation'))
+    }
+    const test = draw(groups)
+    assert.equal(test.length, LENGTH)
+    assert.equal(new Set(test.map(({ choice }) => choice.id)).size, groups.length, 'Every experiment of the subject has a question')
+    const again = draw(groups, new Set(test.map(({ id }) => id)))
+    if (all.length >= 2 * LENGTH && groups.length === 1) assert(again.every(({ id }) => !test.some(one => one.id === id)), 'New questions come first')
+  }
 }
 console.log('web: ok')
