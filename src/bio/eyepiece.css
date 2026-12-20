@@ -36,3 +36,5 @@ body:has(.eye:not([hidden])) .hud-say { bottom: 18px; left: calc(50% + 190px); m
 .eye-sort button:hover { border-color: #0070d1; background: #eff6fd }
 .eye-sort i { flex: none; width: 12px; height: 12px; border-radius: 4px }
 .eye-sort p { align-self: center; margin: 0 !important; color: #44546a; font-size: 14px }
+/* The card for the first visit never lies over the cells. */
+.bench:has(.eye:not([hidden])) .pd-howto { display: none }

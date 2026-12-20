@@ -301,6 +301,7 @@ Son güncelleme: 19 Aralık 2026
 - **Miraç'a:** `src/chem/study-data.js` içinde `plant-lab` yok, çünkü Magenta seçkisinde fotosentez sorusu yok. Soru kimlikleri gelince fotosentez de çalışma planına ve Maarif becerilerine girer.
 - **Biyoçeşitlilik yenilendi** (`src/bio/diorama.js`, `biodiversity.js`): toprak katmanlı üç bölge, çimen, gölet, kristal, orman, gece ışığı ve gerçek fotokapan. Öğrenci her bölgede türleri kendi bulup tıklıyor; "Başka tür yok" erken basılırsa eksik tür parlıyor, ikinci basışta kapan sayıyı veriyor. İndeks önce "100 kez iki canlı seç" ile görülüyor (`meet()`, `survey.js`), sonra formülle.
 - **Fotosentez yenilendi** (`aquarium.js`, `photosynthesis.js`): su bitkisi, çakıl, ölçekli bardak; lamba 3B'de cetvel boyunca sürükleniyor (`bench.slide`); ilk dakikayı öğrenci gözle sayıyor, sayaçla karşılaştırılıyor.
+- Hücre bölünmesinde öğrenci sayımdan önce beş hücrenin evresini kendisi adlandırıyor (`classify()`, `division.js`).
 - Üç biyoloji deneyi de öteki deneyler gibi duvar ekranındaki görevle açılıyor (`mission`, `bench.js`).
 - Issue 49: üç biyoloji deneyi 1366×768'de baştan sona oynandı, site sayfaları 1366 ve 375 px'te gezildi. Kapananlar: mikroskobu örten ve yanlış bilgi veren "nasıl gezilir?" kartı, fotosentezde boşa çalışan "Formüller ve test" düğmesi, Deneylerim sekmelerinin 375 px'te taşması, iki uyarı sayfasında eksik başlık.
 - **Miraç'a (Issue 49):** biyoloji deneylerinde Can'ın kayıtlı sesi yok. Defterim penceresi (`src/core/journal.js`) fotosentezde de "Formüller ve test" düğmesini gösteriyor, düğme bir şey açmıyor.
