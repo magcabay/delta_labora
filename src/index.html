@@ -6,10 +6,14 @@
   <meta name="description" content="Labora: Türkçe, 3B sanal fen laboratuvarı. Deneyi sen yap, nedenini sen kanıtla.">
   <title>PAGE_TITLE</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%230d2b3a'/%3E%3Cpath d='M9 4h6M10 4v6l-5 9h14l-5-9V4' fill='none' stroke='%234fe3c4' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Shown while the one big file arrives: on a slow line or a waking server the page is not blank. -->
+  <style>#boot{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 40%,#123b5a,#07192b);color:#eaf4ff;font:600 18px system-ui,sans-serif;text-align:center}#boot b{font-size:44px;letter-spacing:-.02em}#boot i{width:220px;height:6px;border-radius:6px;background:#ffffff22;overflow:hidden}#boot i::after{content:"";display:block;width:40%;height:100%;border-radius:6px;background:#4fe3c4;animation:boot 1.2s ease-in-out infinite}#boot small{opacity:.7;font-weight:400;font-size:14px}@keyframes boot{from{transform:translateX(-100%)}to{transform:translateX(250%)}}@media (prefers-reduced-motion:reduce){#boot i::after{animation:none;width:100%}}</style>
   <style>/*STYLE*/</style>
 </head>
 <body>
+  <div id="boot" role="status"><b>Labora</b><span>Laboratuvar hazırlanıyor…</span><i></i><small>İlk açılış biraz sürebilir.</small></div>
   <canvas id="view" aria-label="Sanal laboratuvar sahnesi"></canvas>
   <script>//!APP</script>
+  <script>document.getElementById('boot')?.remove()</script>
 </body>
 </html>
