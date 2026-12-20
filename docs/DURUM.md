@@ -14,8 +14,13 @@ Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edil
 - [x] **3. Kalan sesler:** 59 cümle daha eklendi (PR 44), toplam 78; `spring-l4` puanı kötü (0,29), bilgisayar sesiyle okunur.
 - [x] **3b. Gece işleri (20 Ara 00:30–03:00):** paneller (Akın PR 26, 31, 35), "Yarım kalan deneylerim" ve "Favorilerim" (PR 28), uydu, fizik ve biyolojide kaldığın yerden devam (PR 28, 32, 33, 35, 38), gezinme ipucu ve Google'dan ilk ad (PR 34), zor ikna (PR 36), her deneyin sonunda ÖSYM çıkmış sorusu (PR 37, kaynak CREDITS.md), zayıf cihazda kalite düşer (PR 39), kaydı olmayan cümleler Gemini sesiyle (PR 40, günde 150 yeni cümle).
 - [x] **3e. Uydu baştan sona denendi (20 Ara 03:10):** hata yok, 2,5 dk (sınav dahil). **Dikkat:** ücretsiz Gemini sesi her Google projesine günde ~10 cümle veriyor; dolunca bilgisayar sesi (PR 46). Sunum için sese ayrı bir projenin anahtarı `SPEECH_API_KEY`'e yazılmalı ve onunla önceden denenmemeli. Kota Türkiye saatiyle ~11:00'de yenilenir.
+- [x] **3f. Gece eklemeleri (20 Ara 03:30–04:00):** sınav 3 soru (PR 50), Akın fotosentez (PR 42), uyduda Türksat bonus görevi (PR 51, yerdurağan yörünge, ÖSYM sorusuna bağlı), her deneyin sonunda madalya ve başarı belgesi PDF'i (PR 53), ilk açılış ekranı ve yayın notları (PR 54). Görevler: Ahmet issue 48, Akın issue 49.
+- [x] **3g. Ahmet'in turu (issue 48, PR 56):** altı fizik/müzik deneyi sona varıyor, 404 yok. Miraç'a kalan hatalar PR 58 ile düzeldi (kırılma sınavı, rapor etiketleri, tablet kaydırma, 375 px telefon). PR 56'da `camera` → `ctx.camera` düzeltmesi bekleniyor (yorum yazıldı). Arayüz testi `.atlas-reset` Akın'da (issue 49).
+- [x] **3h. Önce güvenlik (PR 60):** her deney 3 kurallık güvenlik kartıyla açılır (`src/chem/safety.js`), deney başına bir kez. Ahmet ve Akın kurallarını kontrol edecek (issue 48, 49).
+- [x] **3i. Canlıya alma: Cloud Run (PR 62).** Render yok. `Dockerfile` yerelde derlendi ve denendi; adımlar `docs/YAYIN.md` içinde. `main`'e birleşen her şey kendiliğinden yayına çıkar. Hesap, ödeme ve anahtarlar Miraç'ta.
+- [x] **3j.** Akın'ın PR 64'ü (57 dahil) birleşti. PR 65: hesaplar Cloud Storage kovasında (Supabase yok). PR 68: Can, kendi sorusuna verilen doğru kısa cevabı sayar, aynı soruyu tekrar sormaz; ikna ekranında sınır 3 kelime.
 - [ ] **3c. 404:** Miraç bazı deneylerde gördü; tarama bulamadı. Bulunursa deney silinmez, dersinin sonuna "Yakında" ile gider.
-- [ ] **3d. Akın PR 42** (fotosentez): ortak kod ve bio sınavlarına dokunuyor, Miraç'ın onayı bekleniyor.
+- [x] **3d. Akın PR 42** (fotosentez) birleşti.
 - [ ] **4. Yayın:** Miraç Supabase (ya da Neon) ve Render hesabını açar (kart isterse durulur) (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
 - [x] **5. Ahmet PR 23** birleşti. Bulduğu iki rapor grafiği hatası `rapor-grafikleri` dalında düzeltildi. PR 19 ve 21 taslak.
 - [ ] **6. Prova:** 3 kez kronometreyle (`docs/DEMO.md`), yedek video, gerçek mikrofon.
@@ -294,6 +299,15 @@ Son güncelleme: 19 Aralık 2026
 
 **Bitti**
 - Yeni ana sayfa ve koyu site teması, dal `claude/chatgpt-interface-design-af409b` (PR 18'in üstüne kurulu, `main` birleştirildi): Dünya'dan İstanbul'a inen kaydırma sahnesi, su tankında ışık deneyi, büyük deney kapakları. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
+- **Fotosentez laboratuvarı** (`src/bio/photosynthesis.js`, sahne `plant-lab`, kimlik `photosynthesis`) katalogda: tahmin → düzeneği kur → lambayı yaklaştırıp kabarcık say → artış neden durdu → karbonat → karanlık → sınav → Evde dene → Can'ı ikna. Sayılar örnek modeldir (`leaf.js`). Can tarafı, deney raporu ve "Kaldığın yerden devam et" hazır.
+- Üç biyoloji deneyinin sonunda üç soruluk sınav (`examOf`, `src/chem/exam.js`): `src/bio/exam.js` içindeki ilk iki soru ve varsa çıkmış ÖSYM sorusu. Fotosentezde çıkmış soru yok, üçü de bizim.
+- **Miraç'a:** `src/chem/study-data.js` içinde `plant-lab` yok, çünkü Magenta seçkisinde fotosentez sorusu yok. Soru kimlikleri gelince fotosentez de çalışma planına ve Maarif becerilerine girer.
+- **Biyoçeşitlilik yenilendi** (`src/bio/diorama.js`, `biodiversity.js`): toprak katmanlı üç bölge, çimen, gölet, kristal, orman, gece ışığı ve gerçek fotokapan. Öğrenci her bölgede türleri kendi bulup tıklıyor; "Başka tür yok" erken basılırsa eksik tür parlıyor, ikinci basışta kapan sayıyı veriyor. İndeks önce "100 kez iki canlı seç" ile görülüyor (`meet()`, `survey.js`), sonra formülle.
+- **Fotosentez yenilendi** (`aquarium.js`, `photosynthesis.js`): su bitkisi, çakıl, ölçekli bardak; lamba 3B'de cetvel boyunca sürükleniyor (`bench.slide`); ilk dakikayı öğrenci gözle sayıyor, sayaçla karşılaştırılıyor.
+- Hücre bölünmesinde öğrenci sayımdan önce beş hücrenin evresini kendisi adlandırıyor (`classify()`, `division.js`).
+- Üç biyoloji deneyi de öteki deneyler gibi duvar ekranındaki görevle açılıyor (`mission`, `bench.js`).
+- Issue 49: üç biyoloji deneyi 1366×768'de baştan sona oynandı, site sayfaları 1366 ve 375 px'te gezildi. Kapananlar: mikroskobu örten ve yanlış bilgi veren "nasıl gezilir?" kartı, fotosentezde boşa çalışan "Formüller ve test" düğmesi, Deneylerim sekmelerinin 375 px'te taşması, iki uyarı sayfasında eksik başlık.
+- **Miraç'a (Issue 49):** biyoloji deneylerinde Can'ın kayıtlı sesi yok. Defterim penceresi (`src/core/journal.js`) fotosentezde de "Formüller ve test" düğmesini gösteriyor, düğme bir şey açmıyor.
 - Hücre bölünmesi ve biyoçeşitlilikte "Kaldığın yerden devam et" (Issue 30): her adımın başından, puan ve tabloyla sürer (`comeBack()` `src/bio/bench.js` içinde). Test: `node src/bio/resume.test.mjs`
 - Demo öğrenci, öğretmen ve veli girişi; klasörlü çalışma alanı (girişte ve üst çubukta Panelim açılır; öğrenci, öğretmen ve velide aynı düzen), dersler ve Maarif becerileri, açık tema (koyu tema üst çubukta seçenek). Öğretmen sınıfa deney verebilir. Seviye testi, plan ve test sonuçları hesaba kaydedilir. Ayrıntı: [AKIN_ARAYUZ.md](AKIN_ARAYUZ.md)
 - Yeni Kâşif: Gemini çizimlerinden (ön, yan, arka) Blender ile kurulan iskeletli model; duruş, yürüme, koşma, önlüklü hâli ve yeni portre. Araçlar ve tarifler `docs/design/characters-v2/`

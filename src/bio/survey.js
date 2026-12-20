@@ -12,3 +12,8 @@ export const total = counts => Object.values(counts).reduce((sum, value) => sum 
 export const richness = counts => Object.values(counts).filter(value => value > 0).length
 /** Simpson's diversity, 1 − Σp²: the chance that two animals met at random belong to different species. */
 export const diversity = counts => 1 - Object.values(counts).reduce((sum, value) => sum + (value / total(counts)) ** 2, 0)
+/** Meets an animal by chance: the name of its species. The bigger the share, the more often. */
+export function meet(counts, chance = Math.random()) {
+  let left = chance * total(counts)
+  for (const [species, value] of Object.entries(counts)) if ((left -= value) < 0) return species
+}

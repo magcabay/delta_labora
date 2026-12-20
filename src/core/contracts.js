@@ -1,6 +1,6 @@
 // Shared contract from PROJE_BRIEF.md section 5. Ask the team before changing it.
 
-/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"free-lab"|"world-lab"|"orbit-lab"|"optics-lab"|"field-lab"} SceneId */
+/** @typedef {"hub"|"physics-lab"|"chem-lab"|"bio-lab"|"free-lab"|"world-lab"|"orbit-lab"|"optics-lab"|"field-lab"|"plant-lab"} SceneId */
 
 /**
  * @typedef {object} ExperimentResult
@@ -74,6 +74,7 @@ export const SCENE_TITLES = {
   'free-lab': 'Serbest Laboratuvar',
   'world-lab': 'Gezegen Atölyesi',
   'field-lab': 'Biyoçeşitlilik Laboratuvarı',
+  'plant-lab': 'Fotosentez Laboratuvarı',
   'orbit-lab': 'Uydu Laboratuvarı',
   'optics-lab': 'Optik Laboratuvarı'
 }
@@ -83,4 +84,4 @@ export const EVENTS = [
   'scene:goto', 'experiment:done', 'teacher:open', 'teacher:persuaded', 'card:unlocked'
 ]
 
-export const EXPERIMENTS = { gravity: 'gravity', featherBall: 'feather-ball', circuit: 'circuit', orbit: 'orbit', alkali: 'alkali', world: 'world', refraction: 'refraction', division: 'division', biodiversity: 'biodiversity', piano: 'piano', guitar: 'guitar', spring: 'spring', faraday: 'faraday' }
+export const EXPERIMENTS = { gravity: 'gravity', featherBall: 'feather-ball', circuit: 'circuit', orbit: 'orbit', alkali: 'alkali', world: 'world', refraction: 'refraction', division: 'division', biodiversity: 'biodiversity', photosynthesis: 'photosynthesis', piano: 'piano', guitar: 'guitar', spring: 'spring', faraday: 'faraday' }

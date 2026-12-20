@@ -12,7 +12,8 @@ const MEASUREMENTS = {
   lithiumTime: ['Lityumun tepkime süresi', 's'], sodiumTime: ['Sodyumun tepkime süresi', 's'], potassiumTime: ['Potasyumun tepkime süresi', 's'],
   interphaseCells: ['İlaçsız kökte interfaz', 'hücre'], metaphaseCells: ['İlaçsız kökte metafaz', 'hücre'], drugMetaphaseCells: ['İlaçlı kökte metafaz', 'hücre'], metaphaseMinutes: ['Metafazın süresi', 'dakika'],
   plainDiversity: ['Ova’nın çeşitlilik indeksi', '/ 100'], slopeDiversity: ['Yamaç’ın çeşitlilik indeksi', '/ 100'], forestDiversity: ['Orman’ın çeşitlilik indeksi', '/ 100'],
-  plainSpecies: ['Ova’daki tür sayısı', 'tür'], slopeSpecies: ['Yamaç’taki tür sayısı', 'tür']
+  plainSpecies: ['Ova’daki tür sayısı', 'tür'], slopeSpecies: ['Yamaç’taki tür sayısı', 'tür'],
+  farBubbles: ['Lamba 40 cm’de', 'kabarcık/dakika'], nearBubbles: ['Lamba 10 cm’de', 'kabarcık/dakika'], sodaBubbles: ['10 cm’de karbonatlı suda', 'kabarcık/dakika'], darkBubbles: ['Karanlıkta', 'kabarcık/dakika']
 }
 
 export function springTrials(m = {}) {
@@ -81,6 +82,9 @@ export function keyNumbers({ experimentId, planet, g, measurements: m = {} }) {
   }
   if (experimentId === TOPICS.biodiversity && all(m.plainDiversity, m.slopeDiversity)) {
     return pair('Çeşitlilik indeksi, 20’şer canlı', ['Ova', '%' + Math.round(m.plainDiversity)], ['Yamaç', '%' + Math.round(m.slopeDiversity)])
+  }
+  if (experimentId === TOPICS.photosynthesis && all(m.nearBubbles, m.sodaBubbles)) {
+    return pair('Lamba 10 cm’deyken dakikadaki kabarcık', ['Normal su', number(m.nearBubbles)], ['Karbonatlı su', number(m.sodaBubbles)])
   }
   return null
 }

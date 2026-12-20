@@ -1,8 +1,8 @@
 import refractionVideo from '../assets/study-refraction.webm'
 import springVideo from '../assets/study-spring.webm'
-import musicVideo from '../assets/study-music.webm'
 import divisionVideo from '../assets/study-division.webm'
 import freeVideo from '../assets/study-free.webm'
+import orbitVideo from '../assets/study-orbit.webm'
 import { mountStudies } from './studies.js'
 import orbitCover from '../assets/choose-orbit.webp'
 import { cover } from './cards.js'
@@ -14,14 +14,15 @@ import { labHtml, mountJourney } from './journey.js'
 import { href } from './router.js'
 import { mountEarth } from './scenes.js'
 
-const clips = { refraction: refractionVideo, spring: springVideo, guitar: musicVideo, division: divisionVideo, free: freeVideo }
+// The music clip (study-music.webm) waits with the music experiments, which are "Yakında" for now. A station without a clip shows a picture.
+const clips = { refraction: refractionVideo, spring: springVideo, division: divisionVideo, free: freeVideo, orbit: orbitVideo }, stills = { orbit: orbitCover }
 
 // Fictional lab assignments, with real city coordinates in degrees.
 const stations = [
   ['division', 'Hücre bölünmesi', 'Lizbon', 38.72, -9.14],
   ['refraction', 'Işığın kırılması', 'İstanbul', 41.01, 28.98],
   ['spring', 'Yay ve kütle', 'Taşkent', 41.3, 69.24],
-  ['guitar', 'Telin sesi', 'Kano', 12, 8.52],
+  ['orbit', 'Uydu yörüngesi', 'Kano', 12, 8.52],
   ['free', 'Serbest laboratuvar', 'Cibuti', 11.57, 43.15]
 ]
 
@@ -40,7 +41,7 @@ export function home(app) {
       <div class="intro">
         <div class="studies">${stations.map(([id, title, city, lat, lon], i) => `
           <a class="study study-${i}" data-lat="${lat}" data-lon="${lon}" href="${href('/deney/' + id)}" aria-label="${city}, ${title} deneyini incele">
-            <figure><video data-study="${id}" src="${clips[id]}" muted loop playsinline preload="auto" aria-hidden="true"></video>
+            <figure>${clips[id] ? `<video data-study="${id}" src="${clips[id]}" muted loop playsinline preload="auto" aria-hidden="true"></video>` : `<img src="${stills[id]}" alt="" aria-hidden="true">`}
             <figcaption><small>${city}</small>${title}</figcaption></figure>
           </a>`).join('')}</div>
         <div class="lb-wrap discovery-copy">

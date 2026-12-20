@@ -5,7 +5,7 @@ import { openReport } from '../chem/report.js'
 import { entry, save } from '../core/journal.js'
 import { CARDS } from '../teacher/questions.js'
 import { card, liveCards } from './cards.js'
-import { EXPERIMENTS, findPage } from './catalog-data.js'
+import { READY, findPage } from './catalog-data.js'
 import { darkTheme, escape, icon, modal, motionOff, setMotion, setTheme, toast } from './dom.js'
 import { studyOf } from './learning.js'
 import { addIdea, badges, clear, ideas, pageId, removeIdea, snapshot } from './progress.js'
@@ -55,7 +55,7 @@ const pathOf = (item, pages) => pages.some(({ key }) => key === pageId(item)) ? 
 export function panel(app) {
   const away = elsewhere(app)
   if (away) return away
-  const data = snapshot(), { list, done, open, pages, next, courses, average, seconds } = summary(data), { user } = app.account, { plan } = studentSummary(), all = badges(EXPERIMENTS, data)
+  const data = snapshot(), { list, done, open, pages, next, courses, average, seconds } = summary(data), { user } = app.account, { plan } = studentSummary(), all = badges(READY, data)
   const today = plan.find(step => !step.done), now = open[0] ?? (today && list.find(item => pageId(item) === today.id)) ?? next[0], given = tasksOf(user, list).filter(({ item }) => item.state.status !== 'done'), from = open[0] && given.find(({ item }) => item === open[0])?.teacher, tasks = given.filter(({ item }) => item !== open[0]), favorites = list.filter(item => item.favorite)
   return {
     html: frame(user, '/panel', `<div class="page-head"><h1>Panelim</h1></div>
@@ -217,7 +217,7 @@ export function progress(app) {
 export function badgesPage(app) {
   const away = elsewhere(app)
   if (away) return away
-  const data = snapshot(), all = badges(EXPERIMENTS, data), won = all.filter(badge => badge.won), cards = Object.values(CARDS).map(item => ({ ...item, won: data.profile.cards?.includes(item.id) }))
+  const data = snapshot(), all = badges(READY, data), won = all.filter(badge => badge.won), cards = Object.values(CARDS).map(item => ({ ...item, won: data.profile.cards?.includes(item.id) }))
   return {
     html: frame(app.account.user, '/ilerlemem', `<div class="page-head"><h1>İlerlemem</h1><b class="count">${won.length}/${all.length} rozet</b></div>${progressViews('rozetler')}
       <ul class="badges">${all.map(badgeRow).join('')}</ul>
@@ -240,7 +240,7 @@ function confirm({ title, text, action, field = '' }, run) {
 
 export function profile(app) {
   const { user, available } = app.account, student = !user || user.role === 'student', role = { student: 'Öğrenci', teacher: 'Öğretmen', parent: 'Veli' }[user?.role]
-  const name = user?.name || app.store.name || 'Misafir', data = snapshot(), { list, done, average } = summary(data), all = badges(EXPERIMENTS, data), won = all.filter(badge => badge.won)
+  const name = user?.name || app.store.name || 'Misafir', data = snapshot(), { list, done, average } = summary(data), all = badges(READY, data), won = all.filter(badge => badge.won)
   const inside = `<header class="me"><b class="face" aria-hidden="true">${escape(name.trim()[0]?.toLocaleUpperCase('tr') ?? '')}</b><div><h1>${escape(name)}</h1><p>${user ? [role, user.grade && `${escape(user.grade)}. sınıf`, escape(user.email)].filter(Boolean).join(' · ') : 'Misafir'}</p>
       ${student && won.length ? `<ul aria-label="Rozetlerim">${won.map(badge => `<li>${icon(badge.icon, 16)}${badge.title}</li>`).join('')}</ul>` : ''}</div>
       ${student ? `<dl>${[[`${done.length}/${list.length}`, 'Deney'], [average === null ? '–' : `%${average}`, 'Ortalama'], [`${won.length}/${all.length}`, 'Rozet']].map(([value, text]) => `<div><dd>${value}</dd><dt>${text}</dt></div>`).join('')}</dl>` : ''}</header>

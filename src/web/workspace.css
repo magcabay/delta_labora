@@ -143,6 +143,7 @@
 }
 @media (max-width: 700px) {
   .folders, .folders.big { grid-template-columns: 1fr 1fr } .board, .tiles { grid-template-columns: minmax(0, 1fr) } .now { flex-wrap: wrap } .now-step { width: 100% } .now .lb-btn { width: 100% }
+  .views { overflow-x: auto; scrollbar-width: none } .site .views a { flex: none; min-height: 44px; margin-bottom: 0 }
 }
 @media print { .sheet-cover { height: 120px } .site .with-side { padding: 0 } }
 .site .db .thing { display: flex }

@@ -1,0 +1,12 @@
+.leaf { display: grid; gap: 4px; margin: 8px 0 0 }
+.leaf label { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-weight: 600 }
+.leaf label b { color: #0070d1; font-variant-numeric: tabular-nums }
+.leaf input { grid-column: 1 / -1; width: 100%; accent-color: #0070d1 }
+.leaf-count { margin: 0; color: #44546a }
+.leaf-count b { display: inline-block; min-width: 1.5em; color: #013d70; font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums }
+.leaf-chart svg { display: block; width: 100% }
+.leaf-chart text { font: 600 12px Inter, sans-serif; fill: #44546a; text-anchor: middle }
+.leaf-chart .up { text-anchor: start }
+.leaf-tap { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 0; border-radius: 10px; background: #0070d1; color: #fff; font: 650 16px Inter, sans-serif; cursor: pointer; touch-action: manipulation }
+.leaf-tap:active { background: #00549d }
+.leaf-tap kbd { padding: 2px 7px; border-radius: 5px; background: #ffffff2e; font: 600 12px Inter, sans-serif }

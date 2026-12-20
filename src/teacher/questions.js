@@ -251,6 +251,26 @@ export const QUESTIONS = [
     conceptIds: ['algilama_siniri'],
     convinced: 'İkna oldum! Tek kapan her şeyi göremez. Emin olmak için daha çok gece ve daha çok kapan gerekir.',
     doubt: 'Hmm, Orman’da ikinci gece ne görmüştük? Sayımı bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'photosynthesis-limit',
+    experimentId: TOPICS.photosynthesis,
+    stem: 'Sıcaklığı sabit tutulan bir su bitkisine düşen ışık artırılıyor. Çıkan oksijen önce artıyor, sonra sabit kalıyor. Sabit kaldığı anda hızı yeniden artırmak için hangisi yapılmalıdır?',
+    options: ['Işık daha da artırılmalıdır.', 'Suya karbondioksit kaynağı eklenmelidir.', 'Bitki karanlığa alınmalıdır.', 'Suya oksijen verilmelidir.'],
+    correct: 1,
+    conceptIds: ['sinir_karbondioksit'],
+    convinced: 'Tamam, ikna oldum! Işık yetince sınırı karbondioksit koyar. Onu artırınca hız yeniden artar.',
+    doubt: 'Hmm, 14 cm’den 10 cm’ye geçince ne olmuştu? Kabarcıkları bir daha izleyelim, sonra yeniden çöz.'
+  },
+  {
+    id: 'photosynthesis-dark',
+    experimentId: TOPICS.photosynthesis,
+    stem: 'Işıkta duran yeşil bir bitki tam karanlığa alınıyor. Kısa süre sonra bitkide hangisi görülür?',
+    options: ['Fotosentez de solunum da durur.', 'Solunum ilk kez başlar.', 'Fotosentez hızlanır.', 'Fotosentez durur, solunum sürer.'],
+    correct: 3,
+    conceptIds: ['karanlikta_solunum'],
+    convinced: 'İkna oldum! Fotosentez ışık ister, solunum ise gece gündüz sürer.',
+    doubt: 'Hmm, bitkinin hücreleri gece enerjiyi nereden bulur? Deneyi bir daha izleyelim, sonra yeniden çöz.'
   }
 ]
 
@@ -325,6 +345,14 @@ export const CARDS = {
     myth: 'Çok canlı olan yer daha çeşitlidir.',
     truth: 'Çeşitlilik, tür sayısına ve canlıların türlere ne kadar dengeli dağıldığına bağlıdır.',
     life: 'Korunacak alanlar seçilirken çeşitlilik de ölçülür. Fotokapanlar, insandan kaçan canlıları rahatsız etmeden sayar.'
+  },
+  [TOPICS.photosynthesis]: {
+    id: 'card-photosynthesis',
+    title: 'Fotosentezin sınırı',
+    formula: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂',
+    myth: 'Işık arttıkça bitki hep hızlanır.',
+    truth: 'Hızı en az olan etken belirler. Işık yetince karbondioksit sınır olur.',
+    life: 'Bazı seralarda yalnız ışık değil, karbondioksit de artırılır; böylece bitkiler daha hızlı büyür.'
   }
 }
 

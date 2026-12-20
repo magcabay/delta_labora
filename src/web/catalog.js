@@ -14,7 +14,7 @@ const FILTERS = [
 const plain = text => text.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i')
 
 export function catalog(app, { query }) {
-  const list = withState(), open = list.filter(({ state }) => state.status === 'open').sort((a, b) => b.state.date - a.state.date)[0]
+  const list = withState(), open = list.filter(({ state, soon }) => state.status === 'open' && !soon).sort((a, b) => b.state.date - a.state.date)[0]
   return {
     html: `<div class="lb-wrap page">
       <div class="page-head catalog-title"><div><h1>Deneyler</h1><p>Bir konu seç, tahminini yap ve laboratuvarda sına.</p></div><a class="lb-link" href="${href('/defterim')}">${icon('notebook')}Defterim ${icon('right', 18)}</a></div>
@@ -74,7 +74,7 @@ export function catalog(app, { query }) {
 export function detail(app, { id }) {
   const all = withState(), item = all.find(choice => choice.id === id), { state } = item, page = snapshot().journal[pageId(find(id))]
   const near = [...all.filter(other => other.id !== id && other.subject === item.subject), ...all.filter(other => other.subject !== item.subject)].slice(0, 4)
-  const go = state.status === 'open' ? 'Deneye devam et' : state.status === 'done' ? 'Yeniden yap' : 'Deneye başla'
+  const go = item.soon ? 'Yakında' : state.status === 'open' ? 'Deneye devam et' : state.status === 'done' ? 'Yeniden yap' : 'Deneye başla'
   return {
     crumbs: [['/deneyler', 'Deneyler'], ['', item.title]],
     html: `<div class="lb-wrap page detail">
@@ -84,8 +84,9 @@ export function detail(app, { id }) {
           <p class="lb-meta"><span>${icon(iconOf(item.subject), 18)}${escape(item.subject)}</span><span>${icon('clock', 18)}${item.minutes} dakika</span><span>${icon('gauge', 18)}${item.difficulty}</span><span>${icon('grade', 18)}${escape(item.level)}</span></p>
           <h1>${escape(item.title)}</h1>
           <p class="detail-story">${escape(item.story)}</p>
-          <div class="lb-row"><button type="button" class="lb-btn big" data-start>${go}${icon('right')}</button><button type="button" class="lb-btn big ghost" data-heart aria-pressed="${item.favorite}">${icon('heart')}<span>${item.favorite ? 'Favorilerimde' : 'Favorilere ekle'}</span></button></div>
-          ${state.status === 'open' ? `<div class="detail-state"><span>${escape(state.note)}</span><i class="lb-bar"><i style="--share:${state.share}"></i></i></div>` : ''}
+          <div class="lb-row"><button type="button" class="lb-btn big" data-start${item.soon ? ' disabled' : ''}>${go}${item.soon ? '' : icon('right')}</button><button type="button" class="lb-btn big ghost" data-heart aria-pressed="${item.favorite}">${icon('heart')}<span>${item.favorite ? 'Favorilerimde' : 'Favorilere ekle'}</span></button></div>
+          ${item.soon ? `<p class="detail-state">${icon('clock')}Bu deney yakında geliyor. Şimdilik başka bir deney seçebilirsin.</p>` : ''}
+          ${state.status === 'open' && !item.soon ? `<div class="detail-state"><span>${escape(state.note)}</span><i class="lb-bar"><i style="--share:${state.share}"></i></i></div>` : ''}
           ${state.status === 'done' ? `<p class="detail-state done">${icon('done')}Bu deneyi tamamladın${state.score === undefined ? '' : `. Puanın %${state.score}`}${state.time ? `, süren ${escape(state.time)}` : ''}.</p>` : ''}
         </div>
         <figure class="detail-cover"><img src="${item.image}" alt="${escape(item.title)} deneyinin kapak görseli" width="960" height="600"><figcaption><b>Can’ın iddiası</b>“${escape(item.claim)}”</figcaption></figure>

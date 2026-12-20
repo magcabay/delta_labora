@@ -115,3 +115,25 @@ dialog.lab .pd-main:not(:disabled) { animation: pd-call 1.8s ease-in-out infinit
 .pd-howto button { padding: 8px 16px; border: 0; border-radius: 999px; background: #1c64c4; color: #fff; font-weight: 700 }
 @keyframes pd-howto { from { opacity: 0; translate: 0 16px } }
 .pd-figure { display: block; max-width: 100%; max-height: 220px; margin: 8px auto; border-radius: 10px; background: #fff }
+
+/* Phones (Ahmet's tour, 375 px): the step bar fits the width, and the caption keeps clear of the right column
+   where the pause buttons and a small Can stand. */
+@media (max-width: 640px) {
+  .pd-bar { left: 8px; right: 8px; translate: none; justify-content: space-between; gap: 8px; padding: 6px 8px }
+  .pd-bar ol { gap: 6px }
+  .pd-bar li b { width: 24px; height: 24px; font-size: 12px }
+  .pd-share { width: 56px }
+  body:has(dialog.lab[open]) .hud-say { left: 8px; right: 78px; top: 148px; bottom: auto; width: auto; max-width: none; transform: none; font-size: 16px; gap: 8px }
+  .pd-tools { right: 12px; top: 148px; gap: 8px }
+  .pd-tools button { width: 42px; height: 42px; font-size: 19px }
+  .lab .ask-open { top: 248px; right: 4px }
+  .lab .ask-open span { display: none }
+  .lab .ask-open::before { width: 62px; height: 62px; right: 3px; top: 10px }
+  .lab .ask-open img { width: 66px }
+}
+/* Önce güvenlik: the card before the first step. */
+.pd-safety h2 { display: flex; align-items: center; gap: 12px }
+.pd-safety h2::before { content: '!'; display: grid; place-content: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: #ffc845; color: #3d2a00; font-size: 26px; font-weight: 900 }
+.pd-safety ol { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: rule }
+.pd-safety li { position: relative; padding: 12px 14px 12px 50px; border-radius: 14px; background: #fff7e0; counter-increment: rule; line-height: 1.4 }
+.pd-safety li::before { content: counter(rule); position: absolute; left: 14px; top: 11px; display: grid; place-content: center; width: 26px; height: 26px; border-radius: 50%; background: #013d70; color: #fff; font-size: 14px; font-weight: 700 }

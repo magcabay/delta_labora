@@ -65,7 +65,7 @@ const classCourses = rows => coursesOf(catalog()).map(course => {
 
 /** The teacher pages share the same door. Returns what to show instead, or null. */
 function notTeacher({ account: { user } }) {
-  if (user?.role === 'student') return { html: `<div class="lb-wrap page">${empty('lock', 'Bu bölüm öğretmenler için', 'Sen öğrenci hesabıyla giriş yaptın.', `<a class="lb-btn" href="${href('/panel')}">Panelime git</a>`)}</div>` }
+  if (user?.role === 'student') return { html: `<div class="lb-wrap page"><h1 class="lb-sr">Öğretmen paneli</h1>${empty('lock', 'Bu bölüm öğretmenler için', 'Sen öğrenci hesabıyla giriş yaptın.', `<a class="lb-btn" href="${href('/panel')}">Panelime git</a>`)}</div>` }
   if (user?.role === 'parent') return { redirect: '/veli' }
   if (!user) return invite('Öğretmen paneli', 'Sınıfının hangi deneyde, hangi soruda takıldığını tek sayfada gör.', [
     ['users', 'Kodunu paylaş', 'Öğretmen hesabına 6 karakterlik bir kod verilir. Öğrenci kodu kendi profiline yazar.'],
@@ -187,7 +187,7 @@ const CHILD = { ozet: '/veli', kurslar: '/veli/kurslar', deneyler: '/veli/deneyl
 const parentPage = part => (app, { query }) => {
   const { user } = app.account
   if (user?.role === 'teacher') return { redirect: '/ogretmen' }
-  if (user?.role === 'student') return { html: `<div class="lb-wrap page">${empty('lock', 'Bu bölüm veliler için', 'Velin kendi hesabını açıp sana bir kod verir. Kodu profiline yazarsan çalışmanı görür.', `<a class="lb-btn" href="${href('/profil')}">Profilime git</a>`)}</div>` }
+  if (user?.role === 'student') return { html: `<div class="lb-wrap page"><h1 class="lb-sr">Veli paneli</h1>${empty('lock', 'Bu bölüm veliler için', 'Velin kendi hesabını açıp sana bir kod verir. Kodu profiline yazarsan çalışmanı görür.', `<a class="lb-btn" href="${href('/profil')}">Profilime git</a>`)}</div>` }
   // No redirect here: right after a reload the account is not known yet, and the address must stay.
   if (!user) return {
     // Demo: no account, only what this computer knows.
