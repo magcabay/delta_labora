@@ -145,6 +145,14 @@ try {
         }
         await press(page, 'Başka tür yok')
       }
+      if (id === 'bio-lab' && stage === 3) {
+        await page.locator('.eye-sort button', { hasText: 'Profaz' }).click() // The wrong one: the first cell stays.
+        await page.locator('.eye-sort p', { hasText: '1 / 5' }).waitFor()
+        for (const [i, name] of ['Metafaz', 'İnterfaz', 'Telofaz', 'Profaz', 'Anafaz'].entries()) {
+          await page.locator('.eye-sort p', { hasText: `${i + 1} / 5` }).waitFor()
+          await page.locator('.eye-sort button', { hasText: name }).click()
+        }
+      }
       if (id !== 'plant-lab' && stage === 3) {
         await page.locator('.pd-row button', { hasText: 'Saydım' }).waitFor()
         const names = (await entry()).rows.map(([name]) => name)

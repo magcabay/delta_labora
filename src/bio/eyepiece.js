@@ -12,7 +12,7 @@ export function createEyepiece(root) {
   eye.innerHTML = '<canvas role="img" aria-label="Mikroskop görüntüsü"></canvas>'
   root.append(eye)
   const canvas = eye.firstElementChild, pen = canvas.getContext('2d')
-  let cells = [], sheet = null, at = { x: size.w / 2, y: size.h / 2 }, zoom = 1, goal = 1, marks = new Map(), drag = null, onCell = null, film = null, paint = null, width = 0
+  let cells = [], sheet = null, at = { x: size.w / 2, y: size.h / 2 }, zoom = 1, goal = 1, marks = new Map(), drag = null, onCell = null, film = null, paint = null, width = 0, toward = null
 
   const unit = () => width / 620 * zoom
   const local = event => {
@@ -33,6 +33,7 @@ export function createEyepiece(root) {
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     Object.assign(drag, { x: event.clientX, y: event.clientY, far: drag.far + Math.hypot(dx, dy) })
     if (drag.far < SAFE) return
+    toward = null
     at.x -= dx / unit()
     at.y -= dy / unit()
     hold()
@@ -117,7 +118,7 @@ export function createEyepiece(root) {
       cells = list
       sheet = drawSheet(cells)
       marks.clear()
-      film = paint = null
+      film = paint = toward = null
       at = { x: size.w / 2, y: size.h / 2 }
       zoom = goal = 1
     },
@@ -127,6 +128,8 @@ export function createEyepiece(root) {
     clearMarks() { marks.clear() },
     /** Smaller numbers show more cells. */
     zoom(value) { goal = value },
+    /** Moves one cell to the middle of the picture; null leaves the place to the student. */
+    look(index) { toward = index === null ? null : cells[index] },
     /** @param {(index: number) => void} handler Called with the clicked cell; null stops it. */
     set onCell(handler) {
       onCell = handler
@@ -145,6 +148,7 @@ export function createEyepiece(root) {
       }
       if (!width) return
       zoom += (goal - zoom) * (1 - Math.exp(-5 * dt))
+      if (toward) for (const axis of ['x', 'y']) at[axis] += (toward[axis] - at[axis]) * (1 - Math.exp(-5 * dt))
       hold()
       pen.setTransform(ratio, 0, 0, ratio, 0, 0)
       if (paint) paint(pen, width)
