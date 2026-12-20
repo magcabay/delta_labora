@@ -8,8 +8,8 @@
   .lab.bench .pd-bar { top: 76px }
   .lab.bench .ask, .lab.bench:has(.ask:not([hidden])) .pd-tools { top: 136px }
 }
-/* The eyepiece never hides the tablet. */
-.bench .labpad { z-index: 1 }
+/* The eyepiece never hides the tablet or the pause button. */
+.bench :is(.labpad, .pd-tools) { z-index: 1 }
 .bench .ask { z-index: 2 }
 .bench .pd-sheet { z-index: 3 }
 /* The lesson window shows the same words. */
@@ -19,3 +19,17 @@ body:has(dialog.bench[open]):has(dialog.ls[open]) .hud-say { display: none }
   .lab.bench.exam .labpad { width: 560px }
   body:has(dialog.bench.exam[open]) .hud-say { left: calc(50% + 290px); max-width: min(620px, calc(100vw - 632px)) }
 }
+/* Phone: the words of Can stand left of Can, and only the face opens the chat. */
+@media (max-width: 760px) {
+  .lab.bench .ask-open span { display: none }
+  body:has(dialog.bench[open]) .hud-say { left: 8px; translate: none; transform: none; width: max-content; max-width: calc(100vw - 92px); padding: 8px 12px; font-size: 14px }
+  /* Seven steps and the percentage fit in one row. */
+  .lab.bench .pd-bar ol { gap: 3px }
+  .lab.bench .pd-share { flex: none; width: 44px }
+  .lab.bench .pd-stars svg { width: 15px; height: 15px }
+  /* The card is about the keyboard, and the tablet would cover half of it. */
+  .lab.bench .pd-howto { display: none }
+  .eye-note:empty { min-height: 0 }
+}
+/* Nobody presses a space bar on a touch screen. */
+@media (hover: none) { .leaf-tap kbd { display: none } }

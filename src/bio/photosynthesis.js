@@ -1,4 +1,5 @@
 import * as T from 'three'
+import picture from '../assets/choose-photosynthesis.webp'
 import { confetti } from '../core/confetti.js'
 import { sfx } from '../core/sfx.js'
 import { TOPICS } from '../teacher/concepts.js'
@@ -9,7 +10,7 @@ import { LEAF_LESSON } from './lessons.js'
 import './photosynthesis.css'
 
 const PLACE = { x: .1, z: -.2 }, VIEW = { at: new T.Vector3(.26, 1.0, -.14), fov: 36 }, CLOSE = { at: new T.Vector3(.23, 1.0, -.2), fov: 28 }
-const NARROW = { at: new T.Vector3(.24, .78, -.2), fov: 42 } // In a narrow window the plant has to stay above the tablet.
+const NARROW = { at: new T.Vector3(.2, .89, -.2), fov: 42 } // In a narrow window the plant has to stay between the words of Can and the tablet.
 const SHINE = .35 // Same as in core/app.js
 const MINUTE = 6 // Seconds that show one minute
 const LAST = STOPS.length - 1, GUESSES = ['Hep artar, sınırı yok', 'Artar, bir yerde durur', 'Hiç değişmez', 'Azalır']
@@ -110,14 +111,41 @@ export function createPhotosynthesisScene() {
     })
   }
 
+  /** The first minute is counted by eye: the student presses for every bubble, and the counter checks. */
+  function byEye(bench, box) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'leaf-tap', innerHTML: 'Kabarcık! <kbd>Boşluk</kbd>' })
+    let own = 0
+    bench.say('İlk dakikayı gözünle sen say: her kabarcıkta düğmeye bas.')
+    const tap = () => {
+      own++
+      button.firstChild.data = `Kabarcık! ${own} `
+    }
+    const key = event => {
+      if (event.code !== 'Space' || event.repeat || event.target.matches('textarea, input:not([type="range"])')) return
+      event.preventDefault()
+      event.stopPropagation() // Space also folds the tablet.
+      tap()
+    }
+    button.onpointerdown = tap
+    window.addEventListener('keydown', key, true)
+    box.querySelector('.leaf-count').after(button)
+    button.scrollIntoView({ block: 'center' })
+    return {
+      get own() { return own },
+      end() {
+        window.removeEventListener('keydown', key, true)
+        button.remove()
+      }
+    }
+  }
   const flow = () => { world.rate = bubbles(STOPS[at], { soda, on: world.on }) / MINUTE }
   /** One minute in six seconds. Every bubble that leaves the plant is counted. */
-  async function countMinute(bench, show) {
+  async function countMinute(bench, show, seconds = MINUTE) {
     const goal = bubbles(STOPS[at], { soda, on: world.on })
     let seen = 0
     world.rate = 0
     show(0)
-    await bench.timeline.tween(MINUTE, t => {
+    await bench.timeline.tween(seconds, t => {
       for (; seen < Math.floor(goal * t + 1e-6); seen++) {
         world.emit()
         if (performance.now() - popped < 90) continue
@@ -131,7 +159,7 @@ export function createPhotosynthesisScene() {
   }
   /** The student moves the lamp and counts until every needed place is measured. */
   async function measure(bench, need) {
-    const { pad, timeline, stoppable } = bench, box = document.createElement('div'), list = soda ? found.soda : found.plain, left = new Set(need)
+    const { pad, say, timeline, stoppable } = bench, box = document.createElement('div'), list = soda ? found.soda : found.plain, left = new Set(need)
     box.className = 'leaf'
     box.innerHTML = `<label>Lambanın uzaklığı <b></b><input type="range" min="0" max="${LAST}" step="1" aria-label="Lambayı yaklaştır"></label><p class="leaf-count"><b>–</b>kabarcık / dakika</p><div class="leaf-chart"></div>`
     pad.root.querySelector('[data-page="mission"] h2 + p').after(box)
@@ -151,6 +179,18 @@ export function createPhotosynthesisScene() {
     input.value = at
     input.oninput = move
     move()
+    // The lamp itself can be pulled along the ruler; it snaps to the nearest stop.
+    const nearest = cm => STOPS.reduce((best, stop, i) => Math.abs(stop - cm) < Math.abs(STOPS[best] - cm) ? i : best, 0)
+    bench.slide = {
+      object: world.lamp,
+      move(x) {
+        const stop = nearest((x - .02 - world.group.position.x) * 100)
+        if (input.disabled || stop === at) return
+        input.value = stop
+        sfx('click')
+        move()
+      }
+    }
     draw()
     tasks()
     while (left.size) {
@@ -158,7 +198,13 @@ export function createPhotosynthesisScene() {
       pad.root.querySelector('.pd-row').remove()
       input.disabled = true
       await timeline.wait(.4)
-      list[at] = await countMinute(bench, n => { count.textContent = n })
+      const first = !soda && !list.some(value => value !== undefined), eye = first && byEye(bench, box)
+      try {
+        if (eye) count.textContent = '?'
+        list[at] = await countMinute(bench, n => { if (!eye) count.textContent = n }, first ? MINUTE * 1.6 : MINUTE)
+      } finally { eye && eye.end() }
+      count.textContent = list[at]
+      if (eye?.own) say(eye.own === list[at] ? `${eye.own} saydın, sayaç da ${list[at]} gördü. Tam isabet! Hızlanınca sayacı kullanacağız.` : `Sen ${eye.own} saydın, sayaç ${list[at]} gördü. Gözle sayarken hata olur; bu yüzden sayaç kullanacağız.`)
       left.delete(at)
       pad.record(`${STOPS[at]} cm`, `${STOPS[at]} cm`, `${Math.round(light(STOPS[at]))}×`, found.plain[at] ?? '–', found.soda[at] ?? '–')
       sfx('take')
@@ -166,6 +212,7 @@ export function createPhotosynthesisScene() {
       tasks()
       input.disabled = !left.size
     }
+    bench.slide = null
     await timeline.wait(.5)
   }
 
@@ -236,7 +283,7 @@ export function createPhotosynthesisScene() {
 
     if (from < 3) {
       step(2)
-      pad.mission('Yaklaştır ve say', 'Sürgüyü çek, sonra say. Her durakta ışık iki katına çıkar. (1 dakika burada 6 saniye.)', 'Yalnız lambanın yerini değiştiriyoruz. Su, bitki ve sıcaklık aynı kalıyor; LED lamba suyu ısıtmıyor.')
+      pad.mission('Yaklaştır ve say', 'Lambayı cetvelde sürükle, sonra say. Her durakta ışık iki katına çıkar.', 'Yalnız lambanın yerini değiştiriyoruz. Su, bitki ve sıcaklık aynı kalıyor; LED lamba suyu ısıtmıyor.')
       await measure(bench, STOPS.map((_, i) => i))
       say(`${plain[0]}, ${plain[1]}, ${plain[2]}… Sonra ${plain[3]} ve yine ${plain[4]}. Lamba mı bozuldu?`, 'thinking')
       await stoppable(pad.choose('Grafiğe baktım'))
@@ -323,6 +370,7 @@ export function createPhotosynthesisScene() {
 
   return createBench({
     id: 'plant-lab', title: 'Işığın sınırını bul', stages: ['Tahmin', 'Kur', 'Ölç', 'Neden', 'Karbonat', 'Karanlık', 'Sınav'], theory: THEORY, slides: LEAF_LESSON,
+    mission: { from: 'Mahalle akvaryumcusu', title: 'En güçlü lamba şart mı?', goal: 'Bitkiler daha çok oksijen üretsin diye en güçlü lamba alınacak. Işığın ne kadar işe yaradığını ölç.', facts: ['Uzaklık: 40–10 cm', 'Ölçü: kabarcık', 'Sabit: su, bitki'], image: picture },
     columns: ['Uzaklık', 'Işık', 'Normal su', 'Karbonatlı'], empty: 'Henüz sayım yok. “Ölç” adımında dolar.',
     where: () => 'Fotosentez: lamba yaklaştıkça su bitkisinden çıkan oksijen kabarcıklarını sayma',
     build, start, run,

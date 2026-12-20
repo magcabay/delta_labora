@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
 import { quiet } from '../../scripts/quiet.mjs'
 import { TESTS, examOf } from '../chem/exam.js'
+import { STUDY } from '../chem/study-data.js'
 import { EXAM } from './exam.js'
 
 const executablePath = [process.env.CHROME_PATH, 'C:/Program Files/Google/Chrome/Application/chrome.exe',
@@ -77,13 +78,17 @@ try {
     await page.locator('.pd-sheet button', { hasText: 'Sonra deneyeceğim' }).click()
     await page.locator('.pd-sheet h2', { hasText: 'Puanın' }).waitFor()
     assert.match(await page.locator('.pd-sheet').innerText(), new RegExp(said))
+    // Without data of its own the button would open nothing.
+    const id = await page.evaluate(() => document.body.dataset.scene)
+    assert.equal(await page.locator('.pd-sheet button', { hasText: 'Formüller ve test' }).count(), STUDY[id] ? 1 : 0, id)
     const { done, exam } = await entry()
     assert.deepEqual([done, exam], [true, `${questions.length}/${questions.length}`])
   }
   /** The water plant from the second step to the end, with the keyboard for the things on the bench. */
   async function playPlant(page) {
     const take = async text => {
-      await page.locator('.pd-tasks li:not(.done)', { hasText: text }).waitFor()
+      // Every task stands in the list from the start; the thing can be taken only when its line is the next one.
+      await page.waitForFunction(text => document.querySelector('.pd-tasks li:not(.done)')?.textContent.includes(text), text)
       await page.locator('.pd-tag:visible').waitFor().catch(() => {})
       await page.evaluate(() => document.activeElement?.blur())
       await page.keyboard.press('ArrowRight')
@@ -95,7 +100,9 @@ try {
       await slider.evaluate((input, at) => { input.value = at; input.dispatchEvent(new Event('input')) }, at)
       await press(page, '1 dakika say')
     }
+    await page.locator('.pd-howto', { hasText: 'Ok tuşları ve Enter' }).waitFor()
     await take('Su bitkisini')
+    await page.locator('.pd-howto').waitFor({ state: 'detached' })
     await take('Lambayı yak')
     await answer(page, 'Oksijen')
     for (let at = 0; at < 5; at++) await count(at)
@@ -125,6 +132,26 @@ try {
       if (process.env.SHOTS) {
         await page.waitForTimeout(2500)
         await page.screenshot({ path: `${process.env.SHOTS}/${id}-${stage}.png` })
+      }
+      if (id === 'field-lab' && stage === 3) for (const region of ['Ova', 'Yamaç', 'Orman']) {
+        // Nothing was clicked: the missing species light up, then the trap gives them.
+        await title(page, 'Türleri say: ' + region)
+        await press(page, 'Başka tür yok')
+        await page.locator('.eye-note', { hasText: 'Bir tür daha var' }).waitFor()
+        if (region === 'Orman') {
+          await page.keyboard.press('ArrowRight')
+          await page.keyboard.press('Enter')
+          await page.locator('.eye-note', { hasText: 'Tombik: kapanın kaydında 10 tane' }).waitFor()
+        }
+        await press(page, 'Başka tür yok')
+      }
+      if (id === 'bio-lab' && stage === 3) {
+        await page.locator('.eye-sort button', { hasText: 'Profaz' }).click() // The wrong one: the first cell stays.
+        await page.locator('.eye-sort p', { hasText: '1 / 5' }).waitFor()
+        for (const [i, name] of ['Metafaz', 'İnterfaz', 'Telofaz', 'Profaz', 'Anafaz'].entries()) {
+          await page.locator('.eye-sort p', { hasText: `${i + 1} / 5` }).waitFor()
+          await page.locator('.eye-sort button', { hasText: name }).click()
+        }
       }
       if (id !== 'plant-lab' && stage === 3) {
         await page.locator('.pd-row button', { hasText: 'Saydım' }).waitFor()
