@@ -343,7 +343,10 @@ export const GUIDES = {
           ask: 'Trafik ışığına rastgele 20 kez baktın, 14’ünde kırmızıydı. Kırmızı için ne söylersin, neden?',
           says: text => / (uzun|daha cok yan|fazla yan|cok kal)/.test(text) && !/ (hizli|kisa)/.test(text)
         },
-        says: text => !/ (uzun|yavas) (degil|surme[zd])/.test(text) && (
+        says: (text, asked) => !/ (uzun|yavas) (degil|surme[zd])/.test(text) && (
+          // "Uzun sürüyor" is whole when Can asked about the phase with the most cells, "çok hızlı" when he asked how the metaphase went.
+          (/ (hangi evrede en cok|en cok interfaz|kirmizi icin) /.test(asked) && / (uzun|yavas|(cok|fazla) (zaman|kal)\S*|hizli degil)/.test(text) && !/ (kisa|hizli (?!degil)|metafaz|anafaz)/.test(text)) ||
+          (/ metafaz nasil gecti /.test(asked) && / (kisa|hizli|cabuk)/.test(text) && !/ (interfaz|uzun|degil|surme[zd])/.test(text)) ||
           (/ (uzun|yavas|cok kal|fazla kal)/.test(text) && / (interfaz|cok|fazla|evre)/.test(text) && !/ (metafaz|anafaz)\S*( \S+){0,2} (uzun|yavas)/.test(text)) ||
           / (az|nadir)\S* .*(kisa|hizli|cabuk)/.test(text) || / (metafaz|anafaz)\S*( \S+){0,3} (kisa|hizli|cabuk)/.test(text))
       },
@@ -357,7 +360,10 @@ export const GUIDES = {
           ask: 'Bir asansör hep 3. katta bekliyor ve 4. katta hiç kimse yok. Sorun nerede olabilir? Bunu ilaçlı hücrelere uygula.',
           says: text => / (metafaz\S*|anafaz\S*|kromatit\S*|ayril\S*|ortada)/.test(text) && / (takil|kal|bekl|birik|gecem|gecme|ayrilam|ayrilma|cikam|dur)/.test(text)
         },
-        says: text => (/ metafaz\S*/.test(text) && / (kal|takil|birik|bekl|dur|art|cogal|ilerleyem|gecem)/.test(text) && !/ (kalma[zd]|takilma[zd]|birikme[zd]|azal)/.test(text)) ||
+        says: (text, asked) => (/ (ilac\S*|anafaz\S*|asansor) /.test(asked) && / (ayrilam|ayrilma[zd]|ayrilmiyor|bolunem|takil(di|mis|iyor|ip))/.test(text) && !/ degil /.test(text)) ||
+          (/ ne olmasi gerekirdi /.test(asked) && / (ayril|cekil)/.test(text) && !/ hucre/.test(text)) ||
+          / oldurme\S* .*(durdur|takil(di|mis))/.test(text) || / iplik\S*( \S+)? (dondu|donmus|donuyor|dondurdu|dondurmus|kisalm|kisalam|cekem|calism)/.test(text) || / (bolunme\S*|ayrilma\S*) .*(durdu|durmus|duruyor|durur|engel|onle)/.test(text) ||
+          (/ metafaz\S*/.test(text) && / (kal|takil|birik|bekl|dur|art|cogal|ilerleyem|gecem)/.test(text) && !/ (kalma[zd]|takilma[zd]|birikme[zd]|azal)/.test(text)) ||
           / (kromatit|kromozom|kopya)\S* .*(ayrilam|ayrilma[zd]|ayrilmiyor|ayrilmasi\S* (engel|onle|dur)|cekilem)/.test(text) || / anafaz\S* .*(gecem|gecilem|gecme[zd])/.test(text)
       },
       {
@@ -370,8 +376,10 @@ export const GUIDES = {
           ask: 'İnsanda vücut hücresi 46 kromozomludur. Derin yenilenirken ve yumurta hücresi oluşurken yeni hücrede kaçar kromozom olur?',
           says: text => / 46 /.test(text) && / 23 /.test(text) && !/ (deri\S*|mitoz\S*)( (?!yumurta|mayoz|46)\S+){0,2} 23 /.test(text) && !/ (yumurta\S*|mayoz\S*)( (?!deri|mitoz|23)\S+){0,2} 46 /.test(text)
         },
-        says: text => !/ mitoz\S*( (?!mayoz)\S+){0,3} (yari\S*|4|23) /.test(text) && !/ mayoz\S*( (?!mitoz)\S+){0,3} (ayni|8|46|degisme\S*|korun\S*) /.test(text) &&
-          / mayoz\S* .*(yari|4 |23 )/.test(text) && / mitoz\S* .*(ayni|8 |46 |degisme|korun|sabit)/.test(text)
+        says: (text, asked) => !/ mitoz\S*( (?!mayoz)\S+){0,3} (yari\S*|4|23) /.test(text) && !/ mayoz\S*( (?!mitoz)\S+){0,3} (ayni|8|46|degisme\S*|korun\S*) /.test(text) &&
+          ((/ mayoz\S* .*(yari|4e? |23 )/.test(text) && / mitoz\S* .*(ayni|8 |46 |degisme|korun|sabit)/.test(text)) ||
+          // Can just asked about both divisions: the half is the part that tells them apart.
+          (/ (mitoz\S* .*mayoz\S*|kacar kromozom) /.test(asked) && !/ degil /.test(text) && (/ mayoz\S* .*(yari|4e? )/.test(text) || / mitoz\S* .*(ayni|degisme|korun|sabit).* mayoz\S* .*azal/.test(text) || / 8 (ve )?4 $/.test(text))))
       }
     ]
   },
@@ -390,8 +398,10 @@ export const GUIDES = {
           ask: 'Bir bahçede 100 papatya var. Ötekinde 10 papatya, 10 lale, 10 gül. Hangisi daha çeşitli, neden?',
           says: text => / (ikinci|oteki|obur|diger|lale|gul)\S* /.test(text) && / (tur|cesit|farkli|3|uc)\S* /.test(text) && !/ (ilk|birinci|100)\S* .*daha cesitli/.test(text)
         },
-        says: text => !/ tur sayi\S* (ayni|esit|onemsiz)/.test(text) &&
-          (/ (farkli|iki|2|uc|3) tur/.test(text) || / tur sayi\S* .*(farkli|onemli|bak\S*|az|fazla|cok) /.test(text) || / (toplam|sayi|20)\S* .*(yetme[zd]|yetmiyor|onemli degil|gostermez)/.test(text))
+        says: (text, asked) => !/ (tur|cesit)\S*( sayi\S*)? (ayni|esit|onemsiz)/.test(text) &&
+          ((/ ne farkli /.test(asked) && / (tur|cesit)\S* /.test(text)) || (/ her seyi gordun mu /.test(asked) && / uzunbaca\S* .*(yok|gorme|eksik)/.test(text)) ||
+          / turler\S* farkli /.test(text) || / kac (farkli |ayri |cesit )?tur oldu/.test(text) || / (tur|cesit)\S* (daha )?(az|eksik) /.test(text) || / (tur cesidi|tur cesitliligi|cesit sayisi) /.test(text) ||
+          / (farkli|iki|2|uc|3) tur/.test(text) || / tur sayi\S* .*(farkli|onemli|bak\S*|az|fazla|cok) /.test(text) || / (toplam|sayi|20)\S* .*(yetme[zd]|yetmiyor|onemli degil|gostermez)/.test(text))
       },
       {
         id: 'denge',
@@ -403,8 +413,12 @@ export const GUIDES = {
           ask: 'A sınıfında 18 kişi futbol, 1 kişi satranç, 1 kişi resim seçti. B sınıfında 7, 7 ve 6 kişi. Hangi sınıfın ilgisi daha çeşitli, neden?',
           says: text => / (b|ikinci|7)\S* /.test(text) && / (denge|esit|yakin|dagil|18|cogu|tek)\S* /.test(text) && !/ a (sinifi )?daha cesitli/.test(text)
         },
-        says: text => !/ yamac\S* dengesiz| ova\S* (daha )?(dengeli|esit dagil)/.test(text) &&
-          (/ (dengeli|dengesiz|esit dagil\S*) /.test(text) || / (18|cogu|neredeyse hepsi)\S* .*(ayni|tek|tombik)/.test(text) || / ova\S* .*(tek|ayni) tur/.test(text))
+        says: (whole, asked) => {
+          const text = whole.replace(/ (dengeli|esit) (dagilm\S* )?degil/g, ' dengesiz')
+          return !/ yamac\S* (daha )?dengesiz| ova\S* (daha )?(dengeli|esit)/.test(text) && (
+          (/ kaci ayni turdendi /.test(asked) && / (18\S*|cogu|hepsi|tombik\S*) /.test(text)) || / yamac\S* (daha )?(esit|7 7 6)/.test(text) || / dagilim\S* .*(farkli|ayni degil)/.test(text) || / ova\S* (hep|cogu\S*|hepsi) (tombik|ayni)/.test(text) ||
+          / (dengeli|dengesiz|esit dagil\S*) /.test(text) || / (18|cogu|neredeyse hepsi)\S* .*(ayni|tek|tombik)/.test(text) || / ova\S* .*(tek|ayni) tur/.test(text))
+        }
       },
       {
         id: 'algilama_siniri',
@@ -416,8 +430,11 @@ export const GUIDES = {
           ask: 'Bir gölde bir saat balık tuttun, hiç sazan gelmedi. Gölde sazan var mı, yok mu? Nasıl emin olursun?',
           says: text => / (bilinmez|bilemeyiz|bilemem|emin olama\S*|olabilir|kesin degil|soylenemez|soyleyeme\S*|daha (cok|uzun|fazla)|tekrar|yeniden|bir daha)/.test(text) && !/ (kesinlikle|kesin) yok/.test(text)
         },
-        says: text => / (gorme|gorulme|gorunme|cekme|sifir)\S* .*(yok .*(degil|gelmez)|olabilir|kanitlama|kanit degil)/.test(text) || / (ikinci|2|ertesi|sonraki) (gece|gun)\S* .*(gor[du]|cik|geldi)/.test(text) ||
-          / (kapan|yontem|kamera)\S* .*(goreme|kacir|sinir)/.test(text) || / (daha (cok|uzun|fazla)|tek) gece\S* .*(bekle|gerek|yetme)/.test(text)
+        says: (text, asked) => (/ ikinci gece ne oldu /.test(asked) && / (ciktil?\S*|gorundu\S*|gorduk|goruldu\S*|geldi\S*|vardi|bulduk) /.test(text) && !/ (yok\S*|degil) /.test(text)) ||
+          (/ butun ormani gorebilir mi /.test(asked) && / (goreme[zd]\S*|yetme[zd]\S*|yetmiyor|kacir\S*) /.test(text)) ||
+          / (saklan|gizlen)(mis|ir|iyor|di)/.test(text) || / (orada|ormanda)( \S+)? olabilir/.test(text) || / gorme\S* (ama|fakat) (\S+ )?(var\S*|olabilir|yasiyor) /.test(text) ||
+          / (gorme|goreme|gorulme|gorunme|cekme|sifir)\S* .*(yok .*(degil|gelmez)|olabilir|kanitlama|kanit degil)/.test(text) || / ((ikinci|2|ertesi|sonraki|baska|diger|oteki) (gece|gun)\S*|sonra(dan)?) .*(gor[du]|cik(ti|mis|iyor|ar)|geldi)/.test(text) ||
+          / (kapan|yontem|kamera)\S* .*(goreme|kacir|sinir)/.test(text) || / (daha (cok|uzun|fazla)|tek|bir|1) gece\S* .*(bekle|gerek|yetme|az )/.test(text)
       }
     ]
   },
@@ -436,7 +453,7 @@ export const GUIDES = {
           ask: 'Balıklı bir akvaryuma neden canlı su bitkisi koyarlar? Işık açıkken bitki balığa ne sağlar?',
           says: text => / (oksijen\S*|o2) /.test(text) && !/ (oksijen\S*|o2)( \S+){0,2} (kullan|tuket|harca|azal)/.test(text)
         },
-        says: text => / (oksijen\S*|o2) /.test(text) && / (kabarci\S*|cik\S*|uret\S*|ver\S*|gaz\S*|fotosentez\S*|olus\S*|yap\S*) /.test(text) && !/ (oksijen\S*|o2) degil/.test(text) && !/ (oksijen\S*|o2)( \S+){0,1} (alir|aliyor|kullan|tuket|harca)/.test(text)
+        says: (text, asked) => / (oksijen\S*|o2) /.test(text) && !/ (oksijen\S*|o2) (azal|yok)/.test(text) && (/ (hangi gaz|gaz hangisi) /.test(asked) || / (kabarci\S*|cik\S*|uret\S*|ver\S*|gaz\S*|fotosentez\S*|olus\S*|yap\S*) /.test(text)) && !/ (oksijen\S*|o2) degil/.test(text) && !/ (oksijen\S*|o2)( \S+){0,1} (alir|aliyor|kullan|tuket|harca)/.test(text)
       },
       {
         id: 'sinir_karbondioksit',
@@ -448,8 +465,9 @@ export const GUIDES = {
           ask: 'Bir serada güneş çok güçlü ama kapılar kapalı, hava hiç değişmiyor. Bitkiler yavaş büyüyor. Daha güçlü lamba mı alırsın, ne yaparsın? Neden?',
           says: text => / (karbondioksi\S*|karbon dioksi\S*|co2|havalandir\S*|kapi\S*|hava\S*) /.test(text) && !/ (lamba|isik) (alirim|alirdim|takarim|ekler)/.test(text)
         },
-        says: text => !/ (karbondioksi\S*|karbon dioksi\S*|co2) (onemsiz|fark etmez|degil)/.test(text) &&
-          (/ (karbondioksi\S*|karbon dioksi\S*|co2) .*(yetme|yetmi|yetersiz|bit\S*|az |azdi|azal\S*|eksi\S*|sinir\S*|kalma\S*)/.test(text) || / (karbonat\S*|karbondioksi\S*|karbon dioksi\S*|co2) .*(art\S*|cogal\S*|hizlan\S*|84)/.test(text) && !/ (artma[zd]|artmiyor|hizlanma)/.test(text))
+        says: (text, asked) => !/ (karbondioksi\S*|karbon dioksi\S*|co2) (onemsiz|fark etmez|degil)/.test(text) &&
+          ((/ (ne yetmedi|ne sagladi|ne yaparsin) /.test(asked) && / (karbondioksi\S*|karbon dioksi\S*|co2) /.test(text) && !/ (fazla|cok|azalt\S*|isik\S*|gerek (yok|degil)|gerekmez|gereksiz) /.test(text)) ||
+          / (karbondioksi\S*|karbon dioksi\S*|co2) (lazim|gerek(?!( yok|siz|mez|mi))|yok |ihtiyac)/.test(text) || / (karbondioksi\S*|karbon dioksi\S*|co2) .*(yetme|yetmi|yetersiz|bit\S*|az |azdi|azal\S*|eksi\S*|sinir\S*|kalma\S*)/.test(text) || / (karbonat\S*|karbondioksi\S*|karbon dioksi\S*|co2) .*(art\S*|cogal\S*|hizlan\S*|84)/.test(text) && !/ (artma[zd]|artmiyor|hizlanma)/.test(text))
       },
       {
         id: 'karanlikta_solunum',
@@ -461,7 +479,8 @@ export const GUIDES = {
           ask: 'Havası sızdırmayan karanlık bir kutuda bitki var. Bir gün sonra kutudaki oksijen azalmış. Bunu hangi olay yaptı?',
           says: text => / solunum\S* /.test(text) && !/ solunum\S* (degil|dur\S*|yapma\S*)/.test(text)
         },
-        says: text => / (solunum\S*|nefes\S*) /.test(text) && / (sur\S*|devam|yap\S*|hep|her zaman|durma\S*|gece\S*|karanli\S*) /.test(text) && !/ (solunum\S*|nefes\S*)( da| de)? (dur(du|ur|uyor)|yapma\S*|yok|alma[zd]\S*|biter)/.test(text)
+        says: (text, asked) => (/ (suren olay hangisi|enerjiyi nereden) /.test(asked) && / (solunum\S*|nefes al(ir|iyor|arak|maya)|oksijen\S* (al(ir|iyor)|kullan(ir|iyor)|harc(ar|iyor))) /.test(text) && !/ (solunum|nefes)\S*( \S+)? (dur(du|ur|uyor|mus)|yapm|yok|alm|biter|degil)/.test(text)) ||
+          / (solunum\S*|nefes\S*) /.test(text) && / (al(ir|iyor)|sur\S*|devam|yap\S*|hep|her zaman|durma\S*|gece\S*|karanli\S*) /.test(text) && !/ (solunum\S*|nefes\S*)( da| de)? (dur(du|ur|uyor)|yapma\S*|yapm[iu]yor\S*|yok|alma[zd]\S*|almiyor|biter)/.test(text)
       }
     ]
   }

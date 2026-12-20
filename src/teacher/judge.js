@@ -72,6 +72,7 @@ export function byRules(concepts, studentMessage, history) {
   const asked = fold(lastSaid(history))
   // A rule may hold for the whole message or for one part: "Süre kısaysa çekim büyük, uzunsa küçük."
   const parts = [studentMessage, ...studentMessage.split(/[.;!?]|,(?!\d)| ama | fakat /)].map(fold)
+    .filter(part => part.trim().split(' ').length < 3 || !asked.includes(part)) // Can's own sentence proves nothing.
   return concepts.filter(({ says, example }) => parts.some(part => says?.(part, asked) ||
     (example && asked.includes(fold(example.ask)) && example.says(part)))).map(concept => concept.id)
 }

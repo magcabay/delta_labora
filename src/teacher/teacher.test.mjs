@@ -352,6 +352,27 @@ console.log('Teacher checks passed.')
 // A missing reason: Can sums up the idea, says "try again" and asks about another case.
 {
   const turn = (text, covered) => ({ role: 'can', text, covered })
+  // Short answers: two words, or one, are whole when Can just asked about that concept. [concept, number of the hint, right, wrong]
+  for (const [guide, id, n, right, wrong] of [
+    ['division', 'cok_uzun', 0, ['uzun sürüyor', 'interfaz uzun', 'hızlı değil', 'çok zaman alıyor'], ['kısa sürüyor', 'uzun sürmez', 'interfaz hızlı', 'yavaş değil']],
+    ['division', 'cok_uzun', 1, ['çok hızlı', 'kısa sürdü'], ['uzun sürdü', 'metafaz uzun', 'hızlı değil']],
+    ['division', 'metafazda_kalir', 0, ['metafazda kaldı', 'bölünemediler', 'ayrılamadı', 'iplikler dondu', 'öldürmedi durdurdu'], ['hücreler öldü', 'metafaz', 'durmadı', 'anafazda kaldı']],
+    ['division', 'metafazda_kalir', 1, ['kromatitler ayrılırdı'], ['hücreler ölürdü']],
+    ['division', 'yariya_iner', 0, ['8 ve 4', 'mayoz yarıya iner', 'mayozda 4'], ['4 ve 8', 'mitoz yarıya iner', 'mayozda 8', 'ikisi de aynı', 'yarıya inmez']],
+    ['biodiversity', 'tur_sayisi', 1, ['tür sayısı', 'türler farklı', 'ormanda tür az'], ['tür sayısı aynı', 'hepsi 20', 'türler aynı']],
+    ['biodiversity', 'denge', 1, ['18’i', 'çoğu', 'yamaç dengeli', 'ova dengeli değil'], ['ova dengeli', 'yamaç dengeli değil', 'eşitler']],
+    ['biodiversity', 'algilama_siniri', 0, ['göründü', 'ortaya çıktı', 'saklanmış olabilir'], ['çıkmadı', 'hiç yok', 'olamaz', 'ikinci gece de çıkmadı']],
+    ['biodiversity', 'algilama_siniri', 1, ['göremez', 'tek gece yetmez'], ['görür', 'ormanda yok']],
+    ['photosynthesis', 'gaz_oksijen', 0, ['oksijen', 'O2', 'kabarcıklar oksijen'], ['karbondioksit', 'oksijen değil', 'oksijen azalır']],
+    ['photosynthesis', 'sinir_karbondioksit', 0, ['karbondioksit', 'CO2 az', 'karbondioksit lazım'], ['ışık', 'karbondioksit fazla', 'karbondioksit değil', 'CO2 gerek yok']],
+    ['photosynthesis', 'karanlikta_solunum', 0, ['solunum', 'solunum sürer', 'nefes alır'], ['solunum durur', 'solunum yapmıyor', 'fotosentez', 'uyur']]
+  ]) {
+    const { hints } = GUIDES[guide].concepts.find(concept => concept.id === id)
+    for (const [list, expected] of [[right, true], [wrong, false]]) for (const text of list) {
+      assert.equal(answerLocally(ask(guide, text, [turn(hints[n], [])])).covered.includes(id), expected, `${id}: ${text}`)
+    }
+    for (const hint of hints) assert(!answerLocally(ask(guide, hint, [turn(hint, [])])).covered.includes(id), 'Repeating the hint is no answer: ' + hint)
+  }
   const answers = {
     ayni_degil: [['Hayır alev almaz, paslanır', true], ['Evet alev alır', false], ['bilmiyorum', false]],
     siralama: [['Daha şiddetli çünkü grupta aşağı inince artıyor', true], ['Daha şiddetli', false], ['Daha sakin olurdu çünkü altında', false]],
