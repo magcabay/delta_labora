@@ -1,0 +1,12 @@
+node_modules
+dist
+artifacts
+data
+.git
+.env*
+!.env.example
+.voice-cache
+*.log
+*.mp4
+*.mov
+.DS_Store
