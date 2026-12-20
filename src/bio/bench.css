@@ -1,6 +1,9 @@
 .ls-exit { position: absolute; top: 12px; right: 14px; padding: 8px 12px; border: 0; border-radius: 10px; background: #eef4fa; color: #013d70; font: 650 14px Inter, sans-serif; cursor: pointer }
 .ls-exit:hover { background: #dce9f6 }
 
+/* The answer that Can gave away after two wrong ones. */
+.lab.bench .told { outline: 3px solid #0b6ab7; outline-offset: 2px }
+
 /* What Can says stays between the tablet and the right edge. */
 @media (min-width: 761px) { body:has(dialog.bench[open]) .hud-say { left: calc(50% + 195px); width: max-content; max-width: min(620px, calc(100vw - 440px)) } }
 /* No room for the step bar between the capsules: it goes one line down. */

@@ -20,7 +20,9 @@ import './bench.css'
 export const BENCH = .92
 const SAFE = 8, EYE = new T.Vector3(.28, 1.56, .86), LOOK = new T.Vector3(.28, 1.08, -.3), FOV = 50
 /** The start, as in the other laboratories: in through the door, past the window, to the mission on the wall screen. */
-const DOOR = new T.Vector3(-1.5, 1.85, 2.7), WINDOW = new T.Vector3(3.6, 1.7, .1), ARRIVE = 4.5
+const DOOR = new T.Vector3(-1.5, 1.85, 2.7), WINDOW = new T.Vector3(3.6, 1.7, .1), ARRIVE = 3
+/** Seconds without a click or a key after which Can says what to do. */
+const IDLE = 20
 const { damp, clamp, smoothstep } = T.MathUtils
 
 /**
@@ -31,6 +33,7 @@ const { damp, clamp, smoothstep } = T.MathUtils
 export function createBench({ id, title, stages, theory, columns, empty, slides, mission, where, build, start = () => {}, run, update = () => {}, stop: ended = () => {}, words = () => null }) {
   const group = new T.Group(), timeline = createTimeline(), ray = new T.Raycaster(), mouse = new T.Vector2(9, 9), box = new T.Box3()
   const spot = new T.Vector3(), aim = new T.Vector3(), look = new T.Vector3(), things = new Map()
+  let lines = [], idle = 0, examining = false // What Can still has to say to a student who is stuck.
   let ctx, chat, stops = [], quiz = null, picking = null, focus = -1, drag = null, turn = { x: 0, y: 0 }, fov = 50, brief, reading = false, arrived = 0, near = 0
   const stand = new T.Vector3(), wall = new T.Vector3()
 
@@ -40,6 +43,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     const { resolve } = picking
     picking = null
     focus = -1
+    bench.help()
     // Who takes something knows how it works; the card would cover the cells in the microscope.
     bench.pad.root.querySelector('.pd-howto button')?.click()
     resolve(key)
@@ -74,35 +78,62 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     /** The right option stands first in the list of every question; here it moves. Resolves with the first choice. */
     async ask(question) {
       quiz = question
+      let misses = 0
       try {
         const order = question.options.map((_, i) => i)
         if (!question.open) order.sort(() => Math.random() - .5)
-        const answer = await bench.stoppable(bench.pad.ask({
+        const button = () => [...bench.pad.root.querySelectorAll('.pd-options button')][order.indexOf(0)]
+        const answer = () => {
+          button()?.classList.add('told')
+          return `Söyleyeyim: doğru cevap “${button()?.lastChild.textContent}”. Onu seç, altında nedenini oku.`
+        }
+        const left = bench.stoppable(bench.pad.ask({
           ...question, options: order.map(i => question.options[i]), why: question.why && order.map(i => question.why[i]), correct: order.indexOf(0),
-          onWrong: () => leavable(remind(slides, text => bench.say(text, 'thinking'))(question.recap))
+          // The first wrong answer opens the topic again, the second one gives the answer.
+          onWrong: () => ++misses < 2 ? leavable(remind(slides, text => bench.say(text, 'thinking'))(question.recap)) : bench.say(answer(), 'thinking')
         }))
-        return order[answer]
-      } finally { quiz = null }
+        // An exam question takes time to read: there nobody is hurried.
+        if (question.open) bench.help('Tahminin yanlışı olmaz. Aklına yatan şıkkı seç, sonra birlikte deneyelim.')
+        else if (!examining) bench.help(() => bench.pad.root.classList.contains('asking') ? 'İpucu: ' + question.recap : 'Nedenini okuduysan “Devam” düğmesine bas.', () => bench.pad.root.classList.contains('asking') ? answer() : '')
+        return order[await left]
+      } finally {
+        quiz = null
+        bench.help()
+      }
     },
     /** The exam at the end: examSection takes three of these, the past ÖSYM question last if there is one. */
     async exam(topic) {
       const { classList } = bench.pad.root
       bench.pad.tasks([])
       classList.add('exam')
+      examining = true
       await bench.stoppable(examSection(bench.pad, bench.ask, [...EXAM[topic], ...TESTS[topic] ?? []], bench.say))
       classList.remove('exam')
+      examining = false
     },
     /** Can explains the topic first, with pictures. */
     lesson() {
       reading = false
       return bench.stoppable(leavable(teach({ slides, say: bench.say })))
     },
-    /** Registers something the student can take. height: where its label floats. crowded: it stands among others, so the click goes to the one nearest to the pointer, not to the one in front. */
-    thing(key, object, name, height = .1, crowded = false) { things.set(key, { object, name, height, crowded }) },
+    /** Registers something the student can take. height: where its label floats. crowded: it stands among others, so the click goes to the one nearest to the pointer, not to the one in front. how: what Can says when the student does not find it. */
+    thing(key, object, name, height = .1, { crowded = false, how = `“${name}” yazan yere tıkla.` } = {}) { things.set(key, { object, name, height, crowded, how }) },
     /** A thing that follows the pointer while the student drags it: { object, move(x) } with x in the room, or null. */
     slide: null,
+    /** What Can says plainly after every IDLE seconds without a click: texts, or functions that return one. No arguments: nobody is stuck. */
+    help(...next) {
+      lines = next
+      idle = 0
+    },
     /** Waits until the student clicks one of these things. */
-    pick: (...ids) => new Promise((resolve, reject) => { picking = { ids, resolve, reject } }),
+    pick: (...ids) => new Promise((resolve, reject) => {
+      picking = { ids, resolve, reject }
+      const { how } = things.get(ids[0]), tell = () => {
+        if (focus < 0) focus = 0 // Its name stands above it.
+        return how
+      }
+      bench.help(tell, tell)
+    }),
     /** Nothing on the bench can be clicked any more. */
     unpick() {
       picking = null
@@ -151,6 +182,8 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
   function begin() {
     stop()
     bench.slide = null
+    examining = false
+    bench.help()
     bench.pad.open()
     bench.pad.root.classList.remove('exam')
     // The card for the first visit also names walking and the wheel; at this bench the student stays in one place.
@@ -243,11 +276,19 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
     pointer(event)
     if (far < SAFE) choose(under())
   }
+  const busy = () => { idle = 0 }
+  function encourage(dt) {
+    if (!lines.length || (idle += dt) < IDLE || document.querySelector('dialog.ls[open]')) return
+    idle = 0
+    const line = lines.shift(), text = typeof line === 'string' ? line : line()
+    if (text) bench.say(text, 'thinking')
+  }
   function listen(on) {
     const canvas = ctx.renderer.domElement, change = on ? 'addEventListener' : 'removeEventListener'
     canvas[change]('pointerdown', pointerdown)
     window[change]('pointermove', pointermove)
     window[change]('pointerup', pointerup)
+    for (const sign of ['pointerdown', 'keydown', 'input', 'wheel']) window[change](sign, busy, { capture: true, passive: true })
     if (!on) canvas.style.cursor = ''
   }
 
@@ -272,6 +313,13 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
         onStep(by) { if (open().length) focus = ((focus < 0 ? (by > 0 ? -1 : 0) : focus) + by + open().length) % open().length }
       })
       bench.pad.root.classList.add('bench')
+      // Every button that the student has to press also gets its sentence.
+      const { choose: offer } = bench.pad
+      bench.pad.choose = async (...labels) => {
+        const pressed = offer(...labels)
+        bench.help(`Hazırsan “${labels[0]}” düğmesine bas.`)
+        try { return await pressed } finally { bench.help() }
+      }
       // Without formulas and a test of its own (src/chem/study-data.js) that button would open nothing.
       const { sheet } = bench.pad
       bench.pad.sheet = (...content) => {
@@ -304,6 +352,7 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
         timeline.update(dt)
         chat.update()
         pad.update(dt)
+        encourage(dt)
       }
       const wide = reading ? FOV : bench.view?.fov ?? FOV
       if (Math.abs(camera.fov - wide) > .05) {

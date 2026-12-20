@@ -38,8 +38,8 @@ export function createBiodiversityScene() {
       trap.home = new T.Vector3(PLACE.x + .2 + i * .06, bench.BENCH + .008, PLACE.z + .2)
       traps[key] = trap
       bench.group.add(trap)
-      bench.thing(key, world.tiles[key], REGIONS[key].name, .13)
-      world.animals(key).forEach(({ object }, n) => bench.thing(key + n, object, 'Canlı', .04, true))
+      bench.thing(key, world.tiles[key], REGIONS[key].name, .13, { how: `${REGIONS[key].name} bölgesine tıkla. Fotokapanı oraya koyacağız.` })
+      world.animals(key).forEach(({ object }, n) => bench.thing(key + n, object, 'Canlı', .04, { crowded: true }))
     })
   }
   function start() {
@@ -88,10 +88,10 @@ export function createBiodiversityScene() {
   async function night(bench, on) {
     dark = on ? .22 : 1
     world.night = on
-    await bench.timeline.wait(on ? 1.6 : 1.2)
+    await bench.timeline.wait(on ? 1.1 : .8)
     if (on) for (const key of KEYS) {
       snap(key)
-      await bench.timeline.wait(.45)
+      await bench.timeline.wait(.35)
     }
   }
   /** Puts the model as it is at the start of a later step. */
@@ -117,7 +117,7 @@ export function createBiodiversityScene() {
       if (leg !== undefined) await key('Tanı anahtarı · 2', 'Kanatsız. Bacakları nasıl?', ['Altı kısa bacağı var', 'Dört uzun bacağı var'], leg, 'Anahtarın ikinci sorusu bacaklar. Gövdenin altına bak ve say: gövde yere yakın mı, yüksekte mi?')
       pad.mission(`Bu bir ${SPECIES[species].name}!`, species === 'uzunbacak' ? 'Üç türü de tanıdın.' : 'Anahtar tek bir ada indi. Sıradaki fotoğraf geliyor.')
       sfx('take')
-      await timeline.wait(1.3)
+      await timeline.wait(1)
     }
     world.look(null)
     bench.view = whole()
@@ -126,7 +126,7 @@ export function createBiodiversityScene() {
   async function search(bench, key) {
     const { pad, timeline } = bench, { name, counts } = REGIONS[key], crowd = world.animals(key), box = document.createElement('div'), found = new Set()
     const there = Object.keys(SPECIES).filter(species => counts[species]), ids = crowd.map((_, n) => key + n)
-    let note = '', helped = false
+    let note = '', helped = false, misses = 0
     const draw = () => {
       box.innerHTML = bars(Object.entries(SPECIES).map(([id, { name, color }]) => [found.has(id) ? name : '?', found.has(id) ? counts[id] : 0, found.has(id) ? counts[id] : '', color]), 20) + `<p class="eye-note" role="status">${note}</p>`
     }
@@ -145,12 +145,25 @@ export function createBiodiversityScene() {
       draw()
       const none = bench.stoppable(pad.choose('Başka tür yok'))
       document.activeElement?.blur() // Enter takes the animal that the arrow keys chose.
+      const tell = () => {
+        const left = there.filter(species => !found.has(species))
+        if (!left.length) return `${name} bölgesinde başka tür kalmadı. “Başka tür yok” düğmesine bas.`
+        world.lit = left.map(one => key + ':' + one)
+        return 'Parlayıp zıplayan canlılardan birine tıkla: onu daha saymadın.'
+      }
+      // The crowd has no names to point at, so this takes the place of the sentence of pick.
+      const animal = () => {
+        const picked = bench.pick(...ids)
+        bench.help(tell, tell)
+        return picked
+      }
       let answer
-      while (found.size < Object.keys(SPECIES).length && typeof (answer = await Promise.race([none, bench.pick(...ids)])) === 'string') {
+      while (found.size < Object.keys(SPECIES).length && typeof (answer = await Promise.race([none, animal()])) === 'string') {
         const { species } = crowd[answer.slice(key.length)]
         if (!found.has(species)) take(species)
         else {
           note = `Bu da ${SPECIES[species].name}. Onu saydık, farklı birini ara.`
+          if (++misses === 2) bench.say(tell(), 'thinking')
           draw()
         }
       }
@@ -169,7 +182,7 @@ export function createBiodiversityScene() {
       draw()
     }
     pad.record(name, name, ...Object.values(counts), total(counts))
-    await timeline.wait(1.5)
+    await timeline.wait(1)
     world.lit = []
   }
   async function count(bench) {
@@ -201,9 +214,9 @@ export function createBiodiversityScene() {
     pad.mission('Bir seçim yetmez', 'Şans yanıltabilir. Çok kez seç ve “farklı” çıkanları say.', help)
     under(pad, box)
     await stoppable(pad.choose('100 kez seç'))
-    await timeline.tween(2.6, t => draw(Math.round(1 + t * 99)))
+    await timeline.tween(1.6, t => draw(Math.round(1 + t * 99)))
     sfx('win')
-    await timeline.wait(1.2)
+    await timeline.wait(.8)
     return tally
   }
 

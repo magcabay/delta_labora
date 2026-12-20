@@ -12,7 +12,7 @@ import './photosynthesis.css'
 const PLACE = { x: .1, z: -.2 }, VIEW = { at: new T.Vector3(.26, 1.0, -.14), fov: 36 }, CLOSE = { at: new T.Vector3(.23, 1.0, -.2), fov: 28 }
 const NARROW = { at: new T.Vector3(.2, .89, -.2), fov: 42 } // In a narrow window the plant has to stay between the words of Can and the tablet.
 const SHINE = .35 // Same as in core/app.js
-const MINUTE = 6 // Seconds that show one minute
+const MINUTE = 4 // Seconds that show one minute
 const LAST = STOPS.length - 1, GUESSES = ['Hep artar, sınırı yok', 'Artar, bir yerde durur', 'Hiç değişmez', 'Azalır']
 const PLAIN = '#0070d1', SODA = '#0d7a45'
 const THEORY = `<h3>Fotosentez</h3><p>Karbondioksit + su + ışık → besin (glikoz) + oksijen</p>
@@ -41,9 +41,9 @@ export function createPhotosynthesisScene() {
     world = createAquarium()
     world.group.position.set(PLACE.x, bench.BENCH + .004, PLACE.z)
     bench.group.add(world.group)
-    bench.thing('plant', world.plant, 'Su bitkisi', .06)
-    bench.thing('lamp', world.lamp, 'Lamba', .16)
-    bench.thing('bowl', world.bowl, 'Karbonat', .06)
+    bench.thing('plant', world.plant, 'Su bitkisi', .06, { how: 'Beyaz tabaktaki su bitkisine tıkla. Onu bardağa koyacağız.' })
+    bench.thing('lamp', world.lamp, 'Lamba', .16, { how: 'Cetvelin üstündeki lambaya tıkla.' })
+    bench.thing('bowl', world.bowl, 'Karbonat', .06, { how: 'Karbonat kabına tıkla. Bir kaşığını suya dökeceğiz.' })
   }
   function start() {
     world.reset()
@@ -139,7 +139,7 @@ export function createPhotosynthesisScene() {
     }
   }
   const flow = () => { world.rate = bubbles(STOPS[at], { soda, on: world.on }) / MINUTE }
-  /** One minute in six seconds. Every bubble that leaves the plant is counted. */
+  /** One minute in four seconds. Every bubble that leaves the plant is counted. */
   async function countMinute(bench, show, seconds = MINUTE) {
     const goal = bubbles(STOPS[at], { soda, on: world.on })
     let seen = 0
@@ -194,14 +194,19 @@ export function createPhotosynthesisScene() {
     draw()
     tasks()
     while (left.size) {
-      await stoppable(pad.choose('1 dakika say'))
+      const pressed = stoppable(pad.choose('1 dakika say')), tell = () => {
+        const next = [...left][0]
+        return at === next ? '“1 dakika say” düğmesine bas.' : `Lambayı ${STOPS[next]} cm’ye çek, sonra “1 dakika say” düğmesine bas.`
+      }
+      bench.help(tell, tell)
+      await pressed
       pad.root.querySelector('.pd-row').remove()
       input.disabled = true
       await timeline.wait(.4)
       const first = !soda && !list.some(value => value !== undefined), eye = first && byEye(bench, box)
       try {
         if (eye) count.textContent = '?'
-        list[at] = await countMinute(bench, n => { if (!eye) count.textContent = n }, first ? MINUTE * 1.6 : MINUTE)
+        list[at] = await countMinute(bench, n => { if (!eye) count.textContent = n }, first ? MINUTE * 2 : MINUTE)
       } finally { eye && eye.end() }
       count.textContent = list[at]
       if (eye?.own) say(eye.own === list[at] ? `${eye.own} saydın, sayaç da ${list[at]} gördü. Tam isabet! Hızlanınca sayacı kullanacağız.` : `Sen ${eye.own} saydın, sayaç ${list[at]} gördü. Gözle sayarken hata olur; bu yüzden sayaç kullanacağız.`)
@@ -272,7 +277,7 @@ export function createPhotosynthesisScene() {
       flow()
       pad.tick()
       say('Bak, sapların ucundan kabarcıklar çıkıyor!', 'happy')
-      await timeline.wait(1.6)
+      await timeline.wait(1)
       await ask({
         title: 'Hangi gaz?', stem: 'Işık yanınca bitkiden kabarcık çıkmaya başladı. Kabarcıklarda fotosentezin ürettiği hangi gaz var?',
         options: ['Oksijen', 'Karbondioksit', 'Su buharı', 'Azot'],
@@ -314,7 +319,7 @@ export function createPhotosynthesisScene() {
       flow()
       pad.tick()
       say('Vay! Kabarcıklar coştu!', 'surprised')
-      await timeline.wait(1.2)
+      await timeline.wait(.8)
       pad.mission('Yeniden say', 'Önce 10 cm’de, sonra en uzakta, 40 cm’de say.', 'Yeşil çizgi karbonatlı su, mavi çizgi normal su.')
       await measure(bench, [LAST, 0])
       await ask({
@@ -334,7 +339,7 @@ export function createPhotosynthesisScene() {
       dark = .1
       flow()
       pad.tick()
-      await timeline.wait(2)
+      await timeline.wait(1.2)
       say('Kabarcıklar durdu. Bitki uyudu galiba, hiçbir şey yapmıyor!', 'thinking')
       await ask({
         title: 'Bitki karanlıkta ne yapar?', stem: 'Işık yok, kabarcık sayısı 0. Bitkinin içinde ne oluyor?',
