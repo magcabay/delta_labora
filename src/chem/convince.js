@@ -6,6 +6,8 @@ import { judge } from './convince-rules.js'
 import './convince.css'
 
 const TIMEOUT = 13000, TRIES = 4
+// Each open line shows the question that the idea answers, so the student knows what to explain, never the answer.
+const upper = text => text ? text[0].toLocaleUpperCase('tr') + text.slice(1) : ''
 
 /**
  * @typedef {import('./convince-rules.js').Idea} Idea
@@ -16,7 +18,7 @@ export function convince({ pad, say, quiet, stem, ideas, convinced }) {
   pad.mission('Can’ı ikna et', stem)
   const page = pad.root.querySelector('[data-page="mission"]'), box = document.createElement('form')
   box.className = 'cv'
-  box.innerHTML = `<ol class="cv-ideas" aria-label="Can’ın duymak istedikleri">${ideas.map(() => '<li></li>').join('')}</ol>
+  box.innerHTML = `<ol class="cv-ideas" aria-label="Can’ın duymak istedikleri">${ideas.map(idea => `<li class="ask">${upper(idea.ask)}</li>`).join('')}</ol>
     <p class="cv-can" role="status" hidden></p>
     <textarea rows="3" maxlength="400" aria-label="Açıklaman" placeholder="Kendi cümlelerinle anlat…"></textarea>
     <div class="pd-row"><button class="pd-main">Can’a anlat</button><button type="button" class="pd-quiet cv-mic">Sesle anlat</button></div>`
@@ -81,8 +83,8 @@ export function convince({ pad, say, quiet, stem, ideas, convinced }) {
       tries++
       covered = result.covered
       box.querySelectorAll('.cv-ideas li').forEach((item, i) => {
-        item.className = covered.includes(i) ? 'done' : ''
-        item.textContent = covered.includes(i) ? ideas[i].text : ''
+        item.className = covered.includes(i) ? 'done' : 'ask'
+        item.textContent = covered.includes(i) ? ideas[i].text : upper(ideas[i].ask)
       })
       if (covered.length === ideas.length) {
         answer(convinced, 'convinced')

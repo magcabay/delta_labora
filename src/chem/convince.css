@@ -3,7 +3,7 @@
 .cv-ideas li { position: relative; min-height: 22px; padding-left: 32px; color: #146c43; font-size: 14px; line-height: 22px }
 .cv-ideas li::before { content: '?'; position: absolute; left: 0; width: 22px; height: 22px; border-radius: 50%; background: #e3ebf3; color: #3a4d61; font-weight: 800; font-size: 13px; text-align: center }
 .cv-ideas li.done::before { content: '✓'; background: #1f9d61; color: #fff }
-.cv-ideas li:not(.done)::after { content: ''; display: block; height: 8px; margin-top: 7px; border-radius: 8px; background: #edf2f7 }
+.cv-ideas li.ask { color: #3a4d61; font-style: italic }
 .cv-can { margin: 10px 0; padding: 10px 14px; border-radius: 4px 16px 16px; background: #fff6dd; color: #0b1e3a }
 .cv textarea { box-sizing: border-box; width: 100%; padding: 10px 12px; border: 2px solid #c9d6e4; border-radius: 13px; color: #0b1e3a; background: #fff; font: 500 16px/1.4 Inter, sans-serif; resize: none }
 .cv textarea:focus { outline: 0; border-color: #0070d1 }
