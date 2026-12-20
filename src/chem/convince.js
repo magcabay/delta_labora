@@ -1,5 +1,6 @@
 // "Can'ı ikna et": the student explains the reason in their own words, written or spoken. Can names what is
 // missing, sums it up and asks again. A model judges when there is one; else the written rules do.
+import { confetti } from '../core/confetti.js'
 import { eased } from '../core/ease.js'
 import { createMic } from '../teacher/mic.js'
 import { judge } from './convince-rules.js'
@@ -14,6 +15,23 @@ const upper = text => text ? text[0].toLocaleUpperCase('tr') + text.slice(1) : '
  * @param {{ pad: object, say: (text: string, mood?: string) => unknown, quiet: () => void, stem: string, ideas: Idea[], convinced: string }} options
  * @returns {Promise<{ convinced: boolean, text: string }>} what the student said, joined
  */
+const safe = text => text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+
+/** The moment the student wins: the student's own words, big, over the laboratory. */
+function celebrate(said) {
+  document.querySelector('.cv-win')?.remove()
+  const card = Object.assign(document.createElement('div'), { className: 'cv-win', role: 'status' })
+  const words = said.slice(-3).map(text => `<li>“${safe(text.length > 140 ? text.slice(0, 137) + '…' : text)}”</li>`).join('')
+  card.innerHTML = `<div><span class="cv-win-face" aria-hidden="true">🤖</span><h2>Can ikna oldu!</h2><p>Şıklardan seçmedin; kendi cümlelerinle kanıtladın:</p><ul>${words}</ul><button type="button" class="cv-win-go">Harika, devam</button></div>`
+  const close = () => card.remove()
+  card.querySelector('button').onclick = close
+  card.onclick = event => { if (event.target === card) close() }
+  setTimeout(close, 9000)
+  document.body.append(card)
+  card.querySelector('button').focus()
+  confetti()
+}
+
 export function convince({ pad, say, quiet, stem, ideas, convinced }) {
   pad.mission('Can’ı ikna et', stem)
   const page = pad.root.querySelector('[data-page="mission"]'), box = document.createElement('form')
@@ -64,7 +82,7 @@ export function convince({ pad, say, quiet, stem, ideas, convinced }) {
       mic.cancel()
       for (const part of [field, micButton, send]) part.hidden = true
       const next = Object.assign(document.createElement('button'), { type: 'button', className: 'pd-main', textContent: 'Devam' })
-      if (won) pad.remember({ proof: said.join(' ') })
+      if (won) { pad.remember({ proof: said.join(' ') }); celebrate(said) }
       next.onclick = () => resolve({ convinced: won, text: said.join(' ') })
       box.append(next)
       next.focus()
