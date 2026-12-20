@@ -111,8 +111,4 @@ Ayar olmadan da bütün deneyler çalışır; Can yazılı kurallarla cevap veri
 
 ## Ekip
 
-| Kişi | Alan |
-|---|---|
-| **Miraç** | Ana sayfa, deney kataloğu, uzay ve kimya deneyleri, ortak kod |
-| **Ahmet** | Fizik deneyleri |
-| **Akın** | Can, öğretmen ve veli paneli, biyoloji deneyleri |
+**Delta:** Miraç Özcan Ağcabay · Ahmet Yaman · Akın Ağaçbacak
