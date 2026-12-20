@@ -274,9 +274,10 @@ export function createBench({ id, title, stages, theory, columns, empty, slides,
       bench.pad.root.classList.add('bench')
       // Without formulas and a test of its own (src/chem/study-data.js) that button would open nothing.
       const { sheet } = bench.pad
-      if (!STUDY[id]) bench.pad.sheet = (...content) => {
+      bench.pad.sheet = (...content) => {
         sheet(...content)
-        for (const button of bench.pad.root.querySelectorAll('.pd-sheet .pd-actions button')) if (button.textContent === 'Formüller ve test') button.remove()
+        bench.pad.root.querySelector('.pd-sheet').scrollTop = 0 // The focus on the first button would hide the title on a phone.
+        if (!STUDY[id]) for (const button of bench.pad.root.querySelectorAll('.pd-sheet .pd-actions button')) if (button.textContent === 'Formüller ve test') button.remove()
       }
       // Letters typed for Can or into the notebook are no shortcuts: an "h" must not leave the laboratory.
       bench.pad.root.addEventListener('keydown', event => { if (event.target.matches('textarea, input:not([type="range"])')) event.stopPropagation() })

@@ -10,7 +10,7 @@ import { LEAF_LESSON } from './lessons.js'
 import './photosynthesis.css'
 
 const PLACE = { x: .1, z: -.2 }, VIEW = { at: new T.Vector3(.26, 1.0, -.14), fov: 36 }, CLOSE = { at: new T.Vector3(.23, 1.0, -.2), fov: 28 }
-const NARROW = { at: new T.Vector3(.24, .78, -.2), fov: 42 } // In a narrow window the plant has to stay above the tablet.
+const NARROW = { at: new T.Vector3(.2, .89, -.2), fov: 42 } // In a narrow window the plant has to stay between the words of Can and the tablet.
 const SHINE = .35 // Same as in core/app.js
 const MINUTE = 6 // Seconds that show one minute
 const LAST = STOPS.length - 1, GUESSES = ['Hep artar, sınırı yok', 'Artar, bir yerde durur', 'Hiç değişmez', 'Azalır']
@@ -129,6 +129,7 @@ export function createPhotosynthesisScene() {
     button.onpointerdown = tap
     window.addEventListener('keydown', key, true)
     box.querySelector('.leaf-count').after(button)
+    button.scrollIntoView({ block: 'center' })
     return {
       get own() { return own },
       end() {
