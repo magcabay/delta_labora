@@ -20,13 +20,15 @@ Her adım kendi dalında yapılır ve PR açılır. İlk boş kutudan devam edil
 - [x] **3i. Canlıya alma: Cloud Run (PR 62).** Render yok. `Dockerfile` yerelde derlendi ve denendi; adımlar `docs/YAYIN.md` içinde. `main`'e birleşen her şey kendiliğinden yayına çıkar. Hesap, ödeme ve anahtarlar Miraç'ta.
 - [x] **3j.** Akın'ın PR 64'ü (57 dahil) birleşti. PR 65: hesaplar Cloud Storage kovasında (Supabase yok). PR 68: Can, kendi sorusuna verilen doğru kısa cevabı sayar, aynı soruyu tekrar sormaz; ikna ekranında sınır 3 kelime.
 - [x] **3k.** PR 56 (Ahmet) `ctx.camera` düzeltmesiyle birleşti. PR 71: tarayıcı testindeki Kolay erişim adımı artık takılmıyor (L'ye yeniden basar). Ahmet PR 67 (müzik "Yakında") ve 70'i (uydu videosu) kendisi birleştirdi. Açık: PR 66 (Akın, testten geçti, Miraç onayı bekliyor), PR 52 (Ahmet, taslak).
+- [x] **3l. Sabah (20 Ara 06:00–07:40).** PR 75: Can ölçümleri Türkçe adıyla söyler (kod adı sızmaz), kabul ettiğini yeniden sormaz. PR 78: Can **Claude Haiku 5.5** ile düşünür (`TEACHER_MODEL=claude-haiku-5-5`, Miraç'ın Claude bakiyesi), ses `SPEECH_API_KEY` (Google) ile; Faraday ikna testi Claude ile geçti. PR 79: ikna ekranındaki "?" satırları yönlendirici soruyu gösterir; "Konuyu hatırla" kendiliğinden kapanır; "Deneyde bul" sarı uyarısı kapanır; rapor açıkken oda çizilmez (kasma yok). PR 80: ana sayfada "Başa dön" ve kaydırma çubuğu. Issue 76: Akın'a görevler ("Test çöz" sayfası `/test`, biyolojide takılınca yardım, ikna kuralları).
+- [x] **3m. Sunum deneyleri: kırılma, Dünya, alkali** (PR 83). Tekrar eden sorular çıktı; öğrenci 15 sn hareketsiz kalınca Can ne yapacağını söyler; "Evde dene" kartı başlığından açılır. Kırılma ve Dünya betikle öğrenci gibi baştan sona oynandı (bot ~1,5 dk). Uydu ipucu dalı `uydu-ipucu` birleştirilmedi (uydu sunumda yok).
 - [ ] **3c. 404:** Miraç bazı deneylerde gördü; tarama bulamadı. Bulunursa deney silinmez, dersinin sonuna "Yakında" ile gider.
 - [x] **3d. Akın PR 42** (fotosentez) birleşti.
 - [ ] **4. Yayın:** Miraç Supabase (ya da Neon) ve Render hesabını açar (kart isterse durulur) (`docs/YAYIN.md`), sonra canlıda kayıt, giriş, deney, Can denenir.
 - [x] **5. Ahmet PR 23** birleşti. Bulduğu iki rapor grafiği hatası `rapor-grafikleri` dalında düzeltildi. PR 19 ve 21 taslak.
 - [ ] **6. Prova:** 3 kez kronometreyle (`docs/DEMO.md`), yedek video, gerçek mikrofon.
 - [ ] **7. 3–5 öğrenci ve 1 öğretmenle 10 dakikalık deneme** (08:00–10:00). 08:00'den sonra yeni özellik yok, teslim 12:00.
-- [x] **8. Temizlik** yapıldı. Demo deneyi: **uydu**.
+- [x] **8. Temizlik** yapıldı. Demo deneyi: **kırılma, Dünya ya da alkali** (Miraç seçecek; uydu değil).
 
 ## Hedef: 20 Aralık 2026, 12:00
 
