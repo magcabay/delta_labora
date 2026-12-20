@@ -1,5 +1,5 @@
 // Bundles each page into one self-contained HTML file (code, styles, fonts,
-// textures). Adapted from the AEGIS single-file build.
+// textures). Single-file offline build.
 import { context } from 'esbuild'
 import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -53,7 +53,7 @@ const models = {
 }
 
 function notices() {
-  const files = ['LICENSE', 'CREDITS.md', 'node_modules/three/LICENSE',
+  const files = ['docs/lisanslar.md', 'node_modules/three/LICENSE',
     'node_modules/@fontsource-variable/inter/LICENSE', 'node_modules/@fontsource-variable/manrope/LICENSE',
     'node_modules/lucide/LICENSE']
   return files.map(read).join('\n\n').replaceAll('--', '—')
