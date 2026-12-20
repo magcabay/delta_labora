@@ -285,5 +285,7 @@ export async function handleTeacher(body) {
   }
   if (now.persuaded && !answer.convinced) reply = (question ?? guide).convinced
   if (!now.persuaded && answer.convinced) reply = 'Neredeyse ikna oluyordum! ' + objection(concepts, now.missing, history, question)
+  // An idea was just accepted: "try again" would say the opposite of the ticked card.
+  else if (!now.persuaded && now.covered.length > before.length && reply.includes(AGAIN)) reply = 'Bak bunu kabul ediyorum, {ad}. ' + objection(concepts, now.missing, history, question)
   return { reply, ...now }
 }
