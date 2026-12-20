@@ -264,7 +264,9 @@ export function createCircuitScene() {
   async function reach(at, seconds = .5) {
     hand.goal.rest = false
     hand.goal.at.copy(at)
-    hand.goal.turn = [-.5, 0, 0]
+    // The arm's own direction, as in the chemistry and biology benches. The extra downward pitch (-.5) bent the wrist
+    // about 30° more and the hand stood crooked over the parts. The small turn matches the resting hand, so there is no twist.
+    hand.goal.turn = [0, .1, 0]
     await timeline.wait(seconds)
   }
   const retreat = () => { hand.goal.rest = true }
