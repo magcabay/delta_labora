@@ -1,0 +1,130 @@
+@font-face { font-family: 'Patrick Hand'; src: url('@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2') format('woff2') }
+@font-face { font-family: 'Patrick Hand'; src: url('@fontsource/patrick-hand/files/patrick-hand-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0 }
+
+/* --line, --width and --height come from measure() in notebook.js: everything on a page stands on its ruled lines. */
+dialog.journal {
+  --paper: #f8f3e4; --ink: #22357c; --red: #b0302b; --pencil: #5c5a55; --green: #1c6b3c; --amber: #9c4a00;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .29 0 0 0 0 .16 0 0 0 .32 -.08'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: none; color: var(--ink); font: calc(var(--line) * .78)/var(--line) 'Patrick Hand', Inter, sans-serif
+}
+dialog.journal::backdrop { background: #0b1220b0 }
+dialog.journal.carried::backdrop { background: #0b122066; animation: nb-ink .3s linear }
+dialog.journal[open] { animation: nb-in .32s cubic-bezier(.2, .7, .2, 1) }
+dialog.journal.carried[open] { animation: nb-ink .2s linear }
+@keyframes nb-in { from { opacity: 0; transform: translateY(40px) scale(.94) } }
+@keyframes nb-ink { from { opacity: 0 } }
+
+.nb-book { position: absolute; width: calc(var(--width) * 2); height: var(--height); outline: 0; perspective: 2600px; perspective-origin: 50% 40% }
+.single .nb-book { width: var(--width) }
+.nb-cover { position: absolute; inset: calc(var(--height) * -.019); border-radius: 12px; background: #1b3768; box-shadow: 0 2px 0 #0a1730, 0 34px 70px #0007 }
+/* The other sheets of the block, seen at the edges. */
+.nb-cover::after { content: ''; position: absolute; inset: calc(var(--height) * .013) calc(var(--height) * .011); border-radius: 7px; background: repeating-linear-gradient(90deg, #ded5bd 0 1px, #f3ecd8 1px 3px) }
+.nb-side { position: absolute; top: 0; width: var(--width); height: 100% }
+.nb-side.right { right: 0 }
+.single .nb-side.left { display: none }
+
+/* Paper: the shade of the fold, the grain, the red margin and the ruled lines. */
+.nb-page {
+  --fold: 90deg;
+  position: absolute; top: 0; left: 0; width: var(--width); height: var(--height); overflow: hidden; border-radius: 0 7px 7px 0;
+  background:
+    linear-gradient(var(--fold), #4a3c1c4d, #4a3c1c1a 4%, #fff0 13%, #fff6 42%, #fff0 78%, #6b5a3014),
+    var(--grain),
+    linear-gradient(90deg, #0000 calc(var(--line) * 1.85), #d9777a99 0 calc(var(--line) * 1.85 + 1.5px), #0000 0),
+    linear-gradient(#0000 calc(var(--line) - 1px), #8fb0d680 0) 0 calc(var(--line) * -.16) / 100% var(--line),
+    var(--paper)
+}
+.nb-page.left { --fold: 270deg; border-radius: 7px 0 0 7px }
+.nb-text { position: absolute; inset: var(--line) var(--line) calc(var(--line) * 2) calc(var(--line) * 2.3); overflow: hidden }
+.nb-page footer { position: absolute; right: calc(var(--line) * 2.8); bottom: 0; color: var(--pencil); font-size: .85em; line-height: calc(var(--line) * 1.5) }
+.nb-page.left footer { right: auto; left: calc(var(--line) * 2.8) }
+
+/* Writing. Every height is a whole number of lines. */
+.nb-text :is(h2, h3, p, ol, table, header, div) { margin: 0; padding: 0 }
+.nb-text h2 { padding: calc(var(--line) * .5) 0; color: var(--red); font: 400 1.42em/var(--line) 'Patrick Hand', Inter, sans-serif; letter-spacing: 0 }
+.nb-text h3 { padding-top: var(--line); color: var(--red); font: 400 1.08em/var(--line) 'Patrick Hand', Inter, sans-serif; letter-spacing: 0 }
+.nb-text header { display: flex; justify-content: space-between; align-items: baseline; gap: 1em }
+.nb-text header h2 { min-width: 0 }
+.nb-text time { flex: none; color: var(--pencil); font-size: .9em }
+.nb-text b { font-weight: 400 }
+.nb-text u { text-decoration-thickness: 1px; text-underline-offset: 3px }
+.nb-text .nb-soft { color: var(--pencil) }
+.nb-done { color: var(--green) }
+.nb-open { color: var(--amber) }
+.nb-text .nb-dot { position: relative; padding-left: 1.2em }
+.nb-dot::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-size: .85em }
+.nb-text .nb-can { padding-left: .7em; box-shadow: inset 3px 0 #e2a900 }
+.nb-text table { width: 100%; border-collapse: collapse }
+.nb-text :is(th, td) { padding: 0 .5em 0 0; text-align: left; font-weight: 400; vertical-align: top }
+.nb-text th { color: var(--pencil); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px }
+.nb-text :is(th + th, td + td) { padding-left: .5em; box-shadow: inset 1px 0 #22357c4d }
+.nb-formula b { display: block; font-size: 1.12em }
+.nb-formula span { display: block; color: var(--pencil) }
+.nb-list { list-style: none }
+.nb-list button { display: flex; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer }
+.nb-list button i { flex: 1; min-width: 1.5em; height: calc(var(--line) * .7); margin: 0 .4em; border-bottom: 2px dotted #22357c66 }
+.nb-list button span { min-width: 0 }
+.nb-list button b { flex: none; color: var(--amber) }
+.nb-list button.done b { color: var(--green) }
+.nb-list button:hover span { text-decoration: underline; text-underline-offset: 3px }
+.nb-list.plan li { display: flex }
+.nb-list.plan b { flex: none; width: 3.6em; color: var(--pencil) }
+.nb-list.plan .done span { text-decoration: line-through }
+.nb-text textarea { display: block; width: 100%; height: calc(var(--height) - var(--line) * 5); margin: 0; padding: 0; border: 0; outline: 0; resize: none; background: none; color: var(--ink); caret-color: var(--red); font: inherit; line-height: var(--line); scrollbar-width: none }
+.nb-text textarea::placeholder { color: var(--pencil); opacity: .9 }
+
+/* Buttons are drawn with the same pen: an uneven frame, or filled in. */
+.nb-text .nb-row { display: flex; flex-wrap: wrap; gap: 0 .6em; padding-top: calc(var(--line) * .5) }
+.nb-btn { height: calc(var(--line) * 1.6); margin: calc(var(--line) * .2) 0; padding: 0 .9em; border: 2px solid var(--ink); border-radius: 255px 14px 225px 14px / 14px 225px 14px 255px; background: #fff6; color: var(--ink); font: inherit; line-height: 1; cursor: pointer; transition: translate .15s, background .15s }
+.nb-btn.main { background: var(--ink); color: #fff }
+.nb-btn:hover { translate: 0 -1px; background: #fff }
+.nb-btn.main:hover { background: #172a6a }
+.nb-btn:active { translate: 0 1px }
+.journal :is(.nb-btn, .nb-list button, .nb-tabs button, .nb-close, .nb-turn):focus-visible { outline: 3px solid #0070d1; outline-offset: 2px }
+
+/* Paper flags on the right edge. */
+.nb-tabs { position: absolute; left: calc(100% + var(--height) * .006); top: calc(var(--line) * 1.6); display: grid; gap: calc(var(--line) * .4); justify-items: start }
+.nb-tabs button { width: max(32px, calc(var(--line) * 1.4)); padding: .7em 0; border: 0; border-radius: 0 6px 6px 0; background: #ffd35c; color: #2b2410; font: inherit; font-size: .86em; line-height: 1; box-shadow: 2px 2px 5px #0004, inset 7px 0 7px -6px #0005; cursor: pointer; transition: width .18s }
+.nb-tabs span { writing-mode: vertical-rl }
+.nb-tabs button:nth-child(2) { background: #f59a8b }
+.nb-tabs button:nth-child(3) { background: #9fd6a6 }
+.nb-tabs button:nth-child(4) { background: #9cc8f2 }
+.nb-tabs button:is(:hover, [aria-current]) { width: max(42px, calc(var(--line) * 1.8)) }
+.single .nb-tabs { left: 8px; right: 8px; top: auto; bottom: calc(100% + var(--height) * .012); display: flex; gap: 6px }
+.single .nb-tabs button { flex: 1 1 auto; width: auto; height: 44px; padding: 0 .3em; border-radius: 6px 6px 0 0; box-shadow: 0 -1px 4px #0003 }
+.single .nb-tabs button[aria-current] { box-shadow: 0 -1px 4px #0003, inset 0 -4px #22357c }
+.single .nb-tabs span { writing-mode: horizontal-tb; white-space: nowrap }
+
+/* The corner lifts a little under the hand. It can be clicked or pulled. */
+.nb-turn { position: absolute; z-index: 3; bottom: 0; width: 64px; height: 64px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none }
+.nb-turn:active { cursor: grabbing }
+.nb-turn.next { right: 0 }
+.nb-turn.back { left: 0 }
+.nb-turn::before { content: ''; position: absolute; bottom: 0; width: 28px; height: 28px; transition: width .2s, height .2s; filter: drop-shadow(-2px -2px 3px #0004) }
+.nb-turn.next::before { right: 0; background: linear-gradient(135deg, #cbbf9f, #fffaf0 34%, #e6dcc2 50%, #d8cdb2 50.5%) }
+.nb-turn.back::before { left: 0; background: linear-gradient(225deg, #cbbf9f, #fffaf0 34%, #e6dcc2 50%, #d8cdb2 50.5%); filter: drop-shadow(2px -2px 3px #0004) }
+.nb-turn:hover::before { width: 50px; height: 50px }
+.turning .nb-turn { opacity: 0 }
+
+.nb-sheet { position: absolute; z-index: 2; top: 0; width: 0; transform-style: preserve-3d; pointer-events: none }
+.nb-strip { position: absolute; top: 0; height: var(--height); transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform }
+.nb-face { position: absolute; inset: 0 -.4px; overflow: hidden; backface-visibility: hidden }
+.nb-face + .nb-face { transform: rotateY(180deg) }
+.nb-face > i { position: absolute; inset: 0; background: #2a2110; opacity: 0 }
+.nb-side::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #2a211055, #2a211000 60%); opacity: 0; transition: opacity .25s; pointer-events: none }
+.nb-side.left::after { transform: scaleX(-1) }
+.turning .nb-side::after { opacity: 1 }
+
+.nb-close { position: absolute; top: 12px; right: 16px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #0b1e3a; color: #fff; font: 650 15px Inter, sans-serif; cursor: pointer }
+.nb-close:hover { background: #16325c }
+.nb-place { position: absolute; left: 50%; bottom: 7px; translate: -50% 0; margin: 0; padding: 0 10px; border-radius: 10px; background: #0b1e3ac0; color: #fff; font: 500 13px/22px Inter, sans-serif }
+.single .nb-place { bottom: 18px }
+@media (prefers-reduced-motion: reduce) {
+  dialog.journal[open], dialog.journal.carried[open] { animation: none }
+  .nb-btn, .nb-turn::before, .nb-tabs button { transition: none }
+}
+
+/* Name over the notebook on the bench. */
+.nb-tag { position: fixed; z-index: 3; left: 0; top: 0; padding: 7px 13px; border-radius: 10px; background: #0b1e3a; color: #fff; font: 600 14px Inter, sans-serif; pointer-events: none }
+.nb-tag[hidden] { display: none }

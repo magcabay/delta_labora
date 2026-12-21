@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { openJournal } from './journal.js'
+import { createDeskBook } from './desk-book.js'
 import { onTravel } from '../chem/study.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { setBakeRenderer } from './bake.js'
@@ -73,7 +73,8 @@ export async function createApp({ scenes, overlays, start, params, bus = createB
   // Defterim: the page of each ready experiment; its button opens that experiment again.
   const openExperiment = id => bus.emit('scene:goto', ['circuit', 'spring', 'faraday'].includes(id) ? { to: 'physics-lab', params: { play: id } } : { to: id })
   onTravel(openExperiment)
-  hud.onJournal(() => openJournal(openExperiment, store.name))
+  const deskBook = createDeskBook(ctx, openExperiment)
+  hud.onJournal(deskBook.open)
 
   const manager = createSceneManager(ctx, { scenes, overlays })
   let last = performance.now()
@@ -84,6 +85,7 @@ export async function createApp({ scenes, overlays, start, params, bus = createB
     if (input.pressed('KeyH')) goHome()
     if (input.pressed('KeyP')) profile()
     manager.update(dt)
+    deskBook.update(dt) // After the scene: it needs the camera of this frame.
     // A page, the report, the certificate or the formulas hide the room: drawing it behind them only makes them stutter.
     if (!manager.covered && !document.querySelector('dialog.rp[open], dialog.study[open]')) view.render(dt)
     input.endFrame()

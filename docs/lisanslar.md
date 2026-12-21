@@ -6,6 +6,7 @@ Labora'da kullanılan üçüncü taraf kod, model, görsel ve soruların kaynakl
 |---|---|
 | 3B motor | [Three.js](https://github.com/mrdoob/three.js) · MIT |
 | Yazı tipi | [Inter](https://rsms.me/inter/) · SIL Open Font License |
+| Defterdeki el yazısı | [Patrick Hand](https://fonts.google.com/specimen/Patrick+Hand) · © 2010-2012 Patrick Wagesreiter · SIL Open Font License |
 | Kimya cam malzemeleri, bek, mikroskop | [Poly Haven](https://polyhaven.com/): `chemistry_set`, `bunsen_burner`, `industrial_microscope` · CC0 |
 | Kimyadaki el modeli | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), generic-hand · © 2019 Amazon · MIT |
 | Gezegen yüzeyi, bulut atmosferi ve bulut dokusu (`src/planet/procedural.js`) | [threejs-procedural-planets](https://github.com/dgreenheck/threejs-procedural-planets) · © 2023 Daniel Greenheck · MIT; simplex gürültü Ian McEwan, Ashima Arts |
