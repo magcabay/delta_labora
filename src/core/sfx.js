@@ -77,6 +77,9 @@ const SOUNDS = {
     chord([523, 1245, 2093], 0, { length: .9, volume: .06, type: 'triangle' })
     rush(180, { length: .25, volume: .6 })
   },
+  // The notebook: a sheet turns, the cover opens or closes.
+  page: () => { rush(1700, { to: 4200, length: .3, volume: .16, attack: .1, sharp: .7 }); rush(900, { length: .09, volume: .12, delay: .28 }) },
+  book: () => { rush(500, { to: 1500, length: .4, volume: .2, attack: .12, sharp: .7 }); rush(220, { length: .12, volume: .3, delay: .4 }) },
   freeze: () => { tone(1400, { to: 70, length: .7, volume: .22, type: 'triangle' }); rush(4000, { to: 300, length: .6, volume: .15 }) },
   thunder() {
     rush(5200, { to: 900, length: .22, volume: .7, sharp: .4 })

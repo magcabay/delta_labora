@@ -103,6 +103,27 @@ function quiz(ids, end) {
   next(0)
 }
 
+/** The student's own notes of one experiment. */
+export const noteOf = id => load().notes[id] ?? ''
+export const writeNote = (id, text) => keep({ notes: { ...load().notes, [id]: text } })
+/** The last test of one experiment: { right, total }, or undefined. */
+export const testOf = id => load().tests[id]
+
+/** The test alone, for the notebook that already shows the formulas. */
+export function openTest(id) {
+  open(STUDY[id].title)
+  test(id)
+}
+function test(id) {
+  const { questions } = STUDY[id]
+  quiz(questions, (right, body) => {
+    const total = questions.length
+    keep({ tests: { ...load().tests, [id]: { right, total, date: Date.now() } } })
+    body.innerHTML = `<div class="st-end"><b>${right}/${total}</b><p>${right === total ? 'Hepsi doğru! Bu konu tamam.' : right / total >= .6 ? 'İyi gidiyorsun. Yanlışlarını çalışma planında yeniden çözebilirsin.' : 'Bu konu biraz daha ister. Formül kartına bak ve deneyi bir kez daha yap.'}</p></div>`
+    body.append(button('Formüllere dön', () => openStudy(id), true))
+  })
+}
+
 /** Formulas, own notes and the test of one experiment. */
 export function openStudy(id) {
   const topic = STUDY[id]
@@ -114,14 +135,9 @@ export function openStudy(id) {
     <h3>Bu deneyde kullandığın beceriler</h3><p class="st-skills">${topic.skills.map(skill => `<span>${escape(skill)}</span>`).join('')}</p>
     <p class="st-small">Türkiye Yüzyılı Maarif Modeli, Fen Bilimleri Alan Becerileri</p>`
   const notes = body.querySelector('textarea')
-  notes.value = load().notes[id] ?? ''
-  notes.oninput = () => keep({ notes: { ...load().notes, [id]: notes.value } })
-  body.querySelector('.st-test').append(button(result ? 'Yeniden çöz' : 'Testi çöz', () => quiz(topic.questions, (right, body) => {
-    const total = topic.questions.length
-    keep({ tests: { ...load().tests, [id]: { right, total, date: Date.now() } } })
-    body.innerHTML = `<div class="st-end"><b>${right}/${total}</b><p>${right === total ? 'Hepsi doğru! Bu konu tamam.' : right / total >= .6 ? 'İyi gidiyorsun. Yanlışlarını çalışma planında yeniden çözebilirsin.' : 'Bu konu biraz daha ister. Formül kartına bak ve deneyi bir kez daha yap.'}</p></div>`
-    body.append(button('Formüllere dön', () => openStudy(id), true))
-  }), true))
+  notes.value = noteOf(id)
+  notes.oninput = () => writeNote(id, notes.value)
+  body.querySelector('.st-test').append(button(result ? 'Yeniden çöz' : 'Testi çöz', () => test(id), true))
 }
 
 /** The plan, or the invitation to the level test. go(id) opens an experiment. */

@@ -13,7 +13,7 @@ const executablePath = [process.env.CHROME_PATH,
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   '/usr/bin/google-chrome'].find(path => path && existsSync(path))
 assert(executablePath, 'Set CHROME_PATH to a Chrome executable')
-const out = root + 'artifacts/', port = 4199, url = 'http://localhost:' + port
+const out = root + 'artifacts/', port = Number(process.env.PORT) || 4199, url = 'http://localhost:' + port
 mkdirSync(out, { recursive: true })
 const server = spawn(process.execPath, [root + 'scripts/serve.mjs'], { env: { ...process.env, PORT: port, TEACHER_API_KEY: '', TEACHER_LOCAL_MODEL: '' }, stdio: ['ignore', 'pipe', 'inherit'] })
 const browser = quiet(await chromium.launch({ executablePath }))
@@ -294,6 +294,33 @@ try {
         await page.waitForFunction(() => getComputedStyle(document.querySelector('.hud-fade')).opacity === '0')
 await page.locator('dialog.lab[open]', { hasText: empty }).waitFor()
         await shot(page, 'physics-' + id)
+        if (id === 'circuit') {
+          // The notebook on the bench: a click lifts it, the note is kept, a sheet turns, and it goes back without touching the experiment.
+          const lies = () => page.evaluate(() => {
+            const book = window.lab.scene.getObjectByName('desk-book'), at = book.getWorldPosition(book.position.clone()).setX(book.position.x + .07).project(window.lab.camera)
+            return [(at.x + 1) / 2 * innerWidth, (1 - at.y) / 2 * innerHeight]
+          })
+          // Through the briefing and the prediction, until the bench is in the picture and the camera rests.
+          await page.waitForFunction(() => {
+            document.querySelector('.pd-sheet:not([hidden]) .pd-actions button, .pd-row .pd-main, .pd-options button:not(:disabled), dialog.ls .ls-next')?.click()
+            return Math.abs(window.lab.camera.position.z - .5) < .01 && document.querySelector('.pd-tasks li')
+          }, null, { polling: 500 })
+          await page.addStyleTag({ content: '.dev-log { display: none }' })
+          const mission = await page.locator('.pd-page[data-page=mission]').innerText()
+          await page.mouse.click(...await lies())
+          const book = page.locator('dialog.journal[open]')
+          await book.locator('.nb-side h2', { hasText: 'Notlarım' }).waitFor()
+          await book.locator('.nb-side textarea').fill('Akım harcanmaz')
+          await shot(page, 'notebook')
+          await book.locator('.nb-turn.next').click()
+          await book.locator('.nb-side h2', { hasText: 'Formüller' }).waitFor()
+          await page.waitForFunction(() => !document.querySelector('.nb-sheet'))
+          await book.locator('.nb-tabs button', { hasText: 'Deney kaydı' }).click()
+          await book.locator('.nb-side button', { hasText: 'Deneye dön' }).click()
+          await page.waitForFunction(() => window.lab.scene.getObjectByName('desk-book').position.y < .95)
+          assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('labora-study')).notes.circuit), 'Akım harcanmaz')
+          assert.equal(await page.locator('.pd-page[data-page=mission]').innerText(), mission)
+        }
       }
       // Kolay erişim: every help on, the tablet is read aloud with a mark, and the choice is kept.
       await page.locator('.hud-ease').click()

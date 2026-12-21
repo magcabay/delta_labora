@@ -1,7 +1,7 @@
 import { sfx } from '../core/sfx.js'
 import './labpad.css'
 import { listenButton } from '../core/ease.js'
-import { entry, save } from '../core/journal.js'
+import { desk, entry, save } from '../core/journal.js'
 import { openReport } from './report.js'
 import { openStudy } from './study.js'
 import { medal, openCertificate } from './certificate.js'
@@ -198,6 +198,7 @@ export function createLabPad({ stages, theory, columns, empty, plot, onSelect, o
     get score() { return points() },
     open() {
       if (!root.isConnected) document.body.append(root)
+      Object.assign(desk, journal ?? { id: 'free-lab', title: 'Serbest laboratuvar' })
       howTo(root)
       score = possible = seconds = reached = wrong = 0
       learned = []
@@ -216,6 +217,7 @@ export function createLabPad({ stages, theory, columns, empty, plot, onSelect, o
     },
     close() {
       paused = false
+      desk.id = null
       root.close()
     },
     update(dt) { seconds += dt },
